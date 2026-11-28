@@ -1760,15 +1760,22 @@ eafp_effect_catholic_purge = {	#가톨릭 퍼지: 신자 인구 처리 (선교�
 				percent = 0.10
 				religion = rel:catholic
 			}
+			kill_population_percent_in_state = {
+				percent = 0.10
+				religion = rel:protestant
+			}
 		}
 		every_scope_state = {
 			every_scope_pop = {
 				limit = {
-					has_pop_religion = catholic
+					OR = {
+						has_pop_religion = catholic
+						has_pop_religion = protestant
+					}
 				}
 				change_pop_religion = {
 					target = rel:confucian
-					value = 0.10
+					value = 0.50
 				}
 			}
 		}
@@ -1814,16 +1821,13 @@ eafp_effect_catholic_purge = {	#가톨릭 퍼지: 신자 인구 처리 (선교�
 	}
 }
 
-eafp_effect_missionary_execute = {	#잡힌 선교사 처형 (인물 스코프, 공허): 출신국 관계 -20·양요 명분, 공허에서 꺼내 처형
+eafp_effect_missionary_execute = {	#잡힌 선교사 처형 (인물 스코프, 공허): 출신국 관계 -20·30일 뒤 원정 결정 이벤트, 공허에서 꺼내 처형
 	every_country = {
 		limit = {
 			NOT = { c:KOR ?= this }
 			PREV.culture = { is_primary_culture_of = PREV }
 		}
-		set_variable = {	# 양요 명분 (10년)
-			name = eafp_var_yangyo_grievance
-			months = 120
-		}
+		trigger_event = { id = eafp_kor_mainline.130 days = 30 }	# 양요: 원정 결정 (.130 trigger에서 원정할 수 있는 나라인지 다시 봄)
 		change_relations = {
 			country = c:KOR
 			value = -20
@@ -1836,6 +1840,258 @@ eafp_effect_missionary_execute = {	#잡힌 선교사 처형 (인물 스코프, �
 	remove_variable = eafp_var_missionary_jailed
 	free_character_from_void = yes
 	kill_character = yes
+}
+
+# 집중 교화 판결 미리보기 (조선 스코프, 툴팁 전용). 잡힌 사람마다 판결과 관계가 나빠지는 나라를 보여 줌
+# FOREIGN = execute / deport: 외국 선교사의 판결. 조선인 전교자는 언제나 처형
+eafp_effect_missionary_verdict_tt = {
+	show_as_tooltip = {	# 자리 번호가 목록보다 크면 마지막 사람이 다시 나오므로, 1번부터는 인원이 그보다 많을 때만
+		ordered_character_in_void = {
+			limit = { has_variable = eafp_var_missionary_jailed }
+			order_by = popularity
+			position = 0
+			check_range_bounds = no
+			eafp_effect_missionary_verdict_tt_char = { FOREIGN = $FOREIGN$ }
+		}
+		if = {
+			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed count > 1 } }
+			ordered_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed }
+				order_by = popularity
+				position = 1
+				check_range_bounds = no
+				eafp_effect_missionary_verdict_tt_char = { FOREIGN = $FOREIGN$ }
+			}
+		}
+		if = {
+			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed count > 2 } }
+			ordered_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed }
+				order_by = popularity
+				position = 2
+				check_range_bounds = no
+				eafp_effect_missionary_verdict_tt_char = { FOREIGN = $FOREIGN$ }
+			}
+		}
+		if = {
+			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed count > 3 } }
+			ordered_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed }
+				order_by = popularity
+				position = 3
+				check_range_bounds = no
+				eafp_effect_missionary_verdict_tt_char = { FOREIGN = $FOREIGN$ }
+			}
+		}
+		if = {
+			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed count > 4 } }
+			ordered_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed }
+				order_by = popularity
+				position = 4
+				check_range_bounds = no
+				eafp_effect_missionary_verdict_tt_char = { FOREIGN = $FOREIGN$ }
+			}
+		}
+		if = {
+			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed count > 5 } }
+			ordered_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed }
+				order_by = popularity
+				position = 5
+				check_range_bounds = no
+				eafp_effect_missionary_verdict_tt_char = { FOREIGN = $FOREIGN$ }
+			}
+		}
+		if = {
+			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed count > 6 } }
+			ordered_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed }
+				order_by = popularity
+				position = 6
+				check_range_bounds = no
+				eafp_effect_missionary_verdict_tt_char = { FOREIGN = $FOREIGN$ }
+			}
+		}
+		if = {
+			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed count > 7 } }
+			ordered_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed }
+				order_by = popularity
+				position = 7
+				check_range_bounds = no
+				eafp_effect_missionary_verdict_tt_char = { FOREIGN = $FOREIGN$ }
+			}
+		}
+		if = {
+			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed count > 8 } }
+			ordered_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed }
+				order_by = popularity
+				position = 8
+				check_range_bounds = no
+				eafp_effect_missionary_verdict_tt_char = { FOREIGN = $FOREIGN$ }
+			}
+		}
+		if = {
+			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed count > 9 } }
+			ordered_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed }
+				order_by = popularity
+				position = 9
+				check_range_bounds = no
+				eafp_effect_missionary_verdict_tt_char = { FOREIGN = $FOREIGN$ }
+			}
+		}
+	}
+}
+
+eafp_effect_missionary_verdict_tt_char = {	#판결 미리보기 한 사람 (인물 스코프). show_as_tooltip 안에서만 부름
+	if = {
+		limit = { has_culture = cu:korean }
+		eafp_effect_missionary_verdict_tt_execute = yes
+	}
+	else = {
+		eafp_effect_missionary_verdict_tt_$FOREIGN$ = yes
+	}
+}
+
+eafp_effect_missionary_verdict_tt_execute = {	#처형 미리보기 (인물 스코프): 사망, 출신국 관계 -20 (eafp_effect_missionary_execute와 같은 나라). 출신국은 그 자리 번호보다 나라가 많을 때만 보임
+	kill_character = yes
+	if = {
+		limit = {
+			any_country = {
+				NOT = { c:KOR ?= this }
+				PREV.culture = { is_primary_culture_of = PREV }
+			}
+		}
+		ordered_country = {
+			limit = {
+				NOT = { c:KOR ?= this }
+				PREV.culture = { is_primary_culture_of = PREV }
+			}
+			order_by = gdp
+			position = 0
+			check_range_bounds = no
+			change_relations = {
+				country = c:KOR
+				value = -20
+			}
+		}
+	}
+	if = {
+		limit = {
+			any_country = {
+				NOT = { c:KOR ?= this }
+				PREV.culture = { is_primary_culture_of = PREV }
+				count > 1
+			}
+		}
+		ordered_country = {
+			limit = {
+				NOT = { c:KOR ?= this }
+				PREV.culture = { is_primary_culture_of = PREV }
+			}
+			order_by = gdp
+			position = 1
+			check_range_bounds = no
+			change_relations = {
+				country = c:KOR
+				value = -20
+			}
+		}
+	}
+	if = {
+		limit = {
+			any_country = {
+				NOT = { c:KOR ?= this }
+				PREV.culture = { is_primary_culture_of = PREV }
+				count > 2
+			}
+		}
+		ordered_country = {
+			limit = {
+				NOT = { c:KOR ?= this }
+				PREV.culture = { is_primary_culture_of = PREV }
+			}
+			order_by = gdp
+			position = 2
+			check_range_bounds = no
+			change_relations = {
+				country = c:KOR
+				value = -20
+			}
+		}
+	}
+}
+
+eafp_effect_missionary_verdict_tt_deport = {	#추방 미리보기 (인물 스코프): 추방, 출신국 관계 -5 (eafp_effect_missionary_deport와 같은 나라)
+	exile_character = yes
+	if = {
+		limit = {
+			any_country = {
+				NOT = { c:KOR ?= this }
+				PREV.culture = { is_primary_culture_of = PREV }
+			}
+		}
+		ordered_country = {
+			limit = {
+				NOT = { c:KOR ?= this }
+				PREV.culture = { is_primary_culture_of = PREV }
+			}
+			order_by = gdp
+			position = 0
+			check_range_bounds = no
+			change_relations = {
+				country = c:KOR
+				value = -5
+			}
+		}
+	}
+	if = {
+		limit = {
+			any_country = {
+				NOT = { c:KOR ?= this }
+				PREV.culture = { is_primary_culture_of = PREV }
+				count > 1
+			}
+		}
+		ordered_country = {
+			limit = {
+				NOT = { c:KOR ?= this }
+				PREV.culture = { is_primary_culture_of = PREV }
+			}
+			order_by = gdp
+			position = 1
+			check_range_bounds = no
+			change_relations = {
+				country = c:KOR
+				value = -5
+			}
+		}
+	}
+	if = {
+		limit = {
+			any_country = {
+				NOT = { c:KOR ?= this }
+				PREV.culture = { is_primary_culture_of = PREV }
+				count > 2
+			}
+		}
+		ordered_country = {
+			limit = {
+				NOT = { c:KOR ?= this }
+				PREV.culture = { is_primary_culture_of = PREV }
+			}
+			order_by = gdp
+			position = 2
+			check_range_bounds = no
+			change_relations = {
+				country = c:KOR
+				value = -5
+			}
+		}
+	}
 }
 
 eafp_effect_missionary_deport = {	#잡힌 선교사 추방 (인물 스코프, 공허): 출신국 관계 -5, 명분 없음, 공허에서 지움
@@ -1966,7 +2222,6 @@ scramble_for_korea_notify_result = {
 # 조선에 원정국을 담은 변수를 두고(원정 진행 중 표시, 120일 뒤 저절로 사라짐) 최후통첩 .131을 보낸다.
 eafp_effect_yangyo_launch = {
 	save_scope_as = yangyo_aggressor
-	remove_variable = eafp_var_yangyo_grievance
 	c:KOR ?= {
 		set_variable = {
 			name = eafp_var_yangyo_aggressor

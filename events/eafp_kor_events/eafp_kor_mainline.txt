@@ -4539,8 +4539,8 @@ eafp_kor_mainline.129 = {	# 이양선 출몰
 	option = {
 		name = eafp_kor_mainline.129.oa
 		scope:yangyo_ship_country = {
-			set_variable = { name = eafp_var_yangyo_grievance months = 120 }
 			change_relations = { country = root value = -30 }
+			hidden_effect = { trigger_event = { id = eafp_kor_mainline.130 days = 30 } }	# 양요: 원정 결정
 		}
 		add_modifier = {
 			name = eafp_modi_yangyo_burned_ship
@@ -4599,6 +4599,16 @@ eafp_kor_mainline.130 = {	# 조선 원정 결정 (원정국)
 	option = {
 		name = eafp_kor_mainline.130.oa
 		default_option = yes
+		hidden_effect = {	# 바닐라 indochina.3처럼 AI 비밀 목표: 조선을 종속국으로
+			set_secret_goal = {
+				country = scope:yangyo_korea
+				secret_goal = dominate
+			}
+		}
+		create_incident = {	# 원정국 악명
+			country = scope:yangyo_korea
+			value = 20
+		}
 		eafp_effect_yangyo_launch = yes
 		ai_chance = {
 			base = 10
@@ -4610,8 +4620,23 @@ eafp_kor_mainline.130 = {	# 조선 원정 결정 (원정국)
 	}
 	option = {
 		name = eafp_kor_mainline.130.ob
-		remove_variable = eafp_var_yangyo_grievance
-		change_relations = { country = c:KOR value = -10 }
+		change_relations = {	# 바닐라 indochina.3 b와 같음
+			country = scope:yangyo_korea
+			value = 30
+		}
+		every_interest_group = {	# 원정을 바란 세력의 불만
+			limit = {
+				OR = {
+					is_interest_group_type = ig_devout
+					is_interest_group_type = ig_armed_forces
+					leader = { has_ideology = ideology:ideology_jingoist_leader }
+				}
+			}
+			add_modifier = {
+				name = eafp_modi_yangyo_inaction
+				days = normal_modifier_time
+			}
+		}
 		ai_chance = {
 			base = 2
 		}
@@ -5381,8 +5406,8 @@ eafp_kor_mainline.143 = {	# 강을 거슬러 오는 이양선
 	option = {
 		name = eafp_kor_mainline.143.oa
 		scope:yangyo_ship_country = {
-			set_variable = { name = eafp_var_yangyo_grievance months = 120 }
 			change_relations = { country = root value = -30 }
+			hidden_effect = { trigger_event = { id = eafp_kor_mainline.130 days = 30 } }	# 양요: 원정 결정
 		}
 		add_modifier = {
 			name = eafp_modi_yangyo_burned_ship
@@ -5558,10 +5583,9 @@ eafp_kor_mainline.170 = {	#집중 교화: 활동 중인 선교사마다 70% 검�
 		trigger = { any_character_in_void = { has_variable = eafp_var_missionary_jailed } }
 		default_option = yes
 		eafp_effect_catholic_purge = yes
-		custom_tooltip = eafp_kor_mainline.170.tt_execute
-		if = {	# 외국 선교사 처형: 유림 승인도 (한 번만), 양요 명분
+		eafp_effect_missionary_verdict_tt = { FOREIGN = execute }
+		if = {	# 외국 선교사 처형: 유림 승인도 (한 번만)
 			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed NOT = { has_culture = cu:korean } } }
-			custom_tooltip = eafp_catholic_purge_yangyo_tt
 			add_modifier = {
 				name = eafp_modi_missionary_executed
 				months = 12
@@ -5598,11 +5622,7 @@ eafp_kor_mainline.170 = {	#집중 교화: 활동 중인 선교사마다 70% 검�
 		name = eafp_kor_mainline.170.ob
 		trigger = { any_character_in_void = { has_variable = eafp_var_missionary_jailed NOT = { has_culture = cu:korean } } }
 		eafp_effect_catholic_purge = yes
-		custom_tooltip = eafp_kor_mainline.170.tt_deport
-		if = {
-			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed has_culture = cu:korean } }
-			custom_tooltip = eafp_kor_mainline.170.tt_execute_korean
-		}
+		eafp_effect_missionary_verdict_tt = { FOREIGN = deport }
 		hidden_effect = {
 			every_character_in_void = {
 				limit = { has_variable = eafp_var_missionary_jailed has_culture = cu:korean }
