@@ -1245,14 +1245,14 @@ je_sedo_politics = {
 					if = {
 						limit = { authority >= 100 }
 						eafp_effect_option_gain_balance = {
-							BALANCE = -10
+							BALANCE = -20
 						}
 						eafp_effect_option_gain_attitude = {
 							ATTITUDE = -2
 						}
 						add_modifier = {
 							name = eafp_modi_sedo_politics_balance_authority
-							months = 12
+							days = very_short_modifier_time
 						}
 						set_variable = {	#쿨타임 3개월
 							name = eafp_var_button_regent_balance_cooltime
@@ -1273,14 +1273,14 @@ je_sedo_politics = {
 					if = {
 						limit = { bureaucracy >= 0 }
 						eafp_effect_option_gain_balance = {
-							BALANCE = -10
+							BALANCE = -20
 						}
 						eafp_effect_option_gain_attitude = {
 							ATTITUDE = -2
 						}
 						add_modifier = {
 							name = eafp_modi_sedo_politics_balance_bureaucracy
-							months = 12
+							days = very_short_modifier_time
 						}
 						set_variable = {	#쿨타임 3개월
 							name = eafp_var_button_regent_balance_cooltime
@@ -1301,7 +1301,7 @@ je_sedo_politics = {
 					if = {
 						limit = { scaled_gold_reserves >= 0.1 }
 						eafp_effect_option_gain_balance = {
-							BALANCE = -10
+							BALANCE = -20
 						}
 						eafp_effect_option_gain_attitude = {
 							ATTITUDE = -2
@@ -1370,6 +1370,7 @@ je_sedo_politics = {
 			}
 		}
 		events = {
+			eafp_kor_mainline.123
 			eafp_kor_mainline.321
 		}
 	}
@@ -1403,9 +1404,9 @@ je_korean_confu = {
 		}
 	}
 
-	outcome = {
-		header = je_standard_completion_header
-		effect_header = je_standard_on_completion_header
+	outcome = {	# 개화의 길
+		header = je_korean_confu_blossom_cond_header
+		effect_header = je_korean_confu_blossom_header
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
@@ -1417,13 +1418,12 @@ je_korean_confu = {
 			}
 		}
 		effect = {
-			if = {
-				limit = { has_modifier = eafp_modi_catholic_plague }
-				remove_modifier = eafp_modi_catholic_plague
-			}
-			remove_variable = eafp_progress_bar_confu_from_trade_var
-			trigger_event = { id = eafp_kor_mainline.171 }
-			show_as_tooltip = {
+			trigger_event = { id = eafp_kor_mainline.171 }	# 결말 정리는 이벤트 선택지에서
+		}
+		event_outcome_effect_desc = {	# 결말 이벤트 「새로운 물결」의 선택지 효과
+			header = eafp_kor_mainline.171.oa
+			effect = {
+				eafp_effect_confu_cleanup = yes
 				add_modifier = {
 					name = eafp_modi_confucian_state_reverse
 					days = normal_modifier_time
@@ -1439,15 +1439,42 @@ je_korean_confu = {
 					set_ig_trait = ig_trait:ig_trait_propagandists
 				}
 			}
-			hidden_effect = {
-				every_scope_character = {
-					limit = {
-						has_ideology = ideology:ideology_eafp_missionary
-					}
-					set_character_busy_and_immortal = no
-					kill_character = {
-						hidden = yes
-					}
+		}
+	}
+
+	outcome = {	# 예치의 길
+		header = je_korean_confu_yechi_cond_header
+		effect_header = je_korean_confu_yechi_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = eafp_yechi_settled_tt
+				has_variable = eafp_var_yechi_months
+				var:eafp_var_yechi_months >= 60
+			}
+		}
+		effect = {
+			eafp_effect_confu_cleanup = yes
+			trigger_event = { id = eafp_kor_mainline.172 popup = yes }
+		}
+		event_outcome_effect_desc = {	# 결말 이벤트 「예악이 바로 서다」의 선택지 효과
+			header = eafp_kor_mainline.172.oa
+			effect = {
+				activate_law = law_type:law_eafp_yongha_byeoni
+				add_modifier = {
+					name = eafp_modi_yechi_iyeok_gyohwa
+					days = long_modifier_time
+				}
+			}
+		}
+		event_outcome_effect_desc = {
+			header = eafp_kor_mainline.172.ob
+			effect = {
+				activate_law = law_type:law_eafp_yongha_byeoni
+				add_modifier = {
+					name = eafp_modi_yechi_hyangdang_gyohwa
+					days = long_modifier_time
 				}
 			}
 		}
@@ -1460,22 +1487,7 @@ je_korean_confu = {
 			NOT = { country_has_state_religion = rel:confucian }
 		}
 		effect = {
-			if = {
-				limit = { has_modifier = eafp_modi_catholic_plague }
-				remove_modifier = eafp_modi_catholic_plague
-			}
-			remove_variable = eafp_progress_bar_confu_from_trade_var
-			hidden_effect = {
-				every_scope_character = {
-					limit = {
-						has_ideology = ideology:ideology_eafp_missionary
-					}
-					set_character_busy_and_immortal = no
-					kill_character = {
-						hidden = yes
-					}
-				}
-			}
+			eafp_effect_confu_cleanup = yes
 		}
 	}
 
@@ -1508,15 +1520,61 @@ je_korean_confu = {
 		effect = {	#비랜덤성
 			##캣홀릭
 			eafp_effect_cal_catholic_modi_mult = yes
-			eafp_effect_catholic_spread = yes
+			eafp_effect_missionary_expire = yes	# 만료 확인이 먼저
+			eafp_effect_missionary_activity = yes
 			eafp_effect_missionary_spawn = yes
+			##양요
+			if = {	# 이양선이 잦은 시기 (.138): 이양선 출몰이 더 자주
+				limit = { has_variable = eafp_var_yangyo_ships_frequent }
+				random_list = {
+					90 = {}
+					10 = { trigger_event = { id = eafp_kor_mainline.129 } }
+				}
+			}
+			##예치의 길
+			if = {	# 첫 달: 게임 시작 시점에는 GDP가 계산되기 전이라 여기서 목표값을 저장
+				limit = { NOT = { has_variable = eafp_var_yechi_gdp_goal } }
+				set_variable = {
+					name = eafp_var_yechi_gdp_goal
+					value = {
+						value = gdp
+						multiply = 1.5
+					}
+				}
+				set_variable = {
+					name = eafp_var_yechi_months
+					value = 0
+				}
+			}
+			if = {	# 체제를 지키고 완료 조건을 6개 이상 갖춘 달만 정착 기간에 셈
+				limit = {
+					eafp_yechi_pillars_kept = yes
+					eafp_yechi_conditions_completed >= eafp_yechi_conditions_required
+				}
+				change_variable = {
+					name = eafp_var_yechi_months
+					add = 1
+				}
+			}
 		}
 		events = {
 			eafp_kor_mainline.120
 			eafp_kor_mainline.122
-			eafp_kor_mainline.124
-			eafp_kor_mainline.127
 			eafp_kor_mainline.128
+		}
+		random_events = {	# 이양선 사건 (상대는 이해관계가 있는 열강). 매달 13/366 ≈ 3.6%
+			353 = 0
+			3 = eafp_kor_mainline.129
+			1 = eafp_kor_mainline.135
+			1 = eafp_kor_mainline.136
+			1 = eafp_kor_mainline.137
+			1 = eafp_kor_mainline.138
+			1 = eafp_kor_mainline.139
+			1 = eafp_kor_mainline.141
+			1 = eafp_kor_mainline.142
+			1 = eafp_kor_mainline.143
+			1 = eafp_kor_mainline.144
+			1 = eafp_kor_mainline.145
 		}
 	}
 
@@ -1577,7 +1635,7 @@ je_korean_fading_power = {
 			ig:ig_landowners = {
 				add_modifier = {
 					name = je_korean_fading_power_modifier
-					months = 120
+					days = long_modifier_time
 					is_decaying = yes
 				}
 			}

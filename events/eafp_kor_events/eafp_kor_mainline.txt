@@ -4161,7 +4161,7 @@ eafp_kor_mainline.115 = {
 }
 
 #169까지 - 유학의 왕국&서원 저널에서 점화하는 역사 이벤트 영역
-eafp_kor_mainline.120 = {	#기해박해 시작-이지연의 상소문
+eafp_kor_mainline.120 = {	#이지연의 상소문 (박해는 집중 교화 버튼으로만)
 	dlc = dlc_eafp
 	type = country_event
 	placement = ROOT
@@ -4190,31 +4190,14 @@ eafp_kor_mainline.120 = {	#기해박해 시작-이지연의 상소문
 
 	fire_only_once = yes
 
-	option = {
+	option = {	# 상소를 받아들여 검거 준비: 집중 교화 쿨타임 해제
 		name = eafp_kor_mainline.120.oa
-
 		default_option = yes
-
 		eafp_effect_option_gain_balance = {
 			BALANCE = -30
 		}
-		trigger_event = {	#척사윤음 반포
-			id = eafp_kor_mainline.121
-			days = { 150 210 }
-		}
-		c:FRA ?= {
-			create_diplomatic_catalyst = {
-				type = catalyst_event_negative
-				target = ROOT
-			}
-		}
-		hidden_effect = {
-			trigger_event = {
-				id = eafp_kor_mainline.125
-				years = 7
-			}
-		}
-		eafp_effect_catholic_purge = yes
+		remove_variable = eafp_var_button_educating_cooltime
+		custom_tooltip = eafp_kor_mainline.144.tt
 		ai_chance = {
 			base = 10
 			modifier = {
@@ -4232,66 +4215,18 @@ eafp_kor_mainline.120 = {	#기해박해 시작-이지연의 상소문
 			}
 		}
 	}
-	option = {
+	option = {	# 대왕대비 이름의 사학토치령: 유림 승인도
 		name = eafp_kor_mainline.120.ob
-		trigger_event = {	#척사윤음 반포
-			id = eafp_kor_mainline.121
-			days = { 150 210 }
+		add_modifier = {
+			name = eafp_modi_saak_tochi
+			months = 12
 		}
-		c:FRA ?= {
-			create_diplomatic_catalyst = {
-				type = catalyst_event_negative
-				target = ROOT
-			}
-		}
-		hidden_effect = {
-			trigger_event = {
-				id = eafp_kor_mainline.125
-				years = 7
-			}
-		}
-		eafp_effect_catholic_purge = yes
 	}
 	option = {
 		name = eafp_kor_mainline.120.oc
 		add_modifier = {
 			name = ruler_protect_christians_modifier
 			days = normal_modifier_time
-		}
-	}
-}
-eafp_kor_mainline.121 = {	#기해박해 끝-척사윤음 반포
-	dlc = dlc_eafp
-	type = country_event
-	placement = ROOT
-
-	title = eafp_kor_mainline.121.mt
-	desc = eafp_kor_mainline.121.md
-	flavor = eafp_kor_mainline.121.mf
-
-	duration = 2
-	
-
-	event_image = {
-		texture = "gfx/event_pictures/gonjang.dds"
-	}
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-
-	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
-
-	immediate = {
-	}
-
-	option = {
-		name = eafp_kor_mainline.121.oa
-		#custom_tooltip = {
-		#	text = eafp_kor_mainline.121.ta
-		#}
-		default_option = yes
-		trigger_event = {	#이지연 탄핵
-			id = eafp_kor_mainline.123
-			days = { 90 150 }
 		}
 	}
 }
@@ -4383,7 +4318,7 @@ eafp_kor_mainline.122 = {	#윤상도의 옥-김정희 귀양
 		}
 	}
 }
-eafp_kor_mainline.123 = {	#이지연 귀양
+eafp_kor_mainline.123 = {	#이재학의 탄핵: 이지연 파직 여부 (세도정치 월간, 1840년 10월부터)
 	dlc = dlc_eafp
 	type = country_event
 	placement = ROOT
@@ -4405,6 +4340,7 @@ eafp_kor_mainline.123 = {	#이지연 귀양
 
 	trigger = {
 		has_journal_entry = je_sedo_politics
+		game_date >= 1840.10.1
 	}
 
 	fire_only_once = yes
@@ -4412,139 +4348,59 @@ eafp_kor_mainline.123 = {	#이지연 귀양
 	immediate = {
 	}
 
-	option = {
+	option = {	# 탄핵 수용 (AI 기본)
 		name = eafp_kor_mainline.123.oa
 		default_option = yes
-		eafp_effect_option_gain_attitude = {
-			ATTITUDE = 1
+		add_modifier = {
+			name = eafp_modi_jihyeon_impeached
+			months = 12
 		}
 		ai_chance = {
 			base = 10
-			modifier = {
-				factor = 2.0
-				ig:ig_landowners.ig_approval < 0
-			}
-			modifier = {
-				factor = 1.1
-				ig:ig_landowners.ig_approval >= 10
-			}
-			modifier = {
-				factor = 1.5
-				ig:ig_landowners.ig_approval >= 0
-				ig:ig_landowners.ig_approval < 10
-			}
 		}
 	}
-	option = {
+	option = {	# 왕실 재심
 		name = eafp_kor_mainline.123.ob
-		eafp_effect_option_gain_stress = {
-			STRESS = 20
-		}
-		eafp_effect_option_gain_balance = {
-			BALANCE = -10
-		}
-		eafp_effect_option_gain_attitude = {
-			ATTITUDE = -1
+		add_modifier = {
+			name = eafp_modi_jihyeon_deferred
+			months = 12
 		}
 		ai_chance = {
-			base = 10
-			modifier = {
-				factor = 0.5
-			}
-			modifier = {
-				factor = 0.1
-				ig:ig_landowners.ig_approval < 0
-			}
-			modifier = {
-				factor = 0.8
-				ig:ig_landowners.ig_approval >= 10
-			}
-			modifier = {
-				factor = 0.5
-				ig:ig_landowners.ig_approval >= 0
-				ig:ig_landowners.ig_approval < 10
-			}
-			modifier = {
-				factor = 2.0
-				var:eafp_var_je_sedo_politics_balance > 300
-			}
-			modifier = {
-				factor = 1.2
-				var:eafp_var_je_sedo_politics_balance <= 100
-			}
-			modifier = {
-				factor = 1.5
-				var:eafp_var_je_sedo_politics_balance > 100
-				var:eafp_var_je_sedo_politics_balance <= 300
-			}
+			base = 2
 		}
 	}
 }
-eafp_kor_mainline.124 = {	#병오박해 시작-김대건 발각
-	dlc = dlc_eafp
-	type = country_event
-	placement = ROOT
-
-	title = eafp_kor_mainline.124.mt
-	desc = eafp_kor_mainline.124.md
-	flavor = eafp_kor_mainline.124.mf
-
-	duration = 2
-	
-
-	event_image = {
-		texture = "gfx/event_pictures/sendball.dds"
-	}
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-
-	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
-
-	trigger = {
-		game_date > 1846.4.1
-		any_scope_character = {
-			has_template = eafp_kor_daegeon_kim_character_template
-		}
-	}
-
-	fire_only_once = yes
-
-	immediate = {
-		random_scope_character = {
-			limit = { has_template = eafp_kor_daegeon_kim_character_template }
-			save_scope_as = prisoner_scope
-		}
-	}
-
-	option = {
-		name = eafp_kor_mainline.124.oa
-		scope:prisoner_scope = {
-			custom_tooltip = {
-				text = to_jail_10_tt
-				set_variable = { name = prison_time_var value = 120 }
-				set_variable = { name = prison_country value = owner }
-				place_character_in_void = 132
-			}
-		}
-		hidden_effect = {
-			trigger_event = {
-				id = eafp_kor_mainline.126
-				months = 1
-			}
-		}
-	}
-}
-eafp_kor_mainline.125 = {	#프랑스 배
+eafp_kor_mainline.125 = {	#불길한 배: 집중 교화에서 프랑스 선교사를 처형하면 7년 뒤 (.170에서 예약)
 	dlc = dlc_eafp
 	type = country_event
 	placement = ROOT
 
 	title = eafp_kor_mainline.125.mt
-	desc = eafp_kor_mainline.125.md
-	flavor = eafp_kor_mainline.125.mf
+	desc = {
+		first_valid = {
+			triggered_desc = {	# 기해박해 세 사람을 한 번에 처형
+				trigger = { has_variable = eafp_var_missionary_letter_gihae }
+				desc = eafp_kor_mainline.125.md
+			}
+			triggered_desc = {
+				desc = eafp_kor_mainline.125.md_generic
+			}
+		}
+	}
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_variable = eafp_var_missionary_letter_gihae }
+				desc = eafp_kor_mainline.125.mf
+			}
+			triggered_desc = {
+				desc = eafp_kor_mainline.125.mf_generic
+			}
+		}
+	}
 
 	duration = 2
-	
+
 
 	event_image = {
 		video = "votp_gunboat_diplomacy"
@@ -4554,262 +4410,26 @@ eafp_kor_mainline.125 = {	#프랑스 배
 
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
-	immediate = {
-	}
-
-	option = {
-		name = eafp_kor_mainline.125.oa
-
-		create_diplomatic_catalyst = {
-			type = catalyst_event_negative
-			target = ROOT
-		}
-	}
-}
-eafp_kor_mainline.126 = {	#김대건 판결
-	dlc = dlc_eafp
-	type = country_event
-	placement = ROOT
-
-	title = eafp_kor_mainline.126.mt
-	desc = eafp_kor_mainline.126.md
-	flavor = eafp_kor_mainline.126.mf
-
-	duration = 2
-	
-
-	event_image = {
-		video = "votp_prison"
-	}
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-
-	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
-
-	immediate = {
-
-	}
-
-	option = {
-		name = eafp_kor_mainline.126.oa
-		default_option = yes
-		scope:prisoner_scope = {
-			hidden_effect = {
-				free_character_from_void = yes
-			}
-			kill_character = yes
-		}
-		if = {
-			limit = { any_political_movement = { is_political_movement_type = eafp_movement_rel_catholic } }
-			every_political_movement = {
-				limit = { is_political_movement_type = eafp_movement_rel_catholic }
-				add_modifier = {
-					name = large_scale_christian_persecution_modifier
-					days = normal_modifier_time
-				}
-			}
-		}
-		eafp_effect_option_gain_balance = {
-			BALANCE = -30
-		}
-		eafp_effect_option_gain_attitude = {
-			ATTITUDE = -1
-		}
-		ai_chance = {
-			base = 10
-			modifier = {
-				factor = 0.1
-				ig:ig_landowners.ig_approval < 0
-			}
-			modifier = {
-				factor = 0.8
-				ig:ig_landowners.ig_approval >= 10
-			}
-			modifier = {
-				factor = 0.5
-				ig:ig_landowners.ig_approval >= 0
-				ig:ig_landowners.ig_approval < 10
-			}
-			modifier = {
-				factor = 2.0
-				var:eafp_var_je_sedo_politics_balance > 300
-			}
-			modifier = {
-				factor = 1.2
-				var:eafp_var_je_sedo_politics_balance <= 100
-			}
-			modifier = {
-				factor = 1.5
-				var:eafp_var_je_sedo_politics_balance > 100
-				var:eafp_var_je_sedo_politics_balance <= 300
-			}
-		}
-	}
-
-	option = {
-		name = eafp_kor_mainline.126.ob
-		scope:prisoner_scope = {
-			remove_variable = prison_time_var
-			remove_variable = prison_country
-			place_character_in_void = 132
-		}
-		if = {
-			limit = { any_political_movement = { is_political_movement_type = eafp_movement_rel_catholic } }
-			every_political_movement = {
-				limit = { is_political_movement_type = eafp_movement_rel_catholic }
-				add_modifier = {
-					name = large_scale_christian_persecution_modifier
-					days = normal_modifier_time
-					multiplier = 0.5
-				}
-			}
-		}
-		eafp_effect_option_gain_balance = {
-			BALANCE = -15
-		}
-		ai_chance = {
-			base = 10
-			modifier = {
-				factor = 2.0
-				var:eafp_var_je_sedo_politics_balance > 300
-			}
-			modifier = {
-				factor = 1.2
-				var:eafp_var_je_sedo_politics_balance <= 100
-			}
-			modifier = {
-				factor = 1.5
-				var:eafp_var_je_sedo_politics_balance > 100
-				var:eafp_var_je_sedo_politics_balance <= 300
-			}
-		}
-	}
-
-	option = {
-		name = eafp_kor_mainline.126.oc
-		scope:prisoner_scope = {
-			free_character_from_void = yes
-		}
-		add_modifier = {
-			name = ruler_protect_christians_modifier
-			days = normal_modifier_time
-		}
-		eafp_effect_option_gain_attitude = {
-			ATTITUDE = 1
-		}
-		ai_chance = {
-			base = 10
-			modifier = {
-				factor = 2.0
-				ig:ig_landowners.ig_approval < 0
-			}
-			modifier = {
-				factor = 1.1
-				ig:ig_landowners.ig_approval >= 10
-			}
-			modifier = {
-				factor = 1.5
-				ig:ig_landowners.ig_approval >= 0
-				ig:ig_landowners.ig_approval < 10
-			}
-		}
-	}
-}
-eafp_kor_mainline.127 = {	#서학도 색출
-	dlc = dlc_eafp
-	type = country_event
-	placement = ROOT
-
-	title = eafp_kor_mainline.127.mt
-	desc = eafp_kor_mainline.127.md
-	flavor = eafp_kor_mainline.127.mf
-
-	duration = 2
-	
-
-	event_image = {
-		video = "votp_prison"
-	}
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-
-	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
-
 	trigger = {
-		game_date > 1860.1.1
-	}
-
-	immediate = {
+		exists = c:FRA
 	}
 
 	fire_only_once = yes
 
-	option = {
-		name = eafp_kor_mainline.127.oa
-		default_option = yes
-		add_modifier = {
-			name = ruler_protect_christians_modifier
-			days = normal_modifier_time
-		}
-		eafp_effect_option_gain_attitude = {
-			ATTITUDE = 1
-		}
-		ai_chance = {
-			base = 10
-			modifier = {
-				factor = 2.0
-				ig:ig_landowners.ig_approval < 0
-			}
-			modifier = {
-				factor = 1.1
-				ig:ig_landowners.ig_approval >= 10
-			}
-			modifier = {
-				factor = 1.5
-				ig:ig_landowners.ig_approval >= 0
-				ig:ig_landowners.ig_approval < 10
-			}
-		}
+	immediate = {
+		c:FRA = { save_scope_as = eafp_letter_sender }
 	}
 
 	option = {
-		name = eafp_kor_mainline.127.ob
-		eafp_effect_option_gain_attitude = {
-			ATTITUDE = -1
-		}
-		eafp_effect_option_gain_balance = {
-			BALANCE = -30
-		}
-		eafp_effect_catholic_purge = yes
-		ai_chance = {
-			base = 10
-			modifier = {
-				factor = 0.1
-				ig:ig_landowners.ig_approval < 0
-			}
-			modifier = {
-				factor = 0.8
-				ig:ig_landowners.ig_approval >= 10
-			}
-			modifier = {
-				factor = 0.5
-				ig:ig_landowners.ig_approval >= 0
-				ig:ig_landowners.ig_approval < 10
-			}
-			modifier = {
-				factor = 2.0
-				var:eafp_var_je_sedo_politics_balance > 300
-			}
-			modifier = {
-				factor = 1.2
-				var:eafp_var_je_sedo_politics_balance <= 100
-			}
-			modifier = {
-				factor = 1.5
-				var:eafp_var_je_sedo_politics_balance > 100
-				var:eafp_var_je_sedo_politics_balance <= 300
+		name = eafp_kor_mainline.125.oa
+		default_option = yes
+		scope:eafp_letter_sender = {
+			create_diplomatic_catalyst = {
+				type = catalyst_event_negative
+				target = ROOT
 			}
 		}
+		hidden_effect = { remove_variable = eafp_var_missionary_letter_gihae }
 	}
 }
 eafp_kor_mainline.128 = {	#대남의 비보
@@ -4847,13 +4467,13 @@ eafp_kor_mainline.128 = {	#대남의 비보
 
 	option = {
 		name = eafp_kor_mainline.128.oa
+		default_option = yes
 		eafp_effect_option_gain_attitude = {
 			ATTITUDE = -1
 		}
 		eafp_effect_option_gain_balance = {
 			BALANCE = -30
 		}
-		eafp_effect_catholic_purge = yes
 		ai_chance = {
 			base = 10
 			modifier = {
@@ -4886,18 +4506,1042 @@ eafp_kor_mainline.128 = {	#대남의 비보
 	}
 }
 
+# 양요(洋擾) - 이양선 출몰·원정 결정·최후통첩·강화 원정 (.129~.134)
+eafp_kor_mainline.129 = {	# 이양선 출몰
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.129.mt
+	desc = eafp_kor_mainline.129.md
+	flavor = eafp_kor_mainline.129.mf
+
+	duration = 2
+
+	event_image = {
+		video = "asia_westerners_arriving"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	cooldown = { months = 24 }
+
+	trigger = {
+		any_country = { eafp_yangyo_interested_power = yes }
+	}
+
+	immediate = {
+		eafp_effect_yangyo_pick_ship_country = yes
+	}
+
+	option = {
+		name = eafp_kor_mainline.129.oa
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = -30 }
+			hidden_effect = { trigger_event = { id = eafp_kor_mainline.130 days = 30 } }	# 양요: 원정 결정
+		}
+		add_modifier = {
+			name = eafp_modi_yangyo_burned_ship
+			days = short_modifier_time
+		}
+		ai_chance = {
+			base = 1
+			modifier = {
+				trigger = { has_modifier = eafp_modi_yangyo_cheoksa }
+				add = 2
+			}
+		}
+	}
+	option = {
+		name = eafp_kor_mainline.129.ob
+		default_option = yes
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = 10 }
+		}
+		ai_chance = {
+			base = 2
+		}
+	}
+}
+
+eafp_kor_mainline.130 = {	# 조선 원정 결정 (원정국)
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.130.mt
+	desc = eafp_kor_mainline.130.md
+	flavor = eafp_kor_mainline.130.mf
+
+	duration = 2
+
+	event_image = {
+		video = "votp_gunboat_diplomacy"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+
+	cooldown = { months = 6 }
+
+	trigger = {
+		eafp_yangyo_can_launch = yes
+		eafp_yangyo_can_start = yes
+	}
+
+	immediate = {
+		c:KOR = { save_scope_as = yangyo_korea }
+	}
+
+	option = {
+		name = eafp_kor_mainline.130.oa
+		default_option = yes
+		hidden_effect = {	# 바닐라 indochina.3처럼 AI 비밀 목표: 조선을 종속국으로
+			set_secret_goal = {
+				country = scope:yangyo_korea
+				secret_goal = dominate
+			}
+		}
+		create_incident = {	# 원정국 악명
+			country = scope:yangyo_korea
+			value = 20
+		}
+		eafp_effect_yangyo_launch = yes
+		ai_chance = {
+			base = 10
+			modifier = {
+				trigger = { is_at_war = yes }
+				add = -9
+			}
+		}
+	}
+	option = {
+		name = eafp_kor_mainline.130.ob
+		change_relations = {	# 바닐라 indochina.3 b와 같음
+			country = scope:yangyo_korea
+			value = 30
+		}
+		every_interest_group = {	# 원정을 바란 세력의 불만
+			limit = {
+				OR = {
+					is_interest_group_type = ig_devout
+					is_interest_group_type = ig_armed_forces
+					leader = { has_ideology = ideology:ideology_jingoist_leader }
+				}
+			}
+			add_modifier = {
+				name = eafp_modi_yangyo_inaction
+				days = normal_modifier_time
+			}
+		}
+		ai_chance = {
+			base = 2
+		}
+	}
+}
+
+eafp_kor_mainline.131 = {	# 양요: 최후통첩 (조선)
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.131.mt
+	desc = eafp_kor_mainline.131.md
+	flavor = eafp_kor_mainline.131.mf
+
+	duration = 3
+
+	event_image = {
+		video = "votp_gunboat_diplomacy"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+
+	trigger = {
+		has_variable = eafp_var_yangyo_aggressor
+	}
+
+	immediate = {
+		var:eafp_var_yangyo_aggressor = { save_scope_as = yangyo_aggressor }
+		eafp_effect_yangyo_calc_odds = yes
+	}
+
+	option = {	# 요구를 받아들인다: 굴복
+		name = eafp_kor_mainline.131.oa
+		eafp_effect_yangyo_enforce_demands = yes
+		add_modifier = {
+			name = eafp_modi_yangyo_gaehang
+			days = normal_modifier_time
+		}
+		eafp_effect_option_gain_blossom = { BLOSSOM = 200 }
+		hidden_effect = {
+			scope:yangyo_aggressor = {
+				set_variable = {
+					name = eafp_var_yangyo_outcome
+					value = 0
+					days = 30
+				}
+				trigger_event = { id = eafp_kor_mainline.134 popup = yes }
+			}
+			eafp_effect_yangyo_end = yes
+		}
+		ai_chance = {
+			base = 1
+			modifier = {
+				trigger = { eafp_yangyo_lose_chance >= 50 }
+				add = 4
+			}
+		}
+	}
+
+	option = {	# 거부하고 포대를 지킨다: 30일 뒤 강화 원정
+		name = eafp_kor_mainline.131.ob
+		default_option = yes
+		custom_tooltip = eafp_yangyo_odds_tt
+		change_relations = {
+			country = scope:yangyo_aggressor
+			value = -30
+		}
+		hidden_effect = {
+			trigger_event = { id = eafp_kor_mainline.132 days = 30 popup = yes }
+			scope:yangyo_aggressor = {
+				trigger_event = { id = eafp_kor_mainline.133 popup = yes }
+			}
+		}
+		ai_chance = {
+			base = 1
+			modifier = {
+				trigger = { eafp_yangyo_repel_chance >= 50 }
+				add = 4
+			}
+		}
+	}
+}
+
+eafp_kor_mainline.132 = {	# 양요: 강화 원정 (조선). 해군 요새와 양쪽 군대 질로 정한 확률로 결과가 갈림
+	dlc = dlc_eafp
+	type = country_event
+	placement = scope:yangyo_battle_state
+
+	title = eafp_kor_mainline.132.mt
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_variable = eafp_var_yangyo_result var:eafp_var_yangyo_result = 3 }
+				desc = eafp_kor_mainline.132.md_win
+			}
+			triggered_desc = {
+				trigger = { has_variable = eafp_var_yangyo_result var:eafp_var_yangyo_result = 2 }
+				desc = eafp_kor_mainline.132.md_hold
+			}
+			triggered_desc = {
+				desc = eafp_kor_mainline.132.md_lose
+			}
+		}
+	}
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_variable = eafp_var_yangyo_result var:eafp_var_yangyo_result = 3 }
+				desc = eafp_kor_mainline.132.mf_win
+			}
+			triggered_desc = {
+				trigger = { has_variable = eafp_var_yangyo_result var:eafp_var_yangyo_result = 2 }
+				desc = eafp_kor_mainline.132.mf_hold
+			}
+			triggered_desc = {
+				desc = eafp_kor_mainline.132.mf_lose
+			}
+		}
+	}
+
+	duration = 3
+
+	event_image = {
+		video = "votp_gunboat_diplomacy"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+
+	trigger = {
+		has_variable = eafp_var_yangyo_aggressor
+		var:eafp_var_yangyo_aggressor ?= {
+			is_country_alive = yes
+			NOT = { has_war_with = root }
+		}
+		owns_entire_state_region = STATE_SEOUL
+	}
+
+	immediate = {
+		var:eafp_var_yangyo_aggressor = { save_scope_as = yangyo_aggressor }
+		s:STATE_SEOUL.region_state:KOR = { save_scope_as = yangyo_battle_state }
+		eafp_effect_yangyo_calc_odds = yes
+		if = {	# 디버그 결단 kor_yangyo_force_result
+			limit = { has_variable = eafp_var_yangyo_debug_result }
+			set_variable = {
+				name = eafp_var_yangyo_result
+				value = var:eafp_var_yangyo_debug_result
+			}
+		}
+		else = {
+			random_list = {
+				0 = {	# 완승
+					modifier = { add = eafp_yangyo_win_chance }
+					set_variable = { name = eafp_var_yangyo_result value = 3 }
+				}
+				0 = {	# 격퇴
+					modifier = { add = eafp_yangyo_hold_chance }
+					set_variable = { name = eafp_var_yangyo_result value = 2 }
+				}
+				0 = {	# 패배
+					modifier = { add = eafp_yangyo_lose_chance }
+					set_variable = { name = eafp_var_yangyo_result value = 1 }
+				}
+			}
+		}
+	}
+
+	option = {	# 완승: 척화
+		name = eafp_kor_mainline.132.oa
+		trigger = { has_variable = eafp_var_yangyo_result var:eafp_var_yangyo_result = 3 }
+		default_option = yes
+		add_modifier = {
+			name = eafp_modi_yangyo_cheokhwa
+			days = long_modifier_time
+		}
+		scope:yangyo_battle_state = { add_devastation = 5 }
+		ai_chance = { base = 1 }
+	}
+	option = {	# 완승: 저들의 무기
+		name = eafp_kor_mainline.132.ob
+		trigger = { has_variable = eafp_var_yangyo_result var:eafp_var_yangyo_result = 3 }
+		add_modifier = {
+			name = eafp_modi_yangyo_study_arms
+			days = long_modifier_time
+		}
+		scope:yangyo_battle_state = { add_devastation = 5 }
+		ai_chance = { base = 1 }
+	}
+	option = {	# 격퇴: 척화
+		name = eafp_kor_mainline.132.oa
+		trigger = { has_variable = eafp_var_yangyo_result var:eafp_var_yangyo_result = 2 }
+		default_option = yes
+		add_modifier = {
+			name = eafp_modi_yangyo_cheokhwa
+			days = normal_modifier_time
+		}
+		scope:yangyo_battle_state = { add_devastation = 15 }
+		ai_chance = { base = 1 }
+	}
+	option = {	# 격퇴: 저들의 무기
+		name = eafp_kor_mainline.132.ob
+		trigger = { has_variable = eafp_var_yangyo_result var:eafp_var_yangyo_result = 2 }
+		add_modifier = {
+			name = eafp_modi_yangyo_study_arms
+			days = normal_modifier_time
+		}
+		scope:yangyo_battle_state = { add_devastation = 15 }
+		ai_chance = { base = 1 }
+	}
+	option = {	# 패배: 요구 집행
+		name = eafp_kor_mainline.132.oc
+		trigger = { has_variable = eafp_var_yangyo_result var:eafp_var_yangyo_result = 1 }
+		default_option = yes
+		eafp_effect_yangyo_enforce_demands = yes
+		add_modifier = {
+			name = eafp_modi_yangyo_gaehang
+			days = normal_modifier_time
+		}
+		eafp_effect_option_gain_blossom = { BLOSSOM = 200 }
+		scope:yangyo_battle_state = { add_devastation = 20 }
+		ai_chance = { base = 1 }
+	}
+
+	after = {
+		scope:yangyo_aggressor = {
+			set_variable = {
+				name = eafp_var_yangyo_outcome
+				value = root.var:eafp_var_yangyo_result
+				days = 30
+			}
+			trigger_event = { id = eafp_kor_mainline.134 popup = yes }
+		}
+		eafp_effect_yangyo_end = yes
+	}
+}
+
+eafp_kor_mainline.133 = {	# 양요: 조선의 거부 (원정국)
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.133.mt
+	desc = eafp_kor_mainline.133.md
+	flavor = eafp_kor_mainline.133.mf
+
+	duration = 2
+
+	event_image = {
+		video = "votp_gunboat_diplomacy"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+
+	immediate = {
+		c:KOR = { save_scope_as = yangyo_korea }
+	}
+
+	option = {
+		name = eafp_kor_mainline.133.oa
+		default_option = yes
+		ai_chance = { base = 1 }
+	}
+}
+
+eafp_kor_mainline.134 = {	# 양요: 원정 결과 (원정국). eafp_var_yangyo_outcome 0 굴복, 1 패배(원정 성공), 2·3 격퇴(원정 실패)
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_variable = eafp_var_yangyo_outcome var:eafp_var_yangyo_outcome <= 1 }
+				desc = eafp_kor_mainline.134.mt
+			}
+			triggered_desc = {
+				desc = eafp_kor_mainline.134.mt_fail
+			}
+		}
+	}
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_variable = eafp_var_yangyo_outcome var:eafp_var_yangyo_outcome = 0 }
+				desc = eafp_kor_mainline.134.md_submit
+			}
+			triggered_desc = {
+				trigger = { has_variable = eafp_var_yangyo_outcome var:eafp_var_yangyo_outcome = 1 }
+				desc = eafp_kor_mainline.134.md
+			}
+			triggered_desc = {
+				desc = eafp_kor_mainline.134.md_fail
+			}
+		}
+	}
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_variable = eafp_var_yangyo_outcome var:eafp_var_yangyo_outcome = 0 }
+				desc = eafp_kor_mainline.134.mf_submit
+			}
+			triggered_desc = {
+				trigger = { has_variable = eafp_var_yangyo_outcome var:eafp_var_yangyo_outcome = 1 }
+				desc = eafp_kor_mainline.134.mf
+			}
+			triggered_desc = {
+				desc = eafp_kor_mainline.134.mf_fail
+			}
+		}
+	}
+
+	duration = 2
+
+	event_image = {
+		video = "asia_westerners_arriving"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	immediate = {
+		c:KOR = { save_scope_as = yangyo_korea }
+	}
+
+	option = {	# 원정 성공
+		name = eafp_kor_mainline.134.oa
+		trigger = { has_variable = eafp_var_yangyo_outcome var:eafp_var_yangyo_outcome <= 1 }
+		default_option = yes
+		add_modifier = {
+			name = eafp_modi_yangyo_success
+			days = normal_modifier_time
+		}
+		ai_chance = { base = 1 }
+	}
+	option = {	# 원정 실패
+		name = eafp_kor_mainline.134.oa_fail
+		trigger = { has_variable = eafp_var_yangyo_outcome var:eafp_var_yangyo_outcome >= 2 }
+		default_option = yes
+		add_modifier = {
+			name = eafp_modi_yangyo_failed
+			days = normal_modifier_time
+		}
+		change_relations = {
+			country = c:KOR
+			value = -20
+		}
+		ai_chance = { base = 1 }
+	}
+
+	after = {
+		remove_variable = eafp_var_yangyo_outcome
+	}
+}
+
+# 양요(洋擾) - 이양선과의 마찰 (.135~.145). 유학의 왕국 월간 무작위
+eafp_kor_mainline.135 = {	# 이양선의 약탈
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.135.mt
+	desc = eafp_kor_mainline.135.md
+	flavor = eafp_kor_mainline.135.mf
+
+	duration = 2
+
+	event_image = {
+		video = "asia_dead_cattle_poor_harvest"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	cooldown = { months = 60 }
+
+	trigger = {
+		any_country = { eafp_yangyo_interested_power = yes }
+	}
+
+	immediate = {
+		eafp_effect_yangyo_pick_ship_country = yes
+	}
+
+	option = {
+		name = eafp_kor_mainline.135.oa
+		default_option = yes
+		add_treasury = {
+			value = root.gdp
+			divide = 100000
+			round = yes
+			multiply = -500
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+	option = {
+		name = eafp_kor_mainline.135.ob
+		add_modifier = {
+			name = eafp_modi_yangyo_confucian_discontent
+			days = short_modifier_time
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+}
+
+eafp_kor_mainline.136 = {	# 이양선의 측량
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.136.mt
+	desc = eafp_kor_mainline.136.md
+	flavor = eafp_kor_mainline.136.mf
+
+	duration = 2
+
+	event_image = {
+		video = "asia_westerners_arriving"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	cooldown = { months = 60 }
+
+	trigger = {
+		any_country = { eafp_yangyo_interested_power = yes }
+	}
+
+	immediate = {
+		eafp_effect_yangyo_pick_ship_country = yes
+	}
+
+	option = {
+		name = eafp_kor_mainline.136.oa
+		default_option = yes
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = -10 }
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+	option = {
+		name = eafp_kor_mainline.136.ob
+		ai_chance = {
+			base = 1
+		}
+	}
+	option = {
+		name = eafp_kor_mainline.136.oc
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = 10 }
+		}
+		eafp_effect_option_gain_blossom = { BLOSSOM = 20 }
+		ai_chance = {
+			base = 1
+		}
+	}
+}
+
+eafp_kor_mainline.137 = {	# 이양선의 좌초
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.137.mt
+	desc = eafp_kor_mainline.137.md
+	flavor = eafp_kor_mainline.137.mf
+
+	duration = 2
+
+	event_image = {
+		video = "asia_westerners_arriving"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	cooldown = { months = 60 }
+
+	trigger = {
+		any_country = { eafp_yangyo_interested_power = yes }
+	}
+
+	immediate = {
+		eafp_effect_yangyo_pick_ship_country = yes
+	}
+
+	option = {
+		name = eafp_kor_mainline.137.oa
+		default_option = yes
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = 20 }
+		}
+		eafp_effect_option_gain_blossom = { BLOSSOM = 20 }
+		ai_chance = {
+			base = 1
+		}
+	}
+	option = {
+		name = eafp_kor_mainline.137.ob
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = -20 }
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+}
+
+eafp_kor_mainline.138 = {	# 잇따르는 이양선
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.138.mt
+	desc = eafp_kor_mainline.138.md
+	flavor = eafp_kor_mainline.138.mf
+
+	duration = 2
+
+	event_image = {
+		video = "asia_westerners_arriving"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	cooldown = { months = 60 }
+
+	trigger = {
+		any_country = { eafp_yangyo_interested_power = yes }
+	}
+
+	immediate = {
+		eafp_effect_yangyo_pick_ship_country = yes
+		set_variable = { name = eafp_var_yangyo_ships_frequent months = 36 }
+	}
+
+	option = {
+		name = eafp_kor_mainline.138.oa
+		default_option = yes
+		add_modifier = {
+			name = eafp_modi_yangyo_haebang
+			days = normal_modifier_time
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+	option = {
+		name = eafp_kor_mainline.138.ob
+		show_as_tooltip = {
+			set_variable = { name = eafp_var_yangyo_ships_frequent months = 36 }
+		}
+		custom_tooltip = eafp_yangyo_ships_frequent_tt
+		ai_chance = {
+			base = 1
+		}
+	}
+}
+
+eafp_kor_mainline.139 = {	# 연해 주민과의 충돌
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.139.mt
+	desc = eafp_kor_mainline.139.md
+	flavor = eafp_kor_mainline.139.mf
+
+	duration = 2
+
+	event_image = {
+		video = "asia_poor_people_moving"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_protest.dds"
+
+	cooldown = { months = 60 }
+
+	trigger = {
+		any_country = { eafp_yangyo_interested_power = yes }
+	}
+
+	immediate = {
+		eafp_effect_yangyo_pick_ship_country = yes
+	}
+
+	option = {
+		name = eafp_kor_mainline.139.oa
+		default_option = yes
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = -10 }
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+	option = {
+		name = eafp_kor_mainline.139.ob
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = -30 }
+		}
+		add_modifier = {
+			name = eafp_modi_yangyo_burned_ship
+			days = short_modifier_time
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+}
+
+eafp_kor_mainline.141 = {	# 국경 너머의 통상 요구
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.141.mt
+	desc = eafp_kor_mainline.141.md
+	flavor = eafp_kor_mainline.141.mf
+
+	duration = 2
+
+	event_image = {
+		video = "asia_farmers_market"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+
+	cooldown = { months = 60 }
+
+	trigger = {
+		any_country = {
+			eafp_yangyo_interested_power = yes
+			is_adjacent_to_country = c:KOR
+		}
+	}
+
+	immediate = {
+		random_country = {
+			limit = {
+				eafp_yangyo_interested_power = yes
+				is_adjacent_to_country = c:KOR
+			}
+			save_scope_as = yangyo_ship_country
+		}
+	}
+
+	option = {
+		name = eafp_kor_mainline.141.oa
+		default_option = yes
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = -10 }
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+	option = {
+		name = eafp_kor_mainline.141.ob
+		ai_chance = {
+			base = 1
+		}
+	}
+}
+
+eafp_kor_mainline.142 = {	# 이국 상선의 통상 요구
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.142.mt
+	desc = eafp_kor_mainline.142.md
+	flavor = eafp_kor_mainline.142.mf
+
+	duration = 2
+
+	event_image = {
+		video = "asia_farmers_market"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+
+	cooldown = { months = 60 }
+
+	trigger = {
+		any_country = { eafp_yangyo_interested_power = yes }
+	}
+
+	immediate = {
+		eafp_effect_yangyo_pick_ship_country = yes
+	}
+
+	option = {
+		name = eafp_kor_mainline.142.oa
+		default_option = yes
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = -5 }
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+	option = {
+		name = eafp_kor_mainline.142.ob
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = 5 }
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+}
+
+eafp_kor_mainline.143 = {	# 강을 거슬러 오는 이양선
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.143.mt
+	desc = eafp_kor_mainline.143.md
+	flavor = eafp_kor_mainline.143.mf
+
+	duration = 2
+
+	event_image = {
+		video = "votp_gunboat_diplomacy"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+
+	cooldown = { months = 120 }
+
+	trigger = {
+		any_country = { eafp_yangyo_interested_power = yes }
+	}
+
+	immediate = {
+		eafp_effect_yangyo_pick_ship_country = yes
+	}
+
+	option = {
+		name = eafp_kor_mainline.143.oa
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = -30 }
+			hidden_effect = { trigger_event = { id = eafp_kor_mainline.130 days = 30 } }	# 양요: 원정 결정
+		}
+		add_modifier = {
+			name = eafp_modi_yangyo_burned_ship
+			days = short_modifier_time
+		}
+		ai_chance = {
+			base = 1
+			modifier = {
+				trigger = { has_modifier = eafp_modi_yangyo_cheoksa }
+				add = 2
+			}
+		}
+	}
+	option = {
+		name = eafp_kor_mainline.143.ob
+		default_option = yes
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = 10 }
+		}
+		ai_chance = {
+			base = 2
+		}
+	}
+}
+
+eafp_kor_mainline.144 = {	# 사학을 다스리라는 상소
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.144.mt
+	desc = eafp_kor_mainline.144.md
+	flavor = eafp_kor_mainline.144.mf
+
+	duration = 2
+
+	event_image = {
+		video = "asia_confucianism_shinto"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	cooldown = { months = 120 }
+
+	trigger = {
+		religion_percent_country = {
+			target = rel:catholic
+			value > 0.001
+		}
+	}
+
+	option = {
+		name = eafp_kor_mainline.144.oa
+		default_option = yes
+		remove_variable = eafp_var_button_educating_cooltime	# 다음 집중 교화를 바로 쓸 수 있음
+		custom_tooltip = eafp_kor_mainline.144.tt
+		ai_chance = {
+			base = 1
+		}
+	}
+	option = {
+		name = eafp_kor_mainline.144.ob
+		add_modifier = {
+			name = eafp_modi_yangyo_confucian_discontent
+			days = short_modifier_time
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+}
+
+eafp_kor_mainline.145 = {	# 능묘를 파헤친 이국인
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.145.mt
+	desc = eafp_kor_mainline.145.md
+	flavor = eafp_kor_mainline.145.mf
+
+	duration = 2
+
+	event_image = {
+		video = "asia_poor_people_moving"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_skull.dds"
+
+	cooldown = { months = 240 }
+
+	trigger = {
+		any_country = { eafp_yangyo_interested_power = yes }
+	}
+
+	immediate = {
+		eafp_effect_yangyo_pick_ship_country = yes
+	}
+
+	option = {
+		name = eafp_kor_mainline.145.oa
+		default_option = yes
+		scope:yangyo_ship_country = {
+			change_relations = { country = root value = -20 }
+		}
+		add_modifier = {
+			name = eafp_modi_yangyo_cheoksa
+			days = normal_modifier_time
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+}
+
+
 #199까지 - 유학의 왕국&서원 저널에서 점화하는 임의 이벤트 영역
-eafp_kor_mainline.170 = {	#임의적 박해 발동
+eafp_kor_mainline.170 = {	#집중 교화: 활동 중인 선교사마다 70% 검거, 잡힌 사람에 따라 문구가 달라짐
 	dlc = dlc_eafp
 	type = country_event
 	placement = ROOT
 
 	title = eafp_kor_mainline.170.mt
-	desc = eafp_kor_mainline.170.md
+	desc = eafp_kor_mainline.170.d
 	flavor = eafp_kor_mainline.170.mf
 
 	duration = 2
-	
+
+	gui_window = event_window_1char_tabloid
+	left_icon = scope:eafp_purge_portrait
 
 	event_image = {
 		texture = "gfx/event_pictures/gonjang.dds"
@@ -4907,16 +5551,104 @@ eafp_kor_mainline.170 = {	#임의적 박해 발동
 
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
-	#trigger = {
-	#}
-	
 	immediate = {
+		every_character_in_void = {	# 검거: 수감 표식을 두고 판결까지 공허에 둔다
+			limit = { eafp_missionary_active = yes }
+			random = {
+				chance = 70
+				set_variable = eafp_var_missionary_jailed
+			}
+		}
+		if = {	# 초상: 잡힌 역사 인물 > 잡힌 사람 > 군주
+			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed eafp_missionary_historical = yes } }
+			random_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed eafp_missionary_historical = yes }
+				save_scope_as = eafp_purge_portrait
+			}
+		}
+		else_if = {
+			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed } }
+			random_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed }
+				save_scope_as = eafp_purge_portrait
+			}
+		}
+		else = {
+			ruler = { save_scope_as = eafp_purge_portrait }
+		}
 	}
 
-	option = {
+	option = {	# 잡힌 자를 모두 처형
 		name = eafp_kor_mainline.170.oa
+		trigger = { any_character_in_void = { has_variable = eafp_var_missionary_jailed } }
 		default_option = yes
 		eafp_effect_catholic_purge = yes
+		eafp_effect_missionary_verdict_tt = { FOREIGN = execute }
+		if = {	# 외국 선교사 처형: 유림 승인도 (한 번만)
+			limit = { any_character_in_void = { has_variable = eafp_var_missionary_jailed NOT = { has_culture = cu:korean } } }
+			add_modifier = {
+				name = eafp_modi_missionary_executed
+				months = 12
+			}
+		}
+		hidden_effect = {
+			if = {	# 프랑스 선교사 처형: 7년 뒤 항의문 (한 번)
+				limit = {
+					exists = c:FRA
+					NOT = { has_global_variable = eafp_check_missionary_letter }
+					any_character_in_void = { has_variable = eafp_var_missionary_jailed has_culture = cu:french }
+				}
+				set_global_variable = eafp_check_missionary_letter
+				if = {	# 기해박해 세 사람이 같은 집중 교화에서 모두 처형됨
+					limit = {
+				any_character_in_void = { has_variable = eafp_var_missionary_jailed has_template = eafp_kor_laurent_joseph_marius_imbert_character_template }
+				any_character_in_void = { has_variable = eafp_var_missionary_jailed has_template = eafp_kor_jacques_chastan_character_template }
+				any_character_in_void = { has_variable = eafp_var_missionary_jailed has_template = eafp_kor_pierre_maubant_character_template }
+					}
+					set_variable = eafp_var_missionary_letter_gihae
+				}
+				trigger_event = { id = eafp_kor_mainline.125 years = 7 }
+			}
+			every_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed }
+				eafp_effect_missionary_execute = yes
+			}
+		}
+		ai_chance = {
+			base = 3
+		}
+	}
+	option = {	# 양인은 추방, 조선인 전교자만 처형
+		name = eafp_kor_mainline.170.ob
+		trigger = { any_character_in_void = { has_variable = eafp_var_missionary_jailed NOT = { has_culture = cu:korean } } }
+		eafp_effect_catholic_purge = yes
+		eafp_effect_missionary_verdict_tt = { FOREIGN = deport }
+		hidden_effect = {
+			every_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed has_culture = cu:korean }
+				eafp_effect_missionary_execute = yes
+			}
+			every_character_in_void = {
+				limit = { has_variable = eafp_var_missionary_jailed }
+				eafp_effect_missionary_deport = yes
+			}
+		}
+		ai_chance = {
+			base = 1
+		}
+	}
+	option = {	# 아무도 잡히지 않음: 신자 인구 박해만
+		name = eafp_kor_mainline.170.oc
+		trigger = { NOT = { any_character_in_void = { has_variable = eafp_var_missionary_jailed } } }
+		default_option = yes
+		eafp_effect_catholic_purge = yes
+	}
+
+	after = {	# 수감 표식 정리 (판결에서 남은 사람이 없어야 정상)
+		every_character_in_void = {
+			limit = { has_variable = eafp_var_missionary_jailed }
+			remove_variable = eafp_var_missionary_jailed
+		}
 	}
 }
 eafp_kor_mainline.171 = {	#
@@ -4945,6 +5677,7 @@ eafp_kor_mainline.171 = {	#
 	option = {
 		name = eafp_kor_mainline.171.oa
 		default_option = yes
+		eafp_effect_confu_cleanup = yes	# 유학의 왕국 개화 결말 정리
 		add_modifier = {
 			name = eafp_modi_confucian_state_reverse
 			days = normal_modifier_time
@@ -4961,6 +5694,57 @@ eafp_kor_mainline.171 = {	#
 		}
 		ai_chance = {
 			base = 1
+		}
+	}
+}
+
+eafp_kor_mainline.172 = {	# 유학의 왕국 예치의 길 결말
+	dlc = dlc_eafp
+	type = country_event
+	placement = ROOT
+
+	title = eafp_kor_mainline.172.mt
+	desc = eafp_kor_mainline.172.md
+	flavor = eafp_kor_mainline.172.mf
+
+	duration = 2
+
+	event_image = { video = "asia_confucianism_shinto" }
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	immediate = {
+		set_variable = eafp_var_yechi_law_unlocked
+	}
+
+	option = {
+		name = eafp_kor_mainline.172.oa
+		default_option = yes
+		activate_law = law_type:law_eafp_yongha_byeoni
+		add_modifier = {
+			name = eafp_modi_yechi_iyeok_gyohwa
+			days = long_modifier_time
+		}
+		ai_chance = {
+			base = 1
+			modifier = {
+				trigger = { eafp_yechi_has_iyeok_state = yes }
+				add = 9
+			}
+		}
+	}
+
+	option = {
+		name = eafp_kor_mainline.172.ob
+		activate_law = law_type:law_eafp_yongha_byeoni
+		add_modifier = {
+			name = eafp_modi_yechi_hyangdang_gyohwa
+			days = long_modifier_time
+		}
+		ai_chance = {
+			base = 5
 		}
 	}
 }
@@ -5400,7 +6184,7 @@ eafp_kor_mainline.212 = {	#철시
 		#
 		add_modifier = {
 			name = eafp_modi_imsul_state_evt_closed
-			years = 1
+			days = very_short_modifier_time
 		}
 		hidden_effect = {
 			trigger_event = {
@@ -5443,7 +6227,7 @@ eafp_kor_mainline.213 = {	#방화
 		}
 		add_modifier = {
 			name = eafp_modi_imsul_state_evt_fire
-			years = 1
+			days = very_short_modifier_time
 		}
 		hidden_effect = {
 			trigger_event = {
@@ -5546,7 +6330,7 @@ eafp_kor_mainline.215 = {	#탐관오리 척살
 		}
 		add_modifier = {
 			name = eafp_modi_imsul_state_evt_adm
-			years = 1
+			days = very_short_modifier_time
 		}
 		hidden_effect = {
 			trigger_event = {
@@ -6188,7 +6972,7 @@ eafp_kor_mainline.221 = {	#안핵사 파견
 		scope:eafp_char_park_gyusu = {
 			add_modifier = {
 				name = eafp_modi_chusa_early_game
-				months = 12
+				days = very_short_modifier_time
 			}
 		}
 	}
@@ -6212,7 +6996,7 @@ eafp_kor_mainline.221 = {	#안핵사 파견
 			set_as_interest_group_leader = yes
 			add_modifier = {
 				name = eafp_modi_chusa_early_game
-				months = 12
+				days = very_short_modifier_time
 			}
 		}
 	}
@@ -7696,7 +8480,7 @@ eafp_kor_mainline.321 = {	#민진용의 역모 발각
 		default_option = yes
 		add_modifier = {
 			name = eafp_modi_weak_power
-			months = 12
+			days = very_short_modifier_time
 			is_decaying = yes
 		}
 		hidden_effect = {
@@ -7749,7 +8533,7 @@ eafp_kor_mainline.322 = {	#이원경 사사
 				place_character_in_void = 10000
 				add_modifier = {
 					name = eafp_modi_revolt_king
-					months = 12
+					days = very_short_modifier_time
 					is_decaying = yes
 				}
 			}
@@ -8301,7 +9085,7 @@ eafp_kor_mainline.331 = {	#채희재의 난
 		name = eafp_kor_mainline.331.oa
 		add_modifier = {
 			name = eafp_modi_weak_power
-			months = 12
+			days = very_short_modifier_time
 			is_decaying = yes
 		}
 		default_option = yes
@@ -9363,7 +10147,7 @@ eafp_kor_mainline.999 = {	#삼정의 문란, 세도 정치 해결 시 양반 정
 			ig:ig_landowners = {
 				add_modifier = {
 					name = je_korean_fading_power_modifier
-					months = 120
+					days = long_modifier_time
 					is_decaying = yes
 				}
 			}
@@ -9483,7 +10267,7 @@ eafp_kor_mainline.1502 = {	#매관매직?
 		}
 		add_modifier = {
 			name = eafp_modi_wonnap_bad
-			months = 12
+			days = very_short_modifier_time
 		}
 		hidden_effect = {
 			trigger_event = {

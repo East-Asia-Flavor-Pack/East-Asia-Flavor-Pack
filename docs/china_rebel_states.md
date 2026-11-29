@@ -10,7 +10,7 @@
 
 | 구분 | 조건 | 법률 | 중화민국 세력 | 국명·국기 | AI 통일 전략 확률 |
 |---|---|---|---|---|---|
-| **군벌국** | 근대화 점수 **4 이상** | `law_warlord_government` | 자동 가입, 초대·결속도·참전 요청 대상 | 기존 군벌 국명 + **북양 오색기** | 20% (4:1) |
+| **군벌국** | 근대화 점수 **4 이상** | `law_warlord_government` | 자동 가입, 초대·결속도·참전 요청 대상 | 기존 군벌 국명 + **북양 오색기** | 100% |
 | **군주제 분열국** | 근대화 점수 **4 미만** | `law_monarchy` | 가입하지 않음, 세력 상호작용 대상에서 제외 | 역사 왕조명(초·대성국·후금…) + 전용 깃발 | 50% (1:1) |
 
 두 유형 모두 중화민국(ROC)이 그 땅에 영유권 주장을 가진다.
@@ -141,8 +141,8 @@ flowchart TD
     S["china_shatters_effect<br/>(ROOT = ROC)"] --> EACH["각 성 블록:<br/>해당 주가 ROC 소유이면 create_country"]
     EACH --> ON["on_created: 필요 시 인접 주 편입<br/>→ eafp_chinese_fragment_setup_effect"]:::new
     ON --> Q{"수도 주 eafp_chinese_state_is_traditional<br/>근대화 점수 < 4 ?"}:::new
-    Q -- "예" --> RD["eafp_chinese_rebel_dynasty_setup_effect<br/>warlord_setup_effect<br/>law_monarchy 활성화<br/>AI 통일 전략 1:1"]:::new
-    Q -- "아니오" --> WL["warlord_setup_effect<br/>law_warlord_government 활성화<br/>warlord_state 변수<br/>AI 통일 전략 4:1"]
+    Q -- "예" --> RD["eafp_chinese_rebel_dynasty_setup_effect<br/>공통 초기화<br/>law_monarchy 활성화<br/>AI 통일 전략 1:1"]:::new
+    Q -- "아니오" --> WL["warlord_setup_effect<br/>law_warlord_government 활성화<br/>warlord_state 변수<br/>AI 통일 전략 지정"]
     RD & WL --> JB["eafp_join_chinese_central_bloc_effect"]:::new
     JB --> W{"eafp_is_chinese_warlord_state?"}
     W -- "예" --> JOIN["join_power_bloc = ROC"]
@@ -287,7 +287,7 @@ flowchart TD
     classDef new fill:#fde68a,stroke:#b45309,color:#000
 ```
 
-저널 코드는 바뀌지 않았다. 다만 군주제 분열국은 공위기 세력에 들어가지 않으므로, ROC 입장에서는 이 저널의 `dp_unify_china`(합병 외교 분쟁)로 통일하는 것이 주된 방법이 된다. 군주제 분열국은 AI 통일 전략 확률이 50%로 높아서 서로 또는 ROC와 먼저 전쟁을 걸 가능성도 크다.
+저널 코드는 바뀌지 않았다. 다만 군주제 분열국은 공위기 세력에 들어가지 않으므로, ROC 입장에서는 이 저널의 `dp_unify_china`(합병 외교 분쟁)로 통일하는 것이 주된 방법이 된다. 군주제 분열국도 생성 시 50% 확률로 중국 통일 AI 전략을 받으므로 서로 또는 ROC를 상대로 먼저 전쟁을 걸 수 있다.
 
 ---
 

@@ -1,0 +1,86 @@
+﻿REPLACE:warlord_setup_effect = {
+	activate_law = law_type:law_autocracy
+	activate_law = law_type:law_warlord_government
+	activate_law = law_type:law_peasant_levies
+	set_strategy = ai_strategy_unify_china # 추가
+	set_variable = warlord_state
+	eafp_chinese_fragment_common_setup_effect = yes
+}
+
+# 군벌국과 군주제 분열국의 통치자·주 문화·인물 특성 초기화
+eafp_chinese_fragment_common_setup_effect = {
+	if = {
+		limit = {
+			NOR = {
+				c:MGL ?= this
+				c:TUV ?= this
+				c:ALI ?= this
+			}
+		}
+		save_scope_as = transfer_scope
+		c:CHI ?= {
+			if = {
+				limit = {
+					any_scope_character = {
+						OR = {
+							has_role_of_type = general
+							AND = {
+								PREV = {
+									any_scope_state = {
+										has_building = building_naval_administration
+									}
+								}
+								has_role_of_type = admiral
+							}
+						}
+					}
+				}
+				random_scope_character = {
+					limit = {
+						OR = {
+							has_role_of_type = general
+							AND = {
+								PREV = {
+									any_scope_state = {
+										has_building = building_naval_administration
+									}
+								}
+								has_role_of_type = admiral
+							}
+						}
+					}
+					transfer_character = scope:transfer_scope
+					set_character_as_ruler = yes
+				}
+			}
+		}
+		if = {
+			limit = {
+				NOT = { country_has_primary_culture = cu:han }
+			}
+			add_primary_culture = cu:han
+			if = {
+				limit = {
+					OR = {
+						has_law_or_variant = law_type:law_ethnostate
+						has_law_or_variant = law_type:law_national_supremacy
+					}
+				}
+				remove_primary_culture = cu:uighur
+				remove_primary_culture = cu:tibetan
+				remove_primary_culture = cu:mongol
+			}
+		}
+	}
+
+	every_scope_character = {
+		random_list = {
+			80 =  {
+			}
+
+			20 = {
+				add_trait = bandit
+			}
+		}
+	}
+}
