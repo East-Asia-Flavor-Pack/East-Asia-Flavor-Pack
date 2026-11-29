@@ -8,10 +8,10 @@
 기존에는 신해혁명 뒤 중국이 붕괴하면(`china_shatters_effect`) 각 성에서 생기는 분열국이 **모두 군벌국**(군벌 정부 법률, 중화민국 세력 자동 가입)이었다.
 이 브랜치에서는 분열국마다 **수도 주의 근대화 점수**를 계산해서 두 갈래로 나눈다.
 
-| 구분 | 조건 | 법률 | 중화민국 세력 | 국명·국기 | AI 통일 전략 확률 |
+| 구분 | 조건 | 법률 | 중화민국 세력 | 국명·국기 | AI 통일 전략 |
 |---|---|---|---|---|---|
 | **군벌국** | 근대화 점수 **4 이상** | `law_warlord_government` | 자동 가입, 초대·결속도·참전 요청 대상 | 기존 군벌 국명 + **북양 오색기** | 100% |
-| **군주제 분열국** | 근대화 점수 **4 미만** | `law_monarchy` | 가입하지 않음, 세력 상호작용 대상에서 제외 | 역사 왕조명(초·대성국·후금…) + 전용 깃발 | 50% (1:1) |
+| **군주제 분열국** | 근대화 점수 **4 미만** | `law_monarchy` | 가입하지 않음, 세력 상호작용 대상에서 제외 | 역사 왕조명(초·대성국·후금…) + 전용 깃발 | 100% |
 
 두 유형 모두 중화민국(ROC)이 그 땅에 영유권 주장을 가진다.
 
@@ -141,7 +141,7 @@ flowchart TD
     S["china_shatters_effect<br/>(ROOT = ROC)"] --> EACH["각 성 블록:<br/>해당 주가 ROC 소유이면 create_country"]
     EACH --> ON["on_created: 필요 시 인접 주 편입<br/>→ eafp_chinese_fragment_setup_effect"]:::new
     ON --> Q{"수도 주 eafp_chinese_state_is_traditional<br/>근대화 점수 < 4 ?"}:::new
-    Q -- "예" --> RD["eafp_chinese_rebel_dynasty_setup_effect<br/>공통 초기화<br/>law_monarchy 활성화<br/>AI 통일 전략 1:1"]:::new
+    Q -- "예" --> RD["eafp_chinese_rebel_dynasty_setup_effect<br/>공통 초기화<br/>law_monarchy 활성화<br/>AI 통일 전략 지정"]:::new
     Q -- "아니오" --> WL["warlord_setup_effect<br/>law_warlord_government 활성화<br/>warlord_state 변수<br/>AI 통일 전략 지정"]
     RD & WL --> JB["eafp_join_chinese_central_bloc_effect"]:::new
     JB --> W{"eafp_is_chinese_warlord_state?"}
@@ -214,7 +214,7 @@ flowchart LR
 
 #### 2.3.3 성별 분열국과 군주제 국명·깃발
 
-군주제 분열국의 국명·깃발은 `has_global_variable = china_shatters` + `eafp_is_chinese_rebel_dynasty = yes`(군주제 법률)일 때 우선순위 10/50으로 적용된다. 군벌국 기본 깃발은 북양 오색기(`coa = ROC`)다.
+군주제 분열국의 국명·깃발은 `has_global_variable = china_shatters` + `eafp_is_chinese_rebel_dynasty = yes`(군주제 법률)일 때 우선순위 10/50으로 적용된다. 군벌국 국명("OO 군벌")은 바닐라처럼 태그별 `dynamic_country_name`(우선순위 1)으로 붙이되, 바닐라의 `has_government_type = gov_warlord_state` 대신 `eafp_is_chinese_warlord_state = yes`(군벌 정부 법률)로 판정한다. `law_warlord_government`가 대통령제 공화국 하위 법률이라 바닐라 대통령제 정부 형태에도 걸리기 때문이다. 같은 이유로 `gov_chi_warlord_state`(통치자 칭호 독군)는 바닐라 `02_presidential_republics.txt`보다 먼저 읽히도록 `common/government_types/00_eafp_chi_warlord_state.txt`에 둔다. 군벌국 기본 깃발은 북양 오색기(`coa = ROC`)다.
 
 | 성 (수도 주) | 태그 | 군벌국 | 군주제 분열국 | 깃발 |
 |---|---|---|---|---|
@@ -287,7 +287,11 @@ flowchart TD
     classDef new fill:#fde68a,stroke:#b45309,color:#000
 ```
 
-저널 코드는 바뀌지 않았다. 다만 군주제 분열국은 공위기 세력에 들어가지 않으므로, ROC 입장에서는 이 저널의 `dp_unify_china`(합병 외교 분쟁)로 통일하는 것이 주된 방법이 된다. 군주제 분열국도 생성 시 50% 확률로 중국 통일 AI 전략을 받으므로 서로 또는 ROC를 상대로 먼저 전쟁을 걸 수 있다.
+저널 코드는 바뀌지 않았다. 다만 군주제 분열국은 공위기 세력에 들어가지 않으므로, ROC 입장에서는 이 저널의 `dp_unify_china`(합병 외교 분쟁)로 통일하는 것이 주된 방법이 된다. 군주제 분열국도 생성 시 항상 중국 통일 AI 전략(`ai_strategy_unify_china`)을 받는다. 이 전략의 `possible`은 공위기 저널 참여국(ROC·군벌국) 외에, 중국 붕괴 후(`china_shatters`) 군주제 법률을 가지고 한족이 주 문화이며 수도가 중국 본토(`geographic_region_china_proper`, 관내18성)인 나라도 허용한다. 따라서 수도가 본토 밖인 청진국(신강)·후금(성경)은 전략을 받아도 쓰지 못한다. 군주제 분열국은 ROC·군벌국을 상대로 먼저 전쟁을 걸 수 있다.
+
+같은 전략을 쓰는 중앙 정부(ROC)는 군주제 분열국을 군벌국보다 더 자주 노린다. 공격성 +10(군벌국 +5), 정복·반환·합병 전쟁 목표 +500(군벌국 +300), 비밀 목표 정복 1000(군벌국 500), 그 영토의 주 가치 +100을 받고, 무모함·대담성·전쟁 목표 기동 비율 보너스도 군벌국과 같게 받는다.
+
+이 조건에 맞는 군주제 분열국끼리도 서로를 노린다. 공격성 +5, 정복·반환·합병 전쟁 목표 +300, 비밀 목표 정복 500, 무모함 +2, 대담성 +50, 전쟁 목표 기동 비율 +0.25로, 군벌국을 노릴 때와 같은 수치다(주 가치 보너스는 없음).
 
 ---
 
