@@ -71,6 +71,31 @@ eafp_concession_can_receive = {
 	}
 }
 
+# Any scope. HOLDER's right in STATE is backed by an in-force treaty in which HOST (the
+# state's owner) grants it. HOST, HOLDER and STATE are scopes.
+eafp_concession_backed_by_treaty = {
+	$HOST$ = {
+		any_scope_treaty = {
+			any_scope_article = {
+				has_type = eafp_grant_concession
+				source_country = $HOST$
+				target_country = $HOLDER$
+				input_state = $STATE$
+			}
+		}
+	}
+}
+
+# State scope. True while eafp_concession_create_treaty_effect backs HOLDER's existing right
+# in this state with a new treaty. The article's validity checks are written for a new
+# right (holder not yet listed, 5 free capacity, eligible owner); this lets the article
+# for a right the holder already has pass them only during that scripted create_treaty.
+eafp_concession_rebacking = {
+	has_variable = eafp_concession_rebacking_holder
+	var:eafp_concession_rebacking_holder = $HOLDER$
+	eafp_concession_has_holder = { HOLDER = $HOLDER$ }
+}
+
 eafp_concession_has_holder = {
 	exists = $HOLDER$
 	is_target_in_variable_list = { name = concession_owner_varlist target = $HOLDER$ }
@@ -113,10 +138,11 @@ eafp_concession_can_start_return_war = {
 	}
 }
 
-# Country scope; unlike involvement, this excludes merely hosting others' concessions.
+# Any scope; unlike involvement, this excludes merely hosting others' concessions.
+# HOLDER is a saved country scope (explicit, not prev inside the region iterator).
 eafp_concession_holder_has_rights = {
 	any_state_in_china_proper = {
-		is_target_in_variable_list = { name = concession_owner_varlist target = prev }
+		is_target_in_variable_list = { name = concession_owner_varlist target = $HOLDER$ }
 	}
 }
 
