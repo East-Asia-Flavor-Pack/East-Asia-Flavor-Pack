@@ -10,8 +10,8 @@
 
 | 구분 | 조건 | 법률 | 중화민국 세력 | 국명·국기 | AI 통일 전략 |
 |---|---|---|---|---|---|
-| **군벌국** | 근대화 점수 **4 이상** | `law_warlord_government` | 자동 가입, 초대·결속도·참전 요청 대상 | 기존 군벌 국명 + **북양 오색기** | 100% |
-| **군주제 분열국** | 근대화 점수 **4 미만** | `law_monarchy` | 가입하지 않음, 세력 상호작용 대상에서 제외 | 역사 왕조명(초·대성국·후금…) + 전용 깃발 | 100% |
+| **군벌국** | 근대화 점수 **4 이상** | `law_warlord_government` | 자동 가입, 초대·결속도·참전 요청 대상 | 기존 군벌 국명 + **성 약칭 한자 깃발** | 100% |
+| **군주제 분열국** | 근대화 점수 **4 미만** | `law_monarchy` | 가입하지 않음, 세력 상호작용 대상에서 제외 | 역사 왕조명(초·대성국·후금…) + **성 약칭 한자 깃발** | 100% |
 
 두 유형 모두 중화민국(ROC)이 그 땅에 영유권 주장을 가진다.
 
@@ -27,7 +27,7 @@
 | `common/journal_entries/eafp_00_reunify_china.txt` | `je_reunify_china_warlord` 참여 조건을 `eafp_is_chinese_bloc_fragment`로 변경 |
 | `common/power_bloc_identities/…`, `common/script_values/eafp_power_bloc_values.txt`, `common/diplomatic_actions/eafp_invite_to_power_bloc.txt`, `common/scripted_buttons/eafp_chinese_interregnum_buttons.txt`, `common/scripted_effects/eafp_chinese_interregnum_effects.txt` | 세력 관련 판정을 모두 `eafp_is_chinese_fragment` → `eafp_is_chinese_bloc_fragment`로 교체 |
 | `common/dynamic_country_names/eafp_china.txt` + 현지화 3종 | 군주제 분열국 국명 18개 |
-| `common/flag_definitions/eafp_chi_flag_definitions.txt`, `common/coat_of_arms/coat_of_arms/eafp_china.txt` | 군벌국 오색기, 군주제 분열국 전용 깃발 18종 |
+| `common/flag_definitions/eafp_chi_flag_definitions.txt`, `common/coat_of_arms/coat_of_arms/eafp_china.txt` | 분열국 깃발(성 약칭 한자, 중화민국 소속이면 중화민국 국기 캔톤) |
 
 ---
 
@@ -212,30 +212,30 @@ flowchart LR
 
 **변경 오지**(−2): 운남, 귀주, 광서, 사천, 중경, 서호북, 감숙, 영하, 청해, 알라샨, 톈산, 준가르, 제티수, 키르기지아
 
-#### 2.3.3 성별 분열국과 군주제 국명·깃발
+#### 2.3.3 성별 분열국 국명과 깃발
 
-군주제 분열국의 국명·깃발은 `has_global_variable = china_shatters` + `eafp_is_chinese_rebel_dynasty = yes`(군주제 법률)일 때 우선순위 10/50으로 적용된다. 군벌국 국명("OO 군벌")은 바닐라처럼 태그별 `dynamic_country_name`(우선순위 1)으로 붙이되, 바닐라의 `has_government_type = gov_warlord_state` 대신 `eafp_is_chinese_warlord_state = yes`(군벌 정부 법률)로 판정한다. `law_warlord_government`가 대통령제 공화국 하위 법률이라 바닐라 대통령제 정부 형태에도 걸리기 때문이다. 같은 이유로 `gov_chi_warlord_state`(통치자 칭호 독군)는 바닐라 `02_presidential_republics.txt`보다 먼저 읽히도록 `common/government_types/00_eafp_chi_warlord_state.txt`에 둔다. 군벌국 기본 깃발은 북양 오색기(`coa = ROC`)다.
+군주제 분열국의 국명은 `has_global_variable = china_shatters` + `eafp_is_chinese_rebel_dynasty = yes`(군주제 법률)일 때 우선순위 10으로 적용된다. 군벌국 국명("OO 군벌")은 바닐라처럼 태그별 `dynamic_country_name`(우선순위 1)으로 붙이되, 바닐라의 `has_government_type = gov_warlord_state` 대신 `eafp_is_chinese_warlord_state = yes`(군벌 정부 법률)로 판정한다. `law_warlord_government`가 대통령제 공화국 하위 법률이라 바닐라 대통령제 정부 형태에도 걸리기 때문이다. 같은 이유로 `gov_chi_warlord_state`(통치자 칭호 독군)는 바닐라 `02_presidential_republics.txt`보다 먼저 읽히도록 `common/government_types/00_eafp_chi_warlord_state.txt`에 둔다. 깃발은 군벌국·군주제 분열국 구분 없이 성마다 같다. 성별 바탕색에 그 성을 상징하는 약칭 한자 하나를 넣은 `TAG_fragment`가 기본이고, 중화민국 소속(세력 지도국이 중화민국 `c:ROC`)이면 한자를 깃대 반대쪽으로 옮기고 왼쪽 위에 그 시점의 중화민국 국기를 캔톤으로 얹은 `TAG_fragment_<국기>`로 바뀐다. 중화민국 국기 4종(오색기 `ROC`, 중화제국 `ROC_monarchy`, 십팔성기 `ROC_eighteenstars`, 공산주의 `ROC_communist`)마다 캔톤 깃발이 있고, ROC 자체 깃발과 같은 조건·순서(우선순위 21~24)로 고른다. 봉천(MCH)·신강(XIN)은 중국 붕괴 전에는 바닐라 깃발을 쓴다. 바탕색은 `common/named_colors/eafp_colors.txt`의 `eafp_fragment_*`, 한자 문장 텍스처는 `gfx/coat_of_arms/colored_emblems/ce_eafp_fragment_*.dds`(金梅毛隸書 글꼴로 생성)에 있다. 예전 군주제 분열국 전용 깃발 문장(`HNA_chu` 등)은 `eafp_china.txt`에 남아 있지만 깃발 정의에서는 쓰지 않는다.
 
-| 성 (수도 주) | 태그 | 군벌국 | 군주제 분열국 | 깃발 |
+| 성 (수도 주) | 태그 | 군벌국 | 군주제 분열국 | 깃발 한자 |
 |---|---|---|---|---|
-| 호남 | HNA | 호남 군벌 | **초** | 붉은 태양의 검은 깃발 |
-| 광서 | GNG | 광서 군벌 | **대성국** | 천지회 홍건군의 붉은 깃발 |
-| 남안휘 | AHU | 안휘 군벌 | **회남** | 염군의 황기 |
-| 성경 (봉천) | MCH | 봉천 군벌 | **후금** | 팔기의 황룡기 |
-| 산서 | SHN | 산서 군벌 | **진** | 흰 태양의 청색 깃발 |
-| 톈산 (신강) | XIN | 신강 군벌 | **청진국** | 회민의 녹색 깃발 |
-| 운남 | YUN | 운남 군벌 | **대리** | 황금 태양의 하늘색 깃발 |
-| 귀주 | GUI | 귀주 군벌 | **대명** | 백호군의 흰 깃발 |
-| 광동 / 소주 | YUE | 광동 군벌 | **남월** | 황금 태양의 녹색 깃발 |
-| 사천 | SIH | 사천 군벌 | **순천국** | 순천군의 붉은 깃발 |
-| 영하 / 감숙 | XIB | 서북 군벌 | **서하** | 회민의 흰 깃발 |
-| 복건 | FJN | 복건 군벌 | **민** | 소도회의 청색 깃발 |
-| 강서 | JGX | 강서 군벌 | **남당** | 황금 태양의 자주색 깃발 |
-| 절강 | ZHE | 절강 군벌 | **오월** | 흰 구름의 청록색 깃발 |
-| 동호북 / 서호북 | HUB | 호북 군벌 | **형남** | 검은 태양의 주황색 깃발 |
-| 하남 | HEN | 하남 군벌 | **천순** | 천리교의 흰 깃발 |
-| 중경 | CHQ | 중경 군벌 | **후촉** | 황룡의 갈색 깃발 |
-| 서안 (섬서) | XIA | 섬서 군벌 | **대순** | 황금 태양의 검붉은 깃발 |
+| 호남 | HNA | 호남 군벌 | **초** | 「湘」 |
+| 광서 | GNG | 광서 군벌 | **대성국** | 「桂」 |
+| 남안휘 | AHU | 안휘 군벌 | **회남** | 「皖」 |
+| 성경 (봉천) | MCH | 봉천 군벌 | **후금** | 「奉」 |
+| 산서 | SHN | 산서 군벌 | **진** | 「晉」 |
+| 톈산 (신강) | XIN | 신강 군벌 | **청진국** | 「新」 |
+| 운남 | YUN | 운남 군벌 | **대리** | 「滇」 |
+| 귀주 | GUI | 귀주 군벌 | **대명** | 「黔」 |
+| 광동 / 소주 | YUE | 광동 군벌 | **남월** | 「粵」 |
+| 사천 | SIH | 사천 군벌 | **순천국** | 「川」 |
+| 영하 / 감숙 | XIB | 서북 군벌 | **서하** | 「甘」 |
+| 복건 | FJN | 복건 군벌 | **민** | 「閩」 |
+| 강서 | JGX | 강서 군벌 | **남당** | 「贛」 |
+| 절강 | ZHE | 절강 군벌 | **오월** | 「浙」 |
+| 동호북 / 서호북 | HUB | 호북 군벌 | **형남** | 「鄂」 |
+| 하남 | HEN | 하남 군벌 | **천순** | 「豫」 |
+| 중경 | CHQ | 중경 군벌 | **후촉** | 「渝」 |
+| 서안 (섬서) | XIA | 섬서 군벌 | **대순** | 「陝」 |
 | 울리아스타이 / 투바 / 알타이 | MGL / TUV / ALI | 항상 군벌국 | — | — |
 
 만주로 망명한 청 황실(`imperial_family_exiled`)은 우선순위 100인 대청 국명·깃발이 그대로 유지되어 후금으로 바뀌지 않는다.
