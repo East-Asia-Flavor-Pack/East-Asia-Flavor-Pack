@@ -1,4 +1,21 @@
 ﻿eafp_create_chinese_interregnum_bloc_effect = {
+	# 중앙 정부가 이미 다른 세력 블록에 속해 있으면 그 블록을 정리한다.
+	# 세력 블록의 정체성과 문장(오색기, coa_templates.txt)은 생성할 때만 정해지므로 새로 만들어야 한다.
+	if = {
+		limit = {
+			is_in_power_bloc = yes
+			power_bloc ?= {
+				NOT = { has_identity = identity:identity_eafp_chinese_interregnum }
+			}
+		}
+		if = {
+			limit = { is_power_bloc_leader = yes }
+			power_bloc = { destroy_power_bloc = yes }
+		}
+		else = {
+			leave_power_bloc = yes
+		}
+	}
 	if = {
 		limit = { is_in_power_bloc = no }
 		create_power_bloc = {
@@ -45,7 +62,7 @@ eafp_peaceful_chinese_reunification_effect = {
 	save_scope_as = eafp_reunifying_central_government
 	every_country = {
 		limit = {
-			eafp_is_chinese_fragment = yes
+			eafp_is_chinese_bloc_fragment = yes
 			NOT = { THIS = scope:eafp_reunifying_central_government }
 			NOT = { has_war_with = scope:eafp_reunifying_central_government }
 			is_subject = no

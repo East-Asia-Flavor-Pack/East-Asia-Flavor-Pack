@@ -1149,12 +1149,10 @@ eafp_concession_transfer_treaties_effect = {
 			if = {
 				limit = {
 					NOT = {
-						any_scope_treaty = {
-							any_scope_article = {
-								has_type = eafp_grant_concession
-								source_country = scope:eafp_transfer_owner
-								input_state = scope:eafp_transfer_state
-							}
+						eafp_concession_backed_by_treaty = {
+							HOST = scope:eafp_transfer_owner
+							HOLDER = scope:eafp_transfer_holder
+							STATE = scope:eafp_transfer_state
 						}
 					}
 				}
@@ -1171,7 +1169,11 @@ eafp_concession_transfer_treaties_effect = {
 # A treaty holding only HOST's concession article for STATE to HOLDER, in force at once with
 # binding period 0 days (the shortest create_treaty allows). Used when an existing right
 # needs a new treaty; the article's grant does nothing then, since HOLDER already has it.
+# The article's validity checks expect a new right and would reject this one (HOLDER is
+# already listed and its levels use the capacity), so STATE carries
+# eafp_concession_rebacking_holder for the duration of the call (eafp_concession_rebacking).
 eafp_concession_create_treaty_effect = {
+	$STATE$ = { set_variable = { name = eafp_concession_rebacking_holder value = $HOLDER$ } }
 	$HOST$ = {
 		create_treaty = {
 			name = eafp_concession_treaty_name
@@ -1190,6 +1192,11 @@ eafp_concession_create_treaty_effect = {
 				}
 			}
 		}
+	}
+	$STATE$ = { remove_variable = eafp_concession_rebacking_holder }
+	if = {
+		limit = { NOT = { eafp_concession_backed_by_treaty = { HOST = $HOST$ HOLDER = $HOLDER$ STATE = $STATE$ } } }
+		debug_log = "EAFP concession: backing treaty for an existing right could not be created"
 	}
 }
 
@@ -1272,7 +1279,37 @@ eafp_concession_refresh_effect = {
 			# new grant, founding the company again first (eafp_concession_rebuild_create ->
 			# eafp_concession_ensure_company). Rights ended on purpose (return by incident, war
 			# or withdrawal) have already left the list, so they are never restored here.
+			# The levels the holder lost do not vanish: the engine keeps them in the building
+			# as self-owned levels that count for no country. Adding 5 on top every week made
+			# the building grow without limit (seen in saves: +5/week, 2000+ levels), so the
+			# building is first rebuilt with only the other countries' levels
+			# (eafp_concession_remove_holder_share), dropping those unattributed levels.
 			# add_company_level reads scope:concession_holder; the caller's one is put back.
+			# A listed right always belongs to a live concession (rights ended on purpose
+			# leave the list first), so a right with no treaty from the state's current owner
+			# gets one before the restore check: the transfer treaty after an ownership
+			# change, or the separate treaty after a shared treaty lapsed, may have failed or
+			# be pending. Without it the restore below would never run and the right, its
+			# building share and its company would be dropped.
+			if = {
+				limit = {
+					is_country_alive = yes
+					exists = scope:eafp_refresh_owner
+					NOT = { this = scope:eafp_refresh_owner }
+					NOT = {
+						eafp_concession_backed_by_treaty = {
+							HOST = scope:eafp_refresh_owner
+							HOLDER = scope:eafp_refresh_holder
+							STATE = scope:eafp_refresh_state
+						}
+					}
+				}
+				eafp_concession_create_treaty_effect = {
+					HOST = scope:eafp_refresh_owner
+					HOLDER = scope:eafp_refresh_holder
+					STATE = scope:eafp_refresh_state
+				}
+			}
 			if = {
 				limit = {
 					is_country_alive = yes
@@ -1288,20 +1325,21 @@ eafp_concession_refresh_effect = {
 							}
 						}
 					}
-					scope:eafp_refresh_owner = {
-						any_scope_treaty = {
-							any_scope_article = {
-								has_type = eafp_grant_concession
-								source_country = scope:eafp_refresh_owner
-								target_country = scope:eafp_refresh_holder
-								input_state = scope:eafp_refresh_state
-							}
-						}
+					eafp_concession_backed_by_treaty = {
+						HOST = scope:eafp_refresh_owner
+						HOLDER = scope:eafp_refresh_holder
+						STATE = scope:eafp_refresh_state
 					}
 				}
 				scope:concession_holder ?= { save_temporary_scope_as = eafp_refresh_caller_holder }
 				save_temporary_scope_as = concession_holder
-				scope:eafp_refresh_state = { eafp_concession_add_company_level = { LEVELS = 5 } }
+				scope:eafp_refresh_state = {
+					if = {
+						limit = { has_building = building_eafp_concession }
+						eafp_concession_remove_holder_share = yes
+					}
+					eafp_concession_add_company_level = { LEVELS = 5 }
+				}
 				scope:eafp_refresh_caller_holder ?= { save_temporary_scope_as = concession_holder }
 			}
 			if = {
@@ -1337,10 +1375,13 @@ eafp_concession_refresh_effect = {
 	}
 	every_country = {
 		# Rights are already reconciled above. Removing a company never removes ordinary factories.
+		# The holder is passed as an explicit saved scope, not read back through prev inside
+		# the region iterator, so a live holder's company is never removed by mistake.
+		save_temporary_scope_as = eafp_refresh_country
 		if = {
 			limit = {
 				has_company = company_type:company_eafp_concession
-				NOT = { eafp_concession_holder_has_rights = yes }
+				NOT = { eafp_concession_holder_has_rights = { HOLDER = scope:eafp_refresh_country } }
 			}
 			remove_company = company_type:company_eafp_concession
 		}

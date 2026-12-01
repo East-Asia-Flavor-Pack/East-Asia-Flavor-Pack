@@ -19,12 +19,23 @@
 		colonization
 	}
 
+	# A state marked eafp_concession_rebacking_holder is having an existing right backed by a
+	# new treaty (eafp_concession_create_treaty_effect); that article must pass even when the
+	# new owner is a revolutionary or the state is no longer eligible for a new concession.
 	visible = {
-		is_revolutionary = no
+		OR = {
+			is_revolutionary = no
+			any_scope_state = { has_variable = eafp_concession_rebacking_holder }
+		}
 	}
 
 	possible = {
-		any_scope_state = { eafp_concession_eligible_state = yes }
+		any_scope_state = {
+			OR = {
+				eafp_concession_eligible_state = yes
+				has_variable = eafp_concession_rebacking_holder
+			}
+		}
 		scope:other_country = {
 			NOT = { is_subject_of = root }
 		}
@@ -55,34 +66,45 @@
 	state_valid_trigger = {
 		scope:input = {
 			owner = root
-			eafp_concession_can_receive = { HOLDER = scope:other_country }
+			OR = {
+				eafp_concession_can_receive = { HOLDER = scope:other_country }
+				eafp_concession_rebacking = { HOLDER = scope:other_country }
+			}
 		}
 	}
+	# A rebacking article (eafp_concession_create_treaty_effect) only needs the source to own
+	# the state; the rank and new-right checks are for proposing a new concession.
 	can_ratify = {
-		scope:source_country = {
-			country_rank <= scope:target_country.country_rank
+		trigger_if = {
+			limit = { scope:article.input_state ?= { eafp_concession_rebacking = { HOLDER = scope:target_country } } }
+			scope:article.input_state = { owner = scope:source_country }
 		}
-		custom_tooltip = {
-			text = eafp_grant_concession_valid_tt
-			OR = {
-				# Keep the already executed article valid during treaty renegotiation.
-				AND = {
-					exists = scope:treaty.amended_treaty
-					exists = scope:article.input_state
-					scope:treaty.amended_treaty = {
-						any_scope_article = {
-							has_type = eafp_grant_concession
-							source_country = scope:source_country
-							target_country = scope:target_country
-							input_state = scope:article.input_state
+		trigger_else = {
+			scope:source_country = {
+				country_rank <= scope:target_country.country_rank
+			}
+			custom_tooltip = {
+				text = eafp_grant_concession_valid_tt
+				OR = {
+					# Keep the already executed article valid during treaty renegotiation.
+					AND = {
+						exists = scope:treaty.amended_treaty
+						exists = scope:article.input_state
+						scope:treaty.amended_treaty = {
+							any_scope_article = {
+								has_type = eafp_grant_concession
+								source_country = scope:source_country
+								target_country = scope:target_country
+								input_state = scope:article.input_state
+							}
 						}
 					}
-				}
-				AND = {
-					exists = scope:article.input_state
-					scope:article.input_state = {
-						owner = scope:source_country
-						eafp_concession_can_receive = { HOLDER = scope:target_country }
+					AND = {
+						exists = scope:article.input_state
+						scope:article.input_state = {
+							owner = scope:source_country
+							eafp_concession_can_receive = { HOLDER = scope:target_country }
+						}
 					}
 				}
 			}
@@ -134,9 +156,11 @@
 				eafp_concession_grant_effect = yes
 			}
 		}
-		scope:concession_state = {
+		# A treaty that only backs an existing right adds nothing (the grant above skips it too).
+		scope:concession_state ?= {
 			if = {
 				limit = {
+					NOT = { has_variable = eafp_concession_rebacking_holder }
 					NOT = {
 						has_building = building_trade_center
 					}
@@ -168,6 +192,8 @@
 					# Another concession article of this treaty lapsed (its source lost its
 					# state), so the treaty ends through non_fulfillment, not by choice. This
 					# article is still valid: keep the right and back it with its own treaty.
+					# If the engine refuses that treaty while the old one is still winding up,
+					# the weekly refresh creates it (a listed right without a treaty gets one).
 					if = {
 						limit = {
 							eafp_concession_has_holder = { HOLDER = scope:concession_holder }

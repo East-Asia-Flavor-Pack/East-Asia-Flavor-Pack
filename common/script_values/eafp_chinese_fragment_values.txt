@@ -1,0 +1,166 @@
+﻿# 중국 붕괴 시 분열국의 근대화 점수 (주 스코프, ROOT = 붕괴하는 중앙 정부)
+# 4 이상이면 군벌국, 미만이면 군주제 분열국 (eafp_chinese_state_is_traditional)
+#   법률 점수 + 기술 점수 + 주 위치 점수
+#   예) 1850년대 붕괴: 법률·기술 합 약 1 -> 수도권(+3)만 군벌국
+#       1880년대 붕괴: 약 4 -> 위치 0 이상은 군벌국, 내륙·변경은 군주제
+#       1910년대 붕괴: 약 6~7 -> 가장 외진 변경(-3)도 대부분 군벌국
+eafp_chinese_fragment_modernity = {
+	value = 0
+	add = ROOT.eafp_chinese_law_modernity
+	add = ROOT.eafp_chinese_tech_modernity
+	add = eafp_chinese_state_location_modernity
+}
+
+# 법률 점수 (국가 스코프): 시행 중인 법률의 평균 진보도 / 10
+# 신해혁명 때 강제로 바뀌는 정치 체제·권력 분배 그룹은 제외한다.
+eafp_chinese_law_modernity = {
+	value = 0
+	every_active_law = {
+		if = {
+			limit = { eafp_is_chinese_reform_measured_law = yes }
+			add = type.progressiveness
+		}
+	}
+	divide = eafp_chinese_reform_measured_law_count
+	divide = 10
+}
+
+# 법률 점수 계산에 쓰는 법률 수 (국가 스코프)
+eafp_chinese_reform_measured_law_count = {
+	value = 0
+	every_active_law = {
+		if = {
+			limit = { eafp_is_chinese_reform_measured_law = yes }
+			add = 1
+		}
+	}
+	min = 1
+}
+
+# 기술 점수 (국가 스코프): (연구한 기술 수 - 24) / 10
+# 24는 1836년 청의 시작 기술 수
+eafp_chinese_tech_modernity = {
+	value = techs_researched
+	subtract = 24
+	divide = 10
+}
+
+# 주 위치 점수 (주 스코프): 중화민국 본토(수도권)에 가까울수록 높고, 내륙·변경일수록 낮다.
+# 목록에 없는 주는 0
+eafp_chinese_state_location_modernity = {
+	value = 0
+	if = { # 직례 - 수도권
+		limit = { state_region = s:STATE_ZHILI }
+		add = 3
+	}
+	else_if = { # 산동
+		limit = { state_region = s:STATE_SHANDONG }
+		add = 2
+	}
+	else_if = { # 산서
+		limit = { state_region = s:STATE_SHANXI }
+		add = 2
+	}
+	else_if = { # 하남
+		limit = { state_region = s:STATE_HENAN }
+		add = 2
+	}
+	else_if = { # 호북 동부 - 무한
+		limit = { state_region = s:STATE_EASTERN_HUBEI }
+		add = 2
+	}
+	else_if = { # 절강
+		limit = { state_region = s:STATE_ZHEJIANG }
+		add = 2
+	}
+	else_if = { # 광동 - 광주
+		limit = { state_region = s:STATE_GUANGDONG }
+		add = 2
+	}
+	else_if = { # 만주 (성경·남만주·북만주) - 봉천 분열국 수도 후보, 안휘 남부와 같은 점수
+		limit = {
+			OR = {
+				state_region = s:STATE_SHENGJING
+				state_region = s:STATE_SOUTHERN_MANCHURIA
+				state_region = s:STATE_NORTHERN_MANCHURIA
+			}
+		}
+		add = 1
+	}
+	else_if = { # 안휘 남부
+		limit = { state_region = s:STATE_SOUTHERN_ANHUI }
+		add = 1
+	}
+	else_if = { # 복건
+		limit = { state_region = s:STATE_FUJIAN }
+		add = 1
+	}
+	else_if = { # 안휘 북부
+		limit = { state_region = s:STATE_NORTHERN_ANHUI }
+		add = 0
+	}
+	else_if = { # 강서
+		limit = { state_region = s:STATE_JIANGXI }
+		add = 0
+	}
+	else_if = { # 호남
+		limit = { state_region = s:STATE_HUNAN }
+		add = 0
+	}
+	else_if = { # 섬서
+		limit = { state_region = s:STATE_XIAN }
+		add = 0
+	}
+	else_if = { # 소주
+		limit = { state_region = s:STATE_SHAOZHOU }
+		add = 0
+	}
+	else_if = { # 호북 서부
+		limit = { state_region = s:STATE_WESTERN_HUBEI }
+		add = -1
+	}
+	else_if = { # 사천
+		limit = { state_region = s:STATE_SICHUAN }
+		add = -1
+	}
+	else_if = { # 중경
+		limit = { state_region = s:STATE_CHONGQING }
+		add = -1
+	}
+	else_if = { # 광서
+		limit = { state_region = s:STATE_GUANGXI }
+		add = -2
+	}
+	else_if = { # 운남
+		limit = { state_region = s:STATE_YUNNAN }
+		add = -2
+	}
+	else_if = { # 감숙
+		limit = { state_region = s:STATE_GANSU }
+		add = -2
+	}
+	else_if = { # 영하
+		limit = { state_region = s:STATE_NINGXIA }
+		add = -2
+	}
+	else_if = { # 귀주
+		limit = { state_region = s:STATE_GUIZHOU }
+		add = -3
+	}
+	else_if = { # 청해
+		limit = { state_region = s:STATE_QINGHAI }
+		add = -3
+	}
+	else_if = { # 알라샨
+		limit = { state_region = s:STATE_ALXA }
+		add = -3
+	}
+	else_if = { # 천산
+		limit = { state_region = s:STATE_TIANSHAN }
+		add = -3
+	}
+	else_if = { # 준가리아
+		limit = { state_region = s:STATE_DZUNGARIA }
+		add = -3
+	}
+}

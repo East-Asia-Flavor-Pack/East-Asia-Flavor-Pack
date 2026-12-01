@@ -118,17 +118,16 @@ je_reunify_china_warlord = {
 
 	group = je_group_global_international_situations
 
-	scripted_button = eafp_central_government_call_fragments_to_war_button
-	scripted_button = eafp_punish_refusing_chinese_fragment_button
-
 	widget = {
 		gui = "gui/journal_entry_widgets/eafp_je_chinese_interregnum_widgets.gui"
 		name = "widget_je_chinese_interregnum_order"
 		container = "custom_widget_container_3"
 	}
 
+	# 중앙 정부·군벌국과 수도가 중국 본토에 있는 국가가 자동으로 관여한다.
+	# 세력·결속도·AI 우대 등 군벌국 전용 처리는 eafp_is_chinese_bloc_fragment로 따로 판정한다.
 	should_be_involved = {
-		eafp_is_chinese_fragment = yes
+		eafp_is_chinese_interregnum_participant = yes
 	}
 
 	should_show_when_not_involved = {
@@ -163,25 +162,92 @@ je_reunify_china_warlord = {
 		}
 	}
 
+	# 성공: 관여국이 하나만 남음. 보상은 없다.
 	outcome = {
-		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
-			OR = {
-				NOT = { exists = global_var:chinese_central_government }
-				global_var:chinese_central_government ?= { is_country_alive = no }
+			custom_tooltip = {
+				text = je_reunify_china_warlord_success_tt
+				any_country = {
+					count < 2
+					eafp_is_chinese_interregnum_participant = yes
+				}
+			}
+		}
+	}
+
+	# 실패: 중화민국 세력이 사라짐(중앙 정부 소멸 포함). 관여국 모두에게 혼란 이벤트.
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_reunify_china_warlord_failure_tt
+				NOT = {
+					any_country = {
+						is_power_bloc_leader = yes
+						power_bloc ?= { has_identity = identity:identity_eafp_chinese_interregnum }
+					}
+				}
+			}
+			# 관여국이 하나만 남았으면 성공이 우선한다.
+			hidden_trigger = {
+				any_country = {
+					count >= 2
+					eafp_is_chinese_interregnum_participant = yes
+				}
 			}
 		}
 		effect = {
-			if = {
-				limit = { exists = global_var:chinese_central_government }
-				remove_global_variable = chinese_central_government
+			hidden_effect = {
+				if = {
+					limit = { exists = global_var:chinese_central_government }
+					remove_global_variable = chinese_central_government
+				}
 			}
+		}
+		effect_all_involved = {
+			trigger_event = { id = warlord_china_events.102 popup = yes }
 		}
 	}
 
 	on_weekly_pulse = {
 		effect = {
+			# 중화민국 세력의 지도국이 바뀌면(중앙 정부 소멸 포함) 새 지도국을 중앙 정부로 삼는다.
+			random_country = {
+				limit = {
+					is_power_bloc_leader = yes
+					power_bloc ?= { has_identity = identity:identity_eafp_chinese_interregnum }
+					NOT = { eafp_is_chinese_central_government = yes }
+				}
+				set_global_variable = {
+					name = chinese_central_government
+					value = THIS
+				}
+			}
+			# 관여 조건을 더 이상 만족하지 않는 국가(군주제나 군벌 정부를 버린 국가 등)는 관여국에서 뺀다.
+			scope:journal_entry = {
+				every_scope_je_involved = {
+					limit = {
+						NOT = { eafp_is_chinese_interregnum_participant = yes }
+					}
+					scope:journal_entry = { remove_involved_country = prev }
+				}
+			}
+			# 중앙 정부나 군벌국에 복속된 군주제 분열국은 군벌 정부 법률로 바뀐다.
+			every_country = {
+				limit = {
+					eafp_is_chinese_fragment = yes
+					eafp_is_chinese_rebel_dynasty = yes
+					overlord ?= { eafp_is_chinese_bloc_fragment = yes }
+				}
+				activate_law = law_type:law_warlord_government
+			}
 			# if = {
 			# 	limit = { exists = global_var:chinese_central_government }
 			# 	global_var:chinese_central_government ?= {
@@ -197,18 +263,60 @@ je_reunify_china_warlord = {
 			# 		}
 			# 	}
 			# }
-			if = {
-				limit = {
-					exists = global_var:chinese_central_government
-					exists = global_var:chinese_central_government.power_bloc
-					exists = global_var:chinese_central_government.power_bloc.power_bloc_leader
-					global_var:chinese_central_government.power_bloc.power_bloc_leader != global_var:chinese_central_government
-				}
-				set_global_variable = {
-					name = chinese_central_government
-					value = global_var:chinese_central_government.power_bloc.power_bloc_leader
-				}
+		}
+	}
+
+	# 맵모드: 중앙 정부는 그 나라 색, 같은 세력 블록 국가는 그 색을 20% 옅게, 블록 밖 관여국은 40% 옅게 칠한다.
+	map_color = {
+		if = {
+			limit = {
+				owner ?= { eafp_is_chinese_central_government = yes }
 			}
+			value = global_var:chinese_central_government.color
+		}
+		else_if = {
+			limit = {
+				owner ?= { is_in_same_power_bloc = global_var:chinese_central_government }
+			}
+			lerp = {
+				min_color = global_var:chinese_central_government.color
+				max_color = "white"
+				factor = 0.2
+			}
+		}
+		else_if = {
+			limit = {
+				owner ?= { is_involved_in_journal_entry = je_reunify_china_warlord }
+			}
+			lerp = {
+				min_color = global_var:chinese_central_government.color
+				max_color = "white"
+				factor = 0.4
+			}
+		}
+	}
+
+	map_tooltip = {
+		global_var:chinese_central_government ?= {
+			save_scope_as = eafp_interregnum_central_government
+		}
+		if = {
+			limit = {
+				owner ?= { eafp_is_chinese_central_government = yes }
+			}
+			custom_tooltip_no_bullet = "je_reunify_china_warlord_map_central_government"
+		}
+		else_if = {
+			limit = {
+				owner ?= { is_in_same_power_bloc = global_var:chinese_central_government }
+			}
+			custom_tooltip_no_bullet = "je_reunify_china_warlord_map_bloc"
+		}
+		else_if = {
+			limit = {
+				owner ?= { is_involved_in_journal_entry = je_reunify_china_warlord }
+			}
+			custom_tooltip_no_bullet = "je_reunify_china_warlord_map_involved"
 		}
 	}
 
