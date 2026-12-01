@@ -239,37 +239,52 @@ flowchart LR
 
 만주로 망명한 청 황실(`imperial_family_exiled`)은 우선순위 100인 대청 국명·깃발이 그대로 유지되어 후금으로 바뀌지 않는다.
 
-### 2.4 `je_reunify_china_warlord` — 중국 공위기 (세력 정치)
+### 2.4 `je_reunify_china_warlord` — 군벌 시대 (세력 정치)
 
 ```mermaid
 flowchart TD
-    J["je_reunify_china_warlord<br/>(warlord_china_events.24에서 부여)"] --> INV{"should_be_involved<br/>eafp_is_chinese_bloc_fragment"}:::new
-    INV -- "ROC 또는 군벌국" --> IN["참여"]
-    INV -- "군주제 분열국 등 한족 국가" --> SHOW["표시만 (참여 안 함)"]
-    J --> IM["immediate: 중앙 정부가 공위기 세력 생성<br/>identity_eafp_chinese_interregnum<br/>principle_eafp_chinese_interregnum_1"]
-    IN --> B1["버튼: 분열국 참전 요청<br/>세력 내 군벌국 70%(+결속도·의무) 참전<br/>30% 거부 → eafp_refused_chinese_war_call"]:::chg
-    B1 --> B2["버튼: 거부한 분열국 처벌<br/>dp_unify_china 합병 전쟁"]:::chg
-    IN --> COH["세력 결속도<br/>군벌국 1개당 +0.03<br/>그 외 회원 1개당 −0.5<br/>ROC는 군벌국 추방 시 −10 (AI 추방 방지)"]:::chg
-    IN --> AI["세력 초대·가입 AI 수락 +1000<br/>(군벌국만)"]:::chg
-    J --> WEEK["매주: 세력 지도국이 바뀌면<br/>chinese_central_government 갱신"]
-    J --> END{"중앙 정부 소멸?"}
-    END -- "예" --> INVALID["무효 종료, 전역 변수 제거"]
+    J["je_reunify_china_warlord<br/>(warlord_china_events.23/.24에서 부여)"] --> INV{"should_be_involved<br/>eafp_is_chinese_interregnum_participant"}:::chg
+    INV -- "중앙 정부 · 군벌국 · 수도가 중국 본토인 국가" --> IN["관여"]
+    J --> IM["immediate: 중앙 정부가 중화민국 세력 생성<br/>identity_eafp_chinese_interregnum<br/>문장은 오색기 방패(eafp_roc_power_bloc_1)"]:::new
+    IN --> COH["세력 결속도 · 가입/초대 AI · 외교 지원 보너스<br/>군벌국(eafp_is_chinese_bloc_fragment)만"]
+    J --> WEEK["매주<br/>1. 세력 지도국이 바뀌면 chinese_central_government 갱신<br/>2. 조건을 잃은 관여국 제외<br/>3. 중앙 정부·군벌국에 복속된 군주국 → 군벌 정부 법률"]:::chg
+    J --> OK{"관여국 1개 이하?"}
+    OK -- "예" --> WIN["성공 (보상 없음)"]:::new
+    J --> FAIL{"중화민국 세력이 사라짐?"}
+    FAIL -- "예 (관여국 2개 이상)" --> LOSE["실패: 전역 변수 제거<br/>관여국 전체에 warlord_china_events.102<br/>급진파 + 민국의 와해 수정자(5년)"]:::new
 
     classDef new fill:#fde68a,stroke:#b45309,color:#000
     classDef chg fill:#fef3c7,stroke:#b45309,color:#000
 ```
 
-이 저널과 딸린 세력 시스템은 이제 **ROC와 군벌국만** 대상으로 한다. 판정 기준을 한족 국가 전체(`eafp_is_chinese_fragment`)에서 `eafp_is_chinese_bloc_fragment`(중앙 정부이거나 군벌 정부 법률을 가진 한족 국가)로 바꿨다.
+관여국은 중앙 정부, 모든 군벌국(군벌 정부 법률, 몽골·투바·알타이 포함), 수도가 중국 본토(`geographic_region_china_proper`, 관내18성)에 있는 국가다(`eafp_is_chinese_interregnum_participant`). 문화는 따지지 않으며, 저널이 시작되면 이 조건으로 자동 관여한다. 따라서 수도가 본토 밖인 군주제 분열국(후금·청진국 등)은 군벌국이 되지 않는 한 관여하지 않는다. 세력과 관련된 처리는 계속 `eafp_is_chinese_bloc_fragment`(중앙 정부 또는 군벌 정부 법률)로만 판정하므로 군벌국이 아닌 관여국에는 적용되지 않는다.
 
-| 시스템 | 파일 | 변경 결과 |
+| 시스템 | 파일 | 대상 |
 |---|---|---|
-| 저널 참여 | `eafp_00_reunify_china.txt` | 군주제 분열국은 저널을 볼 수는 있으나 참여하지 않음 |
-| 세력 초대 외교 행동 | `eafp_invite_to_power_bloc.txt` | 군벌국만 초대 가능 |
-| 결속도 정체성 | `eafp_power_bloc_identities.txt` | 군벌국만 +0.03, 군주제 분열국은 일반 외부 회원처럼 −0.5 |
+| 저널 관여·관여국 정리·성공 판정 | `eafp_00_reunify_china.txt` | 중앙 정부 · 군벌국 · 수도가 중국 본토인 국가 |
+| 세력 초대 외교 행동 | `eafp_invite_to_power_bloc.txt` | 군벌국만 |
+| 결속도 정체성 | `eafp_power_bloc_identities.txt` | 군벌국 +0.03, 그 외 회원 −0.5 |
 | AI 가입·초대 수락 | `eafp_power_bloc_values.txt` | +1000 보너스는 군벌국만 |
-| 참전 요청 버튼 | `eafp_chinese_interregnum_buttons.txt` | 군벌국만 소집. 군주제 분열국과의 전쟁도 "외부 세력과의 전쟁"으로 인정되어 버튼 사용 가능 |
-| 거부 분열국 처벌 버튼 | 같은 파일 | 군벌국만 처벌 대상 |
-| 평화 재통일 효과 | `eafp_chinese_interregnum_effects.txt` | 군벌국만 합병 (현재 호출하는 곳 없음) |
+| 통일 AI 전략의 군벌국 우대(공격성·무모함·외교 지원 등) | `eafp_diplomatic_strategies.txt` | 군벌국만 (`is_involved_in_journal_entry` → `eafp_is_chinese_bloc_fragment`로 교체) |
+| 평화 재통일 효과 | `eafp_chinese_interregnum_effects.txt` | 군벌국만 (현재 호출하는 곳 없음) |
+
+- **복속된 군주국**: 중앙 정부나 군벌국의 종속국이 된 군주제 분열국은 매주 판정에서 `law_warlord_government`를 받아 군벌국이 된다. 종속국은 종주국 세력에 자동으로 속하므로 이후 군벌국 처리를 모두 받는다. 저널 설명(reason)에 명시했다.
+- **삭제**: 파생국 소집·거부 세력 처벌 버튼(`eafp_chinese_interregnum_buttons.txt`)과 관련 현지화를 지웠다.
+- **성공**: 관여 조건을 만족하는 국가가 하나 이하로 남으면 끝난다. 보상은 없다.
+- **실패**: `identity_eafp_chinese_interregnum` 세력을 이끄는 국가가 없으면(세력 해체, 중앙 정부 소멸 후 세력도 사라짐) 실패한다. 관여국 전체에 `warlord_china_events.102`(민국의 와해)가 뜨고, 중간 규모 급진파와 `eafp_warlord_era_collapse_modifier`(정치 운동 인구 유치 +25%, 정치 운동에 의한 급진파 +25%, 정통성에 의한 급진파 +25%, 5년)를 받는다. 관여국이 하나만 남은 경우엔 성공이 우선한다.
+- **중앙 정부 승계**: 매주 중화민국 세력의 지도국이 중앙 정부와 다르면 지도국을 새 중앙 정부로 삼는다. 이전에는 중앙 정부가 소멸하면 저널이 무효 종료됐지만, 이제는 세력이 남아 있으면 계속된다.
+- **GUI**: 중앙정부 칸 아래에 "휘하 군벌국" 목록(세력 지도국을 뺀 회원국, 종속국 표시)을 추가했다. dynamicgridbox는 숨긴 지도국 칸을 비워 두므로 세로 flowcontainer(ignoreinvisible) 한 줄 목록으로 표시한다.
+- **맵모드**: 중앙 정부 영토는 중앙 정부의 국가 색(`global_var:chinese_central_government.color`)으로, 같은 세력 블록 국가(`is_in_same_power_bloc`, 종속국 포함)는 그 색을 흰색 쪽으로 20% 옅게, 세력 블록 밖의 관여국(`is_involved_in_journal_entry`)은 40% 옅게 칠한다. 툴팁은 세 구분과 소유국을 보여 준다.
+- **세력 문장**: `coa_templates.txt`(바닐라 1.15.2 전체 복사)의 `power_bloc` 목록에 `special_selection`을 넣어 중화민국 세력은 오색기 방패 문장(`common/coat_of_arms/coat_of_arms/eafp_power_bloc.txt`)을 쓴다. 방패 무늬 텍스처 `pb_eafp_five_colored_1~5.dds`는 바닐라 `pb_shield_pattern_00` 모양을 다섯 줄로 자른 것이다. 문장과 정체성은 세력 생성 시에만 정해지므로, `eafp_create_chinese_interregnum_bloc_effect`는 중앙 정부가 이미 다른 세력 블록에 속해 있으면(혁명 후 AI가 만든 블록 등) 지도국이면 해체하고 회원국이면 탈퇴한 뒤 중화민국 세력을 새로 만든다. 무작위 문장이 섞여 뽑히지 않도록 가중치를 9000000으로 잡았다. 이미 세력이 생긴 세이브에는 반영되지 않는다.
+
+#### 중앙 정부 AI (복속·주 반환)
+
+| 수단 | 파일 | 내용 |
+|---|---|---|
+| 세력 지도국 복속(`force_become_subject`) | `common/diplomatic_actions/eafp_power_bloc_force_become_subject.txt` (REPLACE) | 중화민국 세력 지도국은 검토 확률 2.5% → 50%, 세력 내 관여국에는 바닐라의 결속도 60%·태도 조건 없이 제안(제안 점수 +50). 실행 조건(결속도 50%, 가입 5년, 위신 5배)은 그대로 |
+| 비밀 목표 `dominate` | `eafp_diplomatic_strategies.txt` | 중앙 정부 → 종속국이 아닌 관여국 1000 |
+| 전쟁 목표 `make_protectorate` | 같은 파일 | 중앙 정부 → 종속국이 아닌 관여국 +1000 |
+| 전쟁 목표 `return_state` | 같은 파일 | 중앙 정부 → 관여국 +1000 (중앙 정부는 분열국 땅 전체에 영유권 보유) |
 
 ### 2.5 `je_reunify_china` — 무력 통일 (변경 없음)
 

@@ -25,7 +25,7 @@
 		if = { # 추가
 			limit = {
 				scope:enemy_country = {
-					is_involved_in_journal_entry = je_reunify_china_warlord
+					eafp_is_chinese_bloc_fragment = yes
 				}
 			}
 			add = 0.25
@@ -69,7 +69,7 @@
 		if = { # 추가
 			limit = {
 				any_enemy_in_diplo_play = {
-					is_involved_in_journal_entry = je_reunify_china_warlord
+					eafp_is_chinese_bloc_fragment = yes
 				}
 			}
 			add = 50
@@ -107,10 +107,10 @@
 		if = {
 			limit = {
 				scope:country = {
-					is_involved_in_journal_entry = je_reunify_china_warlord
+					eafp_is_chinese_bloc_fragment = yes
 				}
 				scope:enemy_country = {
-					is_involved_in_journal_entry = je_reunify_china_warlord
+					eafp_is_chinese_bloc_fragment = yes
 				}
 			}
 			add = {
@@ -125,7 +125,7 @@
 
 		if = {
 			limit = {
-				scope:target_country = { is_involved_in_journal_entry = je_reunify_china_warlord } # has_journal_entry = je_reunify_china에서 수정
+				scope:target_country = { eafp_is_chinese_bloc_fragment = yes } # has_journal_entry = je_reunify_china에서 수정
 			}
 			add = 25
 		}
@@ -137,7 +137,7 @@
 		if = { # 추가
 			limit = {
 				scope:target_country = {
-					is_involved_in_journal_entry = je_reunify_china_warlord
+					eafp_is_chinese_bloc_fragment = yes
 				}
 			}
 			add = 2
@@ -176,7 +176,7 @@
 
 		if = {
 			limit = {
-				scope:target_country = { is_involved_in_journal_entry = je_reunify_china_warlord } # has_journal_entry = je_reunify_china에서 수정
+				scope:target_country = { eafp_is_chinese_bloc_fragment = yes } # has_journal_entry = je_reunify_china에서 수정
 			}
 			add = 5.0
 		}
@@ -267,7 +267,7 @@
 			if = {
 				limit = {
 					scope:target_country = {
-						is_involved_in_journal_entry = je_reunify_china_warlord
+						eafp_is_chinese_bloc_fragment = yes
 					}
 					can_reach_target_country_to_conquer = { TARGET_COUNTRY = scope:target_country }
 				}
@@ -308,7 +308,7 @@
 			if = {
 				limit = {
 					scope:target_country = {
-						is_involved_in_journal_entry = je_reunify_china_warlord
+						eafp_is_chinese_bloc_fragment = yes
 					}
 					can_reach_target_country_to_conquer = { TARGET_COUNTRY = scope:target_country }
 				}
@@ -343,6 +343,28 @@
 				}
 				add = 300
 			}
+			if = { # 중앙 정부 → 군벌 시대 관여국(군벌국·군주제 분열국): 영유권이 있는 주를 적극적으로 되찾는다
+				limit = {
+					eafp_is_chinese_central_government = yes
+					scope:target_country = { eafp_is_chinese_interregnum_participant = yes }
+					can_reach_target_country_to_conquer = { TARGET_COUNTRY = scope:target_country }
+				}
+				add = 1000
+			}
+		}
+
+		make_protectorate = { # 추가: 중앙 정부 → 군벌 시대 관여국 복속
+			if = {
+				limit = {
+					eafp_is_chinese_central_government = yes
+					scope:target_country = {
+						eafp_is_chinese_interregnum_participant = yes
+						is_subject = no
+					}
+					can_reach_target_country_to_subjugate = { TARGET_COUNTRY = scope:target_country }
+				}
+				add = 1000
+			}
 		}
 
 		annex_country = {
@@ -350,7 +372,7 @@
 				limit = {
 					scope:target_country = {
 						# has_journal_entry = je_reunify_china
-						is_involved_in_journal_entry = je_reunify_china_warlord # 추가
+						eafp_is_chinese_bloc_fragment = yes # 추가
 					}
 					can_reach_target_country_to_conquer = { TARGET_COUNTRY = scope:target_country }
 				}
@@ -394,7 +416,7 @@
 				NOT = { scope:target_country = { is_subject_of = root } }
 				scope:target_country = {
 					# has_journal_entry = je_reunify_china
-					is_involved_in_journal_entry = je_reunify_china_warlord # 추가
+					eafp_is_chinese_bloc_fragment = yes # 추가
 				}
 			}
 			score = {
@@ -414,7 +436,7 @@
 				OR = {
 					scope:target_country = {
 						# has_journal_entry = je_reunify_china
-						is_involved_in_journal_entry = je_reunify_china_warlord # 추가
+						eafp_is_chinese_bloc_fragment = yes # 추가
 					}
 					AND = { # 중앙 정부 → 군주제 분열국
 						eafp_is_chinese_central_government = yes
@@ -457,13 +479,26 @@
 				}
 			}
 		}
+		dominate = { # 추가: 중앙 정부는 군벌 시대 관여국(군벌국·군주제 분열국)을 복속 대상으로 삼는다
+			trigger = {
+				eafp_is_chinese_central_government = yes
+				scope:target_country = {
+					eafp_is_chinese_interregnum_participant = yes
+					is_subject = no
+				}
+				can_reach_target_country_to_subjugate = { TARGET_COUNTRY = scope:target_country }
+			}
+			score = {
+				value = 1000
+			}
+		}
 	}
 
 	possible = {
 		#is_subject = no
 		#has_journal_entry = je_reunify_china
 		OR = {
-			is_involved_in_journal_entry = je_reunify_china_warlord # 추가
+			eafp_is_chinese_bloc_fragment = yes # 추가
 			AND = { # 세력 밖 군주제 분열국도 사용
 				has_global_variable = china_shatters
 				eafp_is_chinese_rebel_dynasty = yes # 군주제
