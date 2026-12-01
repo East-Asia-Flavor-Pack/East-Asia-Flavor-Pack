@@ -515,7 +515,7 @@ law_eafp_yongha_byeoni = {
 | | `country_allow_conversion_second_rate_citizen_bool` / `..._open_prejudice_bool` | yes | 낮은 수용도 집단도 개종 대상에 포함 |
 | | `country_allow_assimilation_second_rate_citizen_bool` / `..._open_prejudice_bool` | yes | 낮은 수용도 집단도 동화 대상에 포함 |
 | **유학의 왕국 계승** | `state_pop_support_law_freedom_of_conscience_add` / `state_pop_support_law_total_separation_add` | -0.5 | 예치 결말로 저널이 끝나면 「성리학 국가」(`eafp_modi_confucian_state`)가 사라지므로, 같은 값을 법률이 이어받는다 |
-| | `state_allow_assimilation_in_homeland_bool` | yes | 간도·만주 등 다른 민족의 본거지에서도 동화. 만주 진출(`je_gando_ambition`, `je_eafp_manchurian_policy`)과 맞물려 강력하다 |
+| | `state_allow_assimilation_in_homeland_bool` | yes | 간도·만주 등 다른 민족의 본거지에서도 동화. 만주 정책(`je_eafp_manchurian_policy`)과 맞물려 강력하다 |
 
 별도의 대가 모디파이어는 두지 않는다. 법률의 부담은 전제정치에서 물려받는 IG 입장(전제정치에 반대하는 IG의 불만)으로만 남는다.
 
