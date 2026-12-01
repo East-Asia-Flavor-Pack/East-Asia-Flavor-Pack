@@ -437,42 +437,48 @@ china_shatters_effect = { # 중국 분열 때 땅 할당 + 속국 독립
 	}
 
 	# 봉천 - 군벌 / 후금
+	# 수도: 성경 -> 없으면 남만주 -> 없으면 북만주. 남만주·흥안·북만주는 주 전체(중화민국 소유분)를 받는다.
 	if = {
-		limit = { # 수정: 청은 분열 전에 중화민국에 합병되므로 ROC 기준, 생성 주와 일치
-			exists = s:STATE_SHENGJING.region_state:ROC
+		limit = {
 			NOT = { exists = c:MCH } # 이미 독립한 만주(군벌·망명 청 황실)는 그대로 둔다
+			OR = {
+				exists = s:STATE_SHENGJING.region_state:ROC
+				exists = s:STATE_SOUTHERN_MANCHURIA.region_state:ROC
+				exists = s:STATE_NORTHERN_MANCHURIA.region_state:ROC
+			}
+		}
+		if = {
+			limit = { exists = s:STATE_SHENGJING.region_state:ROC }
+			s:STATE_SHENGJING.region_state:ROC = { save_scope_as = eafp_fengtian_seed_state }
+		}
+		else_if = {
+			limit = { exists = s:STATE_SOUTHERN_MANCHURIA.region_state:ROC }
+			s:STATE_SOUTHERN_MANCHURIA.region_state:ROC = { save_scope_as = eafp_fengtian_seed_state }
+		}
+		else = {
+			s:STATE_NORTHERN_MANCHURIA.region_state:ROC = { save_scope_as = eafp_fengtian_seed_state }
 		}
 		create_country = { #Fengtian Clique
 			tag = MCH
 			origin = this
-			state = s:STATE_SHENGJING.region_state:ROC
+			state = scope:eafp_fengtian_seed_state
 			on_created = {
-				# 땅 그지같이 나뉘어서 프로빈스 따로 조정
 				if = {
 					limit = { exists = s:STATE_SOUTHERN_MANCHURIA.region_state:ROC }
-					s:STATE_SOUTHERN_MANCHURIA = {
-						set_owner_of_provinces = {
-							country = c:MCH
-							provinces = { x08DC34 x292695 x301D5F x385E45 x3F61E8 x5496F2 x54B71E x5D6142 x74C59F x76800C x78B1C2 x8BA6E3 x8CAF49 x912C9D xA05162 xA05180 xA05646 xA107B9 xA495CD xC3FFC1 xC4B939 xCD5324 xD5000E xDF828B xE43B63 xEB92A2 xF471D5 xF956C5 }
-						}
+					s:STATE_SOUTHERN_MANCHURIA.region_state:ROC = {
+						set_state_owner = c:MCH
 					}
 				}
 				if = {
 					limit = { exists = s:STATE_HINGGAN.region_state:ROC }
-					s:STATE_HINGGAN = {
-						set_owner_of_provinces = {
-							country = c:MCH
-							provinces = { x123862 x14B65A x1A9CDB x205BDC x24EFE1 x2F0832 x35B5D1 x3650A5 x367825 x45139C x48CB19 x4E8F6B x4F7D66 x55F9B4 x5DEC3D x601436 x6018AE x62321E x666827 x6BFF9D x6EA4B4 x771A9C x879FAD x8B4B0F xA008AE xA02978 xAD1C65 xBE06BF xC2EAB6 xCAE219 xCB1B7A xCE4FAC xCE9058 xD9107C xDBA5F1 xF5B726 xF5F399 xFD0842 xFF1F93 }
-						}
+					s:STATE_HINGGAN.region_state:ROC = {
+						set_state_owner = c:MCH
 					}
 				}
 				if = {
 					limit = { exists = s:STATE_NORTHERN_MANCHURIA.region_state:ROC }
-					s:STATE_NORTHERN_MANCHURIA = {
-						set_owner_of_provinces = {
-							country = c:MCH
-							provinces = { x9EE58F xD9928F x70A32C xDD9465 x6E3E01 xEB4991 x8872E0 x6BEA77 x87B373 x67F6E8 x256526 x09B0AA x84E33B x0356D6 x02055B x34694E x5AC7BE x815EBF xA1CF50 x6FA3BE xABB756 }
-						}
+					s:STATE_NORTHERN_MANCHURIA.region_state:ROC = {
+						set_state_owner = c:MCH
 					}
 				}
 				eafp_chinese_fragment_setup_effect = yes
@@ -602,13 +608,34 @@ china_shatters_effect = { # 중국 분열 때 땅 할당 + 속국 독립
 			save_scope_as = scope_YUE
 		}
 	}
-	# 사천 - 군벌 / 순천국
+	# 사천 - 군벌 / 순천국 (중경 포함. 사천이 없으면 중경을 수도로 생성)
 	if = {
 		limit = { exists = s:STATE_SICHUAN.region_state:ROC }
 		create_country = {
 			tag = SIH
 			origin = this
 			state = s:STATE_SICHUAN.region_state:ROC
+			on_created = {
+				if = {
+					limit = { exists = s:STATE_CHONGQING.region_state:ROC }
+					s:STATE_CHONGQING.region_state:ROC = {
+						set_state_owner = c:SIH
+					}
+				}
+				eafp_chinese_fragment_setup_effect = yes
+			}
+		}
+		c:SIH = {
+			eafp_join_chinese_central_bloc_effect = yes
+			save_scope_as = scope_SIH
+		}
+	}
+	else_if = {
+		limit = { exists = s:STATE_CHONGQING.region_state:ROC }
+		create_country = {
+			tag = SIH
+			origin = this
+			state = s:STATE_CHONGQING.region_state:ROC
 			on_created = {
 				eafp_chinese_fragment_setup_effect = yes
 			}
@@ -819,22 +846,6 @@ china_shatters_effect = { # 중국 분열 때 땅 할당 + 속국 독립
 		c:HEN = {
 			eafp_join_chinese_central_bloc_effect = yes
 			save_scope_as = scope_HEN
-		}
-	}
-	# 중경 - 군벌 / 후촉
-	if = {
-		limit = { exists = s:STATE_CHONGQING.region_state:ROC }
-		create_country = {
-			tag = CHQ
-			origin = this
-			state = s:STATE_CHONGQING.region_state:ROC
-			on_created = {
-				eafp_chinese_fragment_setup_effect = yes
-			}
-		}
-		c:CHQ = {
-			eafp_join_chinese_central_bloc_effect = yes
-			save_scope_as = scope_CHQ
 		}
 	}
 	# 섬서 - 군벌 / 대순
