@@ -434,8 +434,18 @@ coat_of_arms_template_lists = {
 		special_selection = {
 			trigger = {
 				exists = c:CHI
-				ROOT.power_bloc_leader = c:CHI
-				c:CHI = { coa_absolute_monarchy_trigger = yes }
+				OR = {
+					# 게임 시작 시 역사 파일(eafp_power_blocs.txt)로 만드는 천조질서: 세력 생성 시점에는
+					# 지도국·청의 법률이 아직 잡혀 있지 않을 수 있으므로 정체성과 날짜로 판정한다.
+					AND = {
+						game_date < 1836.1.2
+						ROOT = { has_identity = identity:identity_eafp_mandate_of_heaven }
+					}
+					AND = {
+						ROOT.power_bloc_leader = c:CHI
+						c:CHI = { coa_absolute_monarchy_trigger = yes }
+					}
+				}
 				NOT = { ROOT = { has_identity = identity:identity_eafp_chinese_interregnum } }
 				NOT = {
 					AND = {
