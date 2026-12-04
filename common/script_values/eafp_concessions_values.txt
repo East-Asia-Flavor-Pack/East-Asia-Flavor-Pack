@@ -54,10 +54,32 @@ eafp_concession_industry_score = {
 	divide = { value = level min = 1 }
 }
 
-# One level of a local industry, the port, the trade center or the concession building itself, bought for a
-# concession company by the monthly JE investment and paid from the holder's treasury; the
-# holder needs at least this much in its treasury to be chosen.
-eafp_concession_industry_level_cost = { value = 100000 }
+# Price of one level bought for a concession company by the monthly JE investment, paid from
+# the holder's investment pool (where the company's dividends go), not its treasury: the
+# building type's vanilla construction cost (construction_cost_*, in construction points)
+# times this price per point. Goods for one point cost about 500-750 in an 1880s save; the
+# premium pays for the level appearing at once, without construction time.
+eafp_concession_construction_point_cost = { value = 1000 }
+eafp_concession_cost_very_low = { value = construction_cost_very_low multiply = eafp_concession_construction_point_cost }
+eafp_concession_cost_medium = { value = construction_cost_medium multiply = eafp_concession_construction_point_cost }
+eafp_concession_cost_high = { value = construction_cost_high multiply = eafp_concession_construction_point_cost }
+eafp_concession_cost_very_high = { value = construction_cost_very_high multiply = eafp_concession_construction_point_cost }
+# Building scope. One level of this building (tiers: eafp_concession_cost_*_building).
+eafp_concession_building_level_cost = {
+	value = eafp_concession_cost_high
+	if = {
+		limit = { eafp_concession_cost_very_low_building = yes }
+		value = eafp_concession_cost_very_low
+	}
+	else_if = {
+		limit = { eafp_concession_cost_medium_building = yes }
+		value = eafp_concession_cost_medium
+	}
+	else_if = {
+		limit = { eafp_concession_cost_very_high_building = yes }
+		value = eafp_concession_cost_very_high
+	}
+}
 # The monthly investment needs the local concession building to be this staffed and funded.
 # New buildings start with zero reserves, so investment begins once the concession has
 # built some up.

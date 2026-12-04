@@ -147,6 +147,54 @@ eafp_concession_holder_has_rights = {
 	}
 }
 
+# Building scope. Vanilla construction cost tiers of the buildings the monthly investment can
+# buy (common/buildings required_construction); every other investment building is
+# construction_cost_high. Used for the level price (eafp_concession_building_level_cost).
+eafp_concession_cost_very_low_building = {
+	OR = {
+		is_building_type = building_eafp_concession
+		is_building_type = building_trade_center
+	}
+}
+eafp_concession_cost_medium_building = {
+	OR = {
+		is_building_type = building_port
+		is_building_type = building_art_academy
+	}
+}
+eafp_concession_cost_very_high_building = {
+	OR = {
+		is_building_type = building_chemical_plant
+		is_building_type = building_explosives_factory
+		is_building_type = building_synthetics_plant
+		is_building_type = building_steel_mill
+		is_building_type = building_motor_industry
+		is_building_type = building_automotive_industry
+		is_building_type = building_electrics_industry
+		is_building_type = building_munition_plant
+	}
+}
+
+# Building scope. HOLDER's investment pool can pay one level of this building
+# (eafp_concession_building_level_cost, tier by tier because the value is building-scoped).
+eafp_concession_holder_can_afford_level = {
+	trigger_if = {
+		limit = { eafp_concession_cost_very_low_building = yes }
+		$HOLDER$ = { investment_pool >= eafp_concession_cost_very_low }
+	}
+	trigger_else_if = {
+		limit = { eafp_concession_cost_medium_building = yes }
+		$HOLDER$ = { investment_pool >= eafp_concession_cost_medium }
+	}
+	trigger_else_if = {
+		limit = { eafp_concession_cost_very_high_building = yes }
+		$HOLDER$ = { investment_pool >= eafp_concession_cost_very_high }
+	}
+	trigger_else = {
+		$HOLDER$ = { investment_pool >= eafp_concession_cost_high }
+	}
+}
+
 # Building scope. Urban buildings a concession company can be given by the monthly
 # investment (the industries and the port); their levels count against its cap.
 eafp_concession_urban_investment_building = {
