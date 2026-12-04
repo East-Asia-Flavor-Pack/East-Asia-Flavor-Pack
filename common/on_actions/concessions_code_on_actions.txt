@@ -1,8 +1,11 @@
 ﻿eafp_concessions_state_changed = {
 	trigger = {
 		OR = {
-			has_variable_list = concession_owner_varlist
 			is_in_geographic_region = geographic_region_china_proper
+			eafp_concession_state_needs_refresh = yes
+		}
+		state_region = {
+			any_scope_state = { eafp_concession_state_needs_refresh = yes }
 		}
 	}
 	effect = {
@@ -29,7 +32,7 @@
 				}
 			}
 		}
-		eafp_concession_refresh_effect = yes
+		eafp_concession_refresh_changed_region = yes
 		# Remaining holders get a concession treaty with the state's new owner.
 		eafp_concession_transfer_treaties_effect = yes
 	}
@@ -38,6 +41,12 @@
 # ROOT is the old country and target the newly formed revolt.
 # Only copy a split state's rights to this specific revolt in the same region.
 eafp_concessions_civil_war_start = {
+	trigger = {
+		OR = {
+			any_scope_state = { has_variable_list = concession_owner_varlist }
+			scope:target ?= { any_scope_state = { has_variable_list = concession_owner_varlist } }
+		}
+	}
 	effect = {
 		every_scope_state = {
 			limit = { has_variable_list = concession_owner_varlist }

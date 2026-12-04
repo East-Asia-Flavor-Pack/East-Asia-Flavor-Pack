@@ -42,7 +42,7 @@ eafp_concession_measure_country_levels = {
 	save_temporary_scope_value_as = { name = concession_level_low value = 0 }
 	save_temporary_scope_value_as = { name = concession_level_high value = level }
 	while = {
-		count = 32
+		limit = { scope:concession_level_low < scope:concession_level_high }
 		save_temporary_scope_value_as = {
 			name = concession_level_mid
 			value = { value = scope:concession_level_low add = scope:concession_level_high divide = 2 ceiling = yes }
@@ -724,7 +724,8 @@ eafp_concession_grant_effect = {
 			}
 		}
 		# Also removes an empty newly created company after a failed grant.
-		eafp_concession_refresh_effect = yes
+		eafp_concession_refresh_changed_region = yes
+		scope:concession_holder = { eafp_concession_refresh_country = yes }
 	}
 }
 
@@ -1521,159 +1522,222 @@ eafp_concession_return_effect = {
 				}
 			}
 		}
-		eafp_concession_refresh_effect = yes
+		eafp_concession_refresh_changed_region = yes
+		scope:concession_holder = { eafp_concession_refresh_country = yes }
 	}
 }
 
-# One global refresh, used by the international JE and immediate right/ownership changes.
-# No money is moved here and this effect never schedules a timer or creates country journal entries.
-# Treaty-backed rights that lost their company or building share are restored before the
-# invalid rights are dropped.
+# The international journal reconciles changes made outside concession events each week.
 eafp_concession_refresh_effect = {
 	# Saves from before the company urban-level ledger fill it once.
 	if = {
 		limit = { NOT = { has_global_variable = eafp_concession_ledger_v1 } }
 		set_global_variable = eafp_concession_ledger_v1
 		eafp_concession_ledger_migrate = yes
+		clear_global_variable_list = concession_candidate_states_gvarlist
+		every_state = {
+			limit = { OR = { has_variable_list = concession_owner_varlist has_building = building_eafp_concession } }
+			eafp_concession_refresh_state = yes
+		}
 	}
-	clear_global_variable_list = concession_candidate_states_gvarlist
-	every_state = {
-		limit = { OR = { has_variable_list = concession_owner_varlist has_building = building_eafp_concession } }
-		save_temporary_scope_as = eafp_refresh_state
-		owner = { save_temporary_scope_as = eafp_refresh_owner }
+	else = {
+		# Keep indexed legacy rights outside today's grant area. Refresh can remove an index entry.
+		every_in_global_list = {
+			variable = concession_candidate_states_gvarlist
+			limit = { NOT = { is_in_geographic_region = geographic_region_china_proper } }
+			add_to_temporary_list = eafp_legacy_concession_states
+		}
+		clear_global_variable_list = concession_candidate_states_gvarlist
 		every_in_list = {
-			variable = concession_owner_varlist
-			save_temporary_scope_as = eafp_refresh_holder
-			# A right still backed by an in-force concession treaty with the state's owner is
-			# restored when its concession company or its share of the concession building has
-			# disappeared: eafp_concession_add_company_level gives the holder the 5 levels of a
-			# new grant, founding the company again first (eafp_concession_rebuild_create ->
-			# eafp_concession_ensure_company). Rights ended on purpose (return by incident, war
-			# or withdrawal) have already left the list, so they are never restored here.
-			# The levels the holder lost do not vanish: the engine keeps them in the building
-			# as self-owned levels that count for no country. Adding 5 on top every week made
-			# the building grow without limit (seen in saves: +5/week, 2000+ levels), so the
-			# building is first rebuilt with only the other countries' levels
-			# (eafp_concession_remove_holder_share), dropping those unattributed levels.
-			# add_company_level reads scope:concession_holder; the caller's one is put back.
-			# A listed right always belongs to a live concession (rights ended on purpose
-			# leave the list first), so a right with no treaty from the state's current owner
-			# gets one before the restore check: the transfer treaty after an ownership
-			# change, or the separate treaty after a shared treaty lapsed, may have failed or
-			# be pending. Without it the restore below would never run and the right, its
-			# building share and its company would be dropped.
-			if = {
-				limit = {
-					is_country_alive = yes
-					exists = scope:eafp_refresh_owner
-					NOT = { this = scope:eafp_refresh_owner }
-					NOT = {
-						eafp_concession_backed_by_treaty = {
-							HOST = scope:eafp_refresh_owner
-							HOLDER = scope:eafp_refresh_holder
-							STATE = scope:eafp_refresh_state
-						}
-					}
-				}
-				eafp_concession_create_treaty_effect = {
-					HOST = scope:eafp_refresh_owner
-					HOLDER = scope:eafp_refresh_holder
-					STATE = scope:eafp_refresh_state
-				}
+			list = eafp_legacy_concession_states
+			eafp_concession_refresh_state = yes
+		}
+		every_state_in_china_proper = {
+			limit = { eafp_concession_state_needs_refresh = yes }
+			eafp_concession_refresh_state = yes
+		}
+	}
+	every_country = {
+		limit = {
+			OR = {
+				has_company = company_type:company_eafp_concession
+				has_modifier = eafp_concession_company_slot
+				has_variable = concession_loss_prestige_snapshot
 			}
-			if = {
-				limit = {
-					is_country_alive = yes
-					NOT = { this = scope:eafp_refresh_owner }
-					OR = {
-						NOT = { has_company = company_type:company_eafp_concession }
-						scope:eafp_refresh_state = {
-							NOT = {
-								any_scope_building = {
-									is_building_type = building_eafp_concession
-									levels_owned_by_country = { target = scope:eafp_refresh_holder value >= 1 }
-								}
-							}
-						}
-					}
+		}
+		eafp_concession_refresh_country = yes
+	}
+}
+
+# State scope. Rights may be copied to either surviving split state in this region.
+eafp_concession_refresh_changed_region = {
+	if = {
+		limit = { NOT = { has_global_variable = eafp_concession_ledger_v1 } }
+		eafp_concession_refresh_effect = yes
+	}
+	else = {
+		state_region = {
+			every_scope_state = {
+				limit = { eafp_concession_state_needs_refresh = yes }
+				every_in_list = {
+					variable = concession_owner_varlist
+					add_to_temporary_list = eafp_concession_affected_holders
+				}
+				eafp_concession_refresh_state = yes
+			}
+		}
+		every_in_list = {
+			list = eafp_concession_affected_holders
+			eafp_concession_refresh_country = yes
+		}
+	}
+}
+
+eafp_concession_refresh_state = {
+	save_temporary_scope_as = eafp_refresh_state
+	owner = { save_temporary_scope_as = eafp_refresh_owner }
+	every_in_list = {
+		variable = concession_owner_varlist
+		save_temporary_scope_as = eafp_refresh_holder
+		# A right still backed by an in-force concession treaty with the state's owner is
+		# restored when its concession company or its share of the concession building has
+		# disappeared: eafp_concession_add_company_level gives the holder the 5 levels of a
+		# new grant, founding the company again first (eafp_concession_rebuild_create ->
+		# eafp_concession_ensure_company). Rights ended on purpose (return by incident, war
+		# or withdrawal) have already left the list, so they are never restored here.
+		# The levels the holder lost do not vanish: the engine keeps them in the building
+		# as self-owned levels that count for no country. Adding 5 on top every week made
+		# the building grow without limit (seen in saves: +5/week, 2000+ levels), so the
+		# building is first rebuilt with only the other countries' levels
+		# (eafp_concession_remove_holder_share), dropping those unattributed levels.
+		# add_company_level reads scope:concession_holder; the caller's one is put back.
+		# A listed right always belongs to a live concession (rights ended on purpose
+		# leave the list first), so a right with no treaty from the state's current owner
+		# gets one before the restore check: the transfer treaty after an ownership
+		# change, or the separate treaty after a shared treaty lapsed, may have failed or
+		# be pending. Without it the restore below would never run and the right, its
+		# building share and its company would be dropped.
+		if = {
+			limit = {
+				is_country_alive = yes
+				exists = scope:eafp_refresh_owner
+				NOT = { this = scope:eafp_refresh_owner }
+				NOT = {
 					eafp_concession_backed_by_treaty = {
 						HOST = scope:eafp_refresh_owner
 						HOLDER = scope:eafp_refresh_holder
 						STATE = scope:eafp_refresh_state
 					}
 				}
-				scope:concession_holder ?= { save_temporary_scope_as = eafp_refresh_caller_holder }
-				save_temporary_scope_as = concession_holder
-				scope:eafp_refresh_state = {
-					if = {
-						limit = { has_building = building_eafp_concession }
-						eafp_concession_remove_holder_share = yes
-					}
-					# A re-founded company owns none of the old company's urban levels.
-					eafp_concession_ledger_clear = { HOLDER = scope:eafp_refresh_holder }
-					eafp_concession_add_company_level = { LEVELS = 5 }
-				}
-				scope:eafp_refresh_caller_holder ?= { save_temporary_scope_as = concession_holder }
 			}
-			if = {
-				limit = {
-					OR = {
-						is_country_alive = no
-						this = scope:eafp_refresh_state.owner
-						NOT = { has_company = company_type:company_eafp_concession }
-						scope:eafp_refresh_state = {
-							NOT = {
-								any_scope_building = {
-									is_building_type = building_eafp_concession
-									levels_owned_by_country = { target = scope:eafp_refresh_holder value >= 1 }
-								}
+			eafp_concession_create_treaty_effect = {
+				HOST = scope:eafp_refresh_owner
+				HOLDER = scope:eafp_refresh_holder
+				STATE = scope:eafp_refresh_state
+			}
+		}
+		if = {
+			limit = {
+				is_country_alive = yes
+				NOT = { this = scope:eafp_refresh_owner }
+				OR = {
+					NOT = { has_company = company_type:company_eafp_concession }
+					scope:eafp_refresh_state = {
+						NOT = {
+							any_scope_building = {
+								is_building_type = building_eafp_concession
+								levels_owned_by_country = { target = scope:eafp_refresh_holder value >= 1 }
 							}
 						}
 					}
 				}
-				scope:eafp_refresh_state = {
-					remove_list_variable = { name = concession_owner_varlist target = scope:eafp_refresh_holder }
-					eafp_concession_ledger_clear = { HOLDER = scope:eafp_refresh_holder }
+				eafp_concession_backed_by_treaty = {
+					HOST = scope:eafp_refresh_owner
+					HOLDER = scope:eafp_refresh_holder
+					STATE = scope:eafp_refresh_state
 				}
 			}
+			scope:concession_holder ?= { save_temporary_scope_as = eafp_refresh_caller_holder }
+			save_temporary_scope_as = concession_holder
+			scope:eafp_refresh_state = {
+				if = {
+					limit = { has_building = building_eafp_concession }
+					eafp_concession_remove_holder_share = yes
+				}
+				# A re-founded company owns none of the old company's urban levels.
+				eafp_concession_ledger_clear = { HOLDER = scope:eafp_refresh_holder }
+				eafp_concession_add_company_level = { LEVELS = 5 }
+			}
+			scope:eafp_refresh_caller_holder ?= { save_temporary_scope_as = concession_holder }
 		}
 		if = {
-			limit = { any_in_list = { variable = concession_owner_varlist always = yes } }
-			add_to_global_variable_list = { name = concession_candidate_states_gvarlist target = this }
-			eafp_concession_urban_usage_refresh = yes
+			limit = {
+				OR = {
+					is_country_alive = no
+					this = scope:eafp_refresh_state.owner
+					NOT = { has_company = company_type:company_eafp_concession }
+					scope:eafp_refresh_state = {
+						NOT = {
+							any_scope_building = {
+								is_building_type = building_eafp_concession
+								levels_owned_by_country = { target = scope:eafp_refresh_holder value >= 1 }
+							}
+						}
+					}
+				}
+			}
+			scope:eafp_refresh_state = {
+				remove_list_variable = { name = concession_owner_varlist target = scope:eafp_refresh_holder }
+				eafp_concession_ledger_clear = { HOLDER = scope:eafp_refresh_holder }
+			}
 		}
-		else_if = {
+	}
+	if = {
+		limit = { any_in_list = { variable = concession_owner_varlist always = yes } }
+		if = {
+			limit = { NOT = { is_target_in_global_variable_list = { name = concession_candidate_states_gvarlist target = this } } }
+			add_to_global_variable_list = { name = concession_candidate_states_gvarlist target = this }
+		}
+		eafp_concession_urban_usage_refresh = yes
+	}
+	else = {
+		if = {
+			limit = { is_target_in_global_variable_list = { name = concession_candidate_states_gvarlist target = this } }
+			remove_list_global_variable = { name = concession_candidate_states_gvarlist target = this }
+		}
+		if = {
 			limit = { has_building = building_eafp_concession }
 			remove_building = building_eafp_concession
 		}
 	}
-	every_country = {
-		# Rights are already reconciled above. Removing a company never removes ordinary factories.
-		# The holder is passed as an explicit saved scope, not read back through prev inside
-		# the region iterator, so a live holder's company is never removed by mistake.
-		save_temporary_scope_as = eafp_refresh_country
+}
+
+eafp_concession_refresh_country = {
+	# Rights are already reconciled above. Removing a company never removes ordinary factories.
+	# The holder is passed as an explicit saved scope, not read back through prev inside
+	# the region iterator, so a live holder's company is never removed by mistake.
+	save_temporary_scope_as = eafp_refresh_country
+	if = {
+		limit = {
+			has_company = company_type:company_eafp_concession
+			NOT = { eafp_concession_holder_has_rights = { HOLDER = scope:eafp_refresh_country } }
+		}
+		remove_company = company_type:company_eafp_concession
+	}
+	if = {
+		limit = { has_variable = concession_loss_prestige_snapshot NOT = { has_modifier = eafp_concession_forced_loss } }
+		remove_variable = concession_loss_prestige_snapshot
+	}
+	# The modifier follows the actual company, not prosperity or the right count.
+	if = {
+		limit = { has_company = company_type:company_eafp_concession }
 		if = {
-			limit = {
-				has_company = company_type:company_eafp_concession
-				NOT = { eafp_concession_holder_has_rights = { HOLDER = scope:eafp_refresh_country } }
-			}
-			remove_company = company_type:company_eafp_concession
+			limit = { NOT = { has_modifier = eafp_concession_company_slot } }
+			add_modifier = { name = eafp_concession_company_slot }
 		}
-		if = {
-			limit = { has_variable = concession_loss_prestige_snapshot NOT = { has_modifier = eafp_concession_forced_loss } }
-			remove_variable = concession_loss_prestige_snapshot
-		}
-		# The modifier follows the actual company, not prosperity or the right count.
-		if = {
-			limit = { has_company = company_type:company_eafp_concession }
-			if = {
-				limit = { NOT = { has_modifier = eafp_concession_company_slot } }
-				add_modifier = { name = eafp_concession_company_slot }
-			}
-		}
-		else_if = {
-			limit = { has_modifier = eafp_concession_company_slot }
-			remove_modifier = eafp_concession_company_slot
-		}
+	}
+	else_if = {
+		limit = { has_modifier = eafp_concession_company_slot }
+		remove_modifier = eafp_concession_company_slot
 	}
 }
