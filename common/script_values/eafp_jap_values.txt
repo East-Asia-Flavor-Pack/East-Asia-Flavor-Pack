@@ -175,3 +175,249 @@ moderate_margin_value_2 = { # 얼마나 중도파가 뽑히는 지를 나타내�
 		divide = 4000
 	}
 }
+
+# 번벌 정치: 「유신 정부의 기반」 막대의 월간 증감. 막대 요인과 국회 개설 칙유의 예상 도달 시점이 같은 값을 쓴다.
+
+eafp_hanbatsu_bar_legitimacy_value = {
+	value = 0
+	if = {
+		limit = { government_legitimacy >= 75 }
+		add = 1
+	}
+	else_if = {
+		limit = { government_legitimacy < 50 }
+		add = -1
+	}
+}
+
+eafp_hanbatsu_bar_genro_value = {
+	value = 0
+	if = {
+		limit = { eafp_hanbatsu_genro_cabinet = yes }
+		add = 1
+	}
+}
+
+eafp_hanbatsu_bar_revolution_value = {
+	value = 0
+	if = {
+		limit = {
+			any_civil_war = {
+				is_civil_war_type = revolution
+				OR = {
+					civil_war_progress_medium = yes
+					civil_war_progress_high = yes
+				}
+			}
+		}
+		add = -2
+	}
+	else_if = {
+		limit = {
+			any_civil_war = {
+				is_civil_war_type = revolution
+				civil_war_progress_low = yes
+			}
+		}
+		add = -1
+	}
+}
+
+eafp_hanbatsu_bar_monthly_change = {
+	value = eafp_hanbatsu_bar_legitimacy_value
+	add = eafp_hanbatsu_bar_genro_value
+	add = eafp_hanbatsu_bar_line_value
+	add = eafp_hanbatsu_bar_revolution_value
+}
+
+# 칙유에서 약속한 노선과 내각이 맞으면 +1, 어긋나면 -1. 칙유 전에는 0이다.
+# 흠정 + 원로 내각: 헌법 조사 / 흠정 + 개혁파 내각: 개혁파의 비협조
+# 의원내각 + 원로 내각: 원로의 견제 / 의원내각 + 개혁파 내각: 개혁파 내각
+eafp_hanbatsu_bar_line_value = {
+	value = 0
+	if = {
+		limit = { var:eafp_var_hanbatsu_constitution ?= flag:imperial }
+		if = {
+			limit = { eafp_hanbatsu_genro_cabinet = yes }
+			add = 1
+		}
+		else = {
+			add = -1
+		}
+	}
+	else_if = {
+		limit = { var:eafp_var_hanbatsu_constitution ?= flag:parliamentary }
+		if = {
+			limit = { eafp_hanbatsu_genro_cabinet = yes }
+			add = -1
+		}
+		else = {
+			add = 1
+		}
+	}
+}
+
+# 칙유(.7)의 선택지별 예상 월간 증감. 칙유 전에는 노선 요인이 0이므로, 고를 노선의 요인을 더한다.
+eafp_hanbatsu_bar_monthly_change_imperial = {
+	value = eafp_hanbatsu_bar_monthly_change
+	if = {
+		limit = { eafp_hanbatsu_genro_cabinet = yes }
+		add = 1
+	}
+	else = {
+		add = -1
+	}
+}
+
+eafp_hanbatsu_bar_monthly_change_parliamentary = {
+	value = eafp_hanbatsu_bar_monthly_change
+	if = {
+		limit = { eafp_hanbatsu_genro_cabinet = yes }
+		add = -1
+	}
+	else = {
+		add = 1
+	}
+}
+
+eafp_hanbatsu_bar_value = {
+	value = 0
+	je:je_hanbatsu_oligarchy ?= {
+		value = "scripted_bar_progress(eafp_progress_bar_hanbatsu)"
+	}
+}
+
+# 현재 속도로 막대가 100에 이르기까지 남은 달. 월간 증감이 0 이하일 때는 표시하지 않는다.
+eafp_hanbatsu_bar_months_to_full = {
+	value = 100
+	subtract = eafp_hanbatsu_bar_value
+	min = 0
+	if = {
+		limit = { eafp_hanbatsu_bar_monthly_change > 0 }
+		divide = eafp_hanbatsu_bar_monthly_change
+	}
+	ceiling = yes
+}
+
+eafp_hanbatsu_bar_months_to_full_imperial = {
+	value = 100
+	subtract = eafp_hanbatsu_bar_value
+	min = 0
+	if = {
+		limit = { eafp_hanbatsu_bar_monthly_change_imperial > 0 }
+		divide = eafp_hanbatsu_bar_monthly_change_imperial
+	}
+	ceiling = yes
+}
+
+eafp_hanbatsu_bar_months_to_full_parliamentary = {
+	value = 100
+	subtract = eafp_hanbatsu_bar_value
+	min = 0
+	if = {
+		limit = { eafp_hanbatsu_bar_monthly_change_parliamentary > 0 }
+		divide = eafp_hanbatsu_bar_monthly_change_parliamentary
+	}
+	ceiling = yes
+}
+
+# 저널 본문 표시용
+# 원로 자리 배분 우선도 (이해집단 스코프). 정치력을 (이미 받은 원로 수 + 1)로 나눈다.
+# 가장 높은 이해집단에 한 자리씩 주면 정치력에 비례해 나뉜다. (동트 방식)
+eafp_hanbatsu_genro_seat_priority = {
+	value = ig_clout
+	divide = {
+		value = 1
+		every_scope_character = {
+			limit = { has_trait = eafp_trait_genro }
+			add = 1
+		}
+	}
+}
+
+eafp_hanbatsu_genro_count = {
+	value = 0
+	every_scope_character = {
+		limit = { has_trait = eafp_trait_genro }
+		add = 1
+	}
+}
+
+eafp_hanbatsu_ruling_genro_count = {
+	value = 0
+	every_scope_character = {
+		limit = {
+			has_trait = eafp_trait_genro
+			interest_group ?= { is_in_government = yes }
+		}
+		add = 1
+	}
+}
+
+# 원로 내각 판정: (집권 원로 수 × 2) − 살아 있는 원로 수. 0 이상이면 집권 원로가 절반 이상이다.
+# 원로가 한 명도 없을 때도 0이므로, 트리거에서 원로 수를 따로 확인한다.
+eafp_hanbatsu_genro_majority_margin = {
+	value = eafp_hanbatsu_ruling_genro_count
+	multiply = 2
+	subtract = eafp_hanbatsu_genro_count
+}
+
+# 불평사족 계열 운동의 지지 합계. 한 인구는 한 운동만 지지하므로 더해도 겹치지 않는다.
+eafp_hanbatsu_fuhei_support = {
+	value = 0
+	every_political_movement = {
+		limit = { eafp_hanbatsu_is_fuhei_movement = yes }
+		add = political_movement_support
+	}
+}
+
+# 불평사족 계열 운동 가운데 가장 높은 급진성. 선동 판정(하나라도 기준 이상)과 맞춘다.
+eafp_hanbatsu_fuhei_radicalism = {
+	value = 0
+	ordered_political_movement = {
+		limit = { eafp_hanbatsu_is_fuhei_movement = yes }
+		order_by = political_movement_radicalism
+		position = 0
+		add = political_movement_radicalism
+	}
+}
+
+# 자유민권 계열 운동의 지지 합계. 한 인구는 한 운동만 지지하므로 더해도 겹치지 않는다.
+eafp_hanbatsu_liberty_support = {
+	value = 0
+	every_political_movement = {
+		limit = { eafp_hanbatsu_is_minken_movement = yes }
+		add = political_movement_support
+	}
+}
+
+# 자유민권 계열 운동 가운데 가장 높은 급진성. 선동 판정(하나라도 기준 이상)과 맞춘다.
+eafp_hanbatsu_liberty_radicalism = {
+	value = 0
+	ordered_political_movement = {
+		limit = { eafp_hanbatsu_is_minken_movement = yes }
+		order_by = political_movement_radicalism
+		position = 0
+		add = political_movement_radicalism
+	}
+}
+
+# 국가 스코프. 폐번치현 때 무작위로 더 옮길 다이묘 수.
+# 다이묘 수의 4분의 3(내림)에서 역사 사례로 이미 옮긴 다이묘 수를 뺀다.
+eafp_haihan_daimyo_random_moves = {
+	value = 0
+	every_scope_character = {
+		limit = { eafp_japan_haihan_reassignable_daimyo = yes }
+		add = 1
+	}
+	multiply = 0.75
+	floor = yes
+	every_scope_character = {
+		limit = {
+			eafp_japan_haihan_reassignable_daimyo = yes
+			has_variable = eafp_haihan_ig_moved
+		}
+		subtract = 1
+	}
+	min = 0
+}

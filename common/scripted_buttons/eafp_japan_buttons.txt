@@ -347,7 +347,173 @@ eafp_japan_haihan_button = {
 		is_not_in_civil_war = yes
 	}
 	effect = {
+		ig:ig_landowners ?= {
+			add_modifier = {
+				name = eafp_modi_haihan_kazoku
+				days = long_modifier_time
+				is_decaying = yes
+			}
+		}
 		trigger_event = { id = eafp_japan.5001 popup = yes }
 	}
+	ai_chance = { value = 100 }
+}
+
+# 번벌 정치
+
+eafp_hanbatsu_button_shizoku_jusan = {
+	name = eafp_hanbatsu_button_shizoku_jusan
+	desc = eafp_hanbatsu_button_shizoku_jusan_desc
+
+	visible = {
+		has_journal_entry = je_hanbatsu_oligarchy
+	}
+
+	possible = {
+		custom_tooltip = {
+			text = eafp_hanbatsu_fuhei_exists_tt
+			eafp_hanbatsu_fuhei_exists = yes
+		}
+		custom_tooltip = {
+			text = eafp_hanbatsu_jusan_not_active_tt
+			NOT = { has_modifier = eafp_modi_shizoku_jusan }
+		}
+	}
+
+	effect = {
+		add_modifier = {
+			name = eafp_modi_shizoku_jusan
+			years = 2
+			multiplier = money_amount_multiplier_small
+		}
+		every_political_movement = {
+			limit = { eafp_hanbatsu_is_fuhei_movement = yes }
+			add_modifier = {
+				name = eafp_modi_shizoku_jusan_movement
+				years = 2
+			}
+		}
+	}
+
+	ai_chance = {
+		value = 10
+		if = {
+			limit = { eafp_hanbatsu_fuhei_agitating = yes }
+			add = 90
+		}
+	}
+}
+
+eafp_hanbatsu_button_kokkai_chokuyu = {
+	name = eafp_hanbatsu_button_kokkai_chokuyu
+	desc = eafp_hanbatsu_button_kokkai_chokuyu_desc
+
+	visible = {
+		has_journal_entry = je_hanbatsu_oligarchy
+		NOT = { has_variable = eafp_var_hanbatsu_constitution }
+	}
+
+	# 원로 내각이 아니면 개혁파가 칙유를 일찍 끌어내므로 문턱이 낮다.
+	possible = {
+		government_legitimacy >= 50
+		trigger_if = {
+			limit = { eafp_hanbatsu_genro_cabinet = yes }
+			custom_tooltip = {
+				text = eafp_hanbatsu_bar_40_tt
+				je:je_hanbatsu_oligarchy ?= {
+					"scripted_bar_progress(eafp_progress_bar_hanbatsu)" >= 40
+				}
+			}
+		}
+		trigger_else = {
+			custom_tooltip = {
+				text = eafp_hanbatsu_bar_30_tt
+				je:je_hanbatsu_oligarchy ?= {
+					"scripted_bar_progress(eafp_progress_bar_hanbatsu)" >= 30
+				}
+			}
+		}
+	}
+
+	effect = {
+		trigger_event = { id = hanbatsu_oligarchy_events.7 popup = yes }
+	}
+
+	ai_chance = { value = 100 }
+}
+
+eafp_hanbatsu_button_hoan_jorei = {
+	name = eafp_hanbatsu_button_hoan_jorei
+	desc = eafp_hanbatsu_button_hoan_jorei_desc
+
+	visible = {
+		has_journal_entry = je_hanbatsu_oligarchy
+		has_variable = eafp_var_hanbatsu_constitution
+	}
+
+	possible = {
+		custom_tooltip = {
+			text = eafp_hanbatsu_liberty_agitating_tt
+			eafp_hanbatsu_liberty_agitating = yes
+		}
+		custom_tooltip = {
+			text = eafp_hanbatsu_hoan_jorei_not_active_tt
+			NOT = { has_modifier = eafp_modi_hoan_jorei }
+		}
+	}
+
+	effect = {
+		add_modifier = {
+			name = eafp_modi_hoan_jorei
+			years = 2
+		}
+		ig:ig_intelligentsia ?= {
+			add_modifier = {
+				name = eafp_modi_hoan_jorei_ig
+				years = 2
+			}
+		}
+		every_political_movement = {
+			limit = { eafp_hanbatsu_is_minken_movement = yes }
+			add_modifier = {
+				name = eafp_modi_hoan_jorei_movement
+				years = 2
+			}
+		}
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = { var:eafp_var_hanbatsu_constitution ?= flag:imperial }
+			add = 50
+		}
+	}
+}
+
+eafp_hanbatsu_button_promulgate_constitution = {
+	name = eafp_hanbatsu_button_promulgate_constitution
+	desc = eafp_hanbatsu_button_promulgate_constitution_desc
+
+	visible = {
+		has_journal_entry = je_hanbatsu_oligarchy
+		has_variable = eafp_var_hanbatsu_constitution
+	}
+
+	possible = {
+		eafp_hanbatsu_constitution_ready = yes
+		custom_tooltip = {
+			text = eafp_hanbatsu_deadline_pending_tt
+			has_modifier = eafp_modi_hanbatsu_kenpo_deadline
+		}
+	}
+
+	effect = {
+		custom_tooltip = {
+			text = eafp_hanbatsu_promulgate_now_tt
+			remove_modifier = eafp_modi_hanbatsu_kenpo_deadline
+		}
+	}
+
 	ai_chance = { value = 100 }
 }

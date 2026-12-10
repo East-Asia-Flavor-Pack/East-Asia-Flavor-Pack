@@ -943,160 +943,6 @@ je_bakufu_zaisei = {
 }
 
 # 보신전쟁은 eafp_boshin_war.txt의 국제 일지로 관리한다.
-# 자유민권운동
-
-je_liberty_civil_right_movement = {
-	activation_description = {
-		AND = {
-			custom_tooltip = {
-				text = liberty_civil_right_support_above_5_tt
-				any_political_movement = {
-					is_political_movement_type = eafp_movement_liberty_civil_right
-					political_movement_popular_support >= 0.05
-				}
-			}
-			custom_tooltip = {
-				text = liberty_civil_right_movement_above_15_tt
-				any_political_movement = {
-					is_political_movement_type = eafp_movement_liberty_civil_right
-					political_movement_radicalism >= 0.15
-				}
-			}
-		}
-	}
-
-	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
-
-	group = je_group_historical_content
-
-	is_shown_in_lobby = {
-		c:JAP ?= THIS
-	}
-
-	is_shown_when_inactive = {
-		c:JAP ?= THIS
-		has_variable = japan_restoration_complete
-	}
-
-	possible = {
-		AND = {
-			custom_tooltip = {
-				text = liberty_civil_right_support_above_5_tt
-				any_political_movement = {
-					is_political_movement_type = eafp_movement_liberty_civil_right
-					political_movement_popular_support >= 0.05
-				}
-			}
-			custom_tooltip = {
-				text = liberty_civil_right_movement_above_15_tt
-				any_political_movement = {
-					is_political_movement_type = eafp_movement_liberty_civil_right
-					political_movement_radicalism >= 0.15
-				}
-			}
-		}
-	}
-
-	immediate = {
-		hidden_effect = {
-			create_political_lobby = {
-				type = lobby_anti_country
-				target = c:KOR
-				add_interest_group = ig:ig_armed_forces
-			}
-		}
-	}
-
-	modifiers_while_active = {
-
-	}
-
-	outcome = {
-		header = je_standard_completion_header
-		effect_header = je_standard_on_completion_header
-		color = "gold_positive"
-		conclusion_desc = je_standard_completion_conclusion_desc
-		trigger = {
-			has_law_or_variant = law_type:law_universal_suffrage
-			has_law_or_variant = law_type:law_no_migration_controls
-			has_law_or_variant = law_type:law_protected_speech
-			NOT = { has_law_or_variant = law_type:law_no_womens_rights }
-		}
-		effect = {
-			trigger_event = { id = liberty_civil_right_movement_events.1 popup = yes }
-		}
-	}
-
-	outcome = {
-		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		# Legacy empty endpoint: do not conclude automatically.
-		trigger = { always = no }
-		effect = {}
-	}
-
-	outcome = {
-		header = je_standard_failure_header
-		effect_header = je_standard_on_failure_header
-		color = "blue_negative"
-		conclusion_desc = je_standard_failure_conclusion_desc
-		trigger = {
-			AND = {
-				custom_tooltip = {
-					text = liberty_civil_right_support_below_5_tt
-					any_political_movement = {
-						is_political_movement_type = eafp_movement_liberty_civil_right
-						political_movement_popular_support <= 0.05
-					}
-				}
-				custom_tooltip = {
-					text = liberty_civil_right_radicalism_below_5_tt
-					any_political_movement = {
-						is_political_movement_type = eafp_movement_liberty_civil_right
-						political_movement_radicalism <= 0.05
-					}
-				}
-			}
-			NOT = {
-				any_political_movement = {
-					is_insurrectionary = yes
-				}
-			}
-			# A fulfilled objective wins if both ending conditions are met.
-			hidden_trigger = {
-				NOT = {
-					AND = {
-						has_law_or_variant = law_type:law_universal_suffrage
-						has_law_or_variant = law_type:law_no_migration_controls
-						has_law_or_variant = law_type:law_protected_speech
-						NOT = { has_law_or_variant = law_type:law_no_womens_rights }
-
-					}
-				}
-			}
-		}
-		effect = {
-			trigger_event = { id = liberty_civil_right_movement_events.2 popup = yes }
-		}
-	}
-
-	on_monthly_pulse = {
-		random_events = {
-			200 = 0
-			10 = liberty_civil_right_movement_events.3
-			10 = liberty_civil_right_movement_events.4
-			10 = liberty_civil_right_movement_events.5
-			10 = liberty_civil_right_movement_events.6
-			10 = liberty_civil_right_movement_events.7
-			10 = liberty_civil_right_movement_events.8
-			10 = liberty_civil_right_movement_events.9
-		}
-	}
-
-	weight = 1000
-	should_be_pinned_by_default_uninvolved_or_context = yes
-}
-
 # 정한론
 
 je_seikanron = {
@@ -1233,6 +1079,383 @@ je_seikanron = {
 	weight = 1000
 	should_be_pinned_by_default_uninvolved_or_context = yes
 }
+
+# 번벌 정치
+
+je_hanbatsu_oligarchy = {
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	group = je_group_historical_content
+
+	# 번벌 정치 법률이면 활성화한다. 법률은 보신 전쟁 시작(ep2_meiji.6)에 이미 시행되므로, 유신이 끝날 때까지 기다린다.
+	is_shown_in_lobby = {
+		c:JAP ?= THIS
+	}
+
+	is_shown_when_inactive = {
+		c:JAP ?= THIS
+		has_law = law_type:law_hanbatsu_oligarchy
+	}
+
+	possible = {
+		c:JAP ?= THIS
+		has_law = law_type:law_hanbatsu_oligarchy
+		has_variable = japan_restoration_complete
+	}
+
+	# 예전 자유민권운동 저널의 효과를 합쳤다: 번벌 정치 동안 자유민권 계열 운동의 지지가 늘어난다.
+	modifiers_while_active = {
+		eafp_modi_hanbatsu_minken_rise
+	}
+
+	scripted_progress_bar = eafp_progress_bar_hanbatsu
+
+	scripted_button = eafp_hanbatsu_button_shizoku_jusan
+	scripted_button = eafp_hanbatsu_button_kokkai_chokuyu
+	scripted_button = eafp_hanbatsu_button_hoan_jorei
+	scripted_button = eafp_hanbatsu_button_promulgate_constitution
+
+	immediate = {
+		hidden_effect = {
+			# 원로는 새로 만들지 않고, 이미 있는 인물 여덟 명을 이해집단의 정치력에 비례해 원로로 지정한다.
+			eafp_hanbatsu_designate_genro = yes
+			# 불평사족·자유민권 계열 운동을 만든다.
+			eafp_hanbatsu_create_movements = yes
+			# 예전 자유민권운동 저널에서 옮겼다: 군부가 참여하는 한국에 대한 반감 로비를 만든다.
+			if = {
+				limit = { exists = c:KOR }
+				create_political_lobby = {
+					type = lobby_anti_country
+					target = c:KOR
+					add_interest_group = ig:ig_armed_forces
+				}
+			}
+		}
+		trigger_event = { id = hanbatsu_oligarchy_events.2 days = 1 popup = yes }
+	}
+
+	on_monthly_pulse = {
+		events = {
+			hanbatsu_oligarchy_events.17 # 유신 개혁 완료 보너스
+			hanbatsu_oligarchy_events.13 # 반포 시한 연기
+			hanbatsu_oligarchy_events.4 # 메이지 6년 정변
+			hanbatsu_oligarchy_events.12 # 원로 회의
+		}
+		random_events = {
+			60 = 0
+			10 = hanbatsu_oligarchy_events.6 # 기오이자카의 변
+			10 = hanbatsu_oligarchy_events.9 # 사족 반란
+		}
+	}
+
+	status_desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = je_hanbatsu_oligarchy_status_imperial
+				trigger = { var:eafp_var_hanbatsu_constitution ?= flag:imperial }
+			}
+			triggered_desc = {
+				desc = je_hanbatsu_oligarchy_status_parliamentary
+				trigger = { var:eafp_var_hanbatsu_constitution ?= flag:parliamentary }
+			}
+			desc = je_hanbatsu_oligarchy_status_no_edict
+		}
+		first_valid = {
+			triggered_desc = {
+				desc = je_hanbatsu_oligarchy_status_genro_cabinet
+				trigger = { eafp_hanbatsu_genro_cabinet = yes }
+			}
+			triggered_desc = {
+				desc = je_hanbatsu_oligarchy_status_genro_minority
+				trigger = { eafp_hanbatsu_has_ruling_genro = yes }
+			}
+			triggered_desc = {
+				desc = je_hanbatsu_oligarchy_status_genro_outside
+				trigger = { any_scope_character = { has_trait = eafp_trait_genro } }
+			}
+			desc = je_hanbatsu_oligarchy_status_genro_none
+		}
+		# 반란은 사족 반란·자유민권 반란 저널에서 따로 다룬다.
+		desc = je_hanbatsu_oligarchy_status_movements
+	}
+
+	# 1. 헌법 반포
+	outcome = {
+		header = je_hanbatsu_oligarchy_constitution_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_hanbatsu_oligarchy_constitution_conclusion_desc
+		trigger = {
+			eafp_hanbatsu_constitution_ready = yes
+			eafp_hanbatsu_deadline_reached = yes
+		}
+		effect = {
+			if = {
+				limit = { var:eafp_var_hanbatsu_constitution ?= flag:imperial }
+				activate_law = law_type:law_wealth_voting
+				add_modifier = { name = eafp_modi_genro_seiji }
+			}
+			else = {
+				activate_law = law_type:law_census_voting
+				every_political_movement = {
+					limit = { eafp_hanbatsu_is_minken_movement = yes }
+					add_modifier = {
+						name = eafp_modi_kenpo_liberty
+						days = normal_modifier_time
+					}
+				}
+			}
+			add_modifier = {
+				name = eafp_modi_kenpo_happu
+				days = long_modifier_time
+			}
+			add_loyalists = { value = 0.1 }
+			trigger_event = { id = hanbatsu_oligarchy_events.3 popup = yes }
+			eafp_hanbatsu_clear_state = yes
+		}
+	}
+
+	# 2. 번벌의 몰락: 혁명이 이겨 번벌 정치 법률을 잃었다.
+	outcome = {
+		header = je_hanbatsu_oligarchy_fall_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_hanbatsu_oligarchy_fall_conclusion_desc
+		trigger = {
+			NOT = { has_law = law_type:law_hanbatsu_oligarchy }
+			custom_tooltip = {
+				text = eafp_hanbatsu_law_lost_revolution_tt
+				var:eafp_var_hanbatsu_law_lost ?= flag:revolution
+			}
+		}
+		effect = {
+			trigger_event = { id = hanbatsu_oligarchy_events.8 popup = yes }
+			eafp_hanbatsu_clear_state = yes
+		}
+	}
+
+	# 3. 조기 개헌: 정부가 스스로 분권 법률을 바꿨다.
+	outcome = {
+		header = je_hanbatsu_oligarchy_early_header
+		effect_header = je_standard_on_completion_header
+		conclusion_desc = je_hanbatsu_oligarchy_early_conclusion_desc
+		trigger = {
+			NOT = { has_law = law_type:law_hanbatsu_oligarchy }
+			custom_tooltip = {
+				text = eafp_hanbatsu_law_lost_enacted_tt
+				var:eafp_var_hanbatsu_law_lost ?= flag:enacted
+			}
+		}
+		effect = {
+			trigger_event = { id = hanbatsu_oligarchy_events.15 popup = yes }
+			eafp_hanbatsu_clear_state = yes
+		}
+	}
+
+	# 4. 원로의 퇴장: 원로가 모두 떠났거나 30년이 지났다.
+	outcome = {
+		header = je_hanbatsu_oligarchy_genro_exit_header
+		effect_header = je_standard_on_completion_header
+		conclusion_desc = je_hanbatsu_oligarchy_genro_exit_conclusion_desc
+		trigger = {
+			has_law = law_type:law_hanbatsu_oligarchy
+			OR = {
+				custom_tooltip = {
+					text = eafp_hanbatsu_no_genro_tt
+					NOT = { any_scope_character = { has_trait = eafp_trait_genro } }
+				}
+				custom_tooltip = {
+					text = eafp_hanbatsu_thirty_years_tt
+					scope:journal_entry = { journal_entry_age >= 10950 }
+				}
+			}
+			# 반포가 확정되는 달에는 반포를 우선한다.
+			hidden_trigger = {
+				NOT = {
+					AND = {
+						eafp_hanbatsu_constitution_ready = yes
+						eafp_hanbatsu_deadline_reached = yes
+					}
+				}
+			}
+		}
+		effect = {
+			if = {
+				limit = { scope:journal_entry = { journal_entry_age >= 10950 } }
+				save_scope_value_as = {
+					name = eafp_hanbatsu_last_genro_reason
+					value = flag:timeout
+				}
+			}
+			activate_law = law_type:law_oligarchy
+			trigger_event = { id = hanbatsu_oligarchy_events.1 popup = yes }
+			eafp_hanbatsu_clear_state = yes
+		}
+	}
+
+	# 5. 번벌 정치의 종식: 외세가 강요했거나 원인을 알 수 없이 법률을 잃었다.
+	outcome = {
+		header = je_hanbatsu_oligarchy_end_header
+		effect_header = je_standard_on_completion_header
+		conclusion_desc = je_hanbatsu_oligarchy_end_conclusion_desc
+		trigger = {
+			NOT = { has_law = law_type:law_hanbatsu_oligarchy }
+			hidden_trigger = {
+				NOT = { var:eafp_var_hanbatsu_law_lost ?= flag:revolution }
+				NOT = { var:eafp_var_hanbatsu_law_lost ?= flag:enacted }
+			}
+		}
+		effect = {
+			if = {
+				limit = { var:eafp_var_hanbatsu_law_lost ?= flag:imposed }
+				save_scope_value_as = {
+					name = eafp_hanbatsu_end_imposed
+					value = yes
+				}
+			}
+			trigger_event = { id = hanbatsu_oligarchy_events.16 popup = yes }
+			eafp_hanbatsu_clear_state = yes
+		}
+	}
+
+	can_revolution_inherit = yes
+
+	weight = 5000
+
+	should_be_pinned_by_default_involved = yes
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}
+
+# 사족 반란: 번벌 정치 동안 불평사족 계열 운동이 혁명을 일으키면 eafp_hanbatsu_on_revolution_start가 연다.
+# 반란의 종류는 혁명 측 나라의 civil_war_type_var(혁명을 일으킨 운동의 종류)로 가린다.
+# 정부가 이기면 on_civil_war_won이 eafp_var_hanbatsu_shizoku_suppressed를 남기고, 이 저널이 완료된다.
+# 반란 측이 이기면 일본이 혁명 측에 넘어가므로 이 저널도 함께 사라진다.
+je_hanbatsu_shizoku_rebellion = {
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+
+	group = je_group_historical_content
+
+	immediate = {
+		# 혁명 측 나라가 막 생긴 때라 판정이 늦을 수 있으므로, 처음 30일 동안은 조용히 닫히지 않게 한다.
+		set_variable = {
+			name = eafp_var_hanbatsu_shizoku_rebellion_grace
+			days = 30
+		}
+		trigger_event = { id = hanbatsu_rebellion_events.1 popup = yes }
+	}
+
+	status_desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = je_hanbatsu_shizoku_rebellion_status_ongoing
+				trigger = { eafp_hanbatsu_shizoku_rebellion = yes }
+			}
+			desc = je_hanbatsu_shizoku_rebellion_status_ended
+		}
+	}
+
+	# 1. 정부 승리
+	outcome = {
+		header = je_hanbatsu_rebellion_suppressed_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_hanbatsu_shizoku_rebellion_suppressed_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_hanbatsu_rebellion_suppressed_tt
+				has_variable = eafp_var_hanbatsu_shizoku_suppressed
+			}
+			NOT = { eafp_hanbatsu_shizoku_rebellion = yes }
+		}
+		effect = {
+			remove_variable = eafp_var_hanbatsu_shizoku_suppressed
+			trigger_event = { id = hanbatsu_rebellion_events.2 popup = yes }
+		}
+	}
+
+	# 승리를 확인하지 못한 채 반란이 사라졌다. (on_action 순서가 어긋난 경우 등)
+	outcome = {
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		flags = { hidden invalid_outcome }
+		trigger = {
+			NOT = { has_variable = eafp_var_hanbatsu_shizoku_rebellion_grace }
+			NOT = { has_variable = eafp_var_hanbatsu_shizoku_suppressed }
+			NOT = { eafp_hanbatsu_shizoku_rebellion = yes }
+		}
+		effect = {}
+	}
+
+	weight = 2000
+
+	should_be_pinned_by_default_involved = yes
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}
+
+# 자유민권 반란: 번벌 정치 동안 자유민권 계열 운동이 혁명을 일으키면 eafp_hanbatsu_on_revolution_start가 연다.
+# 반란의 종류는 혁명 측 나라의 civil_war_type_var(혁명을 일으킨 운동의 종류)로 가린다.
+# 정부가 이기면 on_civil_war_won이 eafp_var_hanbatsu_minken_suppressed를 남기고, 이 저널이 완료된다.
+# 반란 측이 이기면 일본이 혁명 측에 넘어가므로 이 저널도 함께 사라진다.
+je_hanbatsu_minken_rebellion = {
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+
+	group = je_group_historical_content
+
+	immediate = {
+		# 혁명 측 나라가 막 생긴 때라 판정이 늦을 수 있으므로, 처음 30일 동안은 조용히 닫히지 않게 한다.
+		set_variable = {
+			name = eafp_var_hanbatsu_minken_rebellion_grace
+			days = 30
+		}
+		trigger_event = { id = hanbatsu_rebellion_events.3 popup = yes }
+	}
+
+	status_desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = je_hanbatsu_minken_rebellion_status_ongoing
+				trigger = { eafp_hanbatsu_minken_rebellion = yes }
+			}
+			desc = je_hanbatsu_minken_rebellion_status_ended
+		}
+	}
+
+	# 1. 정부 승리
+	outcome = {
+		header = je_hanbatsu_rebellion_suppressed_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_hanbatsu_minken_rebellion_suppressed_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_hanbatsu_rebellion_suppressed_tt
+				has_variable = eafp_var_hanbatsu_minken_suppressed
+			}
+			NOT = { eafp_hanbatsu_minken_rebellion = yes }
+		}
+		effect = {
+			remove_variable = eafp_var_hanbatsu_minken_suppressed
+			trigger_event = { id = hanbatsu_rebellion_events.4 popup = yes }
+		}
+	}
+
+	# 승리를 확인하지 못한 채 반란이 사라졌다. (on_action 순서가 어긋난 경우 등)
+	outcome = {
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		flags = { hidden invalid_outcome }
+		trigger = {
+			NOT = { has_variable = eafp_var_hanbatsu_minken_rebellion_grace }
+			NOT = { has_variable = eafp_var_hanbatsu_minken_suppressed }
+			NOT = { eafp_hanbatsu_minken_rebellion = yes }
+		}
+		effect = {}
+	}
+
+	weight = 2000
+
+	should_be_pinned_by_default_involved = yes
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}
+
 
 # 가라후토 개척: 러시아랑 딜 보는 컨텐츠
 

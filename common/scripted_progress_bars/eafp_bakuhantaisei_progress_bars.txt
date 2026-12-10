@@ -153,3 +153,106 @@ bakuhantaisei_bakufu_authority_progress_bar = {
 	min_value = 0
 	max_value = 4000
 }
+
+# 번벌 정치: 「유신 정부의 기반」.
+# 요인은 progress_condition으로 적어, 저널 패널의 증감 목록에 지금 충족하지 못한 조건도 빈 칸으로 보이게 한다.
+# 칙유(.7)의 예상 도달 시점은 eafp_jap_values.txt의 eafp_hanbatsu_bar_monthly_change로 계산하므로,
+# 여기 조건과 값을 바꾸면 그 값(eafp_hanbatsu_bar_*_value)도 같이 바꾼다.
+eafp_progress_bar_hanbatsu = {
+	name = "eafp_progress_bar_hanbatsu_name"
+	desc = "eafp_progress_bar_hanbatsu_desc"
+	default_green = yes
+
+	monthly_progress = {
+		# 정당성 (eafp_hanbatsu_bar_legitimacy_value)
+		progress_condition = {
+			limit = { government_legitimacy >= 75 }
+			add = {
+				desc = "eafp_progress_bar_hanbatsu_legitimacy_high"
+				value = 1
+			}
+		}
+		progress_condition = {
+			limit = { government_legitimacy < 50 }
+			add = {
+				desc = "eafp_progress_bar_hanbatsu_legitimacy_low"
+				value = -1
+			}
+		}
+		# 원로 내각 (eafp_hanbatsu_bar_genro_value)
+		progress_condition = {
+			limit = { eafp_hanbatsu_genro_cabinet = yes }
+			add = {
+				desc = "eafp_progress_bar_hanbatsu_genro"
+				value = 1
+			}
+		}
+		# 약속한 헌법 노선과 내각의 정렬 (eafp_hanbatsu_bar_line_value). 칙유 전에는 목록에 넣지 않는다.
+		if = {
+			limit = { var:eafp_var_hanbatsu_constitution ?= flag:imperial }
+			progress_condition = {
+				limit = { eafp_hanbatsu_genro_cabinet = yes }
+				add = {
+					desc = "eafp_progress_bar_hanbatsu_line_kenpo_chosa"
+					value = 1
+				}
+				else = {
+					limit = { eafp_hanbatsu_reform_cabinet = yes }
+					add = {
+						desc = "eafp_progress_bar_hanbatsu_line_reform_obstruct"
+						value = -1
+					}
+				}
+			}
+		}
+		else_if = {
+			limit = { var:eafp_var_hanbatsu_constitution ?= flag:parliamentary }
+			progress_condition = {
+				limit = { eafp_hanbatsu_reform_cabinet = yes }
+				add = {
+					desc = "eafp_progress_bar_hanbatsu_line_reform_cabinet"
+					value = 1
+				}
+				else = {
+					limit = { eafp_hanbatsu_genro_cabinet = yes }
+					add = {
+						desc = "eafp_progress_bar_hanbatsu_line_genro_check"
+						value = -1
+					}
+				}
+			}
+		}
+		# 혁명 (eafp_hanbatsu_bar_revolution_value)
+		progress_condition = {
+			limit = {
+				any_civil_war = {
+					is_civil_war_type = revolution
+					OR = {
+						civil_war_progress_medium = yes
+						civil_war_progress_high = yes
+					}
+				}
+			}
+			add = {
+				desc = "eafp_progress_bar_hanbatsu_revolution_high"
+				value = -2
+			}
+			else = {
+				limit = {
+					any_civil_war = {
+						is_civil_war_type = revolution
+						civil_war_progress_low = yes
+					}
+				}
+				add = {
+					desc = "eafp_progress_bar_hanbatsu_revolution_low"
+					value = -1
+				}
+			}
+		}
+	}
+
+	start_value = 0
+	min_value = 0
+	max_value = 100
+}

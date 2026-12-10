@@ -84,3 +84,224 @@ has_bakufu_politician_mission = {
 		has_variable = eafp_bakuhantaisei_politician_current_mission
 	}
 }
+
+# 번벌 정치
+
+# 집권 IG에 속한 원로가 한 명 이상이다. 흠정 헌법의 집권 조건이다.
+eafp_hanbatsu_has_ruling_genro = {
+	custom_tooltip = {
+		text = eafp_hanbatsu_has_ruling_genro_tt
+		any_scope_character = {
+			has_trait = eafp_trait_genro
+			interest_group ?= { is_in_government = yes }
+		}
+	}
+}
+
+# 원로 내각: 살아 있는 원로의 절반 이상이 집권 IG에 속한다. (eafp_hanbatsu_genro_majority_margin)
+# 원로가 한 명도 없으면 원로 내각이 아니다.
+eafp_hanbatsu_genro_cabinet = {
+	custom_tooltip = {
+		text = eafp_hanbatsu_genro_cabinet_tt
+		eafp_hanbatsu_genro_count > 0
+		eafp_hanbatsu_genro_majority_margin >= 0
+	}
+}
+
+# 개혁파 내각: 원로 내각이 아니다. 집권 IG에 속한 원로가 절반에 못 미친다. 의원내각 헌법의 집권 조건이다.
+eafp_hanbatsu_reform_cabinet = {
+	custom_tooltip = {
+		text = eafp_hanbatsu_reform_cabinet_tt
+		OR = {
+			eafp_hanbatsu_genro_count <= 0
+			eafp_hanbatsu_genro_majority_margin < 0
+		}
+	}
+}
+
+# 원로가 될 수 있는 인물 (인물 스코프). 다이묘, 도쿠가와 가문, 통치자·후계자·천황은 제외한다.
+eafp_hanbatsu_genro_candidate = {
+	NOT = { has_trait = eafp_trait_genro }
+	NOT = { has_variable = daimyo_var }
+	NOT = { var:dynasty_var ?= flag:house_tokugawa }
+	NOT = { has_role_of_type = ruler }
+	NOT = { has_role_of_type = heir }
+	NOT = { has_role = character_role_emperor_of_japan }
+}
+
+# 바닐라 조건으로 등장하는 유신 인물 (인물 스코프). 같은 이해집단 안에서 지도자 다음으로 원로가 된다.
+# 이와쿠라 도모미·사이고 다카모리 말고는 역사의 원로 9명이다. (eafp_japan_genro_templates.txt)
+eafp_hanbatsu_is_restoration_figure = {
+	OR = {
+		has_template = JAP_iwakura_tomomi
+		has_template = agitator_saigo_takamori
+		has_template = JAP_ito_hirobumi
+		has_template = eafp_jap_kuroda_kiyotaka
+		has_template = JAP_yamagata_aritomo
+		has_template = JAP_inoue_kaoru
+		has_template = JAP_matsukata_masayoshi
+		has_template = eafp_jap_saigo_judo
+		has_template = jap_general_oyama
+		has_template = JAP_katsura_taro
+		has_template = JAP_saionji_kinmochi
+	}
+}
+
+# 이해집단에 원로로 지정할 인물이 남아 있다 (이해집단 스코프). 지도자, 유신 인물, 정치인이 후보다.
+eafp_hanbatsu_ig_has_genro_candidate = {
+	OR = {
+		leader ?= { eafp_hanbatsu_genro_candidate = yes }
+		any_scope_character = {
+			eafp_hanbatsu_genro_candidate = yes
+			OR = {
+				eafp_hanbatsu_is_restoration_figure = yes
+				has_role = character_role_politician
+			}
+		}
+	}
+}
+
+# 불평사족 계열 운동: 따로 만들지 않고 이미 있는 운동을 묶어 본다. (정치 운동 스코프)
+# 절대왕정주의는 유신 뒤 투표권이 없을 때, 반동주의는 투표권이 생긴 뒤, 도쿠가와 충성파는 번벌 정치 동안 생기고 남는다. 셋 다 번벌 정치 저널이 시작될 때 만든다.
+eafp_hanbatsu_is_fuhei_movement = {
+	OR = {
+		is_political_movement_type = movement_royalist_absolutist
+		is_political_movement_type = movement_reactionary
+		is_political_movement_type = movement_tokugawa_loyalist
+	}
+}
+
+eafp_hanbatsu_fuhei_exists = {
+	any_political_movement = { eafp_hanbatsu_is_fuhei_movement = yes }
+}
+
+# 불평사족 계열 운동 가운데 하나라도 선동 중이다.
+eafp_hanbatsu_fuhei_agitating = {
+	any_political_movement = {
+		eafp_hanbatsu_is_fuhei_movement = yes
+		political_movement_radicalism >= define:NPolitics|RADICALISM_AGITATING_THRESHOLD
+	}
+}
+
+# 자유민권 계열 운동: 불평사족처럼 따로 만들지 않고 이미 있는 운동을 묶어 본다. (정치 운동 스코프)
+# 소작농 운동(지조 경감·농민 민권), 자유주의 운동(입헌·국회 개설), 급진파 운동(보통선거·민권)이 여기에 든다.
+eafp_hanbatsu_is_minken_movement = {
+	OR = {
+		is_political_movement_type = movement_land_reform
+		is_political_movement_type = movement_liberal
+		is_political_movement_type = movement_radical
+	}
+}
+
+# 자유민권 계열 운동 가운데 하나라도 선동 중이다.
+eafp_hanbatsu_liberty_agitating = {
+	any_political_movement = {
+		eafp_hanbatsu_is_minken_movement = yes
+		political_movement_radicalism >= define:NPolitics|RADICALISM_AGITATING_THRESHOLD
+	}
+}
+
+
+# 혁명 측 나라(국가 스코프)가 어느 계열 운동의 혁명인지 가린다.
+# 바닐라 on_revolution_start가 혁명 측 나라에 남기는 civil_war_type_var(혁명을 일으킨 운동의 종류)로 판정한다.
+# 보신 전쟁에서 막부 측을 movement_tokugawa_loyalist로 가리는 것과 같은 방식이다.
+eafp_hanbatsu_is_shizoku_rebel = {
+	OR = {
+		var:civil_war_type_var ?= movement_type:movement_royalist_absolutist
+		var:civil_war_type_var ?= movement_type:movement_reactionary
+		var:civil_war_type_var ?= movement_type:movement_tokugawa_loyalist
+	}
+}
+
+eafp_hanbatsu_is_minken_rebel = {
+	OR = {
+		var:civil_war_type_var ?= movement_type:movement_land_reform
+		var:civil_war_type_var ?= movement_type:movement_liberal
+		var:civil_war_type_var ?= movement_type:movement_radical
+	}
+}
+
+# 사족 반란이 진행 중이다: 일본에서 갈라져 나온 혁명 측 나라가 불평사족 계열 운동의 혁명이다.
+eafp_hanbatsu_shizoku_rebellion = {
+	any_country = {
+		civil_war_origin_country ?= ROOT
+		eafp_hanbatsu_is_shizoku_rebel = yes
+	}
+}
+
+# 자유민권 반란이 진행 중이다: 일본에서 갈라져 나온 혁명 측 나라가 자유민권 계열 운동의 혁명이다.
+eafp_hanbatsu_minken_rebellion = {
+	any_country = {
+		civil_war_origin_country ?= ROOT
+		eafp_hanbatsu_is_minken_rebel = yes
+	}
+}
+
+# 칙유에서 약속한 반포 시한이 돌아왔다. 반포 버튼도 시한 모디파이어를 지워 이 조건을 만든다.
+eafp_hanbatsu_deadline_reached = {
+	custom_tooltip = {
+		text = eafp_hanbatsu_deadline_reached_tt
+		has_variable = eafp_var_hanbatsu_constitution
+		NOT = { has_modifier = eafp_modi_hanbatsu_kenpo_deadline }
+	}
+}
+
+# 약속한 헌법을 반포할 준비: 공통 조건과 노선별 집권 조건. 결말·반포 버튼·연기 이벤트가 함께 쓴다.
+eafp_hanbatsu_constitution_ready = {
+	has_law = law_type:law_hanbatsu_oligarchy
+	custom_tooltip = {
+		text = eafp_hanbatsu_chokuyu_issued_tt
+		has_variable = eafp_var_hanbatsu_constitution
+	}
+	custom_tooltip = {
+		text = eafp_hanbatsu_bar_full_tt
+		je:je_hanbatsu_oligarchy ?= {
+			"scripted_bar_progress(eafp_progress_bar_hanbatsu)" >= 100
+		}
+	}
+	government_legitimacy >= 75
+	custom_tooltip = {
+		text = eafp_hanbatsu_no_revolution_tt
+		NOT = { any_civil_war = { is_civil_war_type = revolution } }
+		NOT = {
+			any_diplomatic_play = {
+				is_diplomatic_play_type = dp_revolution
+				target_is = ROOT
+			}
+		}
+	}
+	trigger_if = {
+		limit = { var:eafp_var_hanbatsu_constitution ?= flag:parliamentary }
+		custom_tooltip = {
+			text = eafp_hanbatsu_reformers_in_government_tt
+			OR = {
+				ig:ig_intelligentsia ?= { is_in_government = yes }
+				ig:ig_industrialists ?= { is_in_government = yes }
+			}
+		}
+		eafp_hanbatsu_reform_cabinet = yes
+	}
+	trigger_else = {
+		eafp_hanbatsu_has_ruling_genro = yes
+	}
+}
+
+# 원로 회의를 열 수 있다: 원로 내각이 아니고, 회의로 내각에 들일 수 있는 IG에 내각 밖 원로가 있으며, 앞선 약속이나 거절의 기간이 끝났다.
+eafp_hanbatsu_genro_council_possible = {
+	NOT = { eafp_hanbatsu_genro_cabinet = yes }
+	any_scope_character = {
+		has_trait = eafp_trait_genro
+		interest_group ?= {
+			is_in_government = no
+			OR = {
+				is_interest_group_type = ig_armed_forces
+				is_interest_group_type = ig_landowners
+				is_interest_group_type = ig_industrialists
+			}
+		}
+	}
+	NOT = { has_modifier = eafp_modi_genro_kaigi_gunbi }
+	NOT = { has_modifier = eafp_modi_genro_kaigi_sangyo }
+	NOT = { has_modifier = eafp_modi_genro_kaigi_zeisei }
+	NOT = { has_modifier = eafp_modi_genro_kaigi_cooldown }
+}
