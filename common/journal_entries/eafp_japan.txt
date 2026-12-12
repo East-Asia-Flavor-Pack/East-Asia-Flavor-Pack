@@ -1103,8 +1103,10 @@ je_hanbatsu_oligarchy = {
 		has_variable = japan_restoration_complete
 	}
 
-	# 예전 자유민권운동 저널의 효과를 합쳤다: 번벌 정치 동안 자유민권 계열 운동의 지지가 늘어난다.
+	# 원로 정치: 번벌 정치 동안 권위와 정당성이 오른다.
+	# 자유민권의 고조: 예전 자유민권운동 저널의 효과를 합쳤다. 번벌 정치 동안 자유민권 계열 운동의 지지가 늘어난다.
 	modifiers_while_active = {
+		eafp_modi_hanbatsu_genro_seiji
 		eafp_modi_hanbatsu_minken_rise
 	}
 
@@ -1135,6 +1137,10 @@ je_hanbatsu_oligarchy = {
 	}
 
 	on_monthly_pulse = {
+		# 원로 자리 변수를 다시 채운다. 원로가 일본 밖으로 나가거나 사망 처리 없이 사라져도 빈 인물을 가리키지 않게 한다.
+		effect = {
+			eafp_hanbatsu_rebuild_genro_slots = yes
+		}
 		events = {
 			hanbatsu_oligarchy_events.17 # 유신 개혁 완료 보너스
 			hanbatsu_oligarchy_events.13 # 반포 시한 연기
@@ -1159,6 +1165,18 @@ je_hanbatsu_oligarchy = {
 				trigger = { var:eafp_var_hanbatsu_constitution ?= flag:parliamentary }
 			}
 			desc = je_hanbatsu_oligarchy_status_no_edict
+		}
+		# 칙유 뒤에만 헌법 반포 시한을 보여 준다.
+		first_valid = {
+			triggered_desc = {
+				desc = je_hanbatsu_oligarchy_status_deadline
+				trigger = { has_variable = eafp_var_hanbatsu_kenpo_deadline }
+			}
+			triggered_desc = {
+				desc = je_hanbatsu_oligarchy_status_deadline_reached
+				trigger = { has_variable = eafp_var_hanbatsu_constitution }
+			}
+			desc = eafp_hanbatsu_empty
 		}
 		first_valid = {
 			triggered_desc = {
@@ -1192,8 +1210,9 @@ je_hanbatsu_oligarchy = {
 		effect = {
 			if = {
 				limit = { var:eafp_var_hanbatsu_constitution ?= flag:imperial }
-				activate_law = law_type:law_wealth_voting
-				add_modifier = { name = eafp_modi_genro_seiji }
+				activate_law = law_type:law_landed_voting
+				# 저널이 끝난 뒤에도 원로를 남겨 두고, 마지막 원로가 죽을 때 .1을 보낸다.
+				set_variable = eafp_var_genro_seiji
 			}
 			else = {
 				activate_law = law_type:law_census_voting

@@ -889,7 +889,9 @@ eafp_hanbatsu_on_genro_death = {
 		exists = owner
 	}
 	effect = {
-		eafp_hanbatsu_clear_genro_slot = yes
+		# 죽은 인물은 한동안(DEAD_OBJ_UNDESTROYED_DAYS) 나라에 남으므로, 자리만 비우지 않고 원로 특성까지 지운다.
+		# 그러지 않으면 그동안 원로 수와 원로 목록에 다시 잡힌다.
+		eafp_hanbatsu_remove_genro = yes
 		save_scope_as = eafp_dead_genro
 		owner = {
 			if = {
@@ -904,7 +906,7 @@ eafp_hanbatsu_on_genro_death = {
 			}
 			else_if = {
 				limit = {
-					has_modifier = eafp_modi_genro_seiji
+					has_variable = eafp_var_genro_seiji
 					NOT = {
 						any_scope_character = {
 							has_trait = eafp_trait_genro
@@ -964,11 +966,20 @@ eafp_hanbatsu_on_impose_law = {
 # 혁명 발발. 루트는 일본, scope:target은 혁명 측 나라다.
 # 바닐라 on_revolution_start 효과가 혁명 측에 남긴 운동 종류(civil_war_type_var)로 사족 반란과 자유민권 반란을 가리고,
 # 해당 반란 저널을 연다. 같은 종류의 반란 저널이 이미 있으면 그 저널이 이어서 다룬다.
+# 반란에 가담한 이해집단과 함께 혁명 측으로 넘어간 원로는 원로에서 뺀다. 그 인물은 반란이 끝나면 사라질 수 있으므로,
+# 일본의 원로 자리 변수가 없는 인물을 가리키지 않도록 자리를 다시 채운다.
 eafp_hanbatsu_on_revolution_start = {
 	trigger = {
 		has_journal_entry = je_hanbatsu_oligarchy
 	}
 	effect = {
+		scope:target ?= {
+			every_scope_character = {
+				limit = { has_trait = eafp_trait_genro }
+				eafp_hanbatsu_remove_genro = yes
+			}
+		}
+		eafp_hanbatsu_rebuild_genro_slots = yes
 		if = {
 			limit = {
 				scope:target ?= { eafp_hanbatsu_is_shizoku_rebel = yes }

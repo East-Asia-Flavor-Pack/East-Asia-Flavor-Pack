@@ -1698,7 +1698,7 @@ eafp_hanbatsu_make_genro = {
 	}
 }
 
-# 원로 특성을 지운다. (하야, 원로 정치 종료)
+# 원로 특성을 지우고 자리를 비운다. (하야, 사망, 원로 정치 종료)
 eafp_hanbatsu_remove_genro = {
 	if = {
 		limit = { has_trait = eafp_trait_genro }
@@ -1799,7 +1799,10 @@ eafp_hanbatsu_rebuild_genro_slots = {
 		max = 99
 		check_range_bounds = no
 		every_scope_character = {
-			limit = { has_trait = eafp_trait_genro }
+			limit = {
+				has_trait = eafp_trait_genro
+				is_character_alive = yes
+			}
 			eafp_hanbatsu_store_genro_slot = yes
 		}
 	}
@@ -1844,7 +1847,7 @@ eafp_hanbatsu_store_genro_slot = {
 	}
 }
 
-# 원로가 든 자리 변수를 비운다. (인물 스코프) 하야와 사망 때 부른다.
+# 원로가 든 자리 변수를 비운다. (인물 스코프) eafp_hanbatsu_remove_genro가 부른다.
 eafp_hanbatsu_clear_genro_slot = {
 	save_scope_as = eafp_slot_genro
 	owner ?= {
@@ -1883,15 +1886,28 @@ eafp_hanbatsu_clear_genro_slot = {
 	}
 }
 
+# 칙유에서 약속한 헌법 반포 시한을 지금부터 YEARS년 뒤로 정한다. (국가 스코프)
+# 시한은 시간제 변수이며, 변수가 사라지면 시한이 돌아온 것이다. 남은 기간은 저널 상태 텍스트에 표시한다.
+eafp_hanbatsu_set_kenpo_deadline = {
+	set_variable = {
+		name = eafp_var_hanbatsu_kenpo_deadline
+		years = $YEARS$
+	}
+	custom_description = {
+		text = eafp_hanbatsu_set_kenpo_deadline
+		value = $YEARS$
+	}
+}
+
 # 저널 종료 때 저널 전용 상태를 정리한다. 원로 특성은 흠정 헌법의 원로 정치가 이어질 때만 남긴다.
 eafp_hanbatsu_clear_state = {
 	hidden_effect = {
 		remove_variable = eafp_var_hanbatsu_constitution
 		remove_variable = eafp_var_hanbatsu_rebellion_ended
 		remove_variable = eafp_var_hanbatsu_law_lost
-		remove_modifier = eafp_modi_hanbatsu_kenpo_deadline
+		remove_variable = eafp_var_hanbatsu_kenpo_deadline
 		if = {
-			limit = { NOT = { has_modifier = eafp_modi_genro_seiji } }
+			limit = { NOT = { has_variable = eafp_var_genro_seiji } }
 			every_scope_character = {
 				limit = { has_trait = eafp_trait_genro }
 				eafp_hanbatsu_remove_genro = yes
