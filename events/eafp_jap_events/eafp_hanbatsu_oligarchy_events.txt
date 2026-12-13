@@ -26,7 +26,7 @@ hanbatsu_oligarchy_events.1 = { # 마지막 원로의 죽음: 「원로의 퇴�
 	icon = "gfx/interface/icons/event_icons/event_default.dds"
 
 	event_image = {
-		video = "eafp_taisei_hokan"
+		video = "asia_confucianism_shinto"
 	}
 
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
@@ -61,7 +61,7 @@ hanbatsu_oligarchy_events.2 = { # 태정관 정부: 저널 시작
 	icon = "gfx/interface/icons/event_icons/event_scales.dds"
 
 	event_image = {
-		video = "eafp_taisei_hokan"
+		video = "ep2_japanese_cityscape"
 	}
 
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
@@ -106,7 +106,7 @@ hanbatsu_oligarchy_events.3 = { # 대일본제국 헌법: 반포 결말
 	}
 }
 
-hanbatsu_oligarchy_events.4 = { # 메이지 6년 정변
+hanbatsu_oligarchy_events.4 = { # 정한론 정변 (메이지 6년 정변)
 	dlc = dlc_eafp
 	type = country_event
 	placement = root
@@ -120,7 +120,7 @@ hanbatsu_oligarchy_events.4 = { # 메이지 6년 정변
 	icon = "gfx/interface/icons/event_icons/event_military.dds"
 
 	event_image = {
-		texture = "gfx/event_pictures/japan/meiji_six_coup.png"
+		video = "ep2_important_japanese_men_negotiating"
 	}
 
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
@@ -130,20 +130,36 @@ hanbatsu_oligarchy_events.4 = { # 메이지 6년 정변
 	trigger = {
 		has_journal_entry = je_hanbatsu_oligarchy
 		has_journal_entry = je_seikanron
+		# 해외 시찰단이 돌아온 뒤에 정부가 갈라진다.
+		NOT = { has_journal_entry = je_iwakura_mission }
+		# 사절을 보낼 수 있는 조선이 있어야 한다.
+		c:KOR ?= {
+			NOT = { is_subject_of = ROOT }
+			NOT = { has_war_with = ROOT }
+		}
+		NOT = { eafp_hanbatsu_shizoku_rebellion = yes }
+		# 하야할 집권 원로가 있고, 그가 물러나도 다른 원로가 남는다.
 		any_scope_character = {
 			has_trait = eafp_trait_genro
 			character_is_valid_for_events = yes
+			interest_group ?= { is_in_government = yes }
+		}
+		any_scope_character = {
+			count >= 2
+			has_trait = eafp_trait_genro
+			is_character_alive = yes
 		}
 	}
 
 	immediate = {
-		# 정한론을 주장하는 원로는 사이고, 군부 원로, 아무 원로 순으로 고른다.
+		# 정한론을 주장하는 원로는 집권 원로 가운데 사이고, 군부 원로, 아무 원로 순으로 고른다.
 		if = {
 			limit = {
 				any_scope_character = {
 					has_template = agitator_saigo_takamori
 					has_trait = eafp_trait_genro
 					character_is_valid_for_events = yes
+					interest_group ?= { is_in_government = yes }
 				}
 			}
 			random_scope_character = {
@@ -151,6 +167,7 @@ hanbatsu_oligarchy_events.4 = { # 메이지 6년 정변
 					has_template = agitator_saigo_takamori
 					has_trait = eafp_trait_genro
 					character_is_valid_for_events = yes
+					interest_group ?= { is_in_government = yes }
 				}
 				save_scope_as = eafp_seikan_genro
 			}
@@ -160,14 +177,20 @@ hanbatsu_oligarchy_events.4 = { # 메이지 6년 정변
 				any_scope_character = {
 					has_trait = eafp_trait_genro
 					character_is_valid_for_events = yes
-					interest_group ?= { is_interest_group_type = ig_armed_forces }
+					interest_group ?= {
+						is_interest_group_type = ig_armed_forces
+						is_in_government = yes
+					}
 				}
 			}
 			random_scope_character = {
 				limit = {
 					has_trait = eafp_trait_genro
 					character_is_valid_for_events = yes
-					interest_group ?= { is_interest_group_type = ig_armed_forces }
+					interest_group ?= {
+						is_interest_group_type = ig_armed_forces
+						is_in_government = yes
+					}
 				}
 				save_scope_as = eafp_seikan_genro
 			}
@@ -177,6 +200,7 @@ hanbatsu_oligarchy_events.4 = { # 메이지 6년 정변
 				limit = {
 					has_trait = eafp_trait_genro
 					character_is_valid_for_events = yes
+					interest_group ?= { is_in_government = yes }
 				}
 				save_scope_as = eafp_seikan_genro
 			}
@@ -227,7 +251,7 @@ hanbatsu_oligarchy_events.6 = { # 기오이자카의 변
 	icon = "gfx/interface/icons/event_icons/event_skull.dds"
 
 	event_image = {
-		video = "unspecific_politicians_arguing"
+		video = "southamerica_public_figure_assassination"
 	}
 
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
@@ -282,7 +306,7 @@ hanbatsu_oligarchy_events.6 = { # 기오이자카의 변
 	}
 }
 
-hanbatsu_oligarchy_events.7 = { # 메이지 14년 정변: 국회 개설 칙유
+hanbatsu_oligarchy_events.7 = { # 국회 개설 칙유 (메이지 14년 정변)
 	dlc = dlc_eafp
 	type = country_event
 	placement = root
@@ -486,73 +510,6 @@ hanbatsu_oligarchy_events.8 = { # 번벌의 몰락
 	}
 }
 
-hanbatsu_oligarchy_events.9 = { # 사족 반란
-	dlc = dlc_eafp
-	type = country_event
-	placement = root
-
-	title = hanbatsu_oligarchy_events.9.t
-	desc = hanbatsu_oligarchy_events.9.d
-	flavor = hanbatsu_oligarchy_events.9.f
-
-	duration = 3
-
-	icon = "gfx/interface/icons/event_icons/event_military.dds"
-
-	event_image = {
-		texture = "gfx/event_pictures/japan/kyushu_ickki.png"
-	}
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-
-	cooldown = { days = 365 }
-
-	trigger = {
-		has_journal_entry = je_hanbatsu_oligarchy
-		eafp_hanbatsu_fuhei_agitating = yes
-		NOT = { eafp_hanbatsu_shizoku_rebellion = yes }
-		NOT = { has_modifier = eafp_modi_shizoku_jusan }
-		NOT = {
-			any_political_movement = {
-				eafp_hanbatsu_is_fuhei_movement = yes
-				has_modifier = eafp_modi_shizoku_suppressed
-			}
-		}
-	}
-
-	option = { # 진압한다
-		name = hanbatsu_oligarchy_events.9.a
-		default_option = yes
-		every_political_movement = {
-			limit = { eafp_hanbatsu_is_fuhei_movement = yes }
-			add_modifier = {
-				name = eafp_modi_shizoku_suppressed
-				years = 1
-			}
-		}
-		add_modifier = {
-			name = eafp_modi_shizoku_suppress_cost
-			years = 1
-		}
-	}
-
-	option = { # 회유한다
-		name = hanbatsu_oligarchy_events.9.b
-		add_modifier = {
-			name = eafp_modi_shizoku_jusan
-			years = 1
-			multiplier = money_amount_multiplier_medium
-		}
-		every_political_movement = {
-			limit = { eafp_hanbatsu_is_fuhei_movement = yes }
-			add_modifier = {
-				name = eafp_modi_shizoku_jusan_movement
-				years = 1
-			}
-		}
-	}
-}
-
 hanbatsu_oligarchy_events.11 = { # 원로의 죽음
 	dlc = dlc_eafp
 	type = country_event
@@ -585,7 +542,7 @@ hanbatsu_oligarchy_events.11 = { # 원로의 죽음
 	icon = "gfx/interface/icons/event_icons/event_skull.dds"
 
 	event_image = {
-		video = "eafp_taisei_hokan"
+		video = "asia_confucianism_shinto"
 	}
 
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
@@ -614,6 +571,8 @@ hanbatsu_oligarchy_events.12 = { # 원로 회의
 	}
 
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	cooldown = { days = 1825 }
 
 	trigger = {
 		has_journal_entry = je_hanbatsu_oligarchy
@@ -690,7 +649,7 @@ hanbatsu_oligarchy_events.12 = { # 원로 회의
 		default_option = yes
 		add_modifier = {
 			name = eafp_modi_genro_kaigi_cooldown
-			years = 2
+			years = 5
 		}
 		ai_chance = {
 			base = 0
@@ -913,6 +872,125 @@ hanbatsu_oligarchy_events.17 = { # 유신 개혁 완료 보너스 (숨김). 바�
 				name = eafp_progress_bar_hanbatsu
 				value = 15
 			}
+		}
+	}
+}
+
+hanbatsu_oligarchy_events.18 = { # 관유물 불하 사건: 집권 원로가 관영 공장과 농장을 동향 상인에게 헐값에 넘기려 했다.
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+
+	title = hanbatsu_oligarchy_events.18.t
+	desc = hanbatsu_oligarchy_events.18.d
+	flavor = hanbatsu_oligarchy_events.18.f
+
+	duration = 3
+
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	event_image = {
+		video = "ep2_important_japanese_men_negotiating"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	fire_only_once = yes
+
+	trigger = {
+		has_journal_entry = je_hanbatsu_oligarchy
+		any_scope_character = {
+			has_trait = eafp_trait_genro
+			character_is_valid_for_events = yes
+			interest_group ?= { is_in_government = yes }
+		}
+		any_political_movement = { eafp_hanbatsu_is_minken_movement = yes }
+	}
+
+	immediate = {
+		random_scope_character = {
+			limit = {
+				has_trait = eafp_trait_genro
+				character_is_valid_for_events = yes
+				interest_group ?= { is_in_government = yes }
+			}
+			save_scope_as = eafp_kanyubutsu_genro
+		}
+	}
+
+	option = { # 불하를 강행한다
+		name = hanbatsu_oligarchy_events.18.a
+		scope:eafp_kanyubutsu_genro.interest_group = {
+			add_modifier = {
+				name = eafp_modi_kanyubutsu_favor
+				years = 3
+			}
+		}
+		add_modifier = {
+			name = eafp_modi_kanyubutsu_scandal
+			years = 2
+		}
+		every_political_movement = {
+			limit = { eafp_hanbatsu_is_minken_movement = yes }
+			add_modifier = {
+				name = eafp_modi_kanyubutsu_anger
+				years = 3
+			}
+		}
+		ai_chance = {
+			base = 30
+		}
+	}
+
+	option = { # 불하를 취소한다
+		name = hanbatsu_oligarchy_events.18.b
+		default_option = yes
+		scope:eafp_kanyubutsu_genro.interest_group = {
+			add_modifier = {
+				name = eafp_modi_kanyubutsu_cancelled
+				years = 2
+			}
+		}
+		every_political_movement = {
+			limit = { eafp_hanbatsu_is_minken_movement = yes }
+			add_modifier = {
+				name = eafp_modi_kanyubutsu_relief
+				years = 2
+			}
+		}
+		ai_chance = {
+			base = 60
+		}
+	}
+
+	option = { # 원로에게 책임을 묻는다. 마지막 원로이면 저널이 끝나 버리므로 고를 수 없다.
+		name = hanbatsu_oligarchy_events.18.c
+		trigger = {
+			any_scope_character = {
+				has_trait = eafp_trait_genro
+				NOT = { this = scope:eafp_kanyubutsu_genro }
+			}
+		}
+		scope:eafp_kanyubutsu_genro = {
+			custom_tooltip = {
+				text = eafp_hanbatsu_kanyubutsu_genro_resigns_tt
+				eafp_hanbatsu_remove_genro = yes
+			}
+		}
+		add_modifier = {
+			name = eafp_modi_kanyubutsu_accountable
+			years = 2
+		}
+		every_political_movement = {
+			limit = { eafp_hanbatsu_is_minken_movement = yes }
+			add_modifier = {
+				name = eafp_modi_kanyubutsu_relief
+				years = 3
+				multiplier = 1.5
+			}
+		}
+		ai_chance = {
+			base = 10
 		}
 	}
 }
