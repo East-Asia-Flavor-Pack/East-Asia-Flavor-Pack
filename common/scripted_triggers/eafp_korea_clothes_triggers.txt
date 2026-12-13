@@ -14,3 +14,71 @@ eafp_joseon_king_clothes_trigger = {
 		}
 	}
 }
+
+# 정부에 참여한 이해집단의 지도자에게 사모와 단령을 함께 입힌다.
+# 군부 지도자 또는 지휘관을 겸해도 구군복과 전립, 등채보다 우선한다.
+eafp_joseon_high_official_clothes_trigger = {
+	korean_clothes_trigger = yes
+	scope:character = {
+		is_adult = yes
+		is_female = no
+		is_ruler_of_own_country = no
+		is_heir_of_own_country = no
+		is_interest_group_leader = yes
+		exists = interest_group
+		interest_group = { is_in_government = yes }
+		NOT = { has_trait = special_character_kor_daewongun }
+		exists = owner
+		owner = {
+			country_has_primary_culture = cu:korean
+			country_has_monarchy_law = yes
+			NOT = { has_variable = KOR_korean_empire_declared }
+			NOT = { has_variable = WCR_westernized_nation }
+		}
+	}
+}
+
+# 구군복과 장군 전립, 바닐라 복식 제거에 같은 조건을 사용한다.
+eafp_joseon_general_clothes_trigger = {
+	korean_clothes_trigger = yes
+	eafp_joseon_high_official_clothes_trigger = no
+	OR = {
+		military_clothes_trigger = yes
+		AND = {
+			armed_forces_clothes_trigger = yes
+			politician_clothes_trigger = yes
+		}
+	}
+	scope:character = {
+		is_adult = yes
+		is_female = no
+		is_ruler_of_own_country = no
+		NOT = { has_trait = special_character_kor_daewongun }
+		exists = owner
+		owner = {
+			NOT = { has_variable = KOR_korean_empire_declared }
+			NOT = { has_variable = WCR_westernized_nation }
+		}
+	}
+}
+
+# 대한제국 선포 시 바닐라가 서양식 복식으로 전환하는 시점에 맞춘다.
+# Western Clothes Redux의 서구화만으로 대한제국 관복을 입히지 않는다.
+eafp_korean_empire_daeryebok_trigger = {
+	korean_clothes_trigger = yes
+	politician_clothes_trigger = yes
+	military_clothes_trigger = no
+	armed_forces_clothes_trigger = no
+	scope:character = {
+		is_adult = yes
+		is_female = no
+		is_heir_of_own_country = no
+		NOT = { has_trait = special_character_kor_daewongun }
+		exists = owner
+		owner = {
+			country_has_primary_culture = cu:korean
+			country_has_monarchy_law = yes
+			has_variable = KOR_korean_empire_declared
+		}
+	}
+}
