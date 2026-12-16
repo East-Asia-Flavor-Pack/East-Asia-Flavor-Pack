@@ -1,0 +1,185 @@
+﻿je_eafp_kobu = {
+	activation_description = { eafp_japan_kobu_gattai_completed = yes }
+	icon = "gfx/interface/icons/objectives/egalitarian_society.dds"
+	group = je_group_historical_content
+	modifiers_while_active = {
+		eafp_kobu_domain_control
+	}
+	scripted_progress_bar = bakufu_kaikaku_progress_bar
+	scripted_progress_bar = bakufu_kaikaku_hitotsubashiha_approval_progress_bar
+	scripted_progress_bar = bakufu_kaikaku_nankiha_approval_progress_bar
+
+	scripted_button = japan_kaikakuha_button
+	scripted_button = japan_hoshuha_button
+	scripted_button = eafp_kobu_button_provoke_sonno_joi
+
+	scripted_button = eafp_kobu_button_code
+	scripted_button = eafp_kobu_button_abolish_HOKKAIDO
+	scripted_button = eafp_kobu_button_abolish_TOHOKU
+	scripted_button = eafp_kobu_button_abolish_KANTO
+	scripted_button = eafp_kobu_button_abolish_HOKUSHINETSU
+	scripted_button = eafp_kobu_button_abolish_TOKAI
+	scripted_button = eafp_kobu_button_abolish_KYOTO
+	scripted_button = eafp_kobu_button_abolish_KANSAI
+	scripted_button = eafp_kobu_button_abolish_CHUGOKU
+	scripted_button = eafp_kobu_button_abolish_SHIKOKU
+	scripted_button = eafp_kobu_button_abolish_KYUSHU
+	scripted_button = eafp_kobu_button_petition
+
+	immediate = {
+		weekly_pulse_bakufu_kaikaku_progress_bar_faction = yes
+		scope:journal_entry = {
+			set_bar_progress = {
+				name = bakufu_kaikaku_progress_bar
+				value = { value = owner.bakufu_hitotsubashiha_hiritsu multiply = 100 }
+			}
+		}
+	}
+	on_weekly_pulse = {
+		effect = {
+			eafp_japan_weekly_reform_factions = yes
+		}
+	}
+	on_monthly_pulse = {
+		effect = {
+			if = {
+				limit = { eafp_kobu_active = yes }
+				bakufu_kaikaku_progress_bar_monthly_calc = yes
+
+				# Only keep an accepted rescript until the next outcome evaluation.
+				if = {
+					limit = {
+						has_variable = eafp_kobu_rescript
+						eafp_kobu_stable = no
+					}
+					remove_variable = eafp_kobu_rescript
+				}
+
+				if = {
+					limit = { is_ai = yes in_default = no is_not_in_civil_war = yes }
+					eafp_kobu_ai_reforms = yes
+				}
+			}
+		}
+	}
+
+	# 폐번된 주는 막부 직할지로 표시하고 나머지 주에는 공통 충성도 색상을 적용한다.
+	map_color = {
+		if = {
+			limit = {
+				is_in_geographic_region = geographic_region_home_islands
+				owner = c:JAP
+				state_region = { has_variable = eafp_japan_han_abolished }
+			}
+			value = "reconstruction_unionist_blue"
+		}
+		else_if = {
+			limit = {
+				eafp_japan_map_state_is_relevant = yes
+				eafp_japan_map_state_loyalty >= 80
+			}
+			value = "restoration_shogunate_green_3"
+		}
+		else_if = {
+			limit = {
+				eafp_japan_map_state_is_relevant = yes
+				eafp_japan_map_state_loyalty >= 65
+			}
+			value = "restoration_shogunate_green_2"
+		}
+		else_if = {
+			limit = {
+				eafp_japan_map_state_is_relevant = yes
+				eafp_japan_map_state_loyalty >= 50
+			}
+			value = "restoration_shogunate_green_1"
+		}
+		else_if = {
+			limit = {
+				eafp_japan_map_state_is_relevant = yes
+				eafp_japan_map_state_loyalty < 20
+			}
+			value = "restoration_imperial_red_3"
+		}
+		else_if = {
+			limit = {
+				eafp_japan_map_state_is_relevant = yes
+				eafp_japan_map_state_loyalty < 35
+			}
+			value = "restoration_imperial_red_2"
+		}
+		else_if = {
+			limit = {
+				eafp_japan_map_state_is_relevant = yes
+			}
+			value = "restoration_imperial_red_1"
+		}
+	}
+
+	map_tooltip = {
+		if = {
+			limit = {
+				is_in_geographic_region = geographic_region_home_islands
+				owner = c:JAP
+				state_region = { has_variable = eafp_japan_han_abolished }
+			}
+			custom_tooltip_no_bullet = eafp_kobu_map_abolished_tt
+		}
+		else = {
+			eafp_japan_map_tooltip = yes
+		}
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			eafp_kobu_stable = yes
+			custom_tooltip = {
+				text = eafp_kobu_rescript_tt
+				has_variable = eafp_kobu_rescript
+			}
+		}
+		effect = {
+			set_variable = eafp_japan_kobu_reforms_rewarded
+			add_modifier = { name = eafp_kobu_mandate }
+			add_journal_entry = { type = je_eafp_kobu_legacy }
+			trigger_event = { id = eafp_japan.2999 popup = yes }
+			eafp_kobu_close_reforms = yes
+		}
+	}
+	outcome = {
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		flags = { hidden invalid_outcome }
+		trigger = { eafp_kobu_regime = no }
+		effect = {
+			eafp_kobu_close_reforms = yes
+		}
+	}
+	weight = 12000
+	transferable = no
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}
+
+je_eafp_kobu_legacy = {
+	activation_description = { has_variable = eafp_japan_kobu_reforms_rewarded }
+	icon = "gfx/interface/icons/law_icons/bakufu.dds"
+	group = je_group_historical_content
+	scripted_button = eafp_kobu_button_annex_ezo
+
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = { eafp_kobu_regime = no }
+		effect = {
+			remove_modifier = eafp_kobu_mandate
+		}
+	}
+	weight = 5000
+	transferable = no
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}

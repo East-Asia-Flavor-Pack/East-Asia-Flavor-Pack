@@ -1300,47 +1300,6 @@ add_bakuhantaisei_politician_influence_calc_nankiha = { # 난키파 등용
 	}
 }
 
-add_bakuhantaisei_politician_influence_calc_hitotsubashiha = { # 히토츠바시파 등용
-	# hitotsubashiha_invested_influence, nankiha_invested_influence를 값으로 받음
-	every_scope_character = {
-		limit = {
-			is_bakufu_politician = yes
-		}
-		if = {
-			limit = { is_hitotsubashiha = yes }
-			set_variable = { # 이겼으면 넘치게 투자한 정치력은 절반만, 나머지는 전부 소모
-				name = add_bakuhantaisei_politician_influence_value_var
-				value = {
-					#value = var:invested_influence # 왜 없다고 에러 뜨는지 ㅁㄹ...
-					value = {
-						value = var:eafp_bakuhantaisei_politician_influence
-						multiply = bakufu_kaikaku_bakufu_politicians_activeness
-					}
-					multiply = {
-						value = 1
-						add = {
-							value = $nankiha_invested_influence$
-							divide = $hitotsubashiha_invested_influence$
-						}
-					}
-					multiply = -0.5
-				}
-			}
-		}
-		else = {
-			set_variable = { # 그 외 절반만 소모
-				name = add_bakuhantaisei_politician_influence_value_var
-				value = {
-					value = var:invested_influence
-					multiply = -0.5
-				}
-			}
-		}
-		add_bakuhantaisei_politician_influence = { VALUE = var:add_bakuhantaisei_politician_influence_value_var }
-		remove_variable = add_bakuhantaisei_politician_influence_value_var
-	}
-}
-
 add_bakuhantaisei_politician_influence_calc_moderate = { # 중도파 등용
 	every_scope_character = {
 		limit = { is_bakufu_politician = yes }
@@ -1468,20 +1427,20 @@ bakufu_kaikaku_progress_bar_monthly_calc = {
 
 bakufu_kaikaku_progress_bar_calc = {
 	if = {
+		limit = { has_journal_entry = je_eafp_kobu }
+		je:je_eafp_kobu = {
+			set_bar_progress = {
+				name = bakufu_kaikaku_progress_bar
+				value = { value = owner.bakufu_hitotsubashiha_hiritsu multiply = 100 }
+			}
+		}
+	}
+	else_if = {
 		limit = { has_journal_entry = je_bakufu_kaikaku }
 		je:je_bakufu_kaikaku = {
-			add_progress = {
+			set_bar_progress = {
 				name = bakufu_kaikaku_progress_bar
-				value = {
-					value = owner.var:hitotsubashiha_influence_var
-					divide = {
-						value = owner.var:hitotsubashiha_influence_var
-						add = owner.var:nankiha_influence_var
-					}
-					multiply = 100
-					subtract = "scripted_bar_progress(bakufu_kaikaku_progress_bar)"
-					multiply = -1
-				}
+				value = { value = owner.bakufu_hitotsubashiha_hiritsu multiply = 100 }
 			}
 		}
 	}
@@ -1512,10 +1471,16 @@ add_nankiha_influence_var = {
 }
 
 add_hitotsubashiha_approval = {
-	je:je_bakufu_kaikaku = {
-		add_progress = {
-			name = bakufu_kaikaku_hitotsubashiha_approval_progress_bar
-			value = $VALUE$
+	if = {
+		limit = { has_journal_entry = je_eafp_kobu }
+		je:je_eafp_kobu = {
+			add_progress = { name = bakufu_kaikaku_hitotsubashiha_approval_progress_bar value = $VALUE$ }
+		}
+	}
+	else_if = {
+		limit = { has_journal_entry = je_bakufu_kaikaku }
+		je:je_bakufu_kaikaku = {
+			add_progress = { name = bakufu_kaikaku_hitotsubashiha_approval_progress_bar value = $VALUE$ }
 		}
 	}
 	custom_description = {
@@ -1525,10 +1490,16 @@ add_hitotsubashiha_approval = {
 }
 
 add_nankiha_approval = {
-	je:je_bakufu_kaikaku = {
-		add_progress = {
-			name = bakufu_kaikaku_nankiha_approval_progress_bar
-			value = $VALUE$
+	if = {
+		limit = { has_journal_entry = je_eafp_kobu }
+		je:je_eafp_kobu = {
+			add_progress = { name = bakufu_kaikaku_nankiha_approval_progress_bar value = $VALUE$ }
+		}
+	}
+	else_if = {
+		limit = { has_journal_entry = je_bakufu_kaikaku }
+		je:je_bakufu_kaikaku = {
+			add_progress = { name = bakufu_kaikaku_nankiha_approval_progress_bar value = $VALUE$ }
 		}
 	}
 	custom_description = {

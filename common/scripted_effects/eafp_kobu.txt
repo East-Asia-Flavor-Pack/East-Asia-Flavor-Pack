@@ -1,0 +1,177 @@
+﻿# The negotiation button previews the same modifier that accepting a settlement applies.
+eafp_kobu_apply_abolition_backlash = {
+	every_political_movement = {
+		limit = { is_political_movement_type = movement_meiji_restorationist }
+		add_modifier = { name = eafp_japan_han_abolition_backlash months = 12 }
+	}
+}
+
+eafp_kobu_preview_abolition_backlash = {
+	show_as_tooltip = {
+		custom_tooltip = eafp_kobu_abolition_on_accept_tt
+		eafp_kobu_apply_abolition_backlash = yes
+	}
+}
+
+# Country scope. Apply the settlement only after the Shogun accepts an offer.
+eafp_kobu_abolish_domain = {
+	# Charge the Japanese part of this state once, regardless of the number of daimyo.
+	add_treasury = {
+		value = s:STATE_$STATE$.region_state:JAP.gdp
+		multiply = $GDP_PERCENT$
+		divide = 100
+		round = yes
+		min = 1
+		multiply = -1
+	}
+	custom_tooltip = {
+		text = eafp_kobu_abolition_settled_$STATE$_tt
+		# A state region survives civil-war splits. All its han share one abolition and backlash.
+		s:STATE_$STATE$ = { set_variable = eafp_japan_han_abolished }
+		every_character = {
+			limit = { has_variable = daimyo_var var:daimyo_var ?= s:STATE_$STATE$ }
+			character_clear_daimyo_status = yes
+		}
+		je_meiji_restoration_update_daimyos = yes
+		eafp_japan_ensure_sonno_joi = yes
+	}
+	eafp_kobu_apply_abolition_backlash = yes
+	hidden_effect = { eafp_japan_refresh_regions = yes }
+}
+
+eafp_kobu_close_reforms = {
+	eafp_japan_end_reform_factions = yes
+	remove_variable = eafp_kobu_code_revised
+	remove_variable = eafp_kobu_project
+	remove_variable = eafp_kobu_rescript
+}
+
+# The project timer is shared by all six checks. Never queue a second project this quarter.
+eafp_kobu_ai_supply = {
+	if = {
+		limit = {
+			NOT = { has_variable = eafp_kobu_project }
+			eafp_kobu_$GOOD$_ratio < $TARGET$
+			eafp_kobu_$GOOD$_demand > 0
+			NOT = {
+				any_scope_building = {
+					is_building_type = $BUILDING$
+					OR = { is_under_construction = yes occupancy < 0.5 }
+				}
+			}
+			any_scope_state = { is_incorporated = yes can_construct_building = $BUILDING$ }
+		}
+		random_scope_state = {
+			limit = { is_incorporated = yes can_construct_building = $BUILDING$ }
+			start_building_construction = $BUILDING$
+		}
+		set_variable = { name = eafp_kobu_project months = 3 }
+	}
+}
+
+eafp_kobu_ai_reforms = {
+	# Prioritise a missing legal prerequisite; respect government support and the existing queue.
+	if = {
+		limit = {
+			enacting_any_law = no
+			has_any_law_commitment = no
+		}
+		if = {
+			limit = {
+				has_law_or_variant = law_type:law_serfdom
+				any_law = { type = law_type:law_tenant_farmers can_be_enacted = yes }
+			}
+			start_enactment = law_type:law_tenant_farmers
+		}
+		else_if = {
+			limit = {
+				has_law_or_variant = law_type:law_serfdom
+				any_law = { type = law_type:law_peasant_proprietorship can_be_enacted = yes }
+			}
+			start_enactment = law_type:law_peasant_proprietorship
+		}
+		else_if = {
+			limit = {
+				has_law_or_variant = law_type:law_traditionalism
+				any_law = { type = law_type:law_interventionism can_be_enacted = yes }
+			}
+			start_enactment = law_type:law_interventionism
+		}
+		else_if = {
+			limit = {
+				has_law_or_variant = law_type:law_traditionalism
+				any_law = { type = law_type:law_agrarianism can_be_enacted = yes }
+			}
+			start_enactment = law_type:law_agrarianism
+		}
+		else_if = {
+			limit = {
+				NOT = { has_law_or_variant = law_type:law_professional_army }
+				any_law = { type = law_type:law_professional_army can_be_enacted = yes }
+			}
+			start_enactment = law_type:law_professional_army
+		}
+		else_if = {
+			limit = {
+				NOT = { has_law_or_variant = law_type:law_appointed_bureaucrats }
+				any_law = { type = law_type:law_appointed_bureaucrats can_be_enacted = yes }
+			}
+			start_enactment = law_type:law_appointed_bureaucrats
+		}
+	}
+
+	if = {
+		limit = {
+			is_construction_paused = no
+			construction_queue_num_queued_government_levels < 12
+			NOT = { has_variable = eafp_kobu_project }
+		}
+		if = {
+			limit = { capital ?= { can_construct_building = building_university NOT = { any_scope_building = { is_building_type = building_university level_after_queued_constructions >= 5 } } } }
+			capital = { start_building_construction = building_university }
+		}
+		else_if = {
+			limit = {
+				has_technology_researched = railways
+				NOT = { any_scope_state = { is_incorporated = yes has_building = building_railway count >= 3 } }
+				any_scope_state = { is_incorporated = yes can_construct_building = building_railway NOT = { any_scope_building = { is_building_type = building_railway level_after_queued_constructions >= 1 } } }
+			}
+			random_scope_state = {
+				limit = { is_incorporated = yes can_construct_building = building_railway NOT = { any_scope_building = { is_building_type = building_railway level_after_queued_constructions >= 1 } } }
+				start_building_construction = building_railway
+			}
+		}
+		else_if = {
+			limit = {
+				any_scope_state = {
+					is_incorporated = yes
+					tax_capacity < tax_capacity_usage
+					can_construct_building = building_government_administration
+					NOT = { any_scope_building = { is_building_type = building_government_administration is_under_construction = yes } }
+				}
+			}
+			random_scope_state = {
+				limit = {
+					is_incorporated = yes
+					tax_capacity < tax_capacity_usage
+					can_construct_building = building_government_administration
+					NOT = { any_scope_building = { is_building_type = building_government_administration is_under_construction = yes } }
+				}
+				start_building_construction = building_government_administration
+			}
+		}
+		else_if = {
+			limit = { has_journal_entry = je_bakufu_shokusan }
+			eafp_kobu_ai_supply = { GOOD = tools TARGET = 90 BUILDING = building_tooling_workshop }
+			eafp_kobu_ai_supply = { GOOD = iron TARGET = 90 BUILDING = building_iron_mine }
+			eafp_kobu_ai_supply = { GOOD = coal TARGET = 90 BUILDING = building_coal_mine }
+			eafp_kobu_ai_supply = { GOOD = paper TARGET = 90 BUILDING = building_paper_mill }
+			eafp_kobu_ai_supply = { GOOD = steel TARGET = 80 BUILDING = building_steel_mill }
+			eafp_kobu_ai_supply = { GOOD = engines TARGET = 80 BUILDING = building_motor_industry }
+		}
+		if = {
+			limit = { NOT = { has_variable = eafp_kobu_project } }
+			set_variable = { name = eafp_kobu_project months = 3 }
+		}
+	}
+}

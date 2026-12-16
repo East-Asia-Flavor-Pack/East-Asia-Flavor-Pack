@@ -111,6 +111,17 @@ eafp_japan_update_region_daimyo_loyalty = {
     remove_local_variable = eafp_japan_daimyo_loyalty_count
 }
 
+# Country scope. Shogunal provocation and abolition can both mobilize the restorationists.
+eafp_japan_ensure_sonno_joi = {
+    if = {
+        limit = {
+            NOT = { any_political_movement = { is_political_movement_type = movement_meiji_restorationist } }
+            eafp_japan_sonno_joi_allowed = yes
+        }
+        create_political_movement = { type = movement_meiji_restorationist }
+    }
+}
+
 # Only called in JAP scope. Foreign portions are released, never assigned JAP L.
 eafp_japan_refresh_region = {
     remove_variable = eafp_japan_region_active_$STATE$
@@ -131,8 +142,13 @@ eafp_japan_refresh_region = {
             }
         }
     }
+    eafp_japan_refresh_region_daimyos = { STATE = $STATE$ }
     if = {
-        limit = { eafp_japan_regional_active = yes exists = s:STATE_$STATE$.region_state:JAP }
+        limit = {
+            eafp_japan_regional_active = yes
+            exists = s:STATE_$STATE$.region_state:JAP
+            s:STATE_$STATE$ = { NOT = { has_variable = eafp_japan_han_abolished } }
+        }
         if = {
             limit = { NOT = { has_variable = eafp_japan_region_initialized_$STATE$ } }
             # 막번체제 프로그레스 바 초기값
@@ -271,7 +287,10 @@ eafp_japan_refresh_region_daimyos = {
         clear_variable_list = eafp_japan_region_daimyos_$STATE$
     }
     if = {
-        limit = { NOT = { has_global_variable = japan_daimyo_abolished } }
+        limit = {
+            NOT = { has_global_variable = japan_daimyo_abolished }
+            s:STATE_$STATE$ = { NOT = { has_variable = eafp_japan_han_abolished } }
+        }
         every_scope_character = {
             limit = {
                 is_character_alive = yes
@@ -289,16 +308,6 @@ eafp_japan_refresh_regions = {
     custom_tooltip = {
         text = eafp_japan_refresh_regions_tt
         eafp_japan_clear_daimyo_regional_loyalty = yes
-        eafp_japan_refresh_region_daimyos = { STATE = HOKKAIDO }
-        eafp_japan_refresh_region_daimyos = { STATE = TOHOKU }
-        eafp_japan_refresh_region_daimyos = { STATE = KANTO }
-        eafp_japan_refresh_region_daimyos = { STATE = HOKUSHINETSU }
-        eafp_japan_refresh_region_daimyos = { STATE = TOKAI }
-        eafp_japan_refresh_region_daimyos = { STATE = KYOTO }
-        eafp_japan_refresh_region_daimyos = { STATE = KANSAI }
-        eafp_japan_refresh_region_daimyos = { STATE = CHUGOKU }
-        eafp_japan_refresh_region_daimyos = { STATE = SHIKOKU }
-        eafp_japan_refresh_region_daimyos = { STATE = KYUSHU }
         # 주에 loyalty, independency 값이 없는 경우 이걸로 재설정
         eafp_japan_refresh_region = { STATE = HOKKAIDO LOYALTY = 65 INDEPENDENCY = 25 }
         eafp_japan_refresh_region = { STATE = TOHOKU LOYALTY = 77.5 INDEPENDENCY = 22.5 }
@@ -616,8 +625,8 @@ eafp_japan_sync_vanilla_region_modifiers = {
     clear_saved_scope = eafp_vanilla_modifier_state
 }
 
-#### 메이지 유신 맵모드 ####
-# 메이지 유신 저널 맵 툴팁용. 주 스코프에서 호출하며 scope:eafp_map_state_region 필요.
+#### 명예로운 유신·막번체제·새로운 막번체제 공통 맵모드 ####
+# 주 스코프에서 호출하며 scope:eafp_map_state_region 필요.
 # 충성도 순으로 N번째 다이묘 한 명을 출력한다.
 eafp_japan_map_tooltip_daimyo = {
     if = {
@@ -634,4 +643,120 @@ eafp_japan_map_tooltip_daimyo = {
             custom_tooltip = eafp_restoration_map_daimyo_entry
         }
     }
+}
+
+# 세 저널에서 같은 지역 수치와 충성도 상위 다이묘 목록을 표시한다.
+eafp_japan_map_tooltip = {
+	state_region ?= {
+		save_scope_as = eafp_map_state_region
+	}
+	if = {
+		limit = {
+			eafp_japan_map_state_is_relevant = yes
+		}
+		save_temporary_scope_value_as = {
+			name = eafp_map_state_loyalty
+			value = eafp_japan_map_state_loyalty
+		}
+		save_temporary_scope_value_as = {
+			name = eafp_map_daimyo_count
+			value = eafp_japan_map_state_daimyo_count
+		}
+		if = {
+			# 막번체제 지역 관리 중: 번의 충성도·독립성과 지역 효과(위젯 effects_text와 동일)
+			limit = { eafp_japan_map_state_is_regional = yes }
+			if = {
+				limit = { eafp_japan_map_state_loyalty >= 50 }
+				custom_tooltip_no_bullet = "eafp_restoration_map_shogunate_state"
+			}
+			else = {
+				custom_tooltip_no_bullet = "eafp_restoration_map_imperial_state"
+			}
+			save_temporary_scope_value_as = {
+				name = eafp_map_state_independency
+				value = eafp_japan_map_state_independency
+			}
+			custom_tooltip_no_bullet = eafp_restoration_map_region_values
+			if = {
+				limit = { state_region = s:STATE_HOKKAIDO }
+				c:JAP ?= { custom_tooltip_no_bullet = eafp_restoration_map_HOKKAIDO_effects_text }
+			}
+			else_if = {
+				limit = { state_region = s:STATE_TOHOKU }
+				c:JAP ?= { custom_tooltip_no_bullet = eafp_restoration_map_TOHOKU_effects_text }
+			}
+			else_if = {
+				limit = { state_region = s:STATE_KANTO }
+				c:JAP ?= { custom_tooltip_no_bullet = eafp_restoration_map_KANTO_effects_text }
+			}
+			else_if = {
+				limit = { state_region = s:STATE_HOKUSHINETSU }
+				c:JAP ?= { custom_tooltip_no_bullet = eafp_restoration_map_HOKUSHINETSU_effects_text }
+			}
+			else_if = {
+				limit = { state_region = s:STATE_TOKAI }
+				c:JAP ?= { custom_tooltip_no_bullet = eafp_restoration_map_TOKAI_effects_text }
+			}
+			else_if = {
+				limit = { state_region = s:STATE_KYOTO }
+				c:JAP ?= { custom_tooltip_no_bullet = eafp_restoration_map_KYOTO_effects_text }
+			}
+			else_if = {
+				limit = { state_region = s:STATE_KANSAI }
+				c:JAP ?= { custom_tooltip_no_bullet = eafp_restoration_map_KANSAI_effects_text }
+			}
+			else_if = {
+				limit = { state_region = s:STATE_CHUGOKU }
+				c:JAP ?= { custom_tooltip_no_bullet = eafp_restoration_map_CHUGOKU_effects_text }
+			}
+			else_if = {
+				limit = { state_region = s:STATE_SHIKOKU }
+				c:JAP ?= { custom_tooltip_no_bullet = eafp_restoration_map_SHIKOKU_effects_text }
+			}
+			else_if = {
+				limit = { state_region = s:STATE_KYUSHU }
+				c:JAP ?= { custom_tooltip_no_bullet = eafp_restoration_map_KYUSHU_effects_text }
+			}
+		}
+		if = {
+			limit = { eafp_japan_map_state_daimyo_count > 0 }
+			# 툴팁은 현재 스코프 줄을 먼저, 스코프 전환 블록을 나중에 출력하므로
+			# 지역 효과(c:JAP)·다이묘(캐릭터) 블록과 순서를 맞추려고 c:JAP 블록 안에서 출력한다.
+			c:JAP ?= { custom_tooltip_no_bullet = "eafp_restoration_map_daimyo_header" }
+			eafp_japan_map_tooltip_daimyo = { N = 0 }
+			eafp_japan_map_tooltip_daimyo = { N = 1 }
+			eafp_japan_map_tooltip_daimyo = { N = 2 }
+			eafp_japan_map_tooltip_daimyo = { N = 3 }
+			eafp_japan_map_tooltip_daimyo = { N = 4 }
+			if = {
+				limit = { eafp_japan_map_state_daimyo_count > 5 }
+				c:JAP ?= { custom_tooltip_no_bullet = eafp_restoration_map_daimyo_more }
+			}
+		}
+		else = {
+			c:JAP ?= { custom_tooltip_no_bullet = "eafp_restoration_map_no_daimyo" }
+		}
+		# 바닐라 특수 사례
+		if = {
+			limit = {
+				state_region = s:STATE_RYUKYU_ISLANDS
+				c:JAP ?= owner
+			}
+			custom_tooltip_no_bullet = "restoration_map_satsuma_ryukyu"
+		}
+		else_if = {
+			limit = {
+				state_region = s:STATE_RYUKYU_ISLANDS
+				c:RYU ?= owner
+			}
+			custom_tooltip_no_bullet = "restoration_map_ryukyu"
+		}
+		else_if = {
+			limit = {
+				state_region = s:STATE_HOKKAIDO
+				c:EZO ?= owner
+			}
+			custom_tooltip_no_bullet = "restoration_map_ezochi"
+		}
+	}
 }

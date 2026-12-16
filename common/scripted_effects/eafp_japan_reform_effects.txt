@@ -1,4 +1,57 @@
-﻿# 국가 범위. 바닐라의 개별 변수로 결과를 기록한다.
+﻿# Both reform journals update the same country modifiers from their own bars.
+eafp_japan_weekly_reform_factions = {
+	weekly_pulse_bakufu_kaikaku_progress_bar_faction = yes
+	# 파벌에 따른 다이묘 approval - 초기 설정은 history에서 함
+	remove_modifier = bakufu_kaikaku_daimyo_approval_positive_modifier
+	remove_modifier = bakufu_kaikaku_daimyo_approval_negative_modifier
+	set_local_variable = {
+		name = modifier_multiplier
+		value = {
+			scope:journal_entry = {
+				value = "scripted_bar_progress(bakufu_kaikaku_hitotsubashiha_approval_progress_bar)"
+				subtract = 50
+				multiply = ROOT.bakufu_hitotsubashiha_hiritsu
+				add = {
+					value = "scripted_bar_progress(bakufu_kaikaku_nankiha_approval_progress_bar)"
+					subtract = 50
+					multiply = ROOT.bakufu_nankiha_hiritsu
+				}
+				divide = 50
+			}
+		}
+	}
+	if = {
+		limit = { local_var:modifier_multiplier >= 0 }
+		add_modifier = {
+			name = bakufu_kaikaku_daimyo_approval_positive_modifier
+			multiplier = local_var:modifier_multiplier
+		}
+	}
+	else = {
+		add_modifier = {
+			name = bakufu_kaikaku_daimyo_approval_negative_modifier
+			multiplier = {
+				value = local_var:modifier_multiplier
+				multiply = -1
+			}
+		}
+	}
+	# 파벌의 영향력 차이에 대한 변화 요인 - 초기 설정은 history에서 함
+	remove_modifier = bakufu_kaikaku_daimyo_influence_modifier
+	add_modifier = {
+		name = bakufu_kaikaku_daimyo_influence_modifier
+		multiplier = {
+			value = 0.25
+			subtract = {
+				value = bakufu_hitotsubashiha_hiritsu
+				multiply = bakufu_nankiha_hiritsu
+			}
+			multiply = 4
+		}
+	}
+}
+
+# 국가 범위. 바닐라의 개별 변수로 결과를 기록한다.
 eafp_japan_end_reform_factions = {
 	# 파벌에 따른 다이묘 approval
 	if = {
@@ -12,7 +65,7 @@ eafp_japan_end_reform_factions = {
 	set_local_variable = {
 		name = modifier_multiplier
 		value = {
-			je:je_bakufu_kaikaku = {
+			scope:journal_entry = {
 				value = "scripted_bar_progress(bakufu_kaikaku_hitotsubashiha_approval_progress_bar)"
 				subtract = 50
 				multiply = ROOT.bakufu_hitotsubashiha_hiritsu
@@ -69,55 +122,21 @@ eafp_japan_end_reform_factions = {
 eafp_japan_start_kobu_reforms = {
 	if = {
 		limit = {
-			eafp_japan_kobu_gattai_completed = yes
-			NOT = { has_variable = kaikaku_start }
-		}
-		set_variable = kaikaku_start
-		if = {
-			limit = {
-				NOT = { has_journal_entry = je_bakufu_kaikoku }
-				NOT = { has_variable = bakufu_kaikaku_kaikoku_complete_var }
+			AND = {
+				eafp_japan_kobu_gattai_completed = yes
+				eafp_kobu_regime = yes
+				NOT = { has_journal_entry = je_eafp_kobu }
+				NOT = { has_variable = eafp_japan_kobu_reforms_rewarded }
 			}
-			add_journal_entry = { type = je_bakufu_kaikoku }
 		}
-		if = {
-			limit = {
-				NOT = { has_journal_entry = je_bakufu_guntai }
-				NOT = { has_variable = bakufu_kaikaku_guntai_complete_var }
-			}
-			add_journal_entry = { type = je_bakufu_guntai }
-		}
-		if = {
-			limit = {
-				NOT = { has_journal_entry = je_bakufu_naibu }
-				NOT = { has_variable = bakufu_kaikaku_naibu_complete_var }
-			}
-			add_journal_entry = { type = je_bakufu_naibu }
-		}
-		if = {
-			limit = {
-				NOT = { has_journal_entry = je_bakufu_zaisei }
-				NOT = { has_variable = bakufu_kaikaku_zaisei_complete_var }
-			}
-			add_journal_entry = { type = je_bakufu_zaisei }
-		}
+		add_journal_entry = { type = je_eafp_kobu }
+		add_journal_entry = { type = je_bakufu_guntai }
+		add_journal_entry = { type = je_bakufu_naibu }
+		add_journal_entry = { type = je_bakufu_zaisei }
+		add_journal_entry = { type = je_bakufu_shokusan }
 	}
 }
 
-eafp_japan_check_kobu_reforms_complete = {
-	if = {
-		limit = {
-			eafp_japan_kobu_gattai_completed = yes
-			has_variable = bakufu_kaikaku_kaikoku_complete_var
-			has_variable = bakufu_kaikaku_guntai_complete_var
-			has_variable = bakufu_kaikaku_naibu_complete_var
-			has_variable = bakufu_kaikaku_zaisei_complete_var
-			NOT = { has_variable = eafp_japan_kobu_reforms_rewarded }
-		}
-		set_variable = eafp_japan_kobu_reforms_rewarded
-		trigger_event = { id = eafp_japan.2999 }
-	}
-}
 eafp_japan_clear_imperial_marriage = {
 	every_scope_character = {
 		limit = { has_variable = japan_imperial_marriage }

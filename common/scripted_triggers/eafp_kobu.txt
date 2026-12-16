@@ -1,0 +1,207 @@
+﻿# Select the label here so the current ratio is formatted in the country's tooltip scope.
+eafp_kobu_good_supply = {
+	trigger_if = {
+		limit = { eafp_kobu_$GOOD$_demand > 0 }
+		custom_tooltip = {
+			text = eafp_kobu_$GOOD$_tt
+			eafp_kobu_$GOOD$_ratio >= $TARGET$
+		}
+	}
+	trigger_else = {
+		custom_tooltip = {
+			text = eafp_kobu_$GOOD$_no_demand_tt
+			eafp_kobu_$GOOD$_ratio >= $TARGET$
+		}
+	}
+}
+
+eafp_kobu_supply = {
+	AND = {
+		eafp_kobu_good_supply = { GOOD = tools TARGET = 75 }
+		eafp_kobu_good_supply = { GOOD = iron TARGET = 75 }
+		eafp_kobu_good_supply = { GOOD = coal TARGET = 75 }
+		eafp_kobu_good_supply = { GOOD = paper TARGET = 75 }
+		eafp_kobu_good_supply = { GOOD = steel TARGET = 75 }
+		eafp_kobu_good_supply = { GOOD = engines TARGET = 75 }
+	}
+}
+
+# Check the permanent settlement record even if a civil-war split temporarily hides a domain.
+eafp_kobu_region_abolished = {
+	OR = {
+		s:STATE_$STATE$ = { has_variable = eafp_japan_han_abolished }
+		NOR = {
+			has_variable = eafp_japan_region_initialized_$STATE$
+			exists = s:STATE_$STATE$.region_state:JAP
+		}
+	}
+}
+
+eafp_kobu_submitted = {
+	AND = {
+		eafp_kobu_region_abolished = { STATE = HOKKAIDO }
+		eafp_kobu_region_abolished = { STATE = TOHOKU }
+		eafp_kobu_region_abolished = { STATE = KANTO }
+		eafp_kobu_region_abolished = { STATE = HOKUSHINETSU }
+		eafp_kobu_region_abolished = { STATE = TOKAI }
+		eafp_kobu_region_abolished = { STATE = KYOTO }
+		eafp_kobu_region_abolished = { STATE = KANSAI }
+		eafp_kobu_region_abolished = { STATE = CHUGOKU }
+		eafp_kobu_region_abolished = { STATE = SHIKOKU }
+		eafp_kobu_region_abolished = { STATE = KYUSHU }
+	}
+}
+
+# As in the imperial marriage, respect Japan's current trade policy unless it is free trade.
+eafp_kobu_oath = {
+	AND = {
+		has_law_or_variant = law_type:law_closed_borders
+		NOT = { has_law_or_variant = law_type:law_free_trade }
+		is_subject = no
+		NOT = { any_state_in_home_islands = { is_treaty_port = yes } }
+	}
+}
+
+eafp_kobu_tokugawa = {
+	ruler ?= {
+		OR = {
+			var:dynasty_var ?= flag:house_tokugawa
+			has_template = JAP_ieyoshi_tokugawa
+			has_template = JAP_iesada_tokugawa
+			has_template = JAP_iemochi_tokugawa
+			has_template = JAP_yoshinobu_tokugawa
+			has_template = JAP_iesato_tokugawa
+		}
+	}
+}
+
+eafp_kobu_regime = {
+	AND = {
+		has_law = law_type:law_bakufu
+		# Don't misclassify a regent, vacancy or generated heir without a dynasty.
+		custom_tooltip = {
+			text = eafp_kobu_tokugawa_tt
+			trigger_if = {
+				limit = {
+					AND = {
+						has_gov_regency = no
+						ruler ?= { has_variable = dynasty_var }
+					}
+				}
+				eafp_kobu_tokugawa = yes
+			}
+		}
+	}
+}
+
+eafp_kobu_active = {
+	AND = {
+		has_journal_entry = je_eafp_kobu
+		eafp_kobu_regime = yes
+		NOT = { has_variable = eafp_japan_kobu_reforms_rewarded }
+	}
+}
+
+# Only active domains can open abolition talks.
+eafp_kobu_negotiable_domain = {
+	AND = {
+		eafp_kobu_active = yes
+		has_variable = eafp_japan_region_active_$STATE$
+		exists = s:STATE_$STATE$.region_state:JAP
+	}
+}
+
+# The button, the two offers and the final settlement all test the same region.
+eafp_kobu_can_abolish = {
+	AND = {
+		hidden_trigger = {
+			AND = {
+				eafp_kobu_negotiable_domain = { STATE = $STATE$ }
+				eafp_japan_regional_active = yes
+				s:STATE_$STATE$ = { NOT = { has_variable = eafp_japan_han_abolished } }
+			}
+		}
+		custom_tooltip = {
+			text = eafp_kobu_abolition_ready_tt
+			AND = {
+				has_variable = eafp_japan_independency_$STATE$
+				var:eafp_japan_independency_$STATE$ <= 0
+			}
+		}
+	}
+}
+
+eafp_kobu_reforms_complete = {
+	AND = {
+		custom_tooltip = { text = eafp_kobu_shokusan_completed_tt has_variable = bakufu_kaikaku_shokusan_complete_var }
+		custom_tooltip = { text = eafp_kobu_guntai_completed_tt has_variable = bakufu_kaikaku_guntai_complete_var }
+		custom_tooltip = { text = eafp_kobu_naibu_completed_tt has_variable = bakufu_kaikaku_naibu_complete_var }
+		custom_tooltip = { text = eafp_kobu_zaisei_completed_tt has_variable = bakufu_kaikaku_zaisei_complete_var }
+	}
+}
+
+eafp_kobu_stable = {
+	AND = {
+		eafp_kobu_regime = yes
+		custom_tooltip = {
+			text = eafp_kobu_ruler_tt
+			OR = {
+				eafp_kobu_tokugawa = yes
+				AND = { exists = ruler NOT = { ruler ?= { has_variable = dynasty_var } } }
+				has_gov_regency = yes
+			}
+		}
+		eafp_kobu_oath = yes
+		eafp_kobu_reforms_complete = yes
+		custom_tooltip = { text = eafp_kobu_code_revised_tt has_variable = eafp_kobu_code_revised }
+		custom_tooltip = { text = eafp_kobu_submitted_tt eafp_kobu_submitted = yes }
+		government_legitimacy >= 80
+		has_insurrectionary_interest_groups = no
+		in_default = no
+	}
+}
+
+eafp_kobu_can_petition = {
+	AND = {
+		custom_tooltip = {
+			text = eafp_kobu_petition_pending_tt
+			NOT = { has_variable = eafp_kobu_rescript }
+		}
+		hidden_trigger = { eafp_kobu_active = yes }
+		eafp_kobu_stable = yes
+	}
+}
+
+# Additional eligibility checks for post-reform content, not for failure of the legacy journal.
+eafp_kobu_legacy_regime = {
+	NOR = {
+		eafp_kobu_regime = no
+		NOT = { has_law_or_variant = law_type:law_monarchy }
+		custom_tooltip = {
+			text = eafp_kobu_legacy_alliance_ended_tt
+			NOT = { has_variable = kobu_gattai }
+		}
+		custom_tooltip = {
+			text = eafp_kobu_legacy_imperial_rule_tt
+			has_variable = japan_emperor_restored
+		}
+		custom_tooltip = {
+			text = eafp_kobu_legacy_kogi_yoron_tt
+			has_variable = kogi_yoron
+		}
+		custom_tooltip = {
+			text = eafp_japan_haihan_completed_tt
+			has_global_variable = japan_daimyo_abolished
+		}
+	}
+}
+
+eafp_kobu_defers_seikanron = {
+	OR = {
+		has_journal_entry = je_eafp_kobu
+		AND = {
+			has_journal_entry = je_eafp_kobu_legacy
+			has_law_or_variant = law_type:law_isolationism
+		}
+	}
+}

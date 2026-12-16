@@ -1,4 +1,4 @@
-﻿# Called by either civil-war opening event, after its country support is prepared.
+﻿# Both opening events and the post-unification revolt fallback share this journal.
 eafp_boshin_start = {
 	if = {
 		limit = {
@@ -43,4 +43,40 @@ eafp_boshin_cleanup = {
 	remove_global_variable = eafp_boshin_checked
 	remove_global_variable = eafp_boshin_sabaku
 	remove_global_variable = eafp_boshin_tobaku
+}
+
+# Country scope. Each step removes the same percentage of current autonomy and that many points.
+# Cap the loss before displaying it so a low-autonomy region shows the actual change.
+eafp_boshin_reduce_independency = {
+	save_scope_value_as = {
+		name = eafp_japan_boshin_regional_change
+		value = {
+			value = var:eafp_japan_independency_$STATE$
+			multiply = $PENALTY$
+			divide = 100
+			add = $PENALTY$
+			max = var:eafp_japan_independency_$STATE$
+			multiply = -1
+		}
+	}
+	add_bakuhantaisei_state_independency = { TARGET = s:STATE_$STATE$.region_state:JAP VALUE = scope:eafp_japan_boshin_regional_change }
+	clear_saved_scope = eafp_japan_boshin_regional_change
+}
+
+# Country scope. Confiscation extends the postwar penalty scale for each surviving region.
+eafp_boshin_confiscate_domain = {
+	if = {
+		limit = {
+			eafp_japan_regional_active = yes
+			has_variable = eafp_japan_region_active_$STATE$
+			exists = s:STATE_$STATE$.region_state:JAP
+		}
+		save_scope_value_as = {
+			name = eafp_japan_boshin_regional_change
+			value = { value = var:eafp_japan_loyalty_$STATE$ multiply = -0.5 }
+		}
+		add_bakuhantaisei_state_loyalty = { TARGET = s:STATE_$STATE$.region_state:JAP VALUE = scope:eafp_japan_boshin_regional_change }
+		clear_saved_scope = eafp_japan_boshin_regional_change
+		eafp_boshin_reduce_independency = { STATE = $STATE$ PENALTY = 20 }
+	}
 }
