@@ -1,0 +1,136 @@
+﻿# Accessed by both fresh journals and the first weekly pulse of old saves.
+eafp_ck_initialize = {
+	eafp_ck_register = { FIELD = admin FIRST = status MIDDLE = retain LAST = dispatch DEFAULT = status }
+	eafp_ck_register = { FIELD = police FIRST = civil MIDDLE = military LAST = council DEFAULT = civil }
+	eafp_ck_register = { FIELD = language FIRST = local MIDDLE = optional LAST = mandatory DEFAULT = optional }
+	eafp_ck_register = { FIELD = partners FIRST = titles MIDDLE = graduates LAST = exclusive DEFAULT = titles }
+	eafp_ck_register = { FIELD = migration FIRST = free MIDDLE = subsidy LAST = public DEFAULT = free }
+}
+
+eafp_ck_register = {
+	add_to_variable_list = { name = eafp_ck_policies target = flag:eafp_ck_$FIELD$ }
+	set_variable = { name = eafp_ck_$FIELD$_var value = flag:eafp_ck_$FIELD$_$DEFAULT$ }
+	add_to_variable_list = { name = eafp_ck_$FIELD$_list target = flag:eafp_ck_$FIELD$_$FIRST$ }
+	set_variable = { name = eafp_ck_$FIELD$_$FIRST$ value = flag:eafp_ck_$FIELD$ }
+	add_to_variable_list = { name = eafp_ck_$FIELD$_list target = flag:eafp_ck_$FIELD$_$MIDDLE$ }
+	set_variable = { name = eafp_ck_$FIELD$_$MIDDLE$ value = flag:eafp_ck_$FIELD$ }
+	add_to_variable_list = { name = eafp_ck_$FIELD$_list target = flag:eafp_ck_$FIELD$_$LAST$ }
+	set_variable = { name = eafp_ck_$FIELD$_$LAST$ value = flag:eafp_ck_$FIELD$ }
+}
+
+eafp_ck_unregister = {
+	clear_variable_list = eafp_ck_$FIELD$_list
+	remove_variable = eafp_ck_$FIELD$_var
+	remove_variable = eafp_ck_$FIELD$_$FIRST$
+	remove_variable = eafp_ck_$FIELD$_$MIDDLE$
+	remove_variable = eafp_ck_$FIELD$_$LAST$
+	if = { limit = { has_variable = eafp_ck_$FIELD$_lock } remove_variable = eafp_ck_$FIELD$_lock }
+}
+
+# State scope. Leave unrelated policies and independently timed event bonuses intact.
+eafp_ck_sync_option = {
+	if = {
+		limit = { owner = { var:eafp_ck_$FIELD$_var = flag:eafp_ck_$FIELD$_$OPTION$ } }
+		if = {
+			limit = { NOT = { has_modifier = eafp_ck_$FIELD$_$OPTION$ } }
+			add_modifier = eafp_ck_$FIELD$_$OPTION$
+		}
+	}
+	else_if = {
+		limit = { has_modifier = eafp_ck_$FIELD$_$OPTION$ }
+		remove_modifier = eafp_ck_$FIELD$_$OPTION$
+	}
+}
+
+eafp_ck_sync_state = {
+	if = {
+		limit = { NOT = { has_modifier = eafp_ck_homeland_assimilation } }
+		add_modifier = eafp_ck_homeland_assimilation
+	}
+	eafp_ck_sync_option = { FIELD = admin OPTION = retain }
+	eafp_ck_sync_option = { FIELD = admin OPTION = dispatch }
+	eafp_ck_sync_option = { FIELD = police OPTION = military }
+	eafp_ck_sync_option = { FIELD = police OPTION = council }
+	eafp_ck_sync_option = { FIELD = language OPTION = local }
+	eafp_ck_sync_option = { FIELD = language OPTION = mandatory }
+	eafp_ck_sync_option = { FIELD = partners OPTION = graduates }
+	eafp_ck_sync_option = { FIELD = partners OPTION = exclusive }
+	eafp_ck_sync_option = { FIELD = migration OPTION = subsidy }
+	eafp_ck_sync_option = { FIELD = migration OPTION = public }
+}
+
+eafp_ck_strip_state = {
+	if = { limit = { has_modifier = eafp_ck_homeland_assimilation } remove_modifier = eafp_ck_homeland_assimilation }
+	if = { limit = { has_modifier = eafp_ck_admin_retain } remove_modifier = eafp_ck_admin_retain }
+	if = { limit = { has_modifier = eafp_ck_admin_dispatch } remove_modifier = eafp_ck_admin_dispatch }
+	if = { limit = { has_modifier = eafp_ck_police_military } remove_modifier = eafp_ck_police_military }
+	if = { limit = { has_modifier = eafp_ck_police_council } remove_modifier = eafp_ck_police_council }
+	if = { limit = { has_modifier = eafp_ck_language_local } remove_modifier = eafp_ck_language_local }
+	if = { limit = { has_modifier = eafp_ck_language_mandatory } remove_modifier = eafp_ck_language_mandatory }
+	if = { limit = { has_modifier = eafp_ck_partners_graduates } remove_modifier = eafp_ck_partners_graduates }
+	if = { limit = { has_modifier = eafp_ck_partners_exclusive } remove_modifier = eafp_ck_partners_exclusive }
+	if = { limit = { has_modifier = eafp_ck_migration_subsidy } remove_modifier = eafp_ck_migration_subsidy }
+	if = { limit = { has_modifier = eafp_ck_migration_public } remove_modifier = eafp_ck_migration_public }
+}
+
+# Keep all Korean states (including lost and split states) in the vanilla tooltip list.
+eafp_ck_refresh_states = {
+	clear_variable_list = colonize_korea_states_states
+	every_state_in_korea = {
+		root = { add_to_variable_list = { name = colonize_korea_states_states target = prev } }
+		if = { limit = { owner = root } eafp_ck_sync_state = yes }
+		else = { eafp_ck_strip_state = yes }
+	}
+}
+
+eafp_ck_clear_fervor = {
+	if = { limit = { has_modifier = eafp_ck_local_fervor } remove_modifier = eafp_ck_local_fervor }
+	if = { limit = { has_modifier = eafp_ck_mandatory_fervor } remove_modifier = eafp_ck_mandatory_fervor }
+}
+
+eafp_ck_change = {
+	set_variable = { name = eafp_ck_$FIELD$_var value = flag:eafp_ck_$FIELD$_$OPTION$ }
+	set_variable = { name = eafp_ck_$FIELD$_lock value = yes months = 24 }
+	if = {
+		limit = { var:eafp_ck_$FIELD$_$OPTION$ = flag:eafp_ck_language }
+		eafp_ck_clear_fervor = yes
+		if = {
+			limit = { var:eafp_ck_language_var = flag:eafp_ck_language_local }
+			add_modifier = eafp_ck_local_fervor
+		}
+		else_if = {
+			limit = { var:eafp_ck_language_var = flag:eafp_ck_language_mandatory }
+			add_modifier = eafp_ck_mandatory_fervor
+		}
+	}
+	every_state_in_korea = { limit = { owner = root } eafp_ck_sync_state = yes }
+}
+
+eafp_ck_cleanup = {
+	every_state_in_korea = { eafp_ck_strip_state = yes }
+	clear_variable_list = colonize_korea_states_states
+	eafp_ck_clear_fervor = yes
+	if = {
+		limit = { has_variable = eafp_ck_admin_var }
+		clear_variable_list = eafp_ck_policies
+		eafp_ck_unregister = { FIELD = admin FIRST = status MIDDLE = retain LAST = dispatch }
+		eafp_ck_unregister = { FIELD = police FIRST = civil MIDDLE = military LAST = council }
+		eafp_ck_unregister = { FIELD = language FIRST = local MIDDLE = optional LAST = mandatory }
+		eafp_ck_unregister = { FIELD = partners FIRST = titles MIDDLE = graduates LAST = exclusive }
+		eafp_ck_unregister = { FIELD = migration FIRST = free MIDDLE = subsidy LAST = public }
+	}
+}
+
+eafp_ck_expand_offices = {
+	custom_tooltip = {
+		text = eafp_ck_office_tt
+		save_temporary_scope_value_as = {
+			name = eafp_ck_office_target
+			value = eafp_ck_office_level
+		}
+		create_building = {
+			building = building_government_administration
+			level = scope:eafp_ck_office_target
+		}
+	}
+}
