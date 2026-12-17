@@ -659,6 +659,11 @@ hanbatsu_oligarchy_events.13 = { # 국회 개설 약속의 연기
 		NOT = { eafp_hanbatsu_constitution_ready = yes }
 	}
 
+	# 답변을 기다리는 동안 헌법이 반포되는 등 저널이 끝나면 이벤트를 거둔다.
+	cancellation_trigger = {
+		NOT = { has_journal_entry = je_hanbatsu_oligarchy }
+	}
+
 	immediate = {
 		# 답변을 기다리는 동안 「시한 도달」이 다시 참이 되지 않도록 시한을 먼저 1년 연장한다.
 		eafp_hanbatsu_set_kenpo_deadline = { YEARS = 1 }
@@ -667,10 +672,6 @@ hanbatsu_oligarchy_events.13 = { # 국회 개설 약속의 연기
 	option = { # 기존 노선을 유지하고 시한을 연기한다
 		name = hanbatsu_oligarchy_events.13.a
 		default_option = yes
-		add_modifier = {
-			name = eafp_modi_hanbatsu_delay
-			years = 1
-		}
 		every_political_movement = {
 			limit = { eafp_hanbatsu_is_minken_movement = yes }
 			add_modifier = {
@@ -686,10 +687,6 @@ hanbatsu_oligarchy_events.13 = { # 국회 개설 약속의 연기
 		set_variable = {
 			name = eafp_var_hanbatsu_constitution
 			value = flag:parliamentary
-		}
-		add_modifier = {
-			name = eafp_modi_hanbatsu_delay
-			years = 1
 		}
 		every_political_movement = {
 			limit = { eafp_hanbatsu_is_minken_movement = yes }
@@ -724,10 +721,6 @@ hanbatsu_oligarchy_events.13 = { # 국회 개설 약속의 연기
 		set_variable = {
 			name = eafp_var_hanbatsu_constitution
 			value = flag:imperial
-		}
-		add_modifier = {
-			name = eafp_modi_hanbatsu_delay
-			years = 1
 		}
 		every_political_movement = {
 			limit = { eafp_hanbatsu_is_minken_movement = yes }
@@ -944,6 +937,211 @@ hanbatsu_oligarchy_events.18 = { # 관유물 불하 사건: 집권 원로가 관
 				name = eafp_modi_kanyubutsu_relief
 				years = 3
 				multiplier = 1.5
+			}
+		}
+		ai_chance = {
+			base = 10
+		}
+	}
+}
+
+hanbatsu_oligarchy_events.19 = { # 원로들의 반대: 의원내각 헌법을 약속했는데 원로 내각이면 집권 원로들이 흠정 헌법으로 바꾸라고 요구한다.
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+
+	title = hanbatsu_oligarchy_events.19.t
+	desc = hanbatsu_oligarchy_events.19.d
+	flavor = hanbatsu_oligarchy_events.19.f
+
+	duration = 3
+
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	event_image = {
+		video = "ep2_important_japanese_men_negotiating"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	cooldown = { days = 1825 }
+
+	trigger = {
+		has_journal_entry = je_hanbatsu_oligarchy
+		var:eafp_var_hanbatsu_constitution ?= flag:parliamentary
+		eafp_hanbatsu_genro_cabinet = yes
+		# 시한이 돌아왔으면 국회 개설 약속의 연기(.13)에서 노선을 정한다.
+		eafp_hanbatsu_deadline_reached = no
+		# 한 번 뒤집은 약속을 곧바로 다시 뒤집지 않는다.
+		NOT = { has_modifier = eafp_modi_hanbatsu_reversal }
+		any_scope_character = {
+			has_trait = eafp_trait_genro
+			character_is_valid_for_events = yes
+			interest_group ?= { is_in_government = yes }
+		}
+	}
+
+	# 답변을 기다리는 동안 헌법이 반포되는 등 저널이 끝나면 이벤트를 거둔다.
+	cancellation_trigger = {
+		NOT = { has_journal_entry = je_hanbatsu_oligarchy }
+	}
+
+	immediate = {
+		random_scope_character = {
+			limit = {
+				has_trait = eafp_trait_genro
+				character_is_valid_for_events = yes
+				interest_group ?= { is_in_government = yes }
+			}
+			save_scope_as = eafp_reversal_genro
+		}
+	}
+
+	option = { # 흠정 헌법으로 약속을 뒤집는다
+		name = hanbatsu_oligarchy_events.19.a
+		default_option = yes
+		set_variable = {
+			name = eafp_var_hanbatsu_constitution
+			value = flag:imperial
+		}
+		add_modifier = {
+			name = eafp_modi_hanbatsu_reversal
+			years = 2
+		}
+		every_political_movement = {
+			limit = { eafp_hanbatsu_is_minken_movement = yes }
+			add_modifier = {
+				name = eafp_modi_hanbatsu_reversal_anger
+				years = 2
+			}
+		}
+		custom_tooltip = eafp_hanbatsu_imperial_requirement_tt
+		ai_chance = {
+			base = 90
+		}
+	}
+
+	option = { # 약속을 지킨다
+		name = hanbatsu_oligarchy_events.19.b
+		every_interest_group = {
+			limit = {
+				is_in_government = yes
+				any_scope_character = { has_trait = eafp_trait_genro }
+			}
+			add_modifier = {
+				name = eafp_modi_hanbatsu_reversal_refused
+				years = 2
+			}
+		}
+		ai_chance = {
+			base = 10
+		}
+	}
+}
+
+hanbatsu_oligarchy_events.20 = { # 각료들의 의견서: 흠정 헌법을 약속했는데 개혁파 내각이면 원로 편이 아닌 각료들이 의원내각 헌법으로 바꾸라고 요구한다.
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+
+	title = hanbatsu_oligarchy_events.20.t
+	desc = hanbatsu_oligarchy_events.20.d
+	flavor = hanbatsu_oligarchy_events.20.f
+
+	duration = 3
+
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+
+	event_image = {
+		video = "ep2_intellectual_writer"
+	}
+
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	cooldown = { days = 1825 }
+
+	trigger = {
+		has_journal_entry = je_hanbatsu_oligarchy
+		var:eafp_var_hanbatsu_constitution ?= flag:imperial
+		eafp_hanbatsu_reform_cabinet = yes
+		# 시한이 돌아왔으면 국회 개설 약속의 연기(.13)에서 노선을 정한다.
+		eafp_hanbatsu_deadline_reached = no
+		# 한 번 뒤집은 약속을 곧바로 다시 뒤집지 않는다.
+		NOT = { has_modifier = eafp_modi_hanbatsu_reversal }
+		# 요구하는 쪽은 원로가 없는 집권 이익집단의 지도자다.
+		any_interest_group = {
+			is_in_government = yes
+			NOT = { any_scope_character = { has_trait = eafp_trait_genro } }
+			leader ?= {
+				NOT = { has_role_of_type = ruler }
+				character_is_valid_for_events = yes
+			}
+		}
+	}
+
+	# 답변을 기다리는 동안 헌법이 반포되는 등 저널이 끝나면 이벤트를 거둔다.
+	cancellation_trigger = {
+		NOT = { has_journal_entry = je_hanbatsu_oligarchy }
+	}
+
+	immediate = {
+		random_interest_group = {
+			limit = {
+				is_in_government = yes
+				NOT = { any_scope_character = { has_trait = eafp_trait_genro } }
+				leader ?= {
+					NOT = { has_role_of_type = ruler }
+					character_is_valid_for_events = yes
+				}
+			}
+			leader = { save_scope_as = eafp_reversal_minister }
+		}
+	}
+
+	option = { # 의원내각 헌법으로 약속을 뒤집는다
+		name = hanbatsu_oligarchy_events.20.a
+		default_option = yes
+		set_variable = {
+			name = eafp_var_hanbatsu_constitution
+			value = flag:parliamentary
+		}
+		add_modifier = {
+			name = eafp_modi_hanbatsu_reversal
+			years = 2
+		}
+		every_political_movement = {
+			limit = { eafp_hanbatsu_is_minken_movement = yes }
+			add_modifier = {
+				name = eafp_modi_hanbatsu_reversal_relief
+				years = 2
+			}
+		}
+		every_interest_group = {
+			limit = {
+				is_in_government = yes
+				any_scope_character = { has_trait = eafp_trait_genro }
+			}
+			add_modifier = {
+				name = eafp_modi_hanbatsu_route_abandon
+				years = 2
+			}
+		}
+		custom_tooltip = eafp_hanbatsu_parliamentary_requirement_tt
+		ai_chance = {
+			base = 90
+		}
+	}
+
+	option = { # 약속을 지킨다
+		name = hanbatsu_oligarchy_events.20.b
+		every_interest_group = {
+			limit = {
+				is_in_government = yes
+				NOT = { any_scope_character = { has_trait = eafp_trait_genro } }
+			}
+			add_modifier = {
+				name = eafp_modi_hanbatsu_reversal_refused
+				years = 2
 			}
 		}
 		ai_chance = {
