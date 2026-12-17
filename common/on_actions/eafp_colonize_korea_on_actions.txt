@@ -1,0 +1,27 @@
+﻿# State scope. Timed event modifiers may outlive the journal.
+on_state_owner_change = {
+	on_actions = { eafp_ck_release_state }
+}
+
+on_state_created = {
+	on_actions = { eafp_ck_release_state }
+}
+
+eafp_ck_release_state = {
+	trigger = {
+		is_in_geographic_region = geographic_region_korea
+		NOT = { c:JAP ?= owner }
+		OR = {
+			has_modifier = eafp_ck_homeland_assimilation
+			has_modifier = eafp_ck_last_annals
+			has_modifier = eafp_ck_ajinomoto
+			has_modifier = eafp_ck_colored_clothes
+		}
+	}
+	effect = {
+		eafp_ck_strip_state = yes
+		if = { limit = { has_modifier = eafp_ck_last_annals } remove_modifier = eafp_ck_last_annals }
+		if = { limit = { has_modifier = eafp_ck_ajinomoto } remove_modifier = eafp_ck_ajinomoto }
+		if = { limit = { has_modifier = eafp_ck_colored_clothes } remove_modifier = eafp_ck_colored_clothes }
+	}
+}

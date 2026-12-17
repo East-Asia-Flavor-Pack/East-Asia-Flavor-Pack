@@ -1,0 +1,88 @@
+﻿# Identical company and state predicates for the outcome and the journal counters.
+eafp_ck_company_path = {
+	any_company = {
+		OR = {
+			is_company_type = company_type:company_mantetsu
+			is_company_type = company_type:company_oriental_development_company
+		}
+		company_prosperity >= 75
+	}
+}
+
+eafp_ck_development_path = {
+	AND = { # second option to account for je_zaibatsu
+		any_company = {
+			company_is_prosperous = yes
+			count >= 2
+		}
+		any_scope_state = {
+			is_in_geographic_region = geographic_region_korea
+			count >= 3
+			OR = {
+				state_has_building_group_levels = {
+					type = bg_plantations
+					value >= 35
+				}
+				state_has_building_group_levels = {
+					type = bg_mining
+					value >= 35
+				}
+				state_has_building_type_levels = {
+					target = bt:building_railway
+					value >= 10
+				}
+			}
+		}
+	}
+}
+
+eafp_ck_state_complete = {
+	c:JAP ?= owner
+	is_incorporated = yes
+	turmoil < je_colonize_korea_state_turmoil_max # set in event_values
+	culture_percent_state = {
+		target = cu:japanese
+		value >= je_colonize_korea_state_japanese_culture_min # set in event_values
+	}
+}
+
+eafp_ck_investment_ready = {
+	institution_investment_level = { institution = institution_colonial_affairs value >= 3 }
+}
+
+# Country scope. FIELD/OPTION are literal IDs from the GUI or the AI, never client input.
+eafp_ck_can_change = {
+	c:JAP ?= this
+	has_journal_entry = je_colonize_korea
+	has_variable = eafp_ck_$FIELD$_var
+	is_target_in_variable_list = { name = eafp_ck_$FIELD$_list target = flag:eafp_ck_$FIELD$_$OPTION$ }
+	NOT = { var:eafp_ck_$FIELD$_var = flag:eafp_ck_$FIELD$_$OPTION$ }
+	custom_tooltip = {
+		text = eafp_ck_not_locked_tt
+		NOT = { has_variable = eafp_ck_$FIELD$_lock }
+	}
+	trigger_if = {
+		limit = { flag:eafp_ck_$FIELD$_$OPTION$ = { this = flag:eafp_ck_migration_public } }
+		eafp_ck_investment_ready = yes
+	}
+}
+
+eafp_ck_valid_request = {
+	eafp_ck_can_change = { FIELD = $FIELD$ OPTION = $OPTION$ }
+	scope:from = var:eafp_ck_$FIELD$_var
+	scope:to = flag:eafp_ck_$FIELD$_$OPTION$
+}
+
+eafp_ck_event_ready = {
+	c:JAP ?= this
+	has_journal_entry = je_colonize_korea
+	has_variable = eafp_ck_admin_var
+	any_state_in_korea = { owner = root }
+}
+
+eafp_ck_has_koreans = {
+	any_state_in_korea = {
+		owner = root
+		culture_percent_state = { target = cu:korean value > 0 }
+	}
+}

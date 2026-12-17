@@ -1,0 +1,409 @@
+﻿# Vanilla 1.15.3 — keep the JE key, original event scopes, failure exceptions and rewards.
+REPLACE:je_colonize_korea = {
+	should_be_pinned_by_default_uninvolved_or_context = yes
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+
+	group = je_group_historical_content
+	dlc = dlc018
+
+	activation_description = {
+		always = yes
+	}
+
+	widget = {
+		gui = "gui/journal_entry_widgets/eafp_je_colonize_korea_widgets.gui"
+		name = "widget_je_colonize_korea"
+		container = "custom_widget_container_je_icon"
+	}
+
+	is_shown_when_inactive = {
+		has_dlc_feature = ep2_content
+		c:JAP ?= this
+		NOT = {
+			has_law_or_variant = law_type:law_isolationism
+		}
+	}
+
+	possible = {
+		has_dlc_feature = ep2_content
+		c:JAP ?= this
+		NOT = { has_law_or_variant = law_type:law_isolationism }
+		institution_investment_level = {
+			institution = institution_colonial_affairs
+			value >= 1
+		}
+		NOT = { has_law = law_type:law_no_colonial_affairs }
+		AND = {
+			owns_entire_state_region_uncontested = STATE_SEOUL
+			owns_entire_state_region_uncontested = STATE_BUSAN
+			owns_entire_state_region_uncontested = STATE_YANGHO
+			owns_entire_state_region_uncontested = STATE_SARIWON
+			owns_entire_state_region_uncontested = STATE_PYONGYANG
+		}
+	}
+
+	immediate = {
+		eafp_ck_initialize = yes
+		eafp_ck_refresh_states = yes
+
+		cu:korean = {
+			save_scope_as = korean_scope
+		}
+		cu:japanese = {
+			save_scope_as = japanese_scope
+		}
+
+		s:STATE_SEOUL ?= {
+			save_scope_as = seoul_state_scope
+		}
+
+		s:STATE_BUSAN ?= {
+			save_scope_as = busan_state_scope
+		}
+
+		s:STATE_YANGHO ?= {
+			save_scope_as = yangho_state_scope
+		}
+
+		s:STATE_SARIWON ?= {
+			save_scope_as = sariwon_state_scope
+		}
+
+		s:STATE_PYONGYANG ?= {
+			save_scope_as = pyongyang_state_scope
+		}
+
+		add_fervor_target_modifier = { # changes target
+			culture = cu:korean
+			days = normal_modifier_time
+			multiplier = 5
+		}
+	}
+
+	on_weekly_pulse = {
+		effect = {
+			# Active saves predating this widget must not repeat vanilla immediate effects.
+			if = {
+				limit = { NOT = { has_variable = eafp_ck_admin_var } }
+				eafp_ck_initialize = yes
+			}
+			eafp_ck_refresh_states = yes
+		}
+	}
+
+	on_monthly_pulse = {
+		effect = {
+			if = {
+				limit = { has_variable = eafp_ck_admin_var }
+				if = {
+					limit = {
+						var:eafp_ck_migration_var = flag:eafp_ck_migration_public
+						eafp_ck_investment_ready = no
+					}
+					# Mandatory reversion neither starts nor extends a cooldown.
+					set_variable = { name = eafp_ck_migration_var value = flag:eafp_ck_migration_free }
+					every_state_in_korea = { limit = { owner = root } eafp_ck_sync_state = yes }
+				}
+				else_if = {
+					limit = { is_ai = yes }
+					# At most one policy per month, using the same validity rules as the player.
+					if = {
+						limit = { bureaucracy < 0 }
+						if = {
+							limit = {
+								var:eafp_ck_migration_var = flag:eafp_ck_migration_public
+								eafp_ck_can_change = { FIELD = migration OPTION = subsidy }
+							}
+							eafp_ck_change = { FIELD = migration OPTION = subsidy }
+						}
+						else_if = {
+							limit = {
+								var:eafp_ck_police_var = flag:eafp_ck_police_council
+								eafp_ck_can_change = { FIELD = police OPTION = civil }
+							}
+							eafp_ck_change = { FIELD = police OPTION = civil }
+						}
+						else_if = {
+							limit = {
+								var:eafp_ck_admin_var = flag:eafp_ck_admin_dispatch
+								eafp_ck_can_change = { FIELD = admin OPTION = status }
+							}
+							eafp_ck_change = { FIELD = admin OPTION = status }
+						}
+					}
+					else_if = {
+						limit = { any_state_in_korea = { owner = root turmoil >= je_colonize_korea_state_turmoil_max } }
+						if = {
+							limit = { eafp_ck_can_change = { FIELD = language OPTION = local } }
+							eafp_ck_change = { FIELD = language OPTION = local }
+						}
+						else_if = {
+							limit = {
+								eafp_ck_can_change = { FIELD = admin OPTION = retain }
+							}
+							eafp_ck_change = { FIELD = admin OPTION = retain }
+						}
+						else_if = {
+							limit = {
+								approaching_bureaucracy_shortage = no
+								eafp_ck_can_change = { FIELD = police OPTION = council }
+							}
+							eafp_ck_change = { FIELD = police OPTION = council }
+						}
+						else_if = {
+							limit = {
+								var:eafp_ck_partners_var = flag:eafp_ck_partners_exclusive
+								eafp_ck_can_change = { FIELD = partners OPTION = graduates }
+							}
+							eafp_ck_change = { FIELD = partners OPTION = graduates }
+						}
+						else_if = {
+							limit = {
+								var:eafp_ck_migration_var = flag:eafp_ck_migration_public
+								eafp_ck_can_change = { FIELD = migration OPTION = subsidy }
+							}
+							eafp_ck_change = { FIELD = migration OPTION = subsidy }
+						}
+					}
+					# Between 15% and 25% turmoil, leave the language policy alone.
+					else_if = {
+						limit = {
+							NOT = { any_state_in_korea = { owner = root turmoil >= 0.15 } }
+							any_state_in_korea = { owner = root has_assimilating_pops = yes }
+							eafp_ck_can_change = { FIELD = language OPTION = mandatory }
+						}
+						eafp_ck_change = { FIELD = language OPTION = mandatory }
+					}
+					else_if = {
+						limit = {
+							any_state_in_korea = {
+								owner = root
+								culture_percent_state = { target = cu:japanese value < je_colonize_korea_state_japanese_culture_min }
+							}
+						}
+						if = {
+							limit = {
+								approaching_bureaucracy_shortage = no
+								eafp_ck_can_change = { FIELD = migration OPTION = public }
+							}
+							eafp_ck_change = { FIELD = migration OPTION = public }
+						}
+						else_if = {
+							limit = {
+								var:eafp_ck_migration_var = flag:eafp_ck_migration_free
+								eafp_ck_can_change = { FIELD = migration OPTION = subsidy }
+							}
+							eafp_ck_change = { FIELD = migration OPTION = subsidy }
+						}
+					}
+				}
+			}
+		}
+		random_events = {
+			120 = 0                              # 이번 달은 사건 없음
+			5 = eafp_colonize_korea_events.1     # 세를 걷던 이와 논의 주인
+			5 = eafp_colonize_korea_events.4     # 조선 신사 건립
+			5 = eafp_colonize_korea_events.5     # 조선총독부 청사 건립
+			5 = eafp_colonize_korea_events.6     # 사찰령
+			5 = eafp_colonize_korea_events.7     # 마지막 임금의 실록
+			5 = eafp_colonize_korea_events.8     # 아지노모토
+			5 = eafp_colonize_korea_events.9     # 색복 장려 운동
+			5 = eafp_colonize_korea_events.10    # 조선인 민간신문 발행 허가
+			5 = eafp_colonize_korea_events.11    # 부군면 통폐합
+		}
+	}
+
+	# Japan owns Korea directly
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			institution_investment_level = {
+				institution = institution_colonial_affairs
+				value >= 3
+			}
+			bureaucracy >= 0
+			approaching_bureaucracy_shortage = no
+			OR = {
+				eafp_ck_company_path = yes
+				eafp_ck_development_path = yes
+			}
+			owns_entire_state_region = STATE_SEOUL
+			owns_entire_state_region = STATE_BUSAN
+			owns_entire_state_region = STATE_YANGHO
+			owns_entire_state_region = STATE_SARIWON
+			owns_entire_state_region = STATE_PYONGYANG
+			any_state_in_korea = {
+				count = all
+				custom_tooltip = {
+					text = eafp_ck_states_tt
+					eafp_ck_state_complete = yes
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = eafp_ck_homelands_tt
+			hidden_effect = {
+				s:STATE_SEOUL = {
+					if = {
+						limit = { NOT = { is_homeland = cu:japanese } }
+						add_homeland = cu:japanese
+					}
+				}
+				s:STATE_BUSAN = {
+					if = {
+						limit = { NOT = { is_homeland = cu:japanese } }
+						add_homeland = cu:japanese
+					}
+				}
+				s:STATE_YANGHO = {
+					if = {
+						limit = { NOT = { is_homeland = cu:japanese } }
+						add_homeland = cu:japanese
+					}
+				}
+				s:STATE_SARIWON = {
+					if = {
+						limit = { NOT = { is_homeland = cu:japanese } }
+						add_homeland = cu:japanese
+					}
+				}
+				s:STATE_PYONGYANG = {
+					if = {
+						limit = { NOT = { is_homeland = cu:japanese } }
+						add_homeland = cu:japanese
+					}
+				}
+				eafp_ck_cleanup = yes
+			}
+			trigger_event = {
+				id = korea_colonization.2
+				days = 1
+			}
+		}
+		event_outcome_effect_desc = {
+			header = korea_colonization.2.a
+			effect = {
+				add_modifier = {
+					name = modifier_peninsula_control_prestige_authority
+					days = moderately_long_modifier_time
+					is_decaying = yes
+				}
+				every_scope_state = {
+					limit = {
+						OR = {
+							state_region = s:STATE_SEOUL
+							state_region = s:STATE_BUSAN
+							state_region = s:STATE_YANGHO
+							state_region = s:STATE_SARIWON
+							state_region = s:STATE_PYONGYANG
+						}
+					}
+					add_modifier = {
+						name = modifier_peninsula_control_assimilation_migration
+						days = moderately_long_modifier_time
+						is_decaying = yes
+					}
+				}
+			}
+		}
+		event_outcome_effect_desc = {
+			header = korea_colonization.2.b
+			effect = {
+				custom_tooltip = {
+					text = korea_colinzation_2b_executive_tt
+				}
+				custom_tooltip = {
+					text = korea_colinzation_2b_company_tt
+				}
+			}
+		}
+	}
+
+	# Korea broke free from Japan control
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = je_colonize_korea_fail_tt
+				NOT = { any_state_in_korea = { owner = { has_war_with = root } } }
+				OR = {
+					AND = {
+						NOT = {
+							any_scope_state = {
+								is_in_geographic_region = geographic_region_korea
+								count >= 5
+							}
+						}
+						c:KOR ?= {
+							NOT = {
+								is_subject_of_and_not_being_freed = root
+							}
+						}
+					}
+					AND = {
+						exists = c:KOR
+						c:KOR ?= {
+							NOT = {
+								is_subject_of_and_not_being_freed = root
+							}
+						}
+					}
+					any_state_in_korea = {
+						count = all
+						NOT = {
+							owner = ROOT
+						}
+					}
+				}
+			}
+		}
+		effect = {
+			hidden_effect = { eafp_ck_cleanup = yes }
+			trigger_event = {
+				id = korea_colonization.3
+				days = 1
+			}
+		}
+		event_outcome_effect_desc = {
+			header = korea_colonization.3.a
+			effect = {
+				add_modifier = {
+					name = modifier_peninsula_control_prestige_loss
+					days = moderately_long_modifier_time
+					is_decaying = yes
+				}
+			}
+		}
+		event_outcome_effect_desc = {
+			header = korea_colinzation_3b_tt
+			effect = {
+				custom_tooltip = {
+					text = korea_colinzation_3b_ig_leader_tt
+				}
+				custom_tooltip = {
+					text = korea_colinzation_3b_ig_tt
+				}
+			}
+		}
+	}
+
+	outcome = {
+		flags = { hidden invalid_outcome }
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = {
+			has_law = law_type:law_no_colonial_affairs
+		}
+		effect = {
+			hidden_effect = { eafp_ck_cleanup = yes }
+			je_colonize_korea_cleanup = yes
+		}
+	}
+
+	weight = 1000
+}
