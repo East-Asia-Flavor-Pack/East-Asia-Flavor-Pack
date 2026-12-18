@@ -1,1643 +1,1319 @@
-﻿# COPY-PASTED FOR NOW
-@panel_width_minus_40 = 500
-@panel_width_minus_30 = 510
-@panel_width_minus_20 = 520	
-@panel_width_minus_10 = 530			# used to be 450
-@panel_width = 540  				# used to be 460
-@panel_width_half = 270				# used to be 230
-@panel_width_plus_10 = 550  		# used to be 470
-@panel_width_plus_14 = 554			# used to be 474
-@panel_width_plus_14_half = 277		# used to be 237
-@panel_width_plus_20 = 560			# used to be 480
-@panel_width_plus_30 = 570			# used to be 490
-@panel_width_plus_70 = 610			# used to be 530
+﻿# 막번체제 저널 커스텀 위젯
+# 위젯 5(막각): 파벌별 영향력 막대와 대로·노중 수좌·노중 명부. 줄을 누르면 이념·영향력·임무를 펼친다.
+# 위젯 6(주별 통치): 주마다 충성도·독립성과 월간 변화. 줄을 누르면 번의 충성·자치권 효과와 다이묘를 펼친다.
+# 크기는 바닐라 저널 패널(폭 540, 진행 바 504×30, 초상 40)에 맞춘다.
+
+@eafp_bakuhan_width = 510
+@eafp_bakuhan_inner_width = 484
 
 types eafp_bakuhantaisei {
-	type eafp_council_of_elders = container {
 
-		using = sidepanel_plus_sidebar_size
-		layoutpolicy_vertical = expanding
-		alwaystransparent = no
-		using = clickthrough_blocker
-		layer = layer_ingame_menu
+	### 공통 ###
 
-		flowcontainer = {
-			using = default_list_position
-			direction = vertical
-			#minimumsize = { @panel_width_minus_30 -1 }
-			#maximumsize = { @panel_width_minus_30 -1 }
-			margin = { 10 0 }
-			spacing = 10
+	# 줄 오른쪽의 펼침/접힘 화살표
+	type eafp_bakuhan_expand_arrow = widget {
+		size = { 24 24 }
+		parentanchor = right|vcenter
+		position = { -10 0 }
+
+		button = {
+			using = expand_arrow
+			size = { 100% 100% }
+			alwaystransparent = yes
+			block "closed_visible" {}
+		}
+		button = {
+			using = expand_arrow_expanded
+			size = { 100% 100% }
+			alwaystransparent = yes
+			block "open_visible" {}
+		}
+	}
+
+	### 위젯 5: 막각 ###
+
+	type eafp_council_of_elders = flowcontainer {
+		using = default_list_position
+		direction = vertical
+		spacing = 6
+		ignoreinvisible = yes
+		minimumsize = { @eafp_bakuhan_width -1 }
+		maximumsize = { @eafp_bakuhan_width -1 }
+
+		# 제목과 채워진 자리 수
+		widget = {
+			size = { @eafp_bakuhan_width 40 }
 
 			textbox = {
-				text = "eafp_japan_politicians_text"
+				text = "eafp_bakufu_council_header"
+				tooltip = "eafp_japan_politicians_text"
+				using = fontsize_large
 				autoresize = yes
-				min_width = @panel_width_minus_30
-				max_width = @panel_width_minus_30
-				multiline = yes
-				align = nobaseline
-				margin = { 15 15 }
-				background = { using = entry_bg }
+				align = left|nobaseline
+				parentanchor = left|vcenter
+				position = { 10 0 }
 			}
+			textbox = {
+				text = "eafp_bakufu_council_seats"
+				using = fontsize_medium
+				autoresize = yes
+				align = right|nobaseline
+				parentanchor = right|vcenter
+				position = { -10 0 }
+			}
+		}
 
-			container = { # 대로
-				flowcontainer = {
-					margin = { 0 0 }
+		# 파벌별 영향력: 아래에서부터 보수(전체) → 중도(개혁+중도) → 개혁 순으로 겹친다.
+		widget = {
+			size = { 504 30 }
+			parentanchor = hcenter
+			tooltip = "eafp_bakufu_council_faction_bar_tt"
+
+			default_progressbar_horizontal = {
+				block "progressbar_size" {
+					size = { 100% 100% }
+				}
+				blockoverride "values" {
+					min = 0
+					max = 1
+					value = 0
+				}
+			}
+			bad_progressbar_horizontal = {
+				visible = "[GreaterThan_CFixedPoint(JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_bakufu_council_influence_total'), '(CFixedPoint)0')]"
+				block "progressbar_size" {
+					size = { 100% 100% }
+				}
+				blockoverride "background" {}
+				blockoverride "frame" {}
+				blockoverride "values" {
+					min = 0
+					max = 1
+					value = 1
+				}
+			}
+			white_progressbar_horizontal = {
+				visible = "[GreaterThan_CFixedPoint(JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_bakufu_council_influence_total'), '(CFixedPoint)0')]"
+				block "progressbar_size" {
+					size = { 100% 100% }
+				}
+				blockoverride "background" {}
+				blockoverride "frame" {}
+				blockoverride "color" {
+					color = { 0.62 0.62 0.62 1 }
+				}
+				blockoverride "values" {
+					min = 0
+					max = 1
+					value = "[Add_float(FixedPointToFloat(JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_bakufu_council_influence_share_hitotsubashiha')), FixedPointToFloat(JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_bakufu_council_influence_share_moderate')))]"
+				}
+			}
+			default_progressbar_horizontal = {
+				visible = "[GreaterThan_CFixedPoint(JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_bakufu_council_influence_total'), '(CFixedPoint)0')]"
+				block "progressbar_size" {
+					size = { 100% 100% }
+				}
+				blockoverride "background" {}
+				blockoverride "values" {
+					min = 0
+					max = 1
+					value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_bakufu_council_influence_share_hitotsubashiha'))]"
+				}
+			}
+		}
+
+		# 파벌 범례
+		flowcontainer = {
+			parentanchor = hcenter
+			spacing = 18
+
+			flowcontainer = {
+				spacing = 6
+				default_progressbar_horizontal = {
 					parentanchor = vcenter
-					spacing = 5
-					direction = vertical
-					section_header_button = {
-						blockoverride "layout" {
-							parentanchor = hcenter
-							size = { @panel_width_minus_40 38 }
-						}
-
-						blockoverride "left_text" {
-							text = "TAIRO"
-						}
-
-						blockoverride "right_text" {
-							section_header_right_text = {
-								visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('tairo_var').IsSet)]"
-								raw_text = "0/1"
-							}
-							section_header_right_text = {
-								visible = "[JournalEntry.GetCountry.MakeScope.Var('tairo_var').IsSet]"
-								raw_text = "1/1"
-							}
-						}
-
-						blockoverride "onclick" {
-							onclick = "[GetVariableSystem.Toggle( 'eafp_tairo' )]"
-						}
-
-						blockoverride "onclick_showmore" {
-							visible = "[Not(GetVariableSystem.Exists( 'eafp_tairo' ))]"
-						}
-
-						blockoverride "onclick_showless" {
-							visible = "[GetVariableSystem.Exists( 'eafp_tairo' )]"
-						}
+					block "progressbar_size" {
+						size = { 16 16 }
 					}
+					blockoverride "values" {
+						min = 0
+						max = 1
+						value = 1
+					}
+				}
+				textbox = {
+					text = "eafp_bakufu_council_faction_hitotsubashiha"
+					using = fontsize_medium
+					autoresize = yes
+					align = left|nobaseline
+					parentanchor = vcenter
+				}
+			}
+			flowcontainer = {
+				spacing = 6
+				white_progressbar_horizontal = {
+					parentanchor = vcenter
+					block "progressbar_size" {
+						size = { 16 16 }
+					}
+					blockoverride "color" {
+						color = { 0.62 0.62 0.62 1 }
+					}
+					blockoverride "values" {
+						min = 0
+						max = 1
+						value = 1
+					}
+				}
+				textbox = {
+					text = "eafp_bakufu_council_faction_moderate"
+					using = fontsize_medium
+					autoresize = yes
+					align = left|nobaseline
+					parentanchor = vcenter
+				}
+			}
+			flowcontainer = {
+				spacing = 6
+				bad_progressbar_horizontal = {
+					parentanchor = vcenter
+					block "progressbar_size" {
+						size = { 16 16 }
+					}
+					blockoverride "values" {
+						min = 0
+						max = 1
+						value = 1
+					}
+				}
+				textbox = {
+					text = "eafp_bakufu_council_faction_nankiha"
+					using = fontsize_medium
+					autoresize = yes
+					align = left|nobaseline
+					parentanchor = vcenter
+				}
+			}
+		}
 
-					container = {
-						visible = "[GetVariableSystem.Exists( 'eafp_tairo' )]"
-						parentanchor = hcenter
-						container = {
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('tairo_var').IsSet]"
-							widget = {
-								using = entry_bg_fancy
-								size = { 480 180 }
-								eafp_council_of_elders_item = {
-									parentanchor = center
-									datacontext = "[JournalEntry.GetCountry.MakeScope.Var('tairo_var').GetCharacter]"
-								}
-							}
-						}
-						widget = {
-							visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('tairo_var').IsSet)]"
-							using = entry_bg_fancy
-							size = { 480 180 }
-							empty_state_dynamic_width = {
-								parentanchor = center
-								autoresize = yes
-								text = "VACANCIES"
-							}
-						}
+		# 명부: 대로 → 노중 수좌 → 노중 4명
+		flowcontainer = {
+			direction = vertical
+			spacing = 3
+			ignoreinvisible = yes
+
+			container = {
+				visible = "[JournalEntry.GetCountry.MakeScope.Var('tairo_var').IsSet]"
+				eafp_bakufu_council_member = {
+					datacontext = "[JournalEntry.GetCountry.MakeScope.Var('tairo_var').GetCharacter]"
+					blockoverride "role" {
+						text = "TAIRO"
 					}
 				}
 			}
-
-			container = { # 노중 수좌
-				flowcontainer = {
-					margin = { 0 0 }
-					parentanchor = vcenter
-					spacing = 5
-					direction = vertical
-					section_header_button = {
-						blockoverride "layout" {
-							parentanchor = hcenter
-							size = { @panel_width_minus_40 38 }
-						}
-
-						blockoverride "left_text" {
-							text = "ROJUSHUZA"
-						}
-
-						blockoverride "right_text" {
-							section_header_right_text = {
-								visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('rojushuza_var').IsSet)]"
-								raw_text = "0/1"
-							}
-							section_header_right_text = {
-								visible = "[JournalEntry.GetCountry.MakeScope.Var('rojushuza_var').IsSet]"
-								raw_text = "1/1"
-							}
-						}
-
-						blockoverride "onclick" {
-							onclick = "[GetVariableSystem.Toggle( 'eafp_rojushuza' )]"
-						}
-
-						blockoverride "onclick_showmore" {
-							visible = "[Not(GetVariableSystem.Exists( 'eafp_rojushuza' ))]"
-						}
-
-						blockoverride "onclick_showless" {
-							visible = "[GetVariableSystem.Exists( 'eafp_rojushuza' )]"
-						}
-					}
-
-					container = {
-						visible = "[GetVariableSystem.Exists( 'eafp_rojushuza' )]"
-						parentanchor = hcenter
-						container = {
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('rojushuza_var').IsSet]"
-							widget = {
-								using = entry_bg_fancy
-								size = { 480 180 }
-								eafp_council_of_elders_item = {
-									parentanchor = center
-									datacontext = "[JournalEntry.GetCountry.MakeScope.Var('rojushuza_var').GetCharacter]"
-								}
-							}
-						}
-						widget = {
-							visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('rojushuza_var').IsSet)]"
-							using = entry_bg_fancy
-							size = { 480 180 }
-							empty_state_dynamic_width = {
-								parentanchor = center
-								autoresize = yes
-								text = "VACANCIES"
-							}
-						}
-					}
+			eafp_bakufu_council_vacancy = {
+				visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('tairo_var').IsSet)]"
+				blockoverride "role" {
+					text = "TAIRO"
 				}
 			}
 
-			container = { # 노중
-				flowcontainer = {
-					margin = { 0 0 }
-					spacing = 5
-					direction = vertical
-					parentanchor = vcenter
-					section_header_button = {
-						blockoverride "layout" {
-							parentanchor = hcenter
-							size = { @panel_width_minus_40 38 }
-						}
+			container = {
+				visible = "[JournalEntry.GetCountry.MakeScope.Var('rojushuza_var').IsSet]"
+				eafp_bakufu_council_member = {
+					datacontext = "[JournalEntry.GetCountry.MakeScope.Var('rojushuza_var').GetCharacter]"
+					blockoverride "role" {
+						text = "ROJUSHUZA"
+					}
+				}
+			}
+			eafp_bakufu_council_vacancy = {
+				visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('rojushuza_var').IsSet)]"
+				blockoverride "role" {
+					text = "ROJUSHUZA"
+				}
+			}
 
-						blockoverride "left_text" {
+			flowcontainer = {
+				direction = vertical
+				spacing = 3
+				datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('roju_varlist')]"
+				item = {
+					eafp_bakufu_council_member = {
+						datacontext = "[Scope.GetCharacter]"
+						blockoverride "role" {
 							text = "ROJU"
 						}
-
-						blockoverride "right_text" {
-							section_header_right_text = {
-								raw_text = "[GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('roju_varlist'))]/4"
-							}
-						}
-
-						blockoverride "onclick" {
-							onclick = "[GetVariableSystem.Toggle( 'eafp_roju' )]"
-						}
-
-						blockoverride "onclick_showmore" {
-							visible = "[Not(GetVariableSystem.Exists( 'eafp_roju' ))]"
-						}
-
-						blockoverride "onclick_showless" {
-							visible = "[GetVariableSystem.Exists( 'eafp_roju' )]"
-						}
 					}
-					container = {
-						visible = "[GetVariableSystem.Exists( 'eafp_roju' )]"
-						parentanchor = hcenter
-						flowcontainer = {
-							visible = "[Not(IsDataModelEmpty(JournalEntry.GetCountry.MakeScope.GetList('roju_varlist')))]"
-							datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('roju_varlist')]"
-							spacing = 5
-							direction = vertical
-							item = {
-								widget = {
-									using = entry_bg_fancy
-									size = { 480 180 }
-									eafp_council_of_elders_item = {
-										parentanchor = center
-										datacontext = "[Scope.GetCharacter]"
-									}
-								}
-							}
-						}
-						widget = {
-							#visible = "[LessThan_int32( GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('roju_varlist')), '(int32)5' )]"
-							visible = "[IsDataModelEmpty(JournalEntry.GetCountry.MakeScope.GetList('roju_varlist'))]"
-							using = entry_bg_fancy
-							size = { 480 180 }
-							empty_state_dynamic_width = {
-								parentanchor = center
-								autoresize = yes
-								text = "VACANCIES"
-							}
-						}
-					}
+				}
+			}
+			# 노중 정원 4명 중 빈자리
+			eafp_bakufu_council_vacancy = {
+				visible = "[LessThan_int32(GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('roju_varlist')), '(int32)4')]"
+				blockoverride "role" {
+					text = "ROJU"
+				}
+			}
+			eafp_bakufu_council_vacancy = {
+				visible = "[LessThan_int32(GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('roju_varlist')), '(int32)3')]"
+				blockoverride "role" {
+					text = "ROJU"
+				}
+			}
+			eafp_bakufu_council_vacancy = {
+				visible = "[LessThan_int32(GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('roju_varlist')), '(int32)2')]"
+				blockoverride "role" {
+					text = "ROJU"
+				}
+			}
+			eafp_bakufu_council_vacancy = {
+				visible = "[LessThan_int32(GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('roju_varlist')), '(int32)1')]"
+				blockoverride "role" {
+					text = "ROJU"
 				}
 			}
 		}
 	}
 
-	type eafp_council_of_elders_item = hbox {
-		margin = { 0 0 }
+	# 막각 인물 한 줄. datacontext = Character
+	type eafp_bakufu_council_member = flowcontainer {
+		direction = vertical
+		ignoreinvisible = yes
 
-		flowcontainer = {
-			direction = vertical
-			character_portrait_large = {
-				parentanchor = hcenter
+		button = {
+			using = expand_button_bg_dropdown
+			size = { @eafp_bakuhan_width 62 }
+			onclick = "[GetVariableSystem.SetOrToggle('eafp_bakufu_council_open', Character.GetIDString)]"
+
+			character_portrait_small = {
+				parentanchor = left|vcenter
+				position = { 10 0 }
 				blockoverride "show_hat" {}
 				blockoverride "highlight" {}
 			}
-			default_header_clean_faded = {
-				parentanchor = hcenter
-				size = { 200 30 }
-				blockoverride "text" {
-					text = "[Character.GetFullName]"
+
+			textbox = {
+				position = { 60 7 }
+				size = { 240 26 }
+				text = "[Character.GetFullName]"
+				align = left|nobaseline
+				elide = right
+				fontsize_min = 14
+				tooltipwidget = {
+					FancyTooltip_Character = {}
 				}
-				blockoverride "text_size" {
+			}
+
+			# 직위 · 현재 임무
+			flowcontainer = {
+				position = { 60 35 }
+				spacing = 4
+				ignoreinvisible = yes
+
+				textbox = {
+					block "role" {}
 					using = fontsize_medium
-					fontsize_min = 12
+					autoresize = yes
+					align = left|nobaseline
+				}
+				textbox = {
+					raw_text = "·"
+					using = fontsize_medium
+					autoresize = yes
+					align = left|nobaseline
+				}
+				textbox = {
+					visible = "[Character.MakeScope.Var('eafp_bakuhantaisei_politician_current_mission').IsSet]"
+					text = "eafp_bakufu_council_mission_short"
+					using = fontsize_medium
+					autoresize = yes
+					max_width = 180
+					elide = right
+					align = left|nobaseline
+				}
+				textbox = {
+					visible = "[Not(Character.MakeScope.Var('eafp_bakuhantaisei_politician_current_mission').IsSet)]"
+					text = "eafp_bakufu_council_mission_idle"
+					using = fontsize_medium
+					autoresize = yes
+					align = left|nobaseline
+				}
+			}
+
+			# 파벌
+			textbox = {
+				parentanchor = left|vcenter
+				position = { 306 0 }
+				size = { 80 26 }
+				text = "[Character.GetCustom('eafp_bakufu_character_faction_loc')]"
+				using = fontsize_medium
+				align = center|nobaseline
+				elide = right
+				background = {
+					using = entry_bg_simple
+				}
+			}
+
+			# 영향력 막대와 월간 변화
+			widget = {
+				parentanchor = left|vcenter
+				position = { 394 0 }
+				size = { 76 44 }
+
+				white_progressbar_horizontal = {
+					block "progressbar_size" {
+						size = { 76 14 }
+					}
+					blockoverride "color" {
+						color = { 0.45 0.62 0.85 1 }
+					}
+					blockoverride "values" {
+						min = 0
+						max = "[FixedPointToFloat(Character.MakeScope.Var('eafp_bakuhantaisei_politician_influence_max').GetValue)]"
+						value = "[FixedPointToFloat(Character.MakeScope.Var('eafp_bakuhantaisei_politician_influence').GetValue)]"
+					}
+				}
+				flowcontainer = {
+					position = { 0 18 }
+					spacing = 4
+					textbox = {
+						raw_text = "[Character.MakeScope.Var('eafp_bakuhantaisei_politician_influence').GetValue|0]"
+						using = fontsize_medium
+						autoresize = yes
+						align = left|nobaseline
+					}
+					textbox = {
+						raw_text = "[Character.MakeScope.ScriptValue('eafp_bakuhantaisei_politician_influence_monthly_add')|1+=]"
+						tooltip = "eafp_bakufu_politician_influence_monthly_tooltip"
+						using = fontsize_medium
+						autoresize = yes
+						align = left|nobaseline
+					}
+				}
+			}
+
+			eafp_bakuhan_expand_arrow = {
+				blockoverride "closed_visible" {
+					visible = "[Not(GetVariableSystem.HasValue('eafp_bakufu_council_open', Character.GetIDString))]"
+				}
+				blockoverride "open_visible" {
+					visible = "[GetVariableSystem.HasValue('eafp_bakufu_council_open', Character.GetIDString)]"
 				}
 			}
 		}
-		vertical_divider = { }
+
+		# 펼친 상세: 이념, 영향력, 현재 임무
 		flowcontainer = {
+			visible = "[GetVariableSystem.HasValue('eafp_bakufu_council_open', Character.GetIDString)]"
 			direction = vertical
-			minimumsize = { 240 -1 }
-			margin = { 0 10 }
-
-			background =  {
-				using = entry_bg_fancy_dark
-				alpha = 0.3
+			spacing = 4
+			ignoreinvisible = yes
+			margin_left = 60
+			margin_right = 20
+			margin_top = 8
+			margin_bottom = 10
+			minimumsize = { @eafp_bakuhan_width -1 }
+			maximumsize = { @eafp_bakuhan_width -1 }
+			background = {
+				using = entry_bg_simple
 			}
 
-			### IDEOLOGY
-			character_stats_entry = {
+			container = {
 				datacontext = "[Character.GetIdeology]"
-
-				tooltipwidget = {
-					FancyTooltip_Ideology = {}
+				textbox = {
+					text = "eafp_bakufu_council_detail_ideology"
+					autoresize = yes
+					align = left|nobaseline
+					tooltipwidget = {
+						FancyTooltip_Ideology = {}
+					}
 				}
-				blockoverride "icon_texture" {
-					texture = "[Ideology.GetTexture]"
-				}
-				blockoverride "double_entry_label" {
-					text = "IDEOLOGY_CONCEPT"
-				}
-				blockoverride "double_entry_value" {
-					text = "CHARACTER_IDEOLOGY"
-				}
-				blockoverride "single_text_entry" {}
 			}
-
 			textbox = {
-				size = { 260 24 }
-				parentanchor = hcenter
-				align = center|nobaseline
-				text = "EAFP_BAKUFU_CHARACTER_FACTION"
-			}
-
-			textbox = {
-				multiline = yes
-				size = { 260 40 }
-				parentanchor = hcenter
-				align = center|nobaseline
 				text = "CHARACTER_eafp_bakuhantaisei_politician_influence"
+				autoresize = yes
+				multiline = yes
+				max_width = 430
+				align = left|nobaseline
 			}
-
 			textbox = {
 				visible = "[Character.MakeScope.Var('eafp_bakuhantaisei_politician_current_mission').IsSet]"
-				multiline = yes
-				size = { 260 40 }
-				parentanchor = hcenter
-				align = center|nobaseline
 				text = "CHARACTER_eafp_bakuhantaisei_politician_current_mission"
+				autoresize = yes
+				multiline = yes
+				max_width = 430
+				align = left|nobaseline
 			}
-
-			#textbox = {
-			#	visible = "[InDebugMode]"
-			#	multiline = yes
-			#	size = { 260 40 }
-			#	parentanchor = hcenter
-			#	align = center|nobaseline
-			#	raw_text = "STDDEV: [Character.MakeScope.Var('CHARACTER_LIFE_EXPECTANCY_STDDEV_value').etValue]"
-			#}
+			textbox = {
+				visible = "[Not(Character.MakeScope.Var('eafp_bakuhantaisei_politician_current_mission').IsSet)]"
+				text = "eafp_bakufu_council_detail_no_mission"
+				autoresize = yes
+				multiline = yes
+				max_width = 430
+				align = left|nobaseline
+			}
 		}
 	}
 
+	# 비어 있는 직위 한 줄
+	type eafp_bakufu_council_vacancy = widget {
+		size = { @eafp_bakuhan_width 48 }
+		background = {
+			using = entry_bg_simple
+			alpha = 0.6
+		}
+
+		textbox = {
+			block "role" {}
+			using = fontsize_medium
+			autoresize = yes
+			align = left|nobaseline
+			parentanchor = left|vcenter
+			position = { 60 0 }
+		}
+		textbox = {
+			text = "VACANCIES"
+			default_format = "#weak"
+			autoresize = yes
+			align = left|nobaseline
+			parentanchor = left|vcenter
+			position = { 160 0 }
+		}
+	}
+
+	### 위젯 6: 주별 통치 ###
+
+	# 다이묘 한 명. datacontext = 다이묘 목록의 Scope
 	type eafp_japan_region_daimyo = widget {
-		size = { 120 154 }
+		size = { 92 92 }
 		datacontext = "[Scope.GetCharacter]"
 		visible = "[Character.IsValid]"
-		textbox = {
-			text = "DOMAIN_FROM_CHARACTER_FULL"
-			size = { 120 26 }
-			align = center|nobaseline
-			default_format = "#v"
-			using = regular_font
-			fontsize_min = 12
-			elide = right
-			tooltip = "DOMAIN_FROM_CHARACTER_FULL"
-		}
-		divider_gold = {
-			position = { 6 28 }
-			size = { 108 2 }
-			alwaystransparent = yes
-		}
+
 		widget = {
-			size = { 90 90 }
-			position = { 0 34 }
+			size = { 48 48 }
 			parentanchor = hcenter
-			character_portrait_medium = {
-				datacontext = "[Scope.AccessCharacter]"
-				using = tooltip_es
+			position = { 0 2 }
+
+			character_portrait_small = {
 				parentanchor = center
 				blockoverride "show_hat" {}
 				blockoverride "highlight" {}
-				blockoverride "rank_icon" {}
 			}
 			widget = {
-				size = { 30 30 }
+				size = { 22 22 }
 				parentanchor = top|right
+				position = { 6 -2 }
 				tooltip = "LOYALTY_BREAKDOWN"
 				icon = {
 					visible = "[GreaterThanOrEqualTo_CFixedPoint(Character.GetLoyalty, '(CFixedPoint)75')]"
-					size = { 30 30 }
+					size = { 22 22 }
 					texture = "gfx/interface/icons/generic_icons/approval_icon.dds"
 				}
 				icon = {
 					visible = "[And(GreaterThan_CFixedPoint(Character.GetLoyalty, '(CFixedPoint)25'), LessThan_CFixedPoint(Character.GetLoyalty, '(CFixedPoint)75'))]"
-					size = { 30 30 }
+					size = { 22 22 }
 					texture = "gfx/interface/icons/generic_icons/maybe_icon.dds"
 				}
 				icon = {
 					visible = "[LessThanOrEqualTo_CFixedPoint(Character.GetLoyalty, '(CFixedPoint)25')]"
-					size = { 30 30 }
+					size = { 22 22 }
 					texture = "gfx/interface/icons/generic_icons/disapproval_icon.dds"
 				}
 			}
-
-			ig_button = {
-				datacontext = "[Character.GetInterestGroup]"
-				parentanchor = bottom|left
-				block "ig_button_size" {
-					size = { 35 35 }
-				}
-				using = tooltip_ws
-				blockoverride "in_government_icon" {}
-			}
-			icon = {
-				datacontext = "[Character.GetIdeology]"
-				texture = "[Ideology.GetTexture]"
-				tooltipwidget = {
-					FancyTooltip_Ideology = {}
-				}
-				size = { 35 35 }
-				parentanchor = bottom|right
-			}
 		}
 		textbox = {
-			text = "[Character.GetFullName]"
-			tooltipwidget = { FancyTooltip_Character = {} }
-			position = { 0 128 }
-			size = { 120 24 }
-			align = center|nobaseline
+			position = { 0 52 }
+			size = { 92 20 }
+			text = "DOMAIN_FROM_CHARACTER_FULL"
+			tooltip = "DOMAIN_FROM_CHARACTER_FULL"
 			using = fontsize_small
+			align = center|nobaseline
 			elide = right
+		}
+		textbox = {
+			position = { 0 72 }
+			size = { 92 18 }
+			text = "[Character.GetFullName]"
+			using = fontsize_small
+			align = center|nobaseline
+			elide = right
+			tooltipwidget = {
+				FancyTooltip_Character = {}
+			}
 		}
 	}
 
-	type eafp_japan_regions = container {
-		using = sidepanel_plus_sidebar_size
-		layoutpolicy_vertical = expanding
-		alwaystransparent = no
-		using = clickthrough_blocker
-		layer = layer_ingame_menu
+	# 주 한 줄. 주별 값은 모두 blockoverride로 넣는다.
+	type eafp_japan_region_row = flowcontainer {
+		# 폐번한 주는 목록에서 뺀다.
+		block "row_visible" {}
+		direction = vertical
+		ignoreinvisible = yes
 
-		flowcontainer = {
-			direction = vertical
-			spacing = 12
-			margin = { 10 0 }
+		button = {
+			using = expand_button_bg_dropdown
+			size = { @eafp_bakuhan_width 58 }
+			block "open_toggle" {}
+
+			# 주 이름
+			container = {
+				block "state_context" {}
+				parentanchor = left|vcenter
+				position = { 12 0 }
+
+				textbox = {
+					visible = "[State.IsValid]"
+					text = "[State.GetName]"
+					size = { 120 26 }
+					align = left|nobaseline
+					elide = right
+					tooltipwidget = {
+						FancyTooltip_State = {}
+					}
+				}
+				textbox = {
+					visible = "[Not(State.IsValid)]"
+					block "state_fallback" {}
+					size = { 120 26 }
+					align = left|nobaseline
+					elide = right
+				}
+			}
+
+			# 충성도: 값, 월간 변화, 막대(가운데 50 기준선)
+			widget = {
+				block "active_visible" {}
+				block "loyalty_tooltip" {}
+				parentanchor = left|vcenter
+				position = { 140 0 }
+				size = { 160 44 }
+
+				flowcontainer = {
+					spacing = 8
+					textbox = {
+						block "loyalty_number" {}
+						using = fontsize_large
+						autoresize = yes
+						align = left|nobaseline
+					}
+					textbox = {
+						block "loyalty_delta" {}
+						using = fontsize_medium
+						autoresize = yes
+						align = left|nobaseline
+						parentanchor = bottom
+					}
+				}
+				widget = {
+					position = { 0 28 }
+					size = { 160 14 }
+					green_progressbar_horizontal = {
+						block "progressbar_size" {
+							size = { 100% 100% }
+						}
+						blockoverride "values" {
+							min = 0
+							max = 100
+							block "loyalty_value" {}
+						}
+					}
+					vertical_divider_strongest_full = {
+						parentanchor = hcenter
+						blockoverride "size" {
+							size = { 4 100% }
+						}
+					}
+				}
+			}
+
+			# 독립성: 값, 월간 변화, 막대
+			widget = {
+				block "active_visible" {}
+				block "independency_tooltip" {}
+				parentanchor = left|vcenter
+				position = { 316 0 }
+				size = { 160 44 }
+
+				flowcontainer = {
+					spacing = 8
+					textbox = {
+						block "independency_number" {}
+						using = fontsize_large
+						autoresize = yes
+						align = left|nobaseline
+					}
+					textbox = {
+						block "independency_delta" {}
+						using = fontsize_medium
+						autoresize = yes
+						align = left|nobaseline
+						parentanchor = bottom
+					}
+				}
+				bad_progressbar_horizontal = {
+					position = { 0 28 }
+					block "progressbar_size" {
+						size = { 160 14 }
+					}
+					blockoverride "values" {
+						min = 0
+						max = 100
+						block "independency_value" {}
+					}
+				}
+			}
+
+			# 관리할 수 없는 주
 			textbox = {
-				text = "eafp_japan_regions_text"
-				autoresize = yes
-				min_width = @panel_width_minus_30
-				max_width = @panel_width_minus_30
-				multiline = yes
-				align = nobaseline
-				margin = { 15 15 }
-				background = { using = entry_bg }
+				block "inactive_visible" {}
+				text = "eafp_japan_region_unavailable"
+				default_format = "#weak"
+				parentanchor = left|vcenter
+				position = { 140 0 }
+				size = { 330 26 }
+				align = left|nobaseline
+				elide = right
 			}
-			# One UI-only toggle for the entire list; unset means collapsed.
-			section_header_button = {
-				blockoverride "layout" { size = { 504 38 } }
-				blockoverride "left_text" { text = "eafp_japan_regions_list_title" }
-				blockoverride "onclick" { onclick = "[GetVariableSystem.Toggle('eafp_japan_regions_list_expanded')]" }
-				blockoverride "onclick_showmore" { visible = "[Not(GetVariableSystem.Exists('eafp_japan_regions_list_expanded'))]" }
-				blockoverride "onclick_showless" { visible = "[GetVariableSystem.Exists('eafp_japan_regions_list_expanded')]" }
+
+			eafp_bakuhan_expand_arrow = {
+				blockoverride "closed_visible" {
+					block "region_closed_visible" {}
+				}
+				blockoverride "open_visible" {
+					block "region_open_visible" {}
+				}
 			}
+		}
+
+		# 펼친 상세
+		flowcontainer = {
+			block "detail_visible" {}
+			direction = vertical
+			spacing = 6
+			ignoreinvisible = yes
+			margin = { 13 10 }
+			minimumsize = { @eafp_bakuhan_width -1 }
+			maximumsize = { @eafp_bakuhan_width -1 }
+			background = {
+				using = entry_bg_simple
+			}
+
+			# 충성도 막대
+			widget = {
+				block "loyalty_tooltip" {}
+				size = { @eafp_bakuhan_inner_width 30 }
+
+				green_progressbar_horizontal = {
+					block "progressbar_size" {
+						size = { 100% 100% }
+					}
+					blockoverride "values" {
+						min = 0
+						max = 100
+						block "loyalty_value" {}
+					}
+				}
+				vertical_divider_strongest_full = {
+					parentanchor = hcenter
+					blockoverride "size" {
+						size = { 4 100% }
+					}
+				}
+				textbox = {
+					block "loyalty_bar_text" {}
+					autoresize = yes
+					align = left|nobaseline
+					parentanchor = left|vcenter
+					position = { 10 0 }
+				}
+				flowcontainer = {
+					parentanchor = right|vcenter
+					position = { -10 0 }
+					spacing = 4
+					textbox = {
+						text = "eafp_japan_region_monthly_label"
+						using = fontsize_medium
+						autoresize = yes
+						align = left|nobaseline
+					}
+					textbox = {
+						block "loyalty_delta" {}
+						using = fontsize_medium
+						autoresize = yes
+						align = left|nobaseline
+					}
+				}
+			}
+
+			# 독립성 막대
+			widget = {
+				block "independency_tooltip" {}
+				size = { @eafp_bakuhan_inner_width 30 }
+
+				bad_progressbar_horizontal = {
+					block "progressbar_size" {
+						size = { 100% 100% }
+					}
+					blockoverride "values" {
+						min = 0
+						max = 100
+						block "independency_value" {}
+					}
+				}
+				textbox = {
+					block "independency_bar_text" {}
+					autoresize = yes
+					align = left|nobaseline
+					parentanchor = left|vcenter
+					position = { 10 0 }
+				}
+				flowcontainer = {
+					parentanchor = right|vcenter
+					position = { -10 0 }
+					spacing = 4
+					textbox = {
+						text = "eafp_japan_region_monthly_label"
+						using = fontsize_medium
+						autoresize = yes
+						align = left|nobaseline
+					}
+					textbox = {
+						block "independency_delta" {}
+						using = fontsize_medium
+						autoresize = yes
+						align = left|nobaseline
+					}
+				}
+			}
+
+			# 번의 충성: 충성도 50을 기준으로 정해지는 모디파이어
 			flowcontainer = {
-				visible = "[GetVariableSystem.Exists('eafp_japan_regions_list_expanded')]"
 				direction = vertical
-				spacing = 3
-				flowcontainer = {
-					name = "eafp_japan_region_HOKKAIDO_row"
-					visible = "[Not(GetStateRegion('STATE_HOKKAIDO').MakeScope.Var('eafp_japan_han_abolished').IsSet)]"
-					datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_HOKKAIDO').GetState]"
-					direction = vertical
-					spacing = 8
-					background = { using = entry_bg_simple }
-
-					widget = {
-						name = "eafp_japan_region_HOKKAIDO_title"
-						size = { 504 32 }
-						# Journal-style modifier icon; effects are shown only on this icon.
-						icon = {
-							name = "eafp_japan_region_HOKKAIDO_modifier_icon"
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_HOKKAIDO').IsSet]"
-							texture = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
-							size = { 28 28 }
-							parentanchor = right|vcenter
-							position = { -10 0 }
-							using = tooltip_es
-							tooltip = "eafp_japan_region_HOKKAIDO_effects_text"
-						}
-						background = {
-							using = dark_area
-							modify_texture = {
-								texture = "gfx/interface/masks/fade_horizontal_center.dds"
-								spriteType = Corneredstretched
-								spriteborder = { 0 0 }
-								blend_mode = alphamultiply
-							}
-						}
-						# The container follows the text width; only the state name is clickable.
-						container = {
-							visible = "[State.IsValid]"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							minimumsize = { 0 24 }
-							textbox = {
-								text = "[State.GetName]"
-								parentanchor = left|vcenter
-								autoresize = yes
-								align = left|vcenter|nobaseline
-								alwaystransparent = yes
-								tooltipwidget = { FancyTooltip_State = {} }
-							}
-						}
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "STATE_HOKKAIDO"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							autoresize = yes
-							align = left|vcenter|nobaseline
-							alwaystransparent = yes
-						}
-					}
-					flowcontainer = {
-						direction = vertical
-						spacing = 6
-						margin = { 10 0 }
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "eafp_japan_region_unavailable"
-							size = { 484 56 }
-							multiline = yes
-						}
-						flowcontainer = {
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_HOKKAIDO').IsSet]"
-							direction = vertical
-							spacing = 4
-							green_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_loyalty_HOKKAIDO_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_HOKKAIDO').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_loyalty_HOKKAIDO_text"
-									tooltip = "eafp_japan_region_loyalty_HOKKAIDO_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-							bad_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_independency_HOKKAIDO_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_HOKKAIDO').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_independency_HOKKAIDO_text"
-									tooltip = "eafp_japan_region_independency_HOKKAIDO_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-						}
-						fixedgridbox = {
-							minimumsize = { 484 154 }
-							background = { using = dark_area }
-							datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_HOKKAIDO')]"
-							datamodel_wrap = 4
-							flipdirection = yes
-							addcolumn = 121
-							addrow = 154
-							item = { eafp_japan_region_daimyo = {} }
-						}
-					}
-					spacer = { size = { 0 2 } }
+				spacing = 2
+				margin = { 10 6 }
+				minimumsize = { @eafp_bakuhan_inner_width -1 }
+				maximumsize = { @eafp_bakuhan_inner_width -1 }
+				background = {
+					using = dark_area
 				}
 
-				flowcontainer = {
-					name = "eafp_japan_region_TOHOKU_row"
-					visible = "[Not(GetStateRegion('STATE_TOHOKU').MakeScope.Var('eafp_japan_han_abolished').IsSet)]"
-					datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_TOHOKU').GetState]"
-					direction = vertical
-					spacing = 8
-					background = { using = entry_bg_simple }
-
-					widget = {
-						name = "eafp_japan_region_TOHOKU_title"
-						size = { 504 32 }
-						# Journal-style modifier icon; effects are shown only on this icon.
-						icon = {
-							name = "eafp_japan_region_TOHOKU_modifier_icon"
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_TOHOKU').IsSet]"
-							texture = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
-							size = { 28 28 }
-							parentanchor = right|vcenter
-							position = { -10 0 }
-							using = tooltip_es
-							tooltip = "eafp_japan_region_TOHOKU_effects_text"
-						}
-						background = {
-							using = dark_area
-							modify_texture = {
-								texture = "gfx/interface/masks/fade_horizontal_center.dds"
-								spriteType = Corneredstretched
-								spriteborder = { 0 0 }
-								blend_mode = alphamultiply
-							}
-						}
-						# The container follows the text width; only the state name is clickable.
-						container = {
-							visible = "[State.IsValid]"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							minimumsize = { 0 24 }
-							textbox = {
-								text = "[State.GetName]"
-								parentanchor = left|vcenter
-								autoresize = yes
-								align = left|vcenter|nobaseline
-								alwaystransparent = yes
-								tooltipwidget = { FancyTooltip_State = {} }
-							}
-						}
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "STATE_TOHOKU"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							autoresize = yes
-							align = left|vcenter|nobaseline
-							alwaystransparent = yes
-						}
+				widget = {
+					size = { 464 26 }
+					icon = {
+						texture = "gfx/interface/icons/timed_modifier_icons/modifier_flag_positive.dds"
+						size = { 24 24 }
+						parentanchor = left|vcenter
+					}
+					textbox = {
+						text = "eafp_japan_regional_loyalty"
+						autoresize = yes
+						align = left|nobaseline
+						parentanchor = left|vcenter
+						position = { 30 0 }
 					}
 					flowcontainer = {
-						direction = vertical
+						parentanchor = right|vcenter
 						spacing = 6
-						margin = { 10 0 }
 						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "eafp_japan_region_unavailable"
-							size = { 484 56 }
-							multiline = yes
+							text = "eafp_japan_region_scaled_by_loyalty"
+							using = fontsize_medium
+							autoresize = yes
+							align = left|nobaseline
 						}
-						flowcontainer = {
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_TOHOKU').IsSet]"
-							direction = vertical
-							spacing = 4
-							green_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_loyalty_TOHOKU_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_TOHOKU').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_loyalty_TOHOKU_text"
-									tooltip = "eafp_japan_region_loyalty_TOHOKU_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-							bad_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_independency_TOHOKU_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_TOHOKU').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_independency_TOHOKU_text"
-									tooltip = "eafp_japan_region_independency_TOHOKU_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-						}
-						fixedgridbox = {
-							minimumsize = { 484 154 }
-							background = { using = dark_area }
-							datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_TOHOKU')]"
-							datamodel_wrap = 4
-							flipdirection = yes
-							addcolumn = 121
-							addrow = 154
-							item = { eafp_japan_region_daimyo = {} }
+						textbox = {
+							block "loyalty_multiplier" {}
+							using = fontsize_medium
+							autoresize = yes
+							align = left|nobaseline
 						}
 					}
-					spacer = { size = { 0 2 } }
 				}
-
-				flowcontainer = {
-					name = "eafp_japan_region_KANTO_row"
-					visible = "[Not(GetStateRegion('STATE_KANTO').MakeScope.Var('eafp_japan_han_abolished').IsSet)]"
-					datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_KANTO').GetState]"
-					direction = vertical
-					spacing = 8
-					background = { using = entry_bg_simple }
-
-					widget = {
-						name = "eafp_japan_region_KANTO_title"
-						size = { 504 32 }
-						# Journal-style modifier icon; effects are shown only on this icon.
-						icon = {
-							name = "eafp_japan_region_KANTO_modifier_icon"
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KANTO').IsSet]"
-							texture = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
-							size = { 28 28 }
-							parentanchor = right|vcenter
-							position = { -10 0 }
-							using = tooltip_es
-							tooltip = "eafp_japan_region_KANTO_effects_text"
-						}
-						background = {
-							using = dark_area
-							modify_texture = {
-								texture = "gfx/interface/masks/fade_horizontal_center.dds"
-								spriteType = Corneredstretched
-								spriteborder = { 0 0 }
-								blend_mode = alphamultiply
-							}
-						}
-						# The container follows the text width; only the state name is clickable.
-						container = {
-							visible = "[State.IsValid]"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							minimumsize = { 0 24 }
-							textbox = {
-								text = "[State.GetName]"
-								parentanchor = left|vcenter
-								autoresize = yes
-								align = left|vcenter|nobaseline
-								alwaystransparent = yes
-								tooltipwidget = { FancyTooltip_State = {} }
-							}
-						}
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "STATE_KANTO"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							autoresize = yes
-							align = left|vcenter|nobaseline
-							alwaystransparent = yes
-						}
-					}
-					flowcontainer = {
-						direction = vertical
-						spacing = 6
-						margin = { 10 0 }
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "eafp_japan_region_unavailable"
-							size = { 484 56 }
-							multiline = yes
-						}
-						flowcontainer = {
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KANTO').IsSet]"
-							direction = vertical
-							spacing = 4
-							green_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_loyalty_KANTO_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_KANTO').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_loyalty_KANTO_text"
-									tooltip = "eafp_japan_region_loyalty_KANTO_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-							bad_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_independency_KANTO_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KANTO').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_independency_KANTO_text"
-									tooltip = "eafp_japan_region_independency_KANTO_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-						}
-						fixedgridbox = {
-							minimumsize = { 484 154 }
-							background = { using = dark_area }
-							datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KANTO')]"
-							datamodel_wrap = 4
-							flipdirection = yes
-							addcolumn = 121
-							addrow = 154
-							item = { eafp_japan_region_daimyo = {} }
-						}
-					}
-					spacer = { size = { 0 2 } }
+				textbox = {
+					block "effect_tokugawa" {}
+					autoresize = yes
+					align = left|nobaseline
 				}
-
-				flowcontainer = {
-					name = "eafp_japan_region_HOKUSHINETSU_row"
-					visible = "[Not(GetStateRegion('STATE_HOKUSHINETSU').MakeScope.Var('eafp_japan_han_abolished').IsSet)]"
-					datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_HOKUSHINETSU').GetState]"
-					direction = vertical
-					spacing = 8
-					background = { using = entry_bg_simple }
-
-					widget = {
-						name = "eafp_japan_region_HOKUSHINETSU_title"
-						size = { 504 32 }
-						# Journal-style modifier icon; effects are shown only on this icon.
-						icon = {
-							name = "eafp_japan_region_HOKUSHINETSU_modifier_icon"
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_HOKUSHINETSU').IsSet]"
-							texture = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
-							size = { 28 28 }
-							parentanchor = right|vcenter
-							position = { -10 0 }
-							using = tooltip_es
-							tooltip = "eafp_japan_region_HOKUSHINETSU_effects_text"
-						}
-						background = {
-							using = dark_area
-							modify_texture = {
-								texture = "gfx/interface/masks/fade_horizontal_center.dds"
-								spriteType = Corneredstretched
-								spriteborder = { 0 0 }
-								blend_mode = alphamultiply
-							}
-						}
-						# The container follows the text width; only the state name is clickable.
-						container = {
-							visible = "[State.IsValid]"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							minimumsize = { 0 24 }
-							textbox = {
-								text = "[State.GetName]"
-								parentanchor = left|vcenter
-								autoresize = yes
-								align = left|vcenter|nobaseline
-								alwaystransparent = yes
-								tooltipwidget = { FancyTooltip_State = {} }
-							}
-						}
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "STATE_HOKUSHINETSU"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							autoresize = yes
-							align = left|vcenter|nobaseline
-							alwaystransparent = yes
-						}
-					}
-					flowcontainer = {
-						direction = vertical
-						spacing = 6
-						margin = { 10 0 }
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "eafp_japan_region_unavailable"
-							size = { 484 56 }
-							multiline = yes
-						}
-						flowcontainer = {
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_HOKUSHINETSU').IsSet]"
-							direction = vertical
-							spacing = 4
-							green_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_loyalty_HOKUSHINETSU_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_HOKUSHINETSU').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_loyalty_HOKUSHINETSU_text"
-									tooltip = "eafp_japan_region_loyalty_HOKUSHINETSU_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-							bad_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_independency_HOKUSHINETSU_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_HOKUSHINETSU').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_independency_HOKUSHINETSU_text"
-									tooltip = "eafp_japan_region_independency_HOKUSHINETSU_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-						}
-						fixedgridbox = {
-							minimumsize = { 484 154 }
-							background = { using = dark_area }
-							datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_HOKUSHINETSU')]"
-							datamodel_wrap = 4
-							flipdirection = yes
-							addcolumn = 121
-							addrow = 154
-							item = { eafp_japan_region_daimyo = {} }
-						}
-					}
-					spacer = { size = { 0 2 } }
-				}
-
-				flowcontainer = {
-					name = "eafp_japan_region_TOKAI_row"
-					visible = "[Not(GetStateRegion('STATE_TOKAI').MakeScope.Var('eafp_japan_han_abolished').IsSet)]"
-					datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_TOKAI').GetState]"
-					direction = vertical
-					spacing = 8
-					background = { using = entry_bg_simple }
-
-					widget = {
-						name = "eafp_japan_region_TOKAI_title"
-						size = { 504 32 }
-						# Journal-style modifier icon; effects are shown only on this icon.
-						icon = {
-							name = "eafp_japan_region_TOKAI_modifier_icon"
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_TOKAI').IsSet]"
-							texture = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
-							size = { 28 28 }
-							parentanchor = right|vcenter
-							position = { -10 0 }
-							using = tooltip_es
-							tooltip = "eafp_japan_region_TOKAI_effects_text"
-						}
-						background = {
-							using = dark_area
-							modify_texture = {
-								texture = "gfx/interface/masks/fade_horizontal_center.dds"
-								spriteType = Corneredstretched
-								spriteborder = { 0 0 }
-								blend_mode = alphamultiply
-							}
-						}
-						# The container follows the text width; only the state name is clickable.
-						container = {
-							visible = "[State.IsValid]"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							minimumsize = { 0 24 }
-							textbox = {
-								text = "[State.GetName]"
-								parentanchor = left|vcenter
-								autoresize = yes
-								align = left|vcenter|nobaseline
-								alwaystransparent = yes
-								tooltipwidget = { FancyTooltip_State = {} }
-							}
-						}
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "STATE_TOKAI"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							autoresize = yes
-							align = left|vcenter|nobaseline
-							alwaystransparent = yes
-						}
-					}
-					flowcontainer = {
-						direction = vertical
-						spacing = 6
-						margin = { 10 0 }
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "eafp_japan_region_unavailable"
-							size = { 484 56 }
-							multiline = yes
-						}
-						flowcontainer = {
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_TOKAI').IsSet]"
-							direction = vertical
-							spacing = 4
-							green_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_loyalty_TOKAI_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_TOKAI').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_loyalty_TOKAI_text"
-									tooltip = "eafp_japan_region_loyalty_TOKAI_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-							bad_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_independency_TOKAI_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_TOKAI').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_independency_TOKAI_text"
-									tooltip = "eafp_japan_region_independency_TOKAI_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-						}
-						fixedgridbox = {
-							minimumsize = { 484 154 }
-							background = { using = dark_area }
-							datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_TOKAI')]"
-							datamodel_wrap = 4
-							flipdirection = yes
-							addcolumn = 121
-							addrow = 154
-							item = { eafp_japan_region_daimyo = {} }
-						}
-					}
-					spacer = { size = { 0 2 } }
-				}
-
-				flowcontainer = {
-					name = "eafp_japan_region_KYOTO_row"
-					visible = "[Not(GetStateRegion('STATE_KYOTO').MakeScope.Var('eafp_japan_han_abolished').IsSet)]"
-					datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_KYOTO').GetState]"
-					direction = vertical
-					spacing = 8
-					background = { using = entry_bg_simple }
-
-					widget = {
-						name = "eafp_japan_region_KYOTO_title"
-						size = { 504 32 }
-						# Journal-style modifier icon; effects are shown only on this icon.
-						icon = {
-							name = "eafp_japan_region_KYOTO_modifier_icon"
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KYOTO').IsSet]"
-							texture = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
-							size = { 28 28 }
-							parentanchor = right|vcenter
-							position = { -10 0 }
-							using = tooltip_es
-							tooltip = "eafp_japan_region_KYOTO_effects_text"
-						}
-						background = {
-							using = dark_area
-							modify_texture = {
-								texture = "gfx/interface/masks/fade_horizontal_center.dds"
-								spriteType = Corneredstretched
-								spriteborder = { 0 0 }
-								blend_mode = alphamultiply
-							}
-						}
-						# The container follows the text width; only the state name is clickable.
-						container = {
-							visible = "[State.IsValid]"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							minimumsize = { 0 24 }
-							textbox = {
-								text = "[State.GetName]"
-								parentanchor = left|vcenter
-								autoresize = yes
-								align = left|vcenter|nobaseline
-								alwaystransparent = yes
-								tooltipwidget = { FancyTooltip_State = {} }
-							}
-						}
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "STATE_KYOTO"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							autoresize = yes
-							align = left|vcenter|nobaseline
-							alwaystransparent = yes
-						}
-					}
-					flowcontainer = {
-						direction = vertical
-						spacing = 6
-						margin = { 10 0 }
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "eafp_japan_region_unavailable"
-							size = { 484 56 }
-							multiline = yes
-						}
-						flowcontainer = {
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KYOTO').IsSet]"
-							direction = vertical
-							spacing = 4
-							green_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_loyalty_KYOTO_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_KYOTO').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_loyalty_KYOTO_text"
-									tooltip = "eafp_japan_region_loyalty_KYOTO_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-							bad_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_independency_KYOTO_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KYOTO').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_independency_KYOTO_text"
-									tooltip = "eafp_japan_region_independency_KYOTO_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-						}
-						fixedgridbox = {
-							minimumsize = { 484 154 }
-							background = { using = dark_area }
-							datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KYOTO')]"
-							datamodel_wrap = 4
-							flipdirection = yes
-							addcolumn = 121
-							addrow = 154
-							item = { eafp_japan_region_daimyo = {} }
-						}
-					}
-					spacer = { size = { 0 2 } }
-				}
-
-				flowcontainer = {
-					name = "eafp_japan_region_KANSAI_row"
-					visible = "[Not(GetStateRegion('STATE_KANSAI').MakeScope.Var('eafp_japan_han_abolished').IsSet)]"
-					datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_KANSAI').GetState]"
-					direction = vertical
-					spacing = 8
-					background = { using = entry_bg_simple }
-
-					widget = {
-						name = "eafp_japan_region_KANSAI_title"
-						size = { 504 32 }
-						# Journal-style modifier icon; effects are shown only on this icon.
-						icon = {
-							name = "eafp_japan_region_KANSAI_modifier_icon"
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KANSAI').IsSet]"
-							texture = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
-							size = { 28 28 }
-							parentanchor = right|vcenter
-							position = { -10 0 }
-							using = tooltip_es
-							tooltip = "eafp_japan_region_KANSAI_effects_text"
-						}
-						background = {
-							using = dark_area
-							modify_texture = {
-								texture = "gfx/interface/masks/fade_horizontal_center.dds"
-								spriteType = Corneredstretched
-								spriteborder = { 0 0 }
-								blend_mode = alphamultiply
-							}
-						}
-						# The container follows the text width; only the state name is clickable.
-						container = {
-							visible = "[State.IsValid]"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							minimumsize = { 0 24 }
-							textbox = {
-								text = "[State.GetName]"
-								parentanchor = left|vcenter
-								autoresize = yes
-								align = left|vcenter|nobaseline
-								alwaystransparent = yes
-								tooltipwidget = { FancyTooltip_State = {} }
-							}
-						}
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "STATE_KANSAI"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							autoresize = yes
-							align = left|vcenter|nobaseline
-							alwaystransparent = yes
-						}
-					}
-					flowcontainer = {
-						direction = vertical
-						spacing = 6
-						margin = { 10 0 }
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "eafp_japan_region_unavailable"
-							size = { 484 56 }
-							multiline = yes
-						}
-						flowcontainer = {
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KANSAI').IsSet]"
-							direction = vertical
-							spacing = 4
-							green_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_loyalty_KANSAI_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_KANSAI').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_loyalty_KANSAI_text"
-									tooltip = "eafp_japan_region_loyalty_KANSAI_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-							bad_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_independency_KANSAI_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KANSAI').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_independency_KANSAI_text"
-									tooltip = "eafp_japan_region_independency_KANSAI_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-						}
-						fixedgridbox = {
-							minimumsize = { 484 154 }
-							background = { using = dark_area }
-							datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KANSAI')]"
-							datamodel_wrap = 4
-							flipdirection = yes
-							addcolumn = 121
-							addrow = 154
-							item = { eafp_japan_region_daimyo = {} }
-						}
-					}
-					spacer = { size = { 0 2 } }
-				}
-
-				flowcontainer = {
-					name = "eafp_japan_region_CHUGOKU_row"
-					visible = "[Not(GetStateRegion('STATE_CHUGOKU').MakeScope.Var('eafp_japan_han_abolished').IsSet)]"
-					datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_CHUGOKU').GetState]"
-					direction = vertical
-					spacing = 8
-					background = { using = entry_bg_simple }
-
-					widget = {
-						name = "eafp_japan_region_CHUGOKU_title"
-						size = { 504 32 }
-						# Journal-style modifier icon; effects are shown only on this icon.
-						icon = {
-							name = "eafp_japan_region_CHUGOKU_modifier_icon"
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_CHUGOKU').IsSet]"
-							texture = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
-							size = { 28 28 }
-							parentanchor = right|vcenter
-							position = { -10 0 }
-							using = tooltip_es
-							tooltip = "eafp_japan_region_CHUGOKU_effects_text"
-						}
-						background = {
-							using = dark_area
-							modify_texture = {
-								texture = "gfx/interface/masks/fade_horizontal_center.dds"
-								spriteType = Corneredstretched
-								spriteborder = { 0 0 }
-								blend_mode = alphamultiply
-							}
-						}
-						# The container follows the text width; only the state name is clickable.
-						container = {
-							visible = "[State.IsValid]"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							minimumsize = { 0 24 }
-							textbox = {
-								text = "[State.GetName]"
-								parentanchor = left|vcenter
-								autoresize = yes
-								align = left|vcenter|nobaseline
-								alwaystransparent = yes
-								tooltipwidget = { FancyTooltip_State = {} }
-							}
-						}
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "STATE_CHUGOKU"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							autoresize = yes
-							align = left|vcenter|nobaseline
-							alwaystransparent = yes
-						}
-					}
-					flowcontainer = {
-						direction = vertical
-						spacing = 6
-						margin = { 10 0 }
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "eafp_japan_region_unavailable"
-							size = { 484 56 }
-							multiline = yes
-						}
-						flowcontainer = {
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_CHUGOKU').IsSet]"
-							direction = vertical
-							spacing = 4
-							green_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_loyalty_CHUGOKU_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_CHUGOKU').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_loyalty_CHUGOKU_text"
-									tooltip = "eafp_japan_region_loyalty_CHUGOKU_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-							bad_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_independency_CHUGOKU_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_CHUGOKU').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_independency_CHUGOKU_text"
-									tooltip = "eafp_japan_region_independency_CHUGOKU_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-						}
-						fixedgridbox = {
-							minimumsize = { 484 154 }
-							background = { using = dark_area }
-							datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_CHUGOKU')]"
-							datamodel_wrap = 4
-							flipdirection = yes
-							addcolumn = 121
-							addrow = 154
-							item = { eafp_japan_region_daimyo = {} }
-						}
-					}
-					spacer = { size = { 0 2 } }
-				}
-
-				flowcontainer = {
-					name = "eafp_japan_region_SHIKOKU_row"
-					visible = "[Not(GetStateRegion('STATE_SHIKOKU').MakeScope.Var('eafp_japan_han_abolished').IsSet)]"
-					datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_SHIKOKU').GetState]"
-					direction = vertical
-					spacing = 8
-					background = { using = entry_bg_simple }
-
-					widget = {
-						name = "eafp_japan_region_SHIKOKU_title"
-						size = { 504 32 }
-						# Journal-style modifier icon; effects are shown only on this icon.
-						icon = {
-							name = "eafp_japan_region_SHIKOKU_modifier_icon"
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_SHIKOKU').IsSet]"
-							texture = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
-							size = { 28 28 }
-							parentanchor = right|vcenter
-							position = { -10 0 }
-							using = tooltip_es
-							tooltip = "eafp_japan_region_SHIKOKU_effects_text"
-						}
-						background = {
-							using = dark_area
-							modify_texture = {
-								texture = "gfx/interface/masks/fade_horizontal_center.dds"
-								spriteType = Corneredstretched
-								spriteborder = { 0 0 }
-								blend_mode = alphamultiply
-							}
-						}
-						# The container follows the text width; only the state name is clickable.
-						container = {
-							visible = "[State.IsValid]"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							minimumsize = { 0 24 }
-							textbox = {
-								text = "[State.GetName]"
-								parentanchor = left|vcenter
-								autoresize = yes
-								align = left|vcenter|nobaseline
-								alwaystransparent = yes
-								tooltipwidget = { FancyTooltip_State = {} }
-							}
-						}
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "STATE_SHIKOKU"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							autoresize = yes
-							align = left|vcenter|nobaseline
-							alwaystransparent = yes
-						}
-					}
-					flowcontainer = {
-						direction = vertical
-						spacing = 6
-						margin = { 10 0 }
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "eafp_japan_region_unavailable"
-							size = { 484 56 }
-							multiline = yes
-						}
-						flowcontainer = {
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_SHIKOKU').IsSet]"
-							direction = vertical
-							spacing = 4
-							green_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_loyalty_SHIKOKU_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_SHIKOKU').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_loyalty_SHIKOKU_text"
-									tooltip = "eafp_japan_region_loyalty_SHIKOKU_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-							bad_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_independency_SHIKOKU_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_SHIKOKU').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_independency_SHIKOKU_text"
-									tooltip = "eafp_japan_region_independency_SHIKOKU_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-						}
-						fixedgridbox = {
-							minimumsize = { 484 154 }
-							background = { using = dark_area }
-							datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_SHIKOKU')]"
-							datamodel_wrap = 4
-							flipdirection = yes
-							addcolumn = 121
-							addrow = 154
-							item = { eafp_japan_region_daimyo = {} }
-						}
-					}
-					spacer = { size = { 0 2 } }
-				}
-
-				flowcontainer = {
-					name = "eafp_japan_region_KYUSHU_row"
-					visible = "[Not(GetStateRegion('STATE_KYUSHU').MakeScope.Var('eafp_japan_han_abolished').IsSet)]"
-					datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_KYUSHU').GetState]"
-					direction = vertical
-					spacing = 8
-					background = { using = entry_bg_simple }
-
-					widget = {
-						name = "eafp_japan_region_KYUSHU_title"
-						size = { 504 32 }
-						# Journal-style modifier icon; effects are shown only on this icon.
-						icon = {
-							name = "eafp_japan_region_KYUSHU_modifier_icon"
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KYUSHU').IsSet]"
-							texture = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
-							size = { 28 28 }
-							parentanchor = right|vcenter
-							position = { -10 0 }
-							using = tooltip_es
-							tooltip = "eafp_japan_region_KYUSHU_effects_text"
-						}
-						background = {
-							using = dark_area
-							modify_texture = {
-								texture = "gfx/interface/masks/fade_horizontal_center.dds"
-								spriteType = Corneredstretched
-								spriteborder = { 0 0 }
-								blend_mode = alphamultiply
-							}
-						}
-						# The container follows the text width; only the state name is clickable.
-						container = {
-							visible = "[State.IsValid]"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							minimumsize = { 0 24 }
-							textbox = {
-								text = "[State.GetName]"
-								parentanchor = left|vcenter
-								autoresize = yes
-								align = left|vcenter|nobaseline
-								alwaystransparent = yes
-								tooltipwidget = { FancyTooltip_State = {} }
-							}
-						}
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "STATE_KYUSHU"
-							position = { 10 0 }
-							parentanchor = left|vcenter
-							autoresize = yes
-							align = left|vcenter|nobaseline
-							alwaystransparent = yes
-						}
-					}
-					flowcontainer = {
-						direction = vertical
-						spacing = 6
-						margin = { 10 0 }
-						textbox = {
-							visible = "[Not(State.IsValid)]"
-							text = "eafp_japan_region_unavailable"
-							size = { 484 56 }
-							multiline = yes
-						}
-						flowcontainer = {
-							visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KYUSHU').IsSet]"
-							direction = vertical
-							spacing = 4
-							green_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_loyalty_KYUSHU_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_KYUSHU').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_loyalty_KYUSHU_text"
-									tooltip = "eafp_japan_region_loyalty_KYUSHU_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-							bad_progressbar_horizontal = {
-								block "progressbar_size" { size = { 484 30 } }
-								tooltip = "eafp_japan_region_independency_KYUSHU_tooltip"
-								blockoverride "values" {
-									min = 0
-									max = 100
-									value = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KYUSHU').GetValue]"
-								}
-								textbox = {
-									text = "eafp_japan_region_independency_KYUSHU_text"
-									tooltip = "eafp_japan_region_independency_KYUSHU_tooltip"
-									autoresize = yes
-									align = nobaseline
-									margin_left = 10
-									parentanchor = vcenter
-								}
-							}
-						}
-						fixedgridbox = {
-							minimumsize = { 484 154 }
-							background = { using = dark_area }
-							datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KYUSHU')]"
-							datamodel_wrap = 4
-							flipdirection = yes
-							addcolumn = 121
-							addrow = 154
-							item = { eafp_japan_region_daimyo = {} }
-						}
-					}
-					spacer = { size = { 0 2 } }
+				textbox = {
+					block "effect_meiji" {}
+					autoresize = yes
+					align = left|nobaseline
 				}
 			}
+
+			# 번의 자치권: 독립성에 비례하는 모디파이어
+			flowcontainer = {
+				direction = vertical
+				spacing = 2
+				margin = { 10 6 }
+				minimumsize = { @eafp_bakuhan_inner_width -1 }
+				maximumsize = { @eafp_bakuhan_inner_width -1 }
+				background = {
+					using = dark_area
+				}
+
+				widget = {
+					size = { 464 26 }
+					icon = {
+						texture = "gfx/interface/icons/timed_modifier_icons/modifier_flag_negative.dds"
+						size = { 24 24 }
+						parentanchor = left|vcenter
+					}
+					textbox = {
+						text = "eafp_japan_regional_autonomy"
+						autoresize = yes
+						align = left|nobaseline
+						parentanchor = left|vcenter
+						position = { 30 0 }
+					}
+					flowcontainer = {
+						parentanchor = right|vcenter
+						spacing = 6
+						textbox = {
+							text = "eafp_japan_region_scaled_by_independency"
+							using = fontsize_medium
+							autoresize = yes
+							align = left|nobaseline
+						}
+						textbox = {
+							block "independency_multiplier" {}
+							using = fontsize_medium
+							autoresize = yes
+							align = left|nobaseline
+						}
+					}
+				}
+				textbox = {
+					block "effect_tax" {}
+					autoresize = yes
+					align = left|nobaseline
+				}
+				textbox = {
+					block "effect_conscription" {}
+					autoresize = yes
+					align = left|nobaseline
+				}
+				textbox = {
+					block "effect_political_strength" {}
+					autoresize = yes
+					align = left|nobaseline
+				}
+				textbox = {
+					block "effect_bureaucracy" {}
+					autoresize = yes
+					align = left|nobaseline
+				}
+			}
+
+			# 번과 다이묘
+			flowcontainer = {
+				spacing = 6
+				textbox = {
+					text = "eafp_japan_regions_list_title"
+					autoresize = yes
+					align = left|nobaseline
+				}
+				textbox = {
+					block "daimyo_count" {}
+					autoresize = yes
+					align = left|nobaseline
+				}
+			}
+			fixedgridbox = {
+				block "daimyo_datamodel" {}
+				datamodel_wrap = 5
+				flipdirection = yes
+				addcolumn = 96
+				addrow = 96
+				item = {
+					eafp_japan_region_daimyo = {}
+				}
+			}
+			textbox = {
+				block "daimyo_empty_visible" {}
+				text = "eafp_japan_region_no_daimyo"
+				default_format = "#weak"
+				autoresize = yes
+				align = left|nobaseline
+			}
+		}
+	}
+
+	type eafp_japan_regions = flowcontainer {
+		using = default_list_position
+		direction = vertical
+		spacing = 3
+		ignoreinvisible = yes
+		minimumsize = { @eafp_bakuhan_width -1 }
+		maximumsize = { @eafp_bakuhan_width -1 }
+
+		# 제목
+		widget = {
+			size = { @eafp_bakuhan_width 40 }
+
+			textbox = {
+				text = "eafp_japan_regions_header"
+				tooltip = "eafp_japan_regions_text"
+				using = fontsize_large
+				autoresize = yes
+				align = left|nobaseline
+				parentanchor = left|vcenter
+				position = { 10 0 }
+			}
+		}
+
+		# 열 머리
+		widget = {
+			size = { @eafp_bakuhan_width 28 }
+
+			textbox = {
+				text = "eafp_japan_regions_column_state"
+				using = fontsize_medium
+				autoresize = yes
+				align = left|nobaseline
+				parentanchor = left|vcenter
+				position = { 12 0 }
+			}
+			textbox = {
+				text = "eafp_japan_regions_column_loyalty"
+				using = fontsize_medium
+				autoresize = yes
+				align = left|nobaseline
+				parentanchor = left|vcenter
+				position = { 140 0 }
+			}
+			textbox = {
+				text = "eafp_japan_regions_column_independency"
+				using = fontsize_medium
+				autoresize = yes
+				align = left|nobaseline
+				parentanchor = left|vcenter
+				position = { 316 0 }
+			}
+			divider_gold = {
+				parentanchor = bottom|left
+				size = { @eafp_bakuhan_width 2 }
+			}
+		}
+
+		# 주 목록: 북쪽부터 남쪽 순
+		eafp_japan_region_row = {
+			blockoverride "open_toggle" { onclick = "[GetVariableSystem.SetOrToggle('eafp_japan_region_open', 'HOKKAIDO')]" }
+			blockoverride "row_visible" { visible = "[Not(GetStateRegion('STATE_HOKKAIDO').MakeScope.Var('eafp_japan_han_abolished').IsSet)]" }
+			blockoverride "state_context" { datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_HOKKAIDO').GetState]" }
+			blockoverride "state_fallback" { text = "STATE_HOKKAIDO" }
+			blockoverride "active_visible" { visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_HOKKAIDO').IsSet]" }
+			blockoverride "inactive_visible" { visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_HOKKAIDO').IsSet)]" }
+			blockoverride "region_closed_visible" { visible = "[Not(GetVariableSystem.HasValue('eafp_japan_region_open', 'HOKKAIDO'))]" }
+			blockoverride "region_open_visible" { visible = "[GetVariableSystem.HasValue('eafp_japan_region_open', 'HOKKAIDO')]" }
+			blockoverride "detail_visible" { visible = "[And(GetVariableSystem.HasValue('eafp_japan_region_open', 'HOKKAIDO'), JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_HOKKAIDO').IsSet)]" }
+			blockoverride "loyalty_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_HOKKAIDO').GetValue)]" }
+			blockoverride "loyalty_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_HOKKAIDO').GetValue|0]" }
+			blockoverride "loyalty_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_loyalty_HOKKAIDO_monthly')|1+=]" }
+			blockoverride "loyalty_tooltip" { tooltip = "eafp_japan_region_loyalty_HOKKAIDO_tooltip" }
+			blockoverride "loyalty_bar_text" { text = "eafp_japan_region_loyalty_HOKKAIDO_text" }
+			blockoverride "loyalty_multiplier" { raw_text = "×[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_region_HOKKAIDO_tokugawa_support_effect_value')|2]" }
+			blockoverride "independency_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_HOKKAIDO').GetValue)]" }
+			blockoverride "independency_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_HOKKAIDO').GetValue|0]" }
+			blockoverride "independency_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_independency_HOKKAIDO_monthly')|1-=]" }
+			blockoverride "independency_tooltip" { tooltip = "eafp_japan_region_independency_HOKKAIDO_tooltip" }
+			blockoverride "independency_bar_text" { text = "eafp_japan_region_independency_HOKKAIDO_text" }
+			blockoverride "independency_multiplier" { raw_text = "×[Divide_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_HOKKAIDO').GetValue, '(CFixedPoint)100')|2]" }
+			blockoverride "effect_tokugawa" { text = "eafp_japan_region_HOKKAIDO_tokugawa_support_effect" }
+			blockoverride "effect_meiji" { text = "eafp_japan_region_HOKKAIDO_meiji_support_effect" }
+			blockoverride "effect_tax" { text = "eafp_japan_region_HOKKAIDO_tax_effect" }
+			blockoverride "effect_conscription" { text = "eafp_japan_region_HOKKAIDO_conscription_effect" }
+			blockoverride "effect_political_strength" { text = "eafp_japan_region_HOKKAIDO_political_strength_effect" }
+			blockoverride "effect_bureaucracy" { text = "eafp_japan_region_HOKKAIDO_bureaucracy_effect" }
+			blockoverride "daimyo_datamodel" { datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_HOKKAIDO')]" }
+			blockoverride "daimyo_count" { raw_text = "([GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_HOKKAIDO'))])" }
+			blockoverride "daimyo_empty_visible" { visible = "[IsDataModelEmpty(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_HOKKAIDO'))]" }
+		}
+		eafp_japan_region_row = {
+			blockoverride "open_toggle" { onclick = "[GetVariableSystem.SetOrToggle('eafp_japan_region_open', 'TOHOKU')]" }
+			blockoverride "row_visible" { visible = "[Not(GetStateRegion('STATE_TOHOKU').MakeScope.Var('eafp_japan_han_abolished').IsSet)]" }
+			blockoverride "state_context" { datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_TOHOKU').GetState]" }
+			blockoverride "state_fallback" { text = "STATE_TOHOKU" }
+			blockoverride "active_visible" { visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_TOHOKU').IsSet]" }
+			blockoverride "inactive_visible" { visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_TOHOKU').IsSet)]" }
+			blockoverride "region_closed_visible" { visible = "[Not(GetVariableSystem.HasValue('eafp_japan_region_open', 'TOHOKU'))]" }
+			blockoverride "region_open_visible" { visible = "[GetVariableSystem.HasValue('eafp_japan_region_open', 'TOHOKU')]" }
+			blockoverride "detail_visible" { visible = "[And(GetVariableSystem.HasValue('eafp_japan_region_open', 'TOHOKU'), JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_TOHOKU').IsSet)]" }
+			blockoverride "loyalty_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_TOHOKU').GetValue)]" }
+			blockoverride "loyalty_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_TOHOKU').GetValue|0]" }
+			blockoverride "loyalty_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_loyalty_TOHOKU_monthly')|1+=]" }
+			blockoverride "loyalty_tooltip" { tooltip = "eafp_japan_region_loyalty_TOHOKU_tooltip" }
+			blockoverride "loyalty_bar_text" { text = "eafp_japan_region_loyalty_TOHOKU_text" }
+			blockoverride "loyalty_multiplier" { raw_text = "×[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_region_TOHOKU_tokugawa_support_effect_value')|2]" }
+			blockoverride "independency_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_TOHOKU').GetValue)]" }
+			blockoverride "independency_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_TOHOKU').GetValue|0]" }
+			blockoverride "independency_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_independency_TOHOKU_monthly')|1-=]" }
+			blockoverride "independency_tooltip" { tooltip = "eafp_japan_region_independency_TOHOKU_tooltip" }
+			blockoverride "independency_bar_text" { text = "eafp_japan_region_independency_TOHOKU_text" }
+			blockoverride "independency_multiplier" { raw_text = "×[Divide_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_TOHOKU').GetValue, '(CFixedPoint)100')|2]" }
+			blockoverride "effect_tokugawa" { text = "eafp_japan_region_TOHOKU_tokugawa_support_effect" }
+			blockoverride "effect_meiji" { text = "eafp_japan_region_TOHOKU_meiji_support_effect" }
+			blockoverride "effect_tax" { text = "eafp_japan_region_TOHOKU_tax_effect" }
+			blockoverride "effect_conscription" { text = "eafp_japan_region_TOHOKU_conscription_effect" }
+			blockoverride "effect_political_strength" { text = "eafp_japan_region_TOHOKU_political_strength_effect" }
+			blockoverride "effect_bureaucracy" { text = "eafp_japan_region_TOHOKU_bureaucracy_effect" }
+			blockoverride "daimyo_datamodel" { datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_TOHOKU')]" }
+			blockoverride "daimyo_count" { raw_text = "([GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_TOHOKU'))])" }
+			blockoverride "daimyo_empty_visible" { visible = "[IsDataModelEmpty(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_TOHOKU'))]" }
+		}
+		eafp_japan_region_row = {
+			blockoverride "open_toggle" { onclick = "[GetVariableSystem.SetOrToggle('eafp_japan_region_open', 'KANTO')]" }
+			blockoverride "row_visible" { visible = "[Not(GetStateRegion('STATE_KANTO').MakeScope.Var('eafp_japan_han_abolished').IsSet)]" }
+			blockoverride "state_context" { datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_KANTO').GetState]" }
+			blockoverride "state_fallback" { text = "STATE_KANTO" }
+			blockoverride "active_visible" { visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KANTO').IsSet]" }
+			blockoverride "inactive_visible" { visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KANTO').IsSet)]" }
+			blockoverride "region_closed_visible" { visible = "[Not(GetVariableSystem.HasValue('eafp_japan_region_open', 'KANTO'))]" }
+			blockoverride "region_open_visible" { visible = "[GetVariableSystem.HasValue('eafp_japan_region_open', 'KANTO')]" }
+			blockoverride "detail_visible" { visible = "[And(GetVariableSystem.HasValue('eafp_japan_region_open', 'KANTO'), JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KANTO').IsSet)]" }
+			blockoverride "loyalty_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_KANTO').GetValue)]" }
+			blockoverride "loyalty_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_KANTO').GetValue|0]" }
+			blockoverride "loyalty_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_loyalty_KANTO_monthly')|1+=]" }
+			blockoverride "loyalty_tooltip" { tooltip = "eafp_japan_region_loyalty_KANTO_tooltip" }
+			blockoverride "loyalty_bar_text" { text = "eafp_japan_region_loyalty_KANTO_text" }
+			blockoverride "loyalty_multiplier" { raw_text = "×[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_region_KANTO_tokugawa_support_effect_value')|2]" }
+			blockoverride "independency_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KANTO').GetValue)]" }
+			blockoverride "independency_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KANTO').GetValue|0]" }
+			blockoverride "independency_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_independency_KANTO_monthly')|1-=]" }
+			blockoverride "independency_tooltip" { tooltip = "eafp_japan_region_independency_KANTO_tooltip" }
+			blockoverride "independency_bar_text" { text = "eafp_japan_region_independency_KANTO_text" }
+			blockoverride "independency_multiplier" { raw_text = "×[Divide_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KANTO').GetValue, '(CFixedPoint)100')|2]" }
+			blockoverride "effect_tokugawa" { text = "eafp_japan_region_KANTO_tokugawa_support_effect" }
+			blockoverride "effect_meiji" { text = "eafp_japan_region_KANTO_meiji_support_effect" }
+			blockoverride "effect_tax" { text = "eafp_japan_region_KANTO_tax_effect" }
+			blockoverride "effect_conscription" { text = "eafp_japan_region_KANTO_conscription_effect" }
+			blockoverride "effect_political_strength" { text = "eafp_japan_region_KANTO_political_strength_effect" }
+			blockoverride "effect_bureaucracy" { text = "eafp_japan_region_KANTO_bureaucracy_effect" }
+			blockoverride "daimyo_datamodel" { datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KANTO')]" }
+			blockoverride "daimyo_count" { raw_text = "([GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KANTO'))])" }
+			blockoverride "daimyo_empty_visible" { visible = "[IsDataModelEmpty(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KANTO'))]" }
+		}
+		eafp_japan_region_row = {
+			blockoverride "open_toggle" { onclick = "[GetVariableSystem.SetOrToggle('eafp_japan_region_open', 'HOKUSHINETSU')]" }
+			blockoverride "row_visible" { visible = "[Not(GetStateRegion('STATE_HOKUSHINETSU').MakeScope.Var('eafp_japan_han_abolished').IsSet)]" }
+			blockoverride "state_context" { datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_HOKUSHINETSU').GetState]" }
+			blockoverride "state_fallback" { text = "STATE_HOKUSHINETSU" }
+			blockoverride "active_visible" { visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_HOKUSHINETSU').IsSet]" }
+			blockoverride "inactive_visible" { visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_HOKUSHINETSU').IsSet)]" }
+			blockoverride "region_closed_visible" { visible = "[Not(GetVariableSystem.HasValue('eafp_japan_region_open', 'HOKUSHINETSU'))]" }
+			blockoverride "region_open_visible" { visible = "[GetVariableSystem.HasValue('eafp_japan_region_open', 'HOKUSHINETSU')]" }
+			blockoverride "detail_visible" { visible = "[And(GetVariableSystem.HasValue('eafp_japan_region_open', 'HOKUSHINETSU'), JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_HOKUSHINETSU').IsSet)]" }
+			blockoverride "loyalty_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_HOKUSHINETSU').GetValue)]" }
+			blockoverride "loyalty_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_HOKUSHINETSU').GetValue|0]" }
+			blockoverride "loyalty_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_loyalty_HOKUSHINETSU_monthly')|1+=]" }
+			blockoverride "loyalty_tooltip" { tooltip = "eafp_japan_region_loyalty_HOKUSHINETSU_tooltip" }
+			blockoverride "loyalty_bar_text" { text = "eafp_japan_region_loyalty_HOKUSHINETSU_text" }
+			blockoverride "loyalty_multiplier" { raw_text = "×[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_region_HOKUSHINETSU_tokugawa_support_effect_value')|2]" }
+			blockoverride "independency_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_HOKUSHINETSU').GetValue)]" }
+			blockoverride "independency_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_HOKUSHINETSU').GetValue|0]" }
+			blockoverride "independency_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_independency_HOKUSHINETSU_monthly')|1-=]" }
+			blockoverride "independency_tooltip" { tooltip = "eafp_japan_region_independency_HOKUSHINETSU_tooltip" }
+			blockoverride "independency_bar_text" { text = "eafp_japan_region_independency_HOKUSHINETSU_text" }
+			blockoverride "independency_multiplier" { raw_text = "×[Divide_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_HOKUSHINETSU').GetValue, '(CFixedPoint)100')|2]" }
+			blockoverride "effect_tokugawa" { text = "eafp_japan_region_HOKUSHINETSU_tokugawa_support_effect" }
+			blockoverride "effect_meiji" { text = "eafp_japan_region_HOKUSHINETSU_meiji_support_effect" }
+			blockoverride "effect_tax" { text = "eafp_japan_region_HOKUSHINETSU_tax_effect" }
+			blockoverride "effect_conscription" { text = "eafp_japan_region_HOKUSHINETSU_conscription_effect" }
+			blockoverride "effect_political_strength" { text = "eafp_japan_region_HOKUSHINETSU_political_strength_effect" }
+			blockoverride "effect_bureaucracy" { text = "eafp_japan_region_HOKUSHINETSU_bureaucracy_effect" }
+			blockoverride "daimyo_datamodel" { datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_HOKUSHINETSU')]" }
+			blockoverride "daimyo_count" { raw_text = "([GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_HOKUSHINETSU'))])" }
+			blockoverride "daimyo_empty_visible" { visible = "[IsDataModelEmpty(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_HOKUSHINETSU'))]" }
+		}
+		eafp_japan_region_row = {
+			blockoverride "open_toggle" { onclick = "[GetVariableSystem.SetOrToggle('eafp_japan_region_open', 'TOKAI')]" }
+			blockoverride "row_visible" { visible = "[Not(GetStateRegion('STATE_TOKAI').MakeScope.Var('eafp_japan_han_abolished').IsSet)]" }
+			blockoverride "state_context" { datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_TOKAI').GetState]" }
+			blockoverride "state_fallback" { text = "STATE_TOKAI" }
+			blockoverride "active_visible" { visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_TOKAI').IsSet]" }
+			blockoverride "inactive_visible" { visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_TOKAI').IsSet)]" }
+			blockoverride "region_closed_visible" { visible = "[Not(GetVariableSystem.HasValue('eafp_japan_region_open', 'TOKAI'))]" }
+			blockoverride "region_open_visible" { visible = "[GetVariableSystem.HasValue('eafp_japan_region_open', 'TOKAI')]" }
+			blockoverride "detail_visible" { visible = "[And(GetVariableSystem.HasValue('eafp_japan_region_open', 'TOKAI'), JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_TOKAI').IsSet)]" }
+			blockoverride "loyalty_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_TOKAI').GetValue)]" }
+			blockoverride "loyalty_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_TOKAI').GetValue|0]" }
+			blockoverride "loyalty_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_loyalty_TOKAI_monthly')|1+=]" }
+			blockoverride "loyalty_tooltip" { tooltip = "eafp_japan_region_loyalty_TOKAI_tooltip" }
+			blockoverride "loyalty_bar_text" { text = "eafp_japan_region_loyalty_TOKAI_text" }
+			blockoverride "loyalty_multiplier" { raw_text = "×[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_region_TOKAI_tokugawa_support_effect_value')|2]" }
+			blockoverride "independency_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_TOKAI').GetValue)]" }
+			blockoverride "independency_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_TOKAI').GetValue|0]" }
+			blockoverride "independency_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_independency_TOKAI_monthly')|1-=]" }
+			blockoverride "independency_tooltip" { tooltip = "eafp_japan_region_independency_TOKAI_tooltip" }
+			blockoverride "independency_bar_text" { text = "eafp_japan_region_independency_TOKAI_text" }
+			blockoverride "independency_multiplier" { raw_text = "×[Divide_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_TOKAI').GetValue, '(CFixedPoint)100')|2]" }
+			blockoverride "effect_tokugawa" { text = "eafp_japan_region_TOKAI_tokugawa_support_effect" }
+			blockoverride "effect_meiji" { text = "eafp_japan_region_TOKAI_meiji_support_effect" }
+			blockoverride "effect_tax" { text = "eafp_japan_region_TOKAI_tax_effect" }
+			blockoverride "effect_conscription" { text = "eafp_japan_region_TOKAI_conscription_effect" }
+			blockoverride "effect_political_strength" { text = "eafp_japan_region_TOKAI_political_strength_effect" }
+			blockoverride "effect_bureaucracy" { text = "eafp_japan_region_TOKAI_bureaucracy_effect" }
+			blockoverride "daimyo_datamodel" { datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_TOKAI')]" }
+			blockoverride "daimyo_count" { raw_text = "([GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_TOKAI'))])" }
+			blockoverride "daimyo_empty_visible" { visible = "[IsDataModelEmpty(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_TOKAI'))]" }
+		}
+		eafp_japan_region_row = {
+			blockoverride "open_toggle" { onclick = "[GetVariableSystem.SetOrToggle('eafp_japan_region_open', 'KYOTO')]" }
+			blockoverride "row_visible" { visible = "[Not(GetStateRegion('STATE_KYOTO').MakeScope.Var('eafp_japan_han_abolished').IsSet)]" }
+			blockoverride "state_context" { datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_KYOTO').GetState]" }
+			blockoverride "state_fallback" { text = "STATE_KYOTO" }
+			blockoverride "active_visible" { visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KYOTO').IsSet]" }
+			blockoverride "inactive_visible" { visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KYOTO').IsSet)]" }
+			blockoverride "region_closed_visible" { visible = "[Not(GetVariableSystem.HasValue('eafp_japan_region_open', 'KYOTO'))]" }
+			blockoverride "region_open_visible" { visible = "[GetVariableSystem.HasValue('eafp_japan_region_open', 'KYOTO')]" }
+			blockoverride "detail_visible" { visible = "[And(GetVariableSystem.HasValue('eafp_japan_region_open', 'KYOTO'), JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KYOTO').IsSet)]" }
+			blockoverride "loyalty_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_KYOTO').GetValue)]" }
+			blockoverride "loyalty_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_KYOTO').GetValue|0]" }
+			blockoverride "loyalty_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_loyalty_KYOTO_monthly')|1+=]" }
+			blockoverride "loyalty_tooltip" { tooltip = "eafp_japan_region_loyalty_KYOTO_tooltip" }
+			blockoverride "loyalty_bar_text" { text = "eafp_japan_region_loyalty_KYOTO_text" }
+			blockoverride "loyalty_multiplier" { raw_text = "×[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_region_KYOTO_tokugawa_support_effect_value')|2]" }
+			blockoverride "independency_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KYOTO').GetValue)]" }
+			blockoverride "independency_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KYOTO').GetValue|0]" }
+			blockoverride "independency_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_independency_KYOTO_monthly')|1-=]" }
+			blockoverride "independency_tooltip" { tooltip = "eafp_japan_region_independency_KYOTO_tooltip" }
+			blockoverride "independency_bar_text" { text = "eafp_japan_region_independency_KYOTO_text" }
+			blockoverride "independency_multiplier" { raw_text = "×[Divide_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KYOTO').GetValue, '(CFixedPoint)100')|2]" }
+			blockoverride "effect_tokugawa" { text = "eafp_japan_region_KYOTO_tokugawa_support_effect" }
+			blockoverride "effect_meiji" { text = "eafp_japan_region_KYOTO_meiji_support_effect" }
+			blockoverride "effect_tax" { text = "eafp_japan_region_KYOTO_tax_effect" }
+			blockoverride "effect_conscription" { text = "eafp_japan_region_KYOTO_conscription_effect" }
+			blockoverride "effect_political_strength" { text = "eafp_japan_region_KYOTO_political_strength_effect" }
+			blockoverride "effect_bureaucracy" { text = "eafp_japan_region_KYOTO_bureaucracy_effect" }
+			blockoverride "daimyo_datamodel" { datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KYOTO')]" }
+			blockoverride "daimyo_count" { raw_text = "([GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KYOTO'))])" }
+			blockoverride "daimyo_empty_visible" { visible = "[IsDataModelEmpty(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KYOTO'))]" }
+		}
+		eafp_japan_region_row = {
+			blockoverride "open_toggle" { onclick = "[GetVariableSystem.SetOrToggle('eafp_japan_region_open', 'KANSAI')]" }
+			blockoverride "row_visible" { visible = "[Not(GetStateRegion('STATE_KANSAI').MakeScope.Var('eafp_japan_han_abolished').IsSet)]" }
+			blockoverride "state_context" { datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_KANSAI').GetState]" }
+			blockoverride "state_fallback" { text = "STATE_KANSAI" }
+			blockoverride "active_visible" { visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KANSAI').IsSet]" }
+			blockoverride "inactive_visible" { visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KANSAI').IsSet)]" }
+			blockoverride "region_closed_visible" { visible = "[Not(GetVariableSystem.HasValue('eafp_japan_region_open', 'KANSAI'))]" }
+			blockoverride "region_open_visible" { visible = "[GetVariableSystem.HasValue('eafp_japan_region_open', 'KANSAI')]" }
+			blockoverride "detail_visible" { visible = "[And(GetVariableSystem.HasValue('eafp_japan_region_open', 'KANSAI'), JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KANSAI').IsSet)]" }
+			blockoverride "loyalty_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_KANSAI').GetValue)]" }
+			blockoverride "loyalty_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_KANSAI').GetValue|0]" }
+			blockoverride "loyalty_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_loyalty_KANSAI_monthly')|1+=]" }
+			blockoverride "loyalty_tooltip" { tooltip = "eafp_japan_region_loyalty_KANSAI_tooltip" }
+			blockoverride "loyalty_bar_text" { text = "eafp_japan_region_loyalty_KANSAI_text" }
+			blockoverride "loyalty_multiplier" { raw_text = "×[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_region_KANSAI_tokugawa_support_effect_value')|2]" }
+			blockoverride "independency_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KANSAI').GetValue)]" }
+			blockoverride "independency_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KANSAI').GetValue|0]" }
+			blockoverride "independency_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_independency_KANSAI_monthly')|1-=]" }
+			blockoverride "independency_tooltip" { tooltip = "eafp_japan_region_independency_KANSAI_tooltip" }
+			blockoverride "independency_bar_text" { text = "eafp_japan_region_independency_KANSAI_text" }
+			blockoverride "independency_multiplier" { raw_text = "×[Divide_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KANSAI').GetValue, '(CFixedPoint)100')|2]" }
+			blockoverride "effect_tokugawa" { text = "eafp_japan_region_KANSAI_tokugawa_support_effect" }
+			blockoverride "effect_meiji" { text = "eafp_japan_region_KANSAI_meiji_support_effect" }
+			blockoverride "effect_tax" { text = "eafp_japan_region_KANSAI_tax_effect" }
+			blockoverride "effect_conscription" { text = "eafp_japan_region_KANSAI_conscription_effect" }
+			blockoverride "effect_political_strength" { text = "eafp_japan_region_KANSAI_political_strength_effect" }
+			blockoverride "effect_bureaucracy" { text = "eafp_japan_region_KANSAI_bureaucracy_effect" }
+			blockoverride "daimyo_datamodel" { datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KANSAI')]" }
+			blockoverride "daimyo_count" { raw_text = "([GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KANSAI'))])" }
+			blockoverride "daimyo_empty_visible" { visible = "[IsDataModelEmpty(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KANSAI'))]" }
+		}
+		eafp_japan_region_row = {
+			blockoverride "open_toggle" { onclick = "[GetVariableSystem.SetOrToggle('eafp_japan_region_open', 'CHUGOKU')]" }
+			blockoverride "row_visible" { visible = "[Not(GetStateRegion('STATE_CHUGOKU').MakeScope.Var('eafp_japan_han_abolished').IsSet)]" }
+			blockoverride "state_context" { datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_CHUGOKU').GetState]" }
+			blockoverride "state_fallback" { text = "STATE_CHUGOKU" }
+			blockoverride "active_visible" { visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_CHUGOKU').IsSet]" }
+			blockoverride "inactive_visible" { visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_CHUGOKU').IsSet)]" }
+			blockoverride "region_closed_visible" { visible = "[Not(GetVariableSystem.HasValue('eafp_japan_region_open', 'CHUGOKU'))]" }
+			blockoverride "region_open_visible" { visible = "[GetVariableSystem.HasValue('eafp_japan_region_open', 'CHUGOKU')]" }
+			blockoverride "detail_visible" { visible = "[And(GetVariableSystem.HasValue('eafp_japan_region_open', 'CHUGOKU'), JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_CHUGOKU').IsSet)]" }
+			blockoverride "loyalty_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_CHUGOKU').GetValue)]" }
+			blockoverride "loyalty_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_CHUGOKU').GetValue|0]" }
+			blockoverride "loyalty_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_loyalty_CHUGOKU_monthly')|1+=]" }
+			blockoverride "loyalty_tooltip" { tooltip = "eafp_japan_region_loyalty_CHUGOKU_tooltip" }
+			blockoverride "loyalty_bar_text" { text = "eafp_japan_region_loyalty_CHUGOKU_text" }
+			blockoverride "loyalty_multiplier" { raw_text = "×[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_region_CHUGOKU_tokugawa_support_effect_value')|2]" }
+			blockoverride "independency_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_CHUGOKU').GetValue)]" }
+			blockoverride "independency_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_CHUGOKU').GetValue|0]" }
+			blockoverride "independency_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_independency_CHUGOKU_monthly')|1-=]" }
+			blockoverride "independency_tooltip" { tooltip = "eafp_japan_region_independency_CHUGOKU_tooltip" }
+			blockoverride "independency_bar_text" { text = "eafp_japan_region_independency_CHUGOKU_text" }
+			blockoverride "independency_multiplier" { raw_text = "×[Divide_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_CHUGOKU').GetValue, '(CFixedPoint)100')|2]" }
+			blockoverride "effect_tokugawa" { text = "eafp_japan_region_CHUGOKU_tokugawa_support_effect" }
+			blockoverride "effect_meiji" { text = "eafp_japan_region_CHUGOKU_meiji_support_effect" }
+			blockoverride "effect_tax" { text = "eafp_japan_region_CHUGOKU_tax_effect" }
+			blockoverride "effect_conscription" { text = "eafp_japan_region_CHUGOKU_conscription_effect" }
+			blockoverride "effect_political_strength" { text = "eafp_japan_region_CHUGOKU_political_strength_effect" }
+			blockoverride "effect_bureaucracy" { text = "eafp_japan_region_CHUGOKU_bureaucracy_effect" }
+			blockoverride "daimyo_datamodel" { datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_CHUGOKU')]" }
+			blockoverride "daimyo_count" { raw_text = "([GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_CHUGOKU'))])" }
+			blockoverride "daimyo_empty_visible" { visible = "[IsDataModelEmpty(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_CHUGOKU'))]" }
+		}
+		eafp_japan_region_row = {
+			blockoverride "open_toggle" { onclick = "[GetVariableSystem.SetOrToggle('eafp_japan_region_open', 'SHIKOKU')]" }
+			blockoverride "row_visible" { visible = "[Not(GetStateRegion('STATE_SHIKOKU').MakeScope.Var('eafp_japan_han_abolished').IsSet)]" }
+			blockoverride "state_context" { datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_SHIKOKU').GetState]" }
+			blockoverride "state_fallback" { text = "STATE_SHIKOKU" }
+			blockoverride "active_visible" { visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_SHIKOKU').IsSet]" }
+			blockoverride "inactive_visible" { visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_SHIKOKU').IsSet)]" }
+			blockoverride "region_closed_visible" { visible = "[Not(GetVariableSystem.HasValue('eafp_japan_region_open', 'SHIKOKU'))]" }
+			blockoverride "region_open_visible" { visible = "[GetVariableSystem.HasValue('eafp_japan_region_open', 'SHIKOKU')]" }
+			blockoverride "detail_visible" { visible = "[And(GetVariableSystem.HasValue('eafp_japan_region_open', 'SHIKOKU'), JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_SHIKOKU').IsSet)]" }
+			blockoverride "loyalty_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_SHIKOKU').GetValue)]" }
+			blockoverride "loyalty_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_SHIKOKU').GetValue|0]" }
+			blockoverride "loyalty_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_loyalty_SHIKOKU_monthly')|1+=]" }
+			blockoverride "loyalty_tooltip" { tooltip = "eafp_japan_region_loyalty_SHIKOKU_tooltip" }
+			blockoverride "loyalty_bar_text" { text = "eafp_japan_region_loyalty_SHIKOKU_text" }
+			blockoverride "loyalty_multiplier" { raw_text = "×[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_region_SHIKOKU_tokugawa_support_effect_value')|2]" }
+			blockoverride "independency_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_SHIKOKU').GetValue)]" }
+			blockoverride "independency_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_SHIKOKU').GetValue|0]" }
+			blockoverride "independency_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_independency_SHIKOKU_monthly')|1-=]" }
+			blockoverride "independency_tooltip" { tooltip = "eafp_japan_region_independency_SHIKOKU_tooltip" }
+			blockoverride "independency_bar_text" { text = "eafp_japan_region_independency_SHIKOKU_text" }
+			blockoverride "independency_multiplier" { raw_text = "×[Divide_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_SHIKOKU').GetValue, '(CFixedPoint)100')|2]" }
+			blockoverride "effect_tokugawa" { text = "eafp_japan_region_SHIKOKU_tokugawa_support_effect" }
+			blockoverride "effect_meiji" { text = "eafp_japan_region_SHIKOKU_meiji_support_effect" }
+			blockoverride "effect_tax" { text = "eafp_japan_region_SHIKOKU_tax_effect" }
+			blockoverride "effect_conscription" { text = "eafp_japan_region_SHIKOKU_conscription_effect" }
+			blockoverride "effect_political_strength" { text = "eafp_japan_region_SHIKOKU_political_strength_effect" }
+			blockoverride "effect_bureaucracy" { text = "eafp_japan_region_SHIKOKU_bureaucracy_effect" }
+			blockoverride "daimyo_datamodel" { datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_SHIKOKU')]" }
+			blockoverride "daimyo_count" { raw_text = "([GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_SHIKOKU'))])" }
+			blockoverride "daimyo_empty_visible" { visible = "[IsDataModelEmpty(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_SHIKOKU'))]" }
+		}
+		eafp_japan_region_row = {
+			blockoverride "open_toggle" { onclick = "[GetVariableSystem.SetOrToggle('eafp_japan_region_open', 'KYUSHU')]" }
+			blockoverride "row_visible" { visible = "[Not(GetStateRegion('STATE_KYUSHU').MakeScope.Var('eafp_japan_han_abolished').IsSet)]" }
+			blockoverride "state_context" { datacontext = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_state_KYUSHU').GetState]" }
+			blockoverride "state_fallback" { text = "STATE_KYUSHU" }
+			blockoverride "active_visible" { visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KYUSHU').IsSet]" }
+			blockoverride "inactive_visible" { visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KYUSHU').IsSet)]" }
+			blockoverride "region_closed_visible" { visible = "[Not(GetVariableSystem.HasValue('eafp_japan_region_open', 'KYUSHU'))]" }
+			blockoverride "region_open_visible" { visible = "[GetVariableSystem.HasValue('eafp_japan_region_open', 'KYUSHU')]" }
+			blockoverride "detail_visible" { visible = "[And(GetVariableSystem.HasValue('eafp_japan_region_open', 'KYUSHU'), JournalEntry.GetCountry.MakeScope.Var('eafp_japan_region_active_KYUSHU').IsSet)]" }
+			blockoverride "loyalty_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_KYUSHU').GetValue)]" }
+			blockoverride "loyalty_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_loyalty_KYUSHU').GetValue|0]" }
+			blockoverride "loyalty_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_loyalty_KYUSHU_monthly')|1+=]" }
+			blockoverride "loyalty_tooltip" { tooltip = "eafp_japan_region_loyalty_KYUSHU_tooltip" }
+			blockoverride "loyalty_bar_text" { text = "eafp_japan_region_loyalty_KYUSHU_text" }
+			blockoverride "loyalty_multiplier" { raw_text = "×[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_region_KYUSHU_tokugawa_support_effect_value')|2]" }
+			blockoverride "independency_value" { value = "[FixedPointToFloat(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KYUSHU').GetValue)]" }
+			blockoverride "independency_number" { raw_text = "[JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KYUSHU').GetValue|0]" }
+			blockoverride "independency_delta" { raw_text = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_japan_independency_KYUSHU_monthly')|1-=]" }
+			blockoverride "independency_tooltip" { tooltip = "eafp_japan_region_independency_KYUSHU_tooltip" }
+			blockoverride "independency_bar_text" { text = "eafp_japan_region_independency_KYUSHU_text" }
+			blockoverride "independency_multiplier" { raw_text = "×[Divide_CFixedPoint(JournalEntry.GetCountry.MakeScope.Var('eafp_japan_independency_KYUSHU').GetValue, '(CFixedPoint)100')|2]" }
+			blockoverride "effect_tokugawa" { text = "eafp_japan_region_KYUSHU_tokugawa_support_effect" }
+			blockoverride "effect_meiji" { text = "eafp_japan_region_KYUSHU_meiji_support_effect" }
+			blockoverride "effect_tax" { text = "eafp_japan_region_KYUSHU_tax_effect" }
+			blockoverride "effect_conscription" { text = "eafp_japan_region_KYUSHU_conscription_effect" }
+			blockoverride "effect_political_strength" { text = "eafp_japan_region_KYUSHU_political_strength_effect" }
+			blockoverride "effect_bureaucracy" { text = "eafp_japan_region_KYUSHU_bureaucracy_effect" }
+			blockoverride "daimyo_datamodel" { datamodel = "[JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KYUSHU')]" }
+			blockoverride "daimyo_count" { raw_text = "([GetDataModelSize(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KYUSHU'))])" }
+			blockoverride "daimyo_empty_visible" { visible = "[IsDataModelEmpty(JournalEntry.GetCountry.MakeScope.GetList('eafp_japan_region_daimyos_KYUSHU'))]" }
 		}
 	}
 }
@@ -1646,7 +1322,6 @@ flowcontainer = {
 	name = "widget_je_bakuhantaisei_council_of_elders"
 	visible = "[GetScriptedGui('eafp_japan_bakufu_politicians_visible').IsShown(GuiScope.SetRoot(JournalEntry.GetCountry.MakeScope).End)]"
 	ignoreinvisible = yes
-	#수정: 설명과 인사 목록이 각각 높이를 차지하도록 세로 배치
 	direction = vertical
 	spacing = 12
 
