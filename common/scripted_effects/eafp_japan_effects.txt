@@ -554,6 +554,13 @@ eafp_japan_process_pending_office_recruitment = {
 			limit = {
 				has_variable = eafp_bakufu_recruitment_pending_rojushuza
 				NOT = { has_variable = rojushuza_var }
+				has_variable_list = roju_varlist
+				any_in_list = {
+					variable = roju_varlist
+					is_character_alive = yes
+					owner = c:JAP
+					is_roju = yes
+				}
 			}
 			appoint_rojushuza_effect = yes
 		}
@@ -1259,14 +1266,66 @@ add_bakuhantaisei_politician_influence = {
 	}
 }
 
-add_bakuhantaisei_politician_influence_calc_nankiha = { # 난키파 등용
-	# hitotsubashiha_invested_influence, nankiha_invested_influence를 값으로 받음
+# 대로·노중수좌·노중 모두 선택지에서 정한 쇼군의 지지를 후속 임명 이벤트에 전달한다.
+eafp_bakufu_appointment_support = {
+	hidden_effect = {
+		save_scope_value_as = {
+			name = shogun_influence
+			value = { value = $SUPPORT$ multiply = eafp_japan_shogun_appointment_influence_multiplier }
+		}
+	}
+	# 선택지 툴팁은 효과 실행 전에도 표시되므로 아직 저장되지 않은 스코프를 읽지 않는다.
+	if = {
+		limit = {
+			moderate_margin_value <= {
+				value = eafp_bakufu_appointment_balance
+				add = { value = $SUPPORT$ multiply = eafp_japan_shogun_appointment_influence_multiplier }
+				subtract = 30
+			}
+		}
+		custom_tooltip = eafp_japan.2.nankiha2.tt
+	}
+	else_if = {
+		limit = {
+			moderate_margin_value <= {
+				value = eafp_bakufu_appointment_balance
+				add = { value = $SUPPORT$ multiply = eafp_japan_shogun_appointment_influence_multiplier }
+			}
+		}
+		custom_tooltip = eafp_japan.2.nankiha.tt
+	}
+	else_if = {
+		limit = {
+			moderate_margin_value_2 >= {
+				value = eafp_bakufu_appointment_balance
+				add = { value = $SUPPORT$ multiply = eafp_japan_shogun_appointment_influence_multiplier }
+				add = 30
+			}
+		}
+		custom_tooltip = eafp_japan.2.hitotsubashiha2.tt
+	}
+	else_if = {
+		limit = {
+			moderate_margin_value_2 >= {
+				value = eafp_bakufu_appointment_balance
+				add = { value = $SUPPORT$ multiply = eafp_japan_shogun_appointment_influence_multiplier }
+			}
+		}
+		custom_tooltip = eafp_japan.2.hitotsubashiha.tt
+	}
+	else = { custom_tooltip = eafp_japan.2.moderate.tt }
+}
+
+eafp_bakufu_spend_appointment_influence = {
 	every_scope_character = {
 		limit = {
 			is_bakufu_politician = yes
 		}
 		if = {
-			limit = { is_nankiha = yes }
+			limit = {
+				$WINNER_TRIGGER$ = yes
+				$WINNER_INVESTMENT$ > 0
+			}
 			set_variable = { # 이겼으면 넘치게 투자한 정치력은 절반만, 나머지는 전부 소모
 				name = add_bakuhantaisei_politician_influence_value_var
 				value = {
@@ -1278,8 +1337,8 @@ add_bakuhantaisei_politician_influence_calc_nankiha = { # 난키파 등용
 					multiply = {
 						value = 1
 						add = {
-							value = $hitotsubashiha_invested_influence$
-							divide = $nankiha_invested_influence$
+							value = $OTHER_INVESTMENT$
+							divide = $WINNER_INVESTMENT$
 						}
 					}
 					multiply = -0.5
