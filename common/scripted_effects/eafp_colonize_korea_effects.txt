@@ -7,20 +7,22 @@ eafp_ck_initialize = {
 	eafp_ck_register = { FIELD = migration FIRST = free MIDDLE = subsidy LAST = public DEFAULT = free }
 }
 
+# 분야 플래그(eafp_ck_$FIELD$)와 같은 이름의 변수에 현재 정책을, 같은 이름의 목록에 선택지를 둔다.
+# 위젯이 플래그 이름만으로 둘을 찾는다.
 eafp_ck_register = {
 	add_to_variable_list = { name = eafp_ck_policies target = flag:eafp_ck_$FIELD$ }
-	set_variable = { name = eafp_ck_$FIELD$_var value = flag:eafp_ck_$FIELD$_$DEFAULT$ }
-	add_to_variable_list = { name = eafp_ck_$FIELD$_list target = flag:eafp_ck_$FIELD$_$FIRST$ }
+	set_variable = { name = eafp_ck_$FIELD$ value = flag:eafp_ck_$FIELD$_$DEFAULT$ }
+	add_to_variable_list = { name = eafp_ck_$FIELD$ target = flag:eafp_ck_$FIELD$_$FIRST$ }
 	set_variable = { name = eafp_ck_$FIELD$_$FIRST$ value = flag:eafp_ck_$FIELD$ }
-	add_to_variable_list = { name = eafp_ck_$FIELD$_list target = flag:eafp_ck_$FIELD$_$MIDDLE$ }
+	add_to_variable_list = { name = eafp_ck_$FIELD$ target = flag:eafp_ck_$FIELD$_$MIDDLE$ }
 	set_variable = { name = eafp_ck_$FIELD$_$MIDDLE$ value = flag:eafp_ck_$FIELD$ }
-	add_to_variable_list = { name = eafp_ck_$FIELD$_list target = flag:eafp_ck_$FIELD$_$LAST$ }
+	add_to_variable_list = { name = eafp_ck_$FIELD$ target = flag:eafp_ck_$FIELD$_$LAST$ }
 	set_variable = { name = eafp_ck_$FIELD$_$LAST$ value = flag:eafp_ck_$FIELD$ }
 }
 
 eafp_ck_unregister = {
-	clear_variable_list = eafp_ck_$FIELD$_list
-	remove_variable = eafp_ck_$FIELD$_var
+	clear_variable_list = eafp_ck_$FIELD$
+	remove_variable = eafp_ck_$FIELD$
 	remove_variable = eafp_ck_$FIELD$_$FIRST$
 	remove_variable = eafp_ck_$FIELD$_$MIDDLE$
 	remove_variable = eafp_ck_$FIELD$_$LAST$
@@ -30,7 +32,7 @@ eafp_ck_unregister = {
 # State scope. Leave unrelated policies and independently timed event bonuses intact.
 eafp_ck_sync_option = {
 	if = {
-		limit = { owner = { var:eafp_ck_$FIELD$_var = flag:eafp_ck_$FIELD$_$OPTION$ } }
+		limit = { owner = { var:eafp_ck_$FIELD$ = flag:eafp_ck_$FIELD$_$OPTION$ } }
 		if = {
 			limit = { NOT = { has_modifier = eafp_ck_$FIELD$_$OPTION$ } }
 			add_modifier = eafp_ck_$FIELD$_$OPTION$
@@ -89,17 +91,17 @@ eafp_ck_clear_fervor = {
 }
 
 eafp_ck_change = {
-	set_variable = { name = eafp_ck_$FIELD$_var value = flag:eafp_ck_$FIELD$_$OPTION$ }
+	set_variable = { name = eafp_ck_$FIELD$ value = flag:eafp_ck_$FIELD$_$OPTION$ }
 	set_variable = { name = eafp_ck_$FIELD$_lock value = yes months = 24 }
 	if = {
 		limit = { var:eafp_ck_$FIELD$_$OPTION$ = flag:eafp_ck_language }
 		eafp_ck_clear_fervor = yes
 		if = {
-			limit = { var:eafp_ck_language_var = flag:eafp_ck_language_local }
+			limit = { var:eafp_ck_language = flag:eafp_ck_language_local }
 			add_modifier = eafp_ck_local_fervor
 		}
 		else_if = {
-			limit = { var:eafp_ck_language_var = flag:eafp_ck_language_mandatory }
+			limit = { var:eafp_ck_language = flag:eafp_ck_language_mandatory }
 			add_modifier = eafp_ck_mandatory_fervor
 		}
 	}
@@ -111,7 +113,7 @@ eafp_ck_cleanup = {
 	clear_variable_list = colonize_korea_states_states
 	eafp_ck_clear_fervor = yes
 	if = {
-		limit = { has_variable = eafp_ck_admin_var }
+		limit = { has_variable = eafp_ck_admin }
 		clear_variable_list = eafp_ck_policies
 		eafp_ck_unregister = { FIELD = admin FIRST = status MIDDLE = retain LAST = dispatch }
 		eafp_ck_unregister = { FIELD = police FIRST = civil MIDDLE = military LAST = council }

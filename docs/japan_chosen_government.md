@@ -362,15 +362,16 @@ widget = {
 | 역할 | 「만주와 한」에서 참고할 부분 | 이주 정책 예시 |
 |---|---|---|
 | 분야 목록 | `chi_manchu_privileges` | 일본의 `eafp_ck_policies` 목록에 `flag:eafp_ck_migration` 등록 |
-| 선택지 목록 | 분야명 뒤에 `_list` | `eafp_ck_migration_list`에 자유 이주, 정착 보조, 관영 이주의 플래그 등록 |
-| 현재 정책 | 분야명 뒤에 `_var` | `eafp_ck_migration_var = flag:eafp_ck_migration_subsidy` |
+| 선택지 목록 | 분야명 뒤에 `_list`를 붙이지만, 여기서는 분야 플래그 이름을 그대로 사용 | `eafp_ck_migration` 목록에 자유 이주, 정착 보조, 관영 이주의 플래그 등록 |
+| 현재 정책 | 분야명 뒤에 `_var`를 붙이지만, 여기서는 분야 플래그 이름을 그대로 사용 | `eafp_ck_migration = flag:eafp_ck_migration_subsidy` |
 | 역참조 | 선택지 이름의 변수에 상위 분야 저장 | `eafp_ck_migration_subsidy` 변수의 값은 `flag:eafp_ck_migration` |
 | 펼친 분야 | `GetVariableSystem.SetOrToggle` | 화면 전용 `eafp_ck_policy_detail` 사용. 청의 `privilege_with_detail`과 분리 |
-| 변경 요청 | `GetScriptedGui(Scope.GetFlagName)` | 선택지와 같은 이름의 SGUI에 저널 보유국을 루트로, 기존·새 플래그를 `from`·`to`로 전달 |
+| 변경 요청 | `GetScriptedGui(Scope.GetFlagName)` | 선택지와 같은 이름의 SGUI에 저널 보유국을 루트로 전달 |
+| 변경 제한 표시 | 해당 없음 | 분야와 같은 이름의 SGUI에서 `is_shown`으로 제한 여부를, `ExecuteTooltip`으로 남은 기간을 표시 |
 
 **변경 처리 순서**
 
-1. 위젯은 `JournalEntry.GetCountry`에서 목록을 읽는다. 타국 저널을 보거나 관전할 때는 읽기 전용이다. `ScriptedGui.IsValid`와 실행 직전 검사에서 저널 활성 여부, 현재값과 `from`의 일치, 같은 분야의 유효한 `to`, 변경 제한, 기관 투자 및 주별 비용 증감을 반영한 행정력 조건을 확인한다.
+1. 위젯은 `JournalEntry.GetCountry`에서 목록을 읽는다. 타국 저널을 보거나 관전할 때는 읽기 전용이다. `ScriptedGui.IsValid`와 실행 직전 검사에서 저널 활성 여부, 현재 정책과 다른 선택지인지, 같은 분야의 유효한 선택지인지, 변경 제한, 기관 투자 및 주별 비용 증감을 반영한 행정력 조건을 확인한다.
 2. `ScriptedGui.Execute`와 AI가 같은 변경 효과를 호출한다. 대상 주에서 해당 분야의 기존 모디파이어만 제거하고 새 정책을 저장한 뒤 주마다 새 모디파이어를 한 번 적용한다. 이미 시행 중인 정책을 다시 요청해도 비용이나 대기 기간이 늘지 않는다.
 3. 분야별 기간제 변수로 변경을 제한한다. 저널을 닫았다 열거나 저장 후 불러와도 정책과 남은 기간은 보존한다. 화면에서 어떤 분야를 펼쳤는지는 저장 데이터와 분리한다.
 

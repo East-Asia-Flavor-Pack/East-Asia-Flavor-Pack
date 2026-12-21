@@ -1,4 +1,6 @@
 ﻿# Journal header. Only the open foldout is local UI state.
+# 분야와 정책은 변수 목록의 플래그에서 읽고, 플래그 이름으로 변수·목록·ScriptedGui를 찾는다.
+# Var(Concatenate(...))로는 저장된 변수를 찾지 못해 ERROR_FLAG_INDEX가 표시되었으므로 Var에는 플래그 이름을 그대로 넘긴다.
 flowcontainer = {
 	name = "widget_je_colonize_korea"
 	ignoreinvisible = yes
@@ -87,11 +89,12 @@ flowcontainer = {
 							size = { 60 60 }
 							onclick = "[GetVariableSystem.SetOrToggle('eafp_ck_policy_detail', Scope.GetFlagName)]"
 							tooltip = eafp_ck_tab_tt
-							icon = {
+							textbox = {
 								alwaystransparent = yes
-								size = { 48 48 }
-								parentanchor = center
-								texture = "[Localize(Concatenate(Scope.GetFlagName, '_icon'))]"
+								size = { 100% 100% }
+								align = center|nobaseline
+								fontsize = 24
+								text = "[Localize(Concatenate(Scope.GetFlagName, '_icon'))]"
 							}
 							icon = {
 								alwaystransparent = yes
@@ -102,7 +105,7 @@ flowcontainer = {
 							icon = {
 								alwaystransparent = yes
 								parentanchor = bottom|right
-								visible = "[Country.MakeScope.Var(Concatenate(Scope.GetFlagName, '_lock')).IsSet]"
+								visible = "[GetScriptedGui(Scope.GetFlagName).IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
 								size = { 22 22 }
 								texture = "gfx/interface/icons/generic_icons/map_list_lock.dds"
 							}
@@ -113,7 +116,7 @@ flowcontainer = {
 							align = center|nobaseline
 							using = fontsize_small
 							fontsize_min = 10
-							text = "[Localize(Concatenate(Country.MakeScope.Var(Concatenate(Scope.GetFlagName, '_var')).GetFlagName, '_short'))]"
+							text = "[Localize(Concatenate(Country.MakeScope.Var(Scope.GetFlagName).GetFlagName, '_short'))]"
 						}
 					}
 				}
@@ -134,7 +137,7 @@ flowcontainer = {
 						text = "[Localize(Concatenate(Scope.GetFlagName, '_title'))]"
 					}
 					flowcontainer = {
-						datamodel = "[Country.MakeScope.GetList(Concatenate(Scope.GetFlagName, '_list'))]"
+						datamodel = "[Country.MakeScope.GetList(Scope.GetFlagName)]"
 						direction = vertical
 						spacing = 4
 						item = {
@@ -144,12 +147,12 @@ flowcontainer = {
 								button = {
 									using = expand_button_bg_dropdown
 									size = { 100% 100% }
-									enabled = "[And(Country.IsLocalPlayer, ScriptedGui.IsValid(GuiScope.SetRoot(Country.MakeScope).AddScope('from', MakeScopeFlag(Country.MakeScope.Var(Concatenate(Country.MakeScope.Var(Scope.GetFlagName).GetFlagName, '_var')).GetFlagName)).AddScope('to', MakeScopeFlag(Scope.GetFlagName)).End))]"
-									onclick = "[ScriptedGui.Execute(GuiScope.SetRoot(Country.MakeScope).AddScope('from', MakeScopeFlag(Country.MakeScope.Var(Concatenate(Country.MakeScope.Var(Scope.GetFlagName).GetFlagName, '_var')).GetFlagName)).AddScope('to', MakeScopeFlag(Scope.GetFlagName)).End)]"
+									enabled = "[And(Country.IsLocalPlayer, ScriptedGui.IsValid(GuiScope.SetRoot(Country.MakeScope).End))]"
+									onclick = "[ScriptedGui.Execute(GuiScope.SetRoot(Country.MakeScope).End)]"
 									tooltip = eafp_ck_row_tt
 								}
 								icon = {
-									visible = "[EqualTo_string(Scope.GetFlagName, Country.MakeScope.Var(Concatenate(Country.MakeScope.Var(Scope.GetFlagName).GetFlagName, '_var')).GetFlagName)]"
+									visible = "[Not(ScriptedGui.IsShown(GuiScope.SetRoot(Country.MakeScope).End))]"
 									using = highlighted_square_selection
 									size = { 100% 100% }
 									alwaystransparent = yes
@@ -167,7 +170,7 @@ flowcontainer = {
 									size = { 118 29 }
 									align = right|nobaseline
 									fontsize_min = 11
-									text = "[SelectLocalization(EqualTo_string(Scope.GetFlagName, Country.MakeScope.Var(Concatenate(Country.MakeScope.Var(Scope.GetFlagName).GetFlagName, '_var')).GetFlagName), 'eafp_ck_current', Select_CString(And(Country.IsLocalPlayer, ScriptedGui.IsValid(GuiScope.SetRoot(Country.MakeScope).AddScope('from', MakeScopeFlag(Country.MakeScope.Var(Concatenate(Country.MakeScope.Var(Scope.GetFlagName).GetFlagName, '_var')).GetFlagName)).AddScope('to', MakeScopeFlag(Scope.GetFlagName)).End)), 'eafp_ck_available', 'eafp_ck_locked'))]"
+									text = "[SelectLocalization(ScriptedGui.IsShown(GuiScope.SetRoot(Country.MakeScope).End), Select_CString(And(Country.IsLocalPlayer, ScriptedGui.IsValid(GuiScope.SetRoot(Country.MakeScope).End)), 'eafp_ck_available', 'eafp_ck_locked'), 'eafp_ck_current')]"
 									alwaystransparent = yes
 								}
 								textbox = {
@@ -187,10 +190,57 @@ flowcontainer = {
 						fontsize_min = 11
 						using = fontsize_small
 						align = center|nobaseline
-						text = "[SelectLocalization(Country.MakeScope.Var(Concatenate(Scope.GetFlagName, '_lock')).IsSet, 'eafp_ck_wait', 'eafp_ck_wait_notice')]"
+						text = "[SelectLocalization(GetScriptedGui(Scope.GetFlagName).IsShown(GuiScope.SetRoot(Country.MakeScope).End), 'eafp_ck_wait', 'eafp_ck_wait_notice')]"
 					}
 				}
 			}
 		}
+	}
+}
+
+# eafp_ck_<분야>_icon 문구가 참조하는 아이콘
+texticon = {
+	icon = eafp_ck_admin
+	iconsize = {
+		offset = { 12 12 }
+		texture = "gfx/interface/icons/building_icons/building_government_administration.dds"
+		size = { 48 48 }
+		fontsize = 24
+	}
+}
+texticon = {
+	icon = eafp_ck_police
+	iconsize = {
+		offset = { 12 12 }
+		texture = "gfx/interface/icons/institution_icons/police.dds"
+		size = { 48 48 }
+		fontsize = 24
+	}
+}
+texticon = {
+	icon = eafp_ck_language
+	iconsize = {
+		offset = { 12 12 }
+		texture = "gfx/interface/icons/institution_icons/schools.dds"
+		size = { 48 48 }
+		fontsize = 24
+	}
+}
+texticon = {
+	icon = eafp_ck_partners
+	iconsize = {
+		offset = { 12 12 }
+		texture = "gfx/interface/icons/ig_icons/landowners.dds"
+		size = { 48 48 }
+		fontsize = 24
+	}
+}
+texticon = {
+	icon = eafp_ck_migration
+	iconsize = {
+		offset = { 12 12 }
+		texture = "gfx/interface/icons/institution_icons/colonization.dds"
+		size = { 48 48 }
+		fontsize = 24
 	}
 }
