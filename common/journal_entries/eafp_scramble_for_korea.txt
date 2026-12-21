@@ -115,20 +115,16 @@
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			exists = c:KOR
 			OR = {
 				scramble_for_korea_overlord_wins = yes
 				any_country = {
-					scramble_for_korea_score_winner = yes
+					scramble_for_korea_foreign_score_winner = yes
 				}
 			}
 		}
 		effect = {
 			custom_tooltip = korea_scramble_foreign_victory_effect_tt
-			show_as_tooltip = {
-				scope:journal_entry = {
-					random_scope_je_involved = { annex = c:KOR }
-				}
-			}
 			hidden_effect = {
 				if = {
 					limit = { scramble_for_korea_overlord_wins = yes }
@@ -136,7 +132,7 @@
 				}
 				else = {
 					random_country = {
-						limit = { scramble_for_korea_score_winner = yes }
+						limit = { scramble_for_korea_foreign_score_winner = yes }
 						save_scope_as = scramble_winner
 					}
 				}
@@ -144,7 +140,21 @@
 				# Clear contest-only support before applying the winner's lasting rewards.
 				scramble_for_korea_cleanup = yes
 				scope:scramble_winner ?= {
-					annex = c:KOR
+					# Keep an existing overlord's pact intact. Transfer only if the ruler changes.
+					if = {
+						limit = { c:KOR = { is_subject = no } }
+						if = {
+							limit = { is_country_type = unrecognized }
+							create_diplomatic_pact = { country = c:KOR type = tributary }
+						}
+						else = {
+							create_diplomatic_pact = { country = c:KOR type = protectorate }
+						}
+					}
+					else_if = {
+						limit = { c:KOR = { overlord = { NOT = { this = scope:scramble_winner } } } }
+						transfer_subject = c:KOR
+					}
 				}
 
 				scope:journal_entry = {
@@ -165,9 +175,9 @@
 
 	outcome = {
 		header = je_scramble_for_korea_korean_victory_header
-		effect_header = je_standard_on_failure_header
-		color = "blue_negative"
-		conclusion_desc = je_standard_failure_conclusion_desc
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
 			c:KOR ?= { is_subject = no }
 			OR = {
@@ -182,19 +192,8 @@
 					is_country_type = recognized
 				}
 			}
-			# A fulfilled objective wins if both ending conditions are met.
 			hidden_trigger = {
-				NOT = {
-					AND = {
-						OR = {
-							scramble_for_korea_overlord_wins = yes
-							any_country = {
-								scramble_for_korea_score_winner = yes
-							}
-						}
-
-					}
-				}
+				NOT = { any_country = { scramble_for_korea_foreign_score_winner = yes } }
 			}
 		}
 		effect = {

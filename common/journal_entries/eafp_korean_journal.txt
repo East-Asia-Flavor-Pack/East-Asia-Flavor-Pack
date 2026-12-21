@@ -369,6 +369,7 @@ je_yangjeon = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			hidden_trigger = { NOT = { has_variable = eafp_var_sam_all_clear } }
 			custom_tooltip = {
 				text = je_korean_imsul_uprising_goal
 				scope:journal_entry = {
@@ -388,6 +389,17 @@ je_yangjeon = {
 			effect = {
 				remove_modifier = eafp_modi_land_problem_adm_country
 			}
+		}
+	}
+
+	# A commission victory supersedes a survey still in progress.
+	outcome = {
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		flags = { hidden invalid_outcome }
+		trigger = { has_variable = eafp_var_sam_all_clear }
+		effect = {
+			remove_variable = eafp_var_yangjeon_weekly
+			remove_modifier = eafp_modi_yangjeon_cost
 		}
 	}
 
@@ -803,13 +815,20 @@ je_samjeong_ijeongcheong = {
 			}
 		}
 		effect = {
+			# A full commission reform also resolves the three underlying problems.
+			set_variable = eafp_var_sam_jeon_clear
+			set_variable = eafp_var_sam_gun_clear
+			set_variable = eafp_var_sam_hwan_clear
+			set_variable = eafp_var_sam_all_clear
+			remove_modifier = eafp_modi_land_problem_adm_country
+			remove_modifier = eafp_modi_land_problem_mil_country
 			trigger_event = { id = eafp_kor_mainline.229 }
 			remove_variable = eafp_var_samjeong_ijeongcheong_start_gdp
 		}
 		event_outcome_effect_desc = {
 			header = eafp_kor_mainline.229.oa
 			effect = {
-				set_variable = eafp_var_sam_all_clear
+				add_loyalists = { value = 0.05 strata = lower }
 			}
 		}
 	}
