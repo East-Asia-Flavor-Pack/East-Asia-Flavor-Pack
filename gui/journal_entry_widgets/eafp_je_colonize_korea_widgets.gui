@@ -1,6 +1,36 @@
 ﻿# Journal header. Only the open foldout is local UI state.
 # 분야와 정책은 변수 목록의 플래그에서 읽고, 플래그 이름으로 변수·목록·ScriptedGui를 찾는다.
 # Var(Concatenate(...))로는 저장된 변수를 찾지 못해 ERROR_FLAG_INDEX가 표시되었으므로 Var에는 플래그 이름을 그대로 넘긴다.
+types eafp_ck_overview_widgets {
+	type eafp_ck_overview_metric = widget {
+		size = { 168 78 }
+		textbox = {
+			alwaystransparent = yes
+			size = { 100% 24 }
+			align = center|nobaseline
+			fontsize_min = 12
+			block "label" {}
+		}
+		textbox = {
+			alwaystransparent = yes
+			position = { 0 24 }
+			size = { 100% 29 }
+			align = center|nobaseline
+			using = fontsize_large
+			block "amount" {}
+		}
+		textbox = {
+			alwaystransparent = yes
+			position = { 0 53 }
+			size = { 100% 23 }
+			align = center|nobaseline
+			using = fontsize_small
+			fontsize_min = 11
+			block "requirement" {}
+		}
+	}
+}
+
 flowcontainer = {
 	name = "widget_je_colonize_korea"
 	ignoreinvisible = yes
@@ -22,41 +52,68 @@ flowcontainer = {
 			block "size" { size = { 508 44 } }
 		}
 		widget = {
-			size = { 508 62 }
+			size = { 508 114 }
 			background = { using = entry_bg_simple }
-			textbox = {
-				size = { 166 30 }
-				align = center|nobaseline
-				text = eafp_ck_states
+			eafp_ck_overview_metric = {
+				position = { 2 0 }
 				tooltip = eafp_ck_states_tt
+				blockoverride "label" { text = eafp_ck_states }
+				blockoverride "amount" {
+					raw_text = "#v [Country.MakeScope.ScriptValue('eafp_ck_complete')|0] / [Country.MakeScope.ScriptValue('eafp_ck_total')|0]#!"
+				}
+				blockoverride "requirement" { text = eafp_ck_states_required }
 			}
-			textbox = {
-				position = { 166 0 }
-				size = { 166 30 }
-				align = center|nobaseline
-				text = eafp_ck_bureaucracy
+			eafp_ck_overview_metric = {
+				position = { 170 0 }
 				tooltip = eafp_ck_cost_tt
+				blockoverride "label" { text = eafp_ck_bureaucracy }
+				blockoverride "amount" { raw_text = "[Country.MakeScope.ScriptValue('eafp_ck_balance')|+=0]" }
+				blockoverride "requirement" {
+					text = "[SelectLocalization(LessThan_CFixedPoint(Country.MakeScope.ScriptValue('eafp_ck_balance'), '(CFixedPoint)0'), 'eafp_ck_deficit', Select_CString(GetScriptedGui('eafp_ck_shortage').IsShown(GuiScope.SetRoot(Country.MakeScope).End), 'eafp_ck_shortage_pending', 'eafp_ck_no_shortage'))]"
+				}
 			}
-			textbox = {
-				position = { 332 0 }
-				size = { 176 30 }
-				align = center|nobaseline
-				text = eafp_ck_institution
+			eafp_ck_overview_metric = {
+				position = { 338 0 }
 				tooltip = eafp_ck_colony_tt
+				blockoverride "label" { text = eafp_ck_institution }
+				blockoverride "amount" { raw_text = "#v [Country.MakeScope.ScriptValue('eafp_ck_investment')|0]#!" }
+				blockoverride "requirement" { text = eafp_ck_investment_required }
 			}
-			textbox = {
-				position = { 0 30 }
-				size = { 254 30 }
-				align = center|nobaseline
-				text = "[SelectLocalization(GetScriptedGui('eafp_ck_company_status').IsValid(GuiScope.SetRoot(Country.MakeScope).End), 'eafp_ck_company_met', 'eafp_ck_company_missing')]"
-				tooltip = eafp_ck_company_tt
-			}
-			textbox = {
-				position = { 254 30 }
-				size = { 254 30 }
-				align = center|nobaseline
-				text = "[SelectLocalization(GetScriptedGui('eafp_ck_development_status').IsValid(GuiScope.SetRoot(Country.MakeScope).End), 'eafp_ck_development_met', 'eafp_ck_development_missing')]"
-				tooltip = eafp_ck_development_tt
+
+			widget = {
+				position = { 0 80 }
+				size = { 508 34 }
+				background = { using = dark_area }
+				textbox = {
+					position = { 10 0 }
+					size = { 140 34 }
+					align = left|nobaseline
+					fontsize_min = 11
+					text = eafp_ck_either_path
+				}
+				textbox = {
+					position = { 150 0 }
+					size = { 150 34 }
+					align = center|nobaseline
+					fontsize_min = 11
+					text = "[SelectLocalization(GetScriptedGui('eafp_ck_company_status').IsValid(GuiScope.SetRoot(Country.MakeScope).End), 'eafp_ck_company_met', 'eafp_ck_company_missing')]"
+					tooltip = eafp_ck_company_tt
+				}
+				textbox = {
+					position = { 300 0 }
+					size = { 46 34 }
+					align = center|nobaseline
+					using = fontsize_small
+					text = eafp_ck_or
+				}
+				textbox = {
+					position = { 346 0 }
+					size = { 158 34 }
+					align = center|nobaseline
+					fontsize_min = 11
+					text = "[SelectLocalization(GetScriptedGui('eafp_ck_development_status').IsValid(GuiScope.SetRoot(Country.MakeScope).End), 'eafp_ck_development_met', 'eafp_ck_development_missing')]"
+					tooltip = eafp_ck_development_tt
+				}
 			}
 		}
 		default_header_2texts = {

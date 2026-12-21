@@ -57,7 +57,9 @@ types eafp_mongolia_journal_widgets {
 				}
 			}
 			blockoverride "portrait_texture" {
-				portrait_texture = "[Scope.GetCharacter.GetAnimatedPortrait('ruler_environment', 'camera_body', 'idle', GetPortraitRenderSize(PdxGuiWidget.Self))]"
+				block "officeholder_camera" {
+					portrait_texture = "[Scope.GetCharacter.GetAnimatedPortrait('ruler_environment', 'camera_body', 'idle', GetPortraitRenderSize(PdxGuiWidget.Self))]"
+				}
 			}
 
 			blockoverride "portrait_icons" {}
@@ -87,6 +89,7 @@ types eafp_mongolia_journal_widgets {
 		}
 
 		widget = {
+			block "officeholder_frame" {}
 			size = { 100% 100% }
 
 			background = {
@@ -105,10 +108,17 @@ types eafp_mongolia_journal_widgets {
 			}
 		}
 
-		character_interactions_button = {
+		block "officeholder_actions" {
+			character_interactions_button = {}
 		}
 	}
 
+	type eafp_mgl_vacant_office = textbox {
+		visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('eafp_mgl_jebtsundamba_var').IsSet)]"
+		autoresize = yes
+		max_width = 520
+		text = "[SelectLocalization(JournalEntry.GetCountry.MakeScope.Var('eafp_mgl_eighth_succession_closed').IsSet, 'eafp_mgl_jebtsundamba_line_ended', 'eafp_mgl_jebtsundamba_not_installed')]"
+	}
 }
 
 flowcontainer = {
@@ -234,10 +244,99 @@ flowcontainer = {
 		}
 	}
 
-	textbox = {
-		visible = "[Not(JournalEntry.GetCountry.MakeScope.Var('eafp_mgl_jebtsundamba_var').IsSet)]"
-		autoresize = yes
-		max_width = 520
-		text = "[SelectLocalization(JournalEntry.GetCountry.MakeScope.Var('eafp_mgl_eighth_succession_closed').IsSet, 'eafp_mgl_jebtsundamba_line_ended', 'eafp_mgl_jebtsundamba_not_installed')]"
+	eafp_mgl_vacant_office = {}
+}
+
+# The unification goal remains visible even if the religious office is vacant.
+flowcontainer = {
+	name = "widget_je_eafp_mgl_unification"
+	ignoreinvisible = yes
+	direction = vertical
+	spacing = 6
+	margin = { 6 6 }
+
+	widget = {
+		visible = "[JournalEntry.GetCountry.MakeScope.Var('eafp_mgl_jebtsundamba_var').IsSet]"
+		size = { 508 158 }
+
+		eafp_mgl_jebtsundamba_portrait = {
+			size = { 100% 100% }
+			blockoverride "character_layout" {
+				position = { 0 0 }
+				size = { 196 158 }
+			}
+			blockoverride "character_portrait_size" { size = { 158 158 } }
+			blockoverride "officeholder_camera" {
+				portrait_texture = "[Scope.GetCharacter.GetAnimatedPortrait('characters_portrait_environment', 'camera_torso', 'idle', GetPortraitRenderSize(PdxGuiWidget.Self))]"
+			}
+			blockoverride "officeholder_frame" { visible = no }
+			blockoverride "officeholder_actions" {
+				character_interactions_button = {
+					blockoverride "position" { position = { 6 6 } }
+					blockoverride "size" { size = { 34 34 } }
+				}
+			}
+
+			widget = {
+				parentanchor = right
+				size = { 312 158 }
+				background = { using = dark_area alpha = 0.8 }
+			}
+
+			textbox = {
+				position = { 208 9 }
+				size = { 290 25 }
+				align = left|nobaseline
+				default_format = "#title"
+				text = "[SelectLocalization(JournalEntry.GetCountry.MakeScope.Var('eafp_mgl_bogd_enthroned').IsSet, 'RULER_TITLE_EAFP_BOGD_KHAN', 'character_role_eafp_jebtsundamba_title')]"
+				tooltip = CHARACTER_PRIMARY_ROLE_TOOLTIP
+			}
+			textbox = {
+				position = { 208 34 }
+				size = { 290 56 }
+				align = left|vcenter|nobaseline
+				using = fontsize_large
+				fontsize_min = 12
+				multiline = yes
+				elide = right
+				text = "[Character.GetFullName]"
+				tooltipwidget = { FancyTooltip_Character = {} }
+			}
+			textbox = {
+				position = { 208 92 }
+				size = { 290 28 }
+				align = left|nobaseline
+				fontsize_min = 11
+				elide = right
+				raw_text = "[Character.GetInterestGroup.GetNameNoFormatting] · [Character.GetIdeology.GetNameNoFormatting]"
+				tooltipwidget = { FancyTooltip_Character = {} }
+			}
+			textbox = {
+				position = { 208 120 }
+				size = { 290 26 }
+				align = left|nobaseline
+				using = fontsize_small
+				text = eafp_mgl_unification_prominence
+				tooltip = PROMINENCE_BREAKDOWN
+			}
+		}
+	}
+
+	eafp_mgl_vacant_office = {}
+	default_header_2texts = {
+		blockoverride "size" { size = { 508 40 } }
+		blockoverride "text1" { text = eafp_mgl_unification_territory }
+		blockoverride "text2" { text = eafp_mgl_unification_progress }
+		tooltip = eafp_mgl_unification_state_count_tt
+	}
+	green_progressbar_horizontal = {
+		size = { 488 14 }
+		parentanchor = hcenter
+		tooltip = eafp_mgl_unification_state_count_tt
+		blockoverride "values" {
+			min = 0
+			max = 6
+			value = "[JournalEntry.GetCountry.MakeScope.ScriptValue('eafp_mgl_unification_state_count')]"
+		}
 	}
 }

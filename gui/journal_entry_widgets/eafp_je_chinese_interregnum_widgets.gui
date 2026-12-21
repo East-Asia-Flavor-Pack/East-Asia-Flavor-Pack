@@ -1,23 +1,71 @@
-﻿@panel_width = 540
-@panel_width_plus_14 = 554
+﻿flowcontainer = {
+	name = "widget_je_chinese_interregnum_order"
+	datacontext = "[GetGlobalVariable('chinese_central_government').GetCountry.GetPowerBloc]"
+	direction = vertical
+	ignoreinvisible = yes
+	spacing = 5
+	margin = { 10 8 }
 
-types eafp_chinese_interregnum
-{
-	type eafp_chinese_interregnum_order_item = flowcontainer {
-		parentanchor = center
-		spacing = 20
-
-		widget = {
-			size = { 25 25 }
+	default_header_2texts = {
+		blockoverride "size" { size = { 508 44 } }
+		blockoverride "text1" {
+			text = eafp_chinese_interregnum_central_government
+			tooltip = eafp_chinese_interregnum_central_government_desc
 		}
+		blockoverride "right" {
+			textbox = {
+				position = { -12 0 }
+				parentanchor = right|vcenter
+				size = { 230 36 }
+				align = right|nobaseline
+				fontsize_min = 12
+				elide = right
+				datacontext = "[GetGlobalVariable('chinese_central_government').GetCountry]"
+				text = "[Country.GetNameNoFlag]"
+				tooltipwidget = { FancyTooltip_Country = {} }
+			}
+		}
+	}
 
+	widget = {
+		size = { 508 62 }
+		background = { using = entry_bg_simple }
+		textbox = {
+			position = { 10 3 }
+			size = { 350 30 }
+			align = left|nobaseline
+			text = POWER_BLOC_COHESION
+			tooltipwidget = { FancyTooltip_PowerBloc = {} }
+		}
+		textbox = {
+			position = { -10 3 }
+			parentanchor = right
+			size = { 120 30 }
+			align = right|nobaseline
+			raw_text = "[PowerBloc.GetCohesion|v0]"
+			datacontext = "[PowerBloc.GetCohesionLevel]"
+			tooltip = COHESION_LEVEL_ACTIVE_TOOLTIP
+		}
 		widget = {
-			minimumsize = { 350 15 }
-			parentanchor = vcenter
-
+			position = { 10 37 }
+			size = { 488 15 }
 			levels_progressbar = {
 				datamodel = "[GetCohesionLevels]"
-				position = { 0 2 }
+				blockoverride "progressbar_type" {
+					gold_progressbar_horizontal = {
+						size = { 100% 100% }
+						blockoverride "background" {}
+						blockoverride "frame" {}
+						blockoverride "glow_visible" {
+							visible = "[CohesionLevel.IsActive(PowerBloc.GetCohesion)]"
+						}
+						blockoverride "values" {
+							min = 0
+							max = 1
+							value = "[CohesionLevel.GetProgress(PowerBloc.GetCohesion)]"
+						}
+					}
+				}
 
 				blockoverride "item_properties" {
 					layoutstretchfactor_horizontal = "[FixedPointToInt(CohesionLevel.GetWidth)]"
@@ -31,196 +79,72 @@ types eafp_chinese_interregnum
 				blockoverride "last_level" {
 					visible = "[Not(EqualTo_CFixedPoint(CohesionLevel.GetUpperBound,GetDefine('NPowerBlocs','COHESION_TARGET_MAX')))]"
 				}
-
-				blockoverride "default_progressbar_value" {
-					value = "[CohesionLevel.GetProgress( PowerBloc.GetCohesion )]"
-				}
-			}
-		}
-
-		flowcontainer = {
-			direction = vertical
-			parentanchor = vcenter
-			minimumsize = { 50 40 }
-			maximumsize = { 80 65 }
-			datacontext = "[PowerBloc.GetCohesionLevel]"
-			tooltip = "COHESION_LEVEL_ACTIVE_TOOLTIP"
-
-			textbox = {
-				align = nobaseline
-				parentanchor = hcenter
-				text = "POWER_BLOC_COHESION"
-				autoresize = yes
-				elide = right
-			}
-
-			flowcontainer = {
-				spacing = 2
-				parentanchor = hcenter
-
-				icon = {
-					size = { 25 25 }
-					texture = "gfx/interface/icons/generic_icons/cohesion.dds"
-				}
-
-				textbox = {
-					align = nobaseline
-					parentanchor = vcenter
-					raw_text = "[PowerBloc.GetCohesion|v0]"
-					autoresize = yes
-					elide = right
-				}
 			}
 		}
 	}
 
-	type eafp_chinese_interregnum_widget = flowcontainer {
-		using = default_list_position
+	# Only non-leaders belong in the roster. Keep their count visible while folded.
+	section_header_button = {
+		visible = "[GreaterThan_int32(GetDataModelSize(PowerBloc.GetMembers), '(int32)1')]"
+		blockoverride "layout" { size = { 508 38 } }
+		blockoverride "left_text" { text = eafp_chinese_interregnum_warlord_members }
+		blockoverride "right_text" {
+			section_header_right_text = { text = eafp_chinese_interregnum_warlord_count }
+		}
+		blockoverride "onclick" {
+			onclick = "[GetVariableSystem.Toggle('eafp_chinese_interregnum_members_collapsed')]"
+		}
+		blockoverride "onclick_showmore" {
+			visible = "[GetVariableSystem.Exists('eafp_chinese_interregnum_members_collapsed')]"
+		}
+		blockoverride "onclick_showless" {
+			visible = "[Not(GetVariableSystem.Exists('eafp_chinese_interregnum_members_collapsed'))]"
+		}
+	}
+
+	textbox = {
+		visible = "[LessThan_int32(GetDataModelSize(PowerBloc.GetMembers), '(int32)2')]"
+		text = eafp_chinese_interregnum_no_warlord_members
+		size = { 508 32 }
+		align = center|nobaseline
+		fontsize_min = 12
+		default_format = "#weak"
+	}
+
+	flowcontainer = {
+		visible = "[And(GreaterThan_int32(GetDataModelSize(PowerBloc.GetMembers), '(int32)1'), Not(GetVariableSystem.Exists('eafp_chinese_interregnum_members_collapsed')))]"
 		direction = vertical
-		minimumsize = { @panel_width -1 }
-		maximumsize = { @panel_width -1 }
-		margin = { 6 2 }
-		spacing = 8
-
-		default_header_2texts = {
-			blockoverride "text1" {
-				text = eafp_chinese_interregnum_central_government
-			}
-			block "size" {
-				size = { 508 44 }
-			}
-		}
-
-		container = {
-			minimumsize = { 500 54 }
-			maximumsize = { 500 54 }
-			parentanchor = hcenter
-			background = {
-				using = entry_bg_simple
-			}
-
-			textbox = {
-				text = "[GetGlobalVariable('chinese_central_government').GetCountry.GetName]"
-				size = { 100% 26 }
-				align = hcenter
-				margin_top = 6
-			}
-			textbox = {
-				text = eafp_chinese_interregnum_central_government_desc
-				size = { 100% 22 }
-				position = { 0 28 }
-				align = hcenter
-			}
-		}
-
-		# 중앙정부 휘하 군벌국: 중화민국 세력의 지도국을 뺀 회원국(종속국 포함)
-		default_header_2texts = {
-			blockoverride "text1" {
-				text = eafp_chinese_interregnum_warlord_members
-			}
-			blockoverride "text2" {
-				raw_text = "#v [Subtract_int32(GetDataModelSize(PowerBloc.GetMembers), '(int32)1')]#!"
-			}
-			block "size" {
-				size = { 508 44 }
-			}
-		}
-
-		textbox = {
-			visible = "[LessThan_int32(GetDataModelSize(PowerBloc.GetMembers), '(int32)2')]"
-			text = eafp_chinese_interregnum_no_warlord_members
-			size = { 500 26 }
-			parentanchor = hcenter
-			align = hcenter|nobaseline
-			default_format = "#weak"
-		}
-
-		# dynamicgridbox는 숨긴 항목(세력 지도국)의 칸을 비워 두므로,
-		# 바닐라 power_bloc_panel.gui의 회원국 목록처럼 세로 flowcontainer + ignoreinvisible로 접는다.
-		flowcontainer = {
-			parentanchor = hcenter
-			direction = vertical
-			spacing = 2
-			ignoreinvisible = yes
-			datamodel = "[PowerBloc.GetMembers]"
-
-			item = {
-				flowcontainer = {
-					visible = "[Not(PowerBloc.IsLeader(Country.Self))]"
-					minimumsize = { 500 28 }
-					maximumsize = { 500 28 }
-					margin_left = 6
-					spacing = 6
-					background = {
-						using = entry_bg_simple
-					}
-
-					tiny_flag = {
-						parentanchor = vcenter
-					}
-
-					textbox = {
-						parentanchor = vcenter
-						autoresize = yes
-						align = nobaseline
-						max_width = 455
-						elide = right
-						fontsize_min = 12
-						text = "eafp_chinese_interregnum_warlord_member_name"
-					}
-				}
-			}
-		}
-
-		flowcontainer = {
-			parentanchor = hcenter
-			direction = vertical
-
-			background = {
-				using = fade_right_simple
-				texture = "[PowerBloc.GetMapTexture]"
-				color = "[PowerBloc.GetPrimaryColor]"
-				alpha = 0.2
-			}
-
+		spacing = 2
+		ignoreinvisible = yes
+		datamodel = "[PowerBloc.GetMembers]"
+		item = {
 			widget = {
-				size = { @panel_width_plus_14 95 }
-				parentanchor = hcenter
-
-				widget = {
-					size = { 500 76 }
-					parentanchor = vcenter|right
-
-					eafp_chinese_interregnum_order_item = {}
-
-					icon = {
-						position = { 45 16 }
-						size = { 73% 70% }
-						texture = "gfx/interface/progressbar/cohesion_bar.dds"
-					}
-				}
-
-				icon = {
-					parentanchor = vcenter|left
-					size = { 85 85 }
+				visible = "[Not(PowerBloc.IsLeader(Country.Self))]"
+				size = { 508 32 }
+				background = { using = entry_bg_simple }
+				tiny_flag = {
+					parentanchor = left|vcenter
 					position = { 10 0 }
-					texture = "[PowerBloc.GetFlag.GetMediumPowerBlocCoaTexture]"
-					frame = "[PowerBloc.GetFlag.GetMediumPowerBlocCoaFrame]"
-					framesize = "[GetMediumPowerBlocCoaFrameSize]"
-
-					tooltipwidget = {
-						FancyTooltip_PowerBloc = {}
-					}
+				}
+				textbox = {
+					position = { 46 0 }
+					size = { 344 32 }
+					align = left|nobaseline
+					fontsize_min = 12
+					elide = right
+					text = "[Country.GetNameNoFlag]"
+					tooltipwidget = { FancyTooltip_Country = {} }
+				}
+				textbox = {
+					visible = "[Country.IsSubject]"
+					position = { -10 0 }
+					parentanchor = right
+					size = { 104 32 }
+					align = right|nobaseline
+					using = fontsize_small
+					text = eafp_chinese_interregnum_warlord_member_subject
 				}
 			}
 		}
 	}
-}
-
-flowcontainer = {
-	name = "widget_je_chinese_interregnum_order"
-	ignoreinvisible = yes
-	datacontext = "[GetGlobalVariable('chinese_central_government').GetCountry.GetPowerBloc]"
-
-	eafp_chinese_interregnum_widget = {}
 }
