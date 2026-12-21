@@ -368,20 +368,7 @@ REPLACE:je_heavenly_kingdom_main = {
 				has_modifier = god_worshippers
 				count >= 4
 			}
-			any_scope_state = {
-				AND = {
-					has_modifier = god_worshippers
-					religion_percent_state = {
-						target = rel:protestant
-						value >= 0.01
-					}
-					state_religious_acceptance = {
-						target = rel:protestant
-						value <= religious_acceptance_low
-					}
-					turmoil >= 0.15
-				}
-			}
+			any_scope_state = { eafp_taiping_local_uprising_risk = yes }
 		}
 		effect = {
 			trigger_event = {
@@ -408,6 +395,50 @@ REPLACE:je_heavenly_kingdom_main = {
 				}
 				play_as = scope:heavenly_kingdom_scope
 			}
+		}
+	}
+
+	map_color = {
+		if = {
+			limit = { owner ?= { has_journal_entry = je_heavenly_kingdom_main } has_modifier = god_worshippers }
+			value = "eafp_map_ochre"
+		}
+		else_if = {
+			limit = { owner ?= { has_journal_entry = je_heavenly_kingdom_main } }
+			value = "eafp_taiping_map_chi_owned"
+		}
+	}
+	map_color_second = {
+		if = {
+			limit = { owner ?= { has_journal_entry = je_heavenly_kingdom_main } eafp_taiping_local_uprising_risk = yes }
+			value = "eafp_taiping_map_tpg_red"
+		}
+	}
+	map_tooltip = {
+		if = {
+			limit = { owner ?= { has_journal_entry = je_heavenly_kingdom_main } }
+			save_temporary_scope_value_as = {
+				name = eafp_map_worshippers
+				value = {
+					value = 0
+					owner = {
+						every_scope_state = {
+							limit = { has_modifier = god_worshippers }
+							add = 1
+						}
+					}
+				}
+			}
+			custom_tooltip_no_bullet = eafp_map_worshippers_count
+			if = {
+				limit = { eafp_taiping_local_uprising_risk = yes }
+				custom_tooltip_no_bullet = eafp_map_worshippers_risk
+			}
+			else_if = {
+				limit = { has_modifier = god_worshippers }
+				custom_tooltip_no_bullet = eafp_map_worshippers_present
+			}
+			else = { custom_tooltip_no_bullet = eafp_map_worshippers_absent }
 		}
 	}
 
@@ -492,28 +523,37 @@ REPLACE:je_taiping = {
 
 	progress_desc = je_taiping_progress # 추가
 
-	#추가: 맵모드. 태평천국 전투 수정자(taiping_unincorporated_states_modifier/2) 계산에 들어가는 주 표시.
+	# 집계되는 주는 통제국의 진한 색, 그 밖의 영토는 소유국의 옅은 색이다.
 	map_color = {
 		if = {
-			limit = { eafp_taiping_map_tpg_recent = yes }
-			value = "eafp_taiping_map_tpg_recent_red"
+			limit = { eafp_taiping_map_counts_for_tpg = yes }
+			value = "eafp_taiping_map_tpg_red"
 		}
 		else_if = {
+			limit = { eafp_taiping_map_counts_for_chi = yes }
+			value = "eafp_taiping_map_chi_gold"
+		}
+		else_if = {
+			limit = { c:TPG ?= owner }
+			value = "eafp_taiping_map_tpg_owned"
+		}
+		else_if = {
+			limit = { c:CHI ?= owner }
+			value = "eafp_taiping_map_chi_owned"
+		}
+	}
+	map_color_second = {
+		if = {
 			limit = { eafp_taiping_map_tpg_occupied = yes }
-			value = "eafp_taiping_map_tpg_occupied_red"
-		}
-		else_if = {
-			limit = { eafp_taiping_map_chi_recent = yes }
-			value = "eafp_taiping_map_chi_recent_gold"
+			value = "eafp_map_light_stripe"
 		}
 		else_if = {
 			limit = { eafp_taiping_map_chi_occupied = yes }
-			value = "eafp_taiping_map_chi_occupied_gold"
+			value = "eafp_map_dark_stripe"
 		}
 	}
-
 	map_tooltip = {
-		eafp_taiping_map_tooltip = yes
+		eafp_taiping_map_tooltip = { SIDE = chi }
 	}
 
 	weight = 1000
@@ -875,28 +915,37 @@ REPLACE:je_taiping_revolution = {
 
 	progress_desc = je_taiping_revolution_progress # 추가
 
-	#추가: 맵모드. 태평천국 전투 수정자(taiping_unincorporated_states_modifier/2) 계산에 들어가는 주 표시.
+	# 집계되는 주는 통제국의 진한 색, 그 밖의 영토는 소유국의 옅은 색이다.
 	map_color = {
 		if = {
-			limit = { eafp_taiping_map_tpg_recent = yes }
-			value = "eafp_taiping_map_tpg_recent_red"
+			limit = { eafp_taiping_map_counts_for_tpg = yes }
+			value = "eafp_taiping_map_tpg_red"
 		}
 		else_if = {
+			limit = { eafp_taiping_map_counts_for_chi = yes }
+			value = "eafp_taiping_map_chi_gold"
+		}
+		else_if = {
+			limit = { c:TPG ?= owner }
+			value = "eafp_taiping_map_tpg_owned"
+		}
+		else_if = {
+			limit = { c:CHI ?= owner }
+			value = "eafp_taiping_map_chi_owned"
+		}
+	}
+	map_color_second = {
+		if = {
 			limit = { eafp_taiping_map_tpg_occupied = yes }
-			value = "eafp_taiping_map_tpg_occupied_red"
-		}
-		else_if = {
-			limit = { eafp_taiping_map_chi_recent = yes }
-			value = "eafp_taiping_map_chi_recent_gold"
+			value = "eafp_map_light_stripe"
 		}
 		else_if = {
 			limit = { eafp_taiping_map_chi_occupied = yes }
-			value = "eafp_taiping_map_chi_occupied_gold"
+			value = "eafp_map_dark_stripe"
 		}
 	}
-
 	map_tooltip = {
-		eafp_taiping_map_tooltip = yes
+		eafp_taiping_map_tooltip = { SIDE = tpg }
 	}
 
 	weight = 1000

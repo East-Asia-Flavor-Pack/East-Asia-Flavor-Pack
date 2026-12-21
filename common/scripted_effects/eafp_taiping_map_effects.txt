@@ -4,13 +4,28 @@ eafp_taiping_map_tooltip = {
 		limit = {
 			exists = c:TPG
 			exists = c:CHI
-			OR = {
-				eafp_taiping_map_counts_for_tpg = yes
-				eafp_taiping_map_counts_for_chi = yes
-			}
+			OR = { owner = c:TPG owner = c:CHI }
 		}
 		c:TPG = { save_scope_as = eafp_taiping_map_tpg }
 		c:CHI = { save_scope_as = eafp_taiping_map_chi }
+		if = {
+			limit = {
+				c:TPG = {
+					has_variable = num_unincorporated_states_in_china_proper
+					has_variable = num_claimed_states_in_china_proper
+				}
+			}
+			save_temporary_scope_value_as = {
+				name = eafp_map_taiping_combat
+				value = {
+					value = c:TPG.var:num_claimed_states_in_china_proper
+					subtract = c:TPG.var:num_unincorporated_states_in_china_proper
+					multiply = 0.2
+				}
+			}
+			custom_tooltip_no_bullet = eafp_map_taiping_$SIDE$_balance
+			custom_tooltip_no_bullet = eafp_taiping_map_summary_tt
+		}
 		if = {
 			limit = { eafp_taiping_map_tpg_recent = yes }
 			custom_tooltip_no_bullet = "eafp_taiping_map_tpg_recent_tt"
@@ -23,24 +38,20 @@ eafp_taiping_map_tooltip = {
 			limit = { eafp_taiping_map_chi_recent = yes }
 			custom_tooltip_no_bullet = "eafp_taiping_map_chi_recent_tt"
 		}
-		else = {
+		else_if = {
+			limit = { eafp_taiping_map_chi_occupied = yes }
 			custom_tooltip_no_bullet = "eafp_taiping_map_chi_occupied_tt"
+		}
+		else = {
+			custom_tooltip_no_bullet = eafp_map_taiping_not_counted
 		}
 		if = {
 			limit = { eafp_taiping_map_counts_for_tpg = yes }
 			custom_tooltip_no_bullet = "eafp_taiping_map_counts_for_tpg_tt"
 		}
-		else = {
+		else_if = {
+			limit = { eafp_taiping_map_counts_for_chi = yes }
 			custom_tooltip_no_bullet = "eafp_taiping_map_counts_for_chi_tt"
-		}
-		if = {
-			limit = {
-				c:TPG = {
-					has_variable = num_unincorporated_states_in_china_proper
-					has_variable = num_claimed_states_in_china_proper
-				}
-			}
-			custom_tooltip_no_bullet = "eafp_taiping_map_summary_tt"
 		}
 	}
 }

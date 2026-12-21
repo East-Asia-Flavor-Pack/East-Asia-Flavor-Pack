@@ -55,6 +55,55 @@
 		is_subject = no
 	}
 
+	map_color = {
+		if = {
+			limit = { is_in_geographic_region = geographic_region_dongbei NOT = { c:KOR ?= owner } }
+			value = "eafp_map_foreign"
+		}
+		else_if = {
+			limit = { is_in_geographic_region = geographic_region_dongbei eafp_manchuria_meets_integration_requirements = yes }
+			value = "eafp_map_ready"
+		}
+		else_if = {
+			limit = { is_in_geographic_region = geographic_region_dongbei }
+			value = "eafp_map_ochre"
+		}
+	}
+	map_color_second = {
+		if = {
+			limit = {
+				is_in_geographic_region = geographic_region_dongbei
+				c:KOR ?= owner
+				tax_capacity < tax_capacity_usage
+			}
+			value = "eafp_map_dark_stripe"
+		}
+	}
+	map_tooltip = {
+		if = {
+			limit = { is_in_geographic_region = geographic_region_dongbei }
+			if = {
+				limit = { NOT = { c:KOR ?= owner } }
+				custom_tooltip_no_bullet = eafp_map_manchuria_foreign
+			}
+			else = {
+				if = {
+					limit = { eafp_manchuria_meets_integration_requirements = yes }
+					custom_tooltip_no_bullet = eafp_map_manchuria_ready
+				}
+				else = { custom_tooltip_no_bullet = eafp_map_manchuria_pending }
+				save_temporary_scope_value_as = { name = eafp_korean_share value = "culture_percent_state(cu:korean)" }
+				save_temporary_scope_value_as = { name = eafp_tax_capacity value = tax_capacity }
+				save_temporary_scope_value_as = { name = eafp_tax_usage value = tax_capacity_usage }
+				custom_tooltip_no_bullet = eafp_map_manchuria_values
+				if = {
+					limit = { tax_capacity < tax_capacity_usage }
+					custom_tooltip_no_bullet = eafp_map_manchuria_tax
+				}
+			}
+		}
+	}
+
 	immediate = {
 		trigger_event = { id = eafp_manchuria.1 popup = yes }
 	}
@@ -68,15 +117,7 @@
 			any_state_in_dongbei = {
 				count = all
 				owner = ROOT
-				total_urbanization >= 1000
-				culture_percent_state = {
-					target = cu:korean
-					value >= 0.10
-				}
-				custom_tooltip = {
-					text = eafp_manchuria_tax_capacity_sufficient_tt
-					tax_capacity >= tax_capacity_usage
-				}
+				eafp_manchuria_meets_integration_requirements = yes
 			}
 		}
 		effect = {

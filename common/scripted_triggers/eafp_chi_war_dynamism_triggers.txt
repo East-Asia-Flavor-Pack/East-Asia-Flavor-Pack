@@ -12,18 +12,47 @@ eafp_chi_war_dynamism_target_owner_trigger = {
 	}
 }
 
-# 주 스코프: ROOT가 점령 중이고 지금 빼앗을 수 있는 주
+# 버튼·효과의 ROOT는 국가, 지도에서 ROOT는 주다. 두 경로가 같은 장악 조건을 사용한다.
 eafp_chi_war_dynamism_seizable_state_trigger = {
-	NOT = { owner = ROOT }
-	controller = ROOT
-	any_neighbouring_state = { owner = ROOT }
+	NOT = { owner = $ACTOR$ }
+	controller = $ACTOR$
+	any_neighbouring_state = { owner = $ACTOR$ }
 	NOT = { has_modifier = chi_war_dynamism_modifier }
 	hidden_trigger = {
 		NOT = { has_variable_list = chi_war_dynamism_varlist }
 	}
 	owner = {
-		has_war_with = ROOT
+		has_war_with = $ACTOR$
 		eafp_chi_war_dynamism_target_owner_trigger = yes
+	}
+}
+
+# 다른 플레이어나 AI의 동시 장악 대상이 내 일지에 섞이지 않도록 한다.
+eafp_chi_war_dynamism_map_target = {
+	is_in_geographic_region = geographic_region_china_proper
+	owner ?= {
+		eafp_chi_war_dynamism_target_owner_trigger = yes
+		any_enemy_in_war = {
+			is_local_player = yes
+			has_journal_entry = je_reunify_china
+		}
+	}
+}
+
+eafp_chi_war_dynamism_map_ready = {
+	controller ?= {
+		is_local_player = yes
+		has_journal_entry = je_reunify_china
+		aggressive_diplomatic_plays_permitted = yes
+	}
+	eafp_chi_war_dynamism_seizable_state_trigger = { ACTOR = ROOT.controller }
+}
+
+eafp_chi_war_dynamism_map_pending = {
+	has_variable_list = chi_war_dynamism_varlist
+	any_in_list = {
+		variable = chi_war_dynamism_varlist
+		is_local_player = yes
 	}
 }
 
@@ -40,6 +69,6 @@ eafp_chi_war_dynamism_button_visible_trigger = {
 eafp_chi_war_dynamism_button_possible_trigger = {
 	aggressive_diplomatic_plays_permitted = yes
 	s:STATE_$STATE$ = {
-		any_scope_state = { eafp_chi_war_dynamism_seizable_state_trigger = yes }
+		any_scope_state = { eafp_chi_war_dynamism_seizable_state_trigger = { ACTOR = ROOT } }
 	}
 }

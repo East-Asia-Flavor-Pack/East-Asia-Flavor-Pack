@@ -136,9 +136,19 @@
 		}
 	}
 
-	# 명예로운 유신·막번체제·새로운 막번체제 공통 충성도 색상과 지역 툴팁
+	# 폐번치현 이후에는 진영을 나타내지 않는다. 자료 없는 주만 중립색이다.
 	map_color = {
 		if = {
+			limit = {
+				eafp_japan_map_state_is_relevant = yes
+				OR = {
+					has_global_variable = japan_daimyo_abolished
+					eafp_meiji_map_state_has_loyalty = no
+				}
+			}
+			value = "eafp_map_neutral"
+		}
+		else_if = {
 			limit = {
 				eafp_japan_map_state_is_relevant = yes
 				eafp_japan_map_state_loyalty >= 80
@@ -182,7 +192,35 @@
 	}
 
 	map_tooltip = {
-		eafp_japan_map_tooltip = yes
+		if = {
+			limit = { eafp_japan_map_state_is_relevant = yes }
+			if = {
+				limit = { has_global_variable = japan_daimyo_abolished }
+				custom_tooltip_no_bullet = eafp_map_meiji_abolished
+			}
+			else_if = {
+				limit = { eafp_meiji_map_state_has_loyalty = no }
+				custom_tooltip_no_bullet = eafp_map_meiji_neutral
+			}
+			else = {
+				if = {
+					limit = { eafp_japan_map_state_is_regional = no }
+					if = {
+						limit = { eafp_japan_map_state_loyalty >= 50 }
+						custom_tooltip_no_bullet = eafp_restoration_map_shogunate_state
+					}
+					else = {
+						custom_tooltip_no_bullet = eafp_restoration_map_imperial_state
+					}
+					custom_tooltip_no_bullet = eafp_map_meiji_loyalty
+				}
+				if = {
+					limit = { c:EZO ?= owner }
+					custom_tooltip_no_bullet = eafp_map_meiji_ezo
+				}
+				eafp_japan_map_tooltip = yes
+			}
+		}
 	}
 
 	# Imperial Victory

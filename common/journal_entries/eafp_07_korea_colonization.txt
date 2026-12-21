@@ -213,6 +213,49 @@ REPLACE:je_colonize_korea = {
 		}
 	}
 
+	# 일본령 한반도. 편입 후 두 조건 중 하나만 충족하면 완료색을 빗금으로 덧씌운다.
+	map_color = {
+		if = {
+			limit = { is_in_geographic_region = geographic_region_korea eafp_ck_state_complete = yes }
+			value = "eafp_map_ready"
+		}
+		else_if = {
+			limit = { is_in_geographic_region = geographic_region_korea c:JAP ?= owner is_incorporated = yes }
+			value = "eafp_map_orange"
+		}
+		else_if = {
+			limit = { is_in_geographic_region = geographic_region_korea c:JAP ?= owner }
+			value = "eafp_map_neutral"
+		}
+	}
+	map_color_second = {
+		if = {
+			limit = { is_in_geographic_region = geographic_region_korea eafp_ck_state_partial = yes }
+			value = "eafp_map_ready"
+		}
+	}
+	map_tooltip = {
+		if = {
+			limit = { is_in_geographic_region = geographic_region_korea c:JAP ?= owner }
+			if = {
+				limit = { is_incorporated = no }
+				custom_tooltip_no_bullet = eafp_ck_ownership_tt
+				custom_tooltip_no_bullet = eafp_ck_incorporation_tt
+			}
+			else_if = {
+				limit = { eafp_ck_state_complete = yes }
+				custom_tooltip_no_bullet = eafp_map_ck_both
+			}
+			else_if = {
+				limit = { eafp_ck_state_partial = yes }
+				custom_tooltip_no_bullet = eafp_map_ck_one
+			}
+			else = { custom_tooltip_no_bullet = eafp_map_ck_neither }
+			custom_tooltip_no_bullet = JE_COLONIZE_KOREA_STATES_LIST_ENTRY_TURMOIL
+			custom_tooltip_no_bullet = JE_COLONIZE_KOREA_STATES_LIST_ENTRY_CULTURE
+		}
+	}
+
 	# Japan owns Korea directly
 	outcome = {
 		header = je_standard_completion_header

@@ -102,6 +102,69 @@
 		}
 	}
 
+	# 중국 본토의 적국 영토, 장악 가능 여부와 이미 시작한 장악 시도를 구분한다.
+	map_color = {
+		if = {
+			limit = {
+				eafp_chi_war_dynamism_map_target = yes
+				eafp_chi_war_dynamism_map_ready = yes
+			}
+			value = "eafp_map_ready"
+		}
+		else_if = {
+			limit = {
+				eafp_chi_war_dynamism_map_target = yes
+				controller ?= { is_local_player = yes }
+			}
+			value = "eafp_map_neutral"
+		}
+		else_if = {
+			limit = { eafp_chi_war_dynamism_map_target = yes }
+			value = "eafp_map_ochre"
+		}
+	}
+	map_color_second = {
+		if = {
+			limit = {
+				eafp_chi_war_dynamism_map_target = yes
+				eafp_chi_war_dynamism_map_pending = yes
+			}
+			value = "eafp_qing_unity_owned_gold"
+		}
+	}
+	map_tooltip = {
+		if = {
+			limit = { eafp_chi_war_dynamism_map_target = yes }
+			if = {
+				limit = { eafp_chi_war_dynamism_map_pending = yes }
+				custom_tooltip_no_bullet = eafp_map_seizure_pending
+			}
+			else_if = {
+				limit = { eafp_chi_war_dynamism_map_ready = yes }
+				custom_tooltip_no_bullet = eafp_map_seizure_ready
+			}
+			else = {
+				custom_tooltip_no_bullet = eafp_map_seizure_target
+				if = {
+					limit = { NOT = { controller ?= { is_local_player = yes } } }
+					custom_tooltip_no_bullet = eafp_map_seizure_occupation
+				}
+				if = {
+					limit = { NOT = { any_neighbouring_state = { owner ?= { is_local_player = yes } } } }
+					custom_tooltip_no_bullet = eafp_map_seizure_border
+				}
+				if = {
+					limit = { owner ?= { any_enemy_in_war = { is_local_player = yes aggressive_diplomatic_plays_permitted = no } } }
+					custom_tooltip_no_bullet = eafp_map_seizure_diplomacy
+				}
+				if = {
+					limit = { OR = { has_modifier = chi_war_dynamism_modifier has_variable_list = chi_war_dynamism_varlist } }
+					custom_tooltip_no_bullet = eafp_map_seizure_busy
+				}
+			}
+		}
+	}
+
 	weight = 9000
 	should_be_pinned_by_default_uninvolved_or_context = yes
 }
@@ -266,57 +329,42 @@ je_reunify_china_warlord = {
 		}
 	}
 
-	# 맵모드: 중앙 정부는 그 나라 색, 같은 세력 블록 국가는 그 색을 20% 옅게, 블록 밖 관여국은 40% 옅게 칠한다.
+	# 중앙 정부 국색 / 같은 블록 관여국은 갈색 / 블록 밖 관여국은 갈색 빗금.
 	map_color = {
 		if = {
-			limit = {
-				owner ?= { eafp_is_chinese_central_government = yes }
-			}
+			limit = { owner ?= { eafp_is_chinese_central_government = yes } }
 			value = global_var:chinese_central_government.color
 		}
 		else_if = {
-			limit = {
-				owner ?= { is_in_same_power_bloc = global_var:chinese_central_government }
-			}
-			lerp = {
-				min_color = global_var:chinese_central_government.color
-				max_color = "white"
-				factor = 0.2
-			}
+			limit = { eafp_interregnum_map_outside_bloc = yes }
+			value = "eafp_map_interregnum_sand"
 		}
 		else_if = {
-			limit = {
-				owner ?= { is_involved_in_journal_entry = je_reunify_china_warlord }
-			}
-			lerp = {
-				min_color = global_var:chinese_central_government.color
-				max_color = "white"
-				factor = 0.4
-			}
+			limit = { eafp_interregnum_map_participant = yes }
+			value = "eafp_map_interregnum_brown"
 		}
 	}
-
+	map_color_second = {
+		if = {
+			limit = { eafp_interregnum_map_outside_bloc = yes }
+			value = "eafp_map_interregnum_brown"
+		}
+	}
 	map_tooltip = {
 		global_var:chinese_central_government ?= {
 			save_scope_as = eafp_interregnum_central_government
 		}
 		if = {
-			limit = {
-				owner ?= { eafp_is_chinese_central_government = yes }
-			}
+			limit = { owner ?= { eafp_is_chinese_central_government = yes } }
 			custom_tooltip_no_bullet = "je_reunify_china_warlord_map_central_government"
 		}
 		else_if = {
-			limit = {
-				owner ?= { is_in_same_power_bloc = global_var:chinese_central_government }
-			}
-			custom_tooltip_no_bullet = "je_reunify_china_warlord_map_bloc"
+			limit = { eafp_interregnum_map_outside_bloc = yes }
+			custom_tooltip_no_bullet = "je_reunify_china_warlord_map_involved"
 		}
 		else_if = {
-			limit = {
-				owner ?= { is_involved_in_journal_entry = je_reunify_china_warlord }
-			}
-			custom_tooltip_no_bullet = "je_reunify_china_warlord_map_involved"
+			limit = { eafp_interregnum_map_participant = yes }
+			custom_tooltip_no_bullet = "je_reunify_china_warlord_map_bloc"
 		}
 	}
 
