@@ -21,25 +21,6 @@ korea_on_monthly_pulse_country = {
 		c:KOR ?= THIS
 	}
 	effect = {
-		if = {
-			limit = {
-				has_variable = no_heirs
-				OR = {
-					NOT = { has_journal_entry = je_korean_kings_health }
-					NOT = { government_transfer_of_power = hereditary }
-				}
-			}
-			remove_variable = no_heirs
-			every_scope_character = {
-				limit = {
-					OR = {
-						is_ruler_of_own_country = yes
-						is_heir_of_own_country = yes
-					}
-				}
-				set_character_busy_and_immortal = no
-			}
-		}
 		if = { # 무적 대왕대비 제거
 			limit = {
 				any_scope_character = {
@@ -97,53 +78,55 @@ korea_on_character_death = {
 		if = {
 			limit = {
 				is_ruler_of_own_country = yes
+				owner = {
+					country_has_monarchy_law = yes
+					government_transfer_of_power = hereditary
+				}
 			}
 			save_scope_as = ruler
 			owner = {
-				eafp_effect_regent_assign = yes
 				trigger_event = { id = eafp_kor_mainline.100 popup = yes }
 
-				# 왜 여기서 인물을 추가하냐?? 그래야 바닐라 섭정 시스템 비활성 ㄱㄴ
+				# 즉위 전에 후계자를 확정한다. 퀴닌 연구와 일지 종료가 같은 날일 수 있다.
 				if = {
 					limit = {
 						has_journal_entry = je_korean_kings_health
-						scope:ruler = { has_template = eafp_kor_yi_hwan_character_template }
+						NOT = { has_technology_researched = quinine }
 					}
-					create_character = {
-						template = eafp_kor_yi_byeon_character_template
-						heir = yes
-						on_created = {
-							set_character_busy_and_immortal = yes
-							set_variable = regency_complete
+					if = {
+						limit = {
+							NOT = { exists = heir }
+							scope:ruler = { has_template = eafp_kor_yi_hwan_character_template }
 						}
-					}
-					trigger_event = { id = eafp_kor_mainline.111 }
-					# 이벤트 내에서 세도정치 있을 때만 수렴청정 저널 추가함.
-					# 추가 안하면 regency_complete 변수 삭제
-				}
-				else_if = {
-					limit = {
-						has_journal_entry = je_korean_kings_health
-						scope:ruler = { has_template = eafp_kor_yi_byeon_character_template }
-					}
-					create_character = {
-						template = eafp_kor_yi_hyeong_character_template
-						heir = yes
-						on_created = {
-							set_character_busy_and_immortal = yes
-							set_variable = regency_complete
+						create_character = {
+							template = eafp_kor_yi_byeon_character_template
+							heir = yes
+							on_created = { set_character_busy_and_immortal = yes }
 						}
+						trigger_event = { id = eafp_kor_mainline.111 }
 					}
-					trigger_event = { id = eafp_kor_mainline.114 }
-					# 이벤트 내에서 세도정치 있을 때만 수렴청정 저널 추가함.
-					# 추가 안하면 regency_complete 변수 삭제
-				}
-				else_if = {
-					limit = {
-						has_journal_entry = je_korean_kings_health
-						has_journal_entry = je_sedo_politics
+					else_if = {
+						limit = {
+							NOT = { exists = heir }
+							scope:ruler = { has_template = eafp_kor_yi_byeon_character_template }
+						}
+						create_character = {
+							template = eafp_kor_yi_hyeong_character_template
+							heir = yes
+							on_created = { set_character_busy_and_immortal = yes }
+						}
+						trigger_event = { id = eafp_kor_mainline.114 }
 					}
-					add_journal_entry = { type = je_korean_regent }
+					# 바닐라 on_new_ruler보다 먼저 수렴청정 대상만 표시한다.
+					if = {
+						limit = {
+							has_journal_entry = je_sedo_politics
+							country_je_sedo_politics_is_invalid = no
+							exists = heir
+							heir = { is_adult = no }
+						}
+						heir = { set_variable = regency_complete }
+					}
 				}
 			}
 		}
@@ -255,22 +238,54 @@ korea_on_character_death = {
 
 korea_on_new_ruler = {
 	trigger = {
-		owner ?= { c:KOR ?= THIS }
+		owner ?= {
+			c:KOR ?= THIS
+			has_gov_regency = no
+		}
 	}
 	effect = {
-		c:KOR = {
-			if = {
-				limit = { country_je_sedo_politics_is_invalid = no }
+		# 사망한 임금 대신 실제로 즉위한 인물을 기준으로 일지를 시작한다.
+		if = {
+			limit = {
+				is_adult = no
+				has_variable = regency_complete
+				owner = {
+					has_journal_entry = je_korean_kings_health
+					has_journal_entry = je_sedo_politics
+					NOT = { has_technology_researched = quinine }
+					country_je_sedo_politics_is_invalid = no
+				}
+			}
+			owner = {
 				set_variable = {
 					name = eafp_var_je_regent_regnal_year
 					value = 1
 				}
+				if = {
+					limit = { NOT = { exists = var:eafp_var_je_regent_character } }
+					eafp_effect_regent_assign = yes
+				}
+				if = {
+					limit = { NOT = { has_journal_entry = je_korean_regent } }
+					add_journal_entry = { type = je_korean_regent }
+				}
+			}
+		}
+		else_if = {
+			# 어린 임금의 재위 중 성년 후계자가 즉위하면 이전 수렴청정을 끝낸다.
+			limit = {
+				is_adult = yes
+				owner = { has_journal_entry = je_korean_regent }
+			}
+			owner = {
+				remove_variable = eafp_var_je_regent_regnal_year
 			}
 		}
 		owner = {
 			if = {
 				limit = {
-					has_law_or_variant = law_type:law_monarchy
+					country_has_monarchy_law = yes
+					government_transfer_of_power = hereditary
 					has_variable = king_generation_var
 				}
 				change_variable = {
@@ -278,20 +293,17 @@ korea_on_new_ruler = {
 					add = 1
 				}
 				if = {
-					limit = { NOT = { has_variable = no_heirs } }
+					limit = {
+						NOT = { has_journal_entry = je_korean_kings_health }
+						NOT = { has_variable = no_heirs }
+						NOT = { exists = heir }
+						ruler = { is_adult = yes }
+					}
 
 					switch = {
 						trigger = var:king_generation_var
 						2 = {
 							random_list = {
-								1 = {
-									create_character = {
-										first_name = "Byeon"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
 								1 = {
 									create_character = {
 										first_name = "Yeob"

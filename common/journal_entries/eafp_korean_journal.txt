@@ -20,29 +20,63 @@ je_korean_kings_health = {
 	scripted_button = eafp_scripted_button_health_hunting
 	scripted_button = eafp_scripted_button_health_tomb_tour
 
+	# CMF의 자연 출생 제한은 이 일지가 관리한다. 사망 시의 역사적 즉위는 별도로 처리한다.
+	immediate = {
+		set_variable = no_heirs
+	}
+
+	outcome = {
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		flags = { hidden invalid_outcome }
+		trigger = { country_has_monarchy_law = no }
+		effect = {
+			remove_variable = no_heirs
+			# 정체 변경으로 이미 물러난 국왕도 보호를 해제한다.
+			every_scope_character = {
+				limit = {
+					OR = {
+						has_template = eafp_kor_yi_hwan_character_template
+						has_template = eafp_kor_yi_byeon_character_template
+						has_template = eafp_kor_yi_hyeong_character_template
+					}
+				}
+				set_character_busy_and_immortal = no
+			}
+		}
+	}
+
 	outcome = {
 		header = je_standard_completion_header
 		effect_header = je_standard_on_completion_header
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			country_has_monarchy_law = yes
 			has_technology_researched = quinine
 		}
 		effect = {
-			ruler = {
+			ruler ?= {
 				hidden_effect = {
 					set_character_busy_and_immortal = no
 				}
 			}
 			every_interest_group = {
-				leader = {
+				leader ?= {
 					hidden_effect = {
 						set_character_busy_and_immortal = no
 					}
 				}
 			}
 			remove_variable = no_heirs
-			trigger_event = eafp_kor_mainline.19
+			# 정상 완료에서 이어진 이벤트만 허용한다. 이전 저장의 고종 즉위 예약과 구분한다.
+			save_scope_as = eafp_kor_health_completed_country
+			if = {
+				limit = { ruler ?= { has_template = eafp_kor_yi_hyeong_character_template } }
+				trigger_event = eafp_kor_mainline.346
+			}
+			else = {
+				trigger_event = eafp_kor_mainline.19
+			}
 		}
 	}
 
@@ -231,8 +265,20 @@ je_korean_kings_health = {
 
 	on_weekly_pulse = {
 		effect = {
+			# 이전 저장에서 일지 도중 제한이 풀렸으면 복구한다.
 			if = {
 				limit = {
+					country_has_monarchy_law = yes
+					NOT = { has_variable = no_heirs }
+				}
+				set_variable = no_heirs
+			}
+			if = {
+				limit = {
+					NOT = { has_technology_researched = quinine }
+					country_has_monarchy_law = yes
+					government_transfer_of_power = hereditary
+					exists = ruler
 					scope:journal_entry ?= {
 						"scripted_bar_progress(eafp_progress_bar_kings_health)" >= 500
 					}
@@ -1045,7 +1091,7 @@ je_korean_regent = {
 			}
 		}
 		ruler ?= { set_variable = regency_complete }
-		# eafp_var_je_regent_character는 인물 히스토리에서
+		# 최초 대왕대비는 인물 히스토리에서, 이후에는 즉위 시 지정한다.
 	}
 
 	modifiers_while_active = {
@@ -1056,15 +1102,18 @@ je_korean_regent = {
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
 		flags = { hidden invalid_outcome }
 		trigger = {
-			country_je_sedo_politics_is_invalid = yes
+			OR = {
+				country_je_sedo_politics_is_invalid = yes
+				NOT = { has_variable = eafp_var_je_regent_regnal_year }
+			}
 		}
 		effect = {
-			var:eafp_var_je_regent_character = {
+			var:eafp_var_je_regent_character ?= {
+				post_notification = eafp_message_end_regent
 				set_character_busy_and_immortal = no
 			}
 			remove_variable = eafp_var_je_regent_regnal_year
 			remove_variable = eafp_var_je_regent_character
-			post_notification = eafp_message_end_regent
 		}
 	}
 
@@ -1079,12 +1128,14 @@ je_korean_regent = {
 			}
 			custom_tooltip = {
 				text = je_korean_regent_complete_tt2
+				has_variable = eafp_var_je_regent_regnal_year
 				var:eafp_var_je_regent_regnal_year >= 3
 			}
 		}
 		effect = {
 			hidden_effect = {
-				var:eafp_var_je_regent_character = {
+				var:eafp_var_je_regent_character ?= {
+					post_notification = eafp_message_end_regent
 					set_character_busy_and_immortal = no
 				}
 				remove_variable = eafp_var_je_regent_regnal_year
@@ -1108,7 +1159,6 @@ je_korean_regent = {
 					}
 					trigger_event = { id = eafp_kor_mainline.107 }
 				}
-				post_notification = eafp_message_end_regent
 			}
 		}
 	}
