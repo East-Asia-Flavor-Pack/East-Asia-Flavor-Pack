@@ -44,7 +44,7 @@ flowchart TD
     WC -- "게이지 0 이하" --> E1["warlord_china_events.1<br/>(도시) 봉기"]
     E1 --> SAVE["진척도 저장<br/>global_var eafp_qing_reform_level"]:::new
     E1 --> E2["warlord_china_events.2<br/>혁명 전파: ROC가 인접 주 10개 흡수"]
-    E2 --> E4["warlord_china_events.4<br/>몽골·위구르 등 종속국 이탈"]
+    E2 --> E4["warlord_china_events.4<br/>몽골·위구르 등 종속국 이탈<br/>(몽골은 군벌국이 아닌 독립국)"]
     E4 --> E56{"warlord_china_events.5 / .6<br/>북양군·팔기군 최후통첩"}
     E56 -- "항복 / 만주로 몽진" --> ANNEX["ROC가 CHI 합병"]
     E56 -- "결사 항전" --> WAR["청 vs 혁명군 전쟁"]
@@ -148,8 +148,9 @@ flowchart TD
     W -- "예" --> JOIN["join_power_bloc = ROC"]
     W -- "아니오" --> SKIP["세력 가입 안 함"]
     JOIN & SKIP --> CL["모든 주에 ROC 영유권 주장"]
-    S --> FIX["몽골·투바·알타이<br/>판정 없이 항상 군벌국"]
+    S --> FIX["투바·알타이<br/>판정 없이 항상 군벌국"]
     FIX --> JB
+    S --> MGL["몽골 (이미 합병된 경우)<br/>군주제 독립국으로 부활<br/>세력 미가입"]:::new
 
     classDef new fill:#fde68a,stroke:#b45309,color:#000
 ```
@@ -158,7 +159,8 @@ flowchart TD
 - 판정은 **새 국가의 수도 주**를 기준으로 한다. 인접 주를 함께 가져가는 분열국(안휘·호북·신강·서북·봉천 등)도 수도 주 점수 하나로 유형이 정해진다.
 - **광서(GNG) 특례**: 광서가 군주제 분열국(대성국)이 되면 광동·소주 중 *각각 전통적인(점수 < 4) 주*를 대성국이 가져간다. 남은 주는 다음 블록에서 광동(YUE) 분열국이 된다.
 - **버그 수정**: 영하가 없고 감숙만 남은 경우 서북 분열국이 `YUE` 태그로 생성되던 문제를 `XIB`로 고쳤다.
-- 몽골(MGL)·투바(TUV)·알타이(ALI)는 판정 대상이 아니며 항상 군벌 정부 법률을 받는다.
+- 투바(TUV)·알타이(ALI)는 판정 대상이 아니며 항상 군벌 정부 법률을 받는다.
+- 몽골(MGL)은 군벌국이 되지 않는다. 장군부에서 풀려나면 `je_eafp_mgl_restoration_of_the_state`를 통해 복드 칸국을 세우고, 이미 합병된 상태였다면 군주제 독립국으로 되살아난다.
 
 #### 2.3.2 근대화 점수 `eafp_chinese_fragment_modernity`
 
@@ -235,7 +237,8 @@ flowchart LR
 | 동호북 / 서호북 | HUB | 호북 군벌 | **형남** | 「鄂」 |
 | 하남 | HEN | 하남 군벌 | **천순** | 「豫」 |
 | 서안 (섬서) | XIA | 섬서 군벌 | **대순** | 「陝」 |
-| 울리아스타이 / 투바 / 알타이 | MGL / TUV / ALI | 항상 군벌국 | — | — |
+| 투바 / 알타이 | TUV / ALI | 항상 군벌국 | — | — |
+| 울리아스타이 / 우르가 | MGL | 군벌국이 되지 않는 독립국 | — | — |
 
 만주로 망명한 청 황실(`imperial_family_exiled`)은 우선순위 100인 대청 국명·깃발이 그대로 유지되어 후금으로 바뀌지 않는다.
 
@@ -257,7 +260,7 @@ flowchart TD
     classDef chg fill:#fef3c7,stroke:#b45309,color:#000
 ```
 
-관여국은 중앙 정부, 모든 군벌국(군벌 정부 법률, 몽골·투바·알타이 포함), 수도가 중국 본토(`geographic_region_china_proper`, 관내18성)에 있는 국가다(`eafp_is_chinese_interregnum_participant`). 문화는 따지지 않으며, 저널이 시작되면 이 조건으로 자동 관여한다. 따라서 수도가 본토 밖인 군주제 분열국(후금·청진국 등)은 군벌국이 되지 않는 한 관여하지 않는다. 세력과 관련된 처리는 계속 `eafp_is_chinese_bloc_fragment`(중앙 정부 또는 군벌 정부 법률)로만 판정하므로 군벌국이 아닌 관여국에는 적용되지 않는다.
+관여국은 중앙 정부, 모든 군벌국(군벌 정부 법률, 투바·알타이 포함), 수도가 중국 본토(`geographic_region_china_proper`, 관내18성)에 있는 국가다(`eafp_is_chinese_interregnum_participant`). 문화는 따지지 않으며, 저널이 시작되면 이 조건으로 자동 관여한다. 따라서 수도가 본토 밖인 군주제 분열국(후금·청진국 등)은 군벌국이 되지 않는 한 관여하지 않는다. 세력과 관련된 처리는 계속 `eafp_is_chinese_bloc_fragment`(중앙 정부 또는 군벌 정부 법률)로만 판정하므로 군벌국이 아닌 관여국에는 적용되지 않는다.
 
 | 시스템 | 파일 | 대상 |
 |---|---|---|

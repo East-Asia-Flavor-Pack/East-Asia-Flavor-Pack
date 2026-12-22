@@ -30,28 +30,106 @@ eafp_mgl_invite_steppe_league_candidates = {
 		add_journal_entry = { type = je_eafp_mgl_echoes_of_chinggis }
 		trigger_event = { id = eafp_mgl.408 days = 7 popup = yes }
 	}
-	every_country = {
-		limit = { NOT = { c:MGL ?= this } has_variable = eafp_mgl_steppe_league_member }
-		trigger_event = { id = eafp_mgl.411 days = 1 popup = yes }
-	}
 }
 
-eafp_mgl_grant_unification_claims_once = {
-	if = {
-		limit = { NOT = { has_variable = eafp_mgl_unification_claims_granted } }
-		set_variable = eafp_mgl_unification_claims_granted
-		s:STATE_HINGGAN = { add_claim = c:MGL }
-		s:STATE_ALXA = { add_claim = c:MGL }
-	}
-}
-
+# Country scope. Independence-era ministers appear once each, as soon as they are old enough for office.
 eafp_mgl_spawn_independence_cabinet = {
-	if = { limit = { NOT = { has_variable = eafp_mgl_namnansuren_spawned } } create_character = { template = eafp_mgl_namnansuren_character_template } set_variable = eafp_mgl_namnansuren_spawned }
-	if = { limit = { NOT = { has_variable = eafp_mgl_khanddorj_spawned } } create_character = { template = eafp_mgl_khanddorj_character_template } set_variable = eafp_mgl_khanddorj_spawned }
-	if = { limit = { NOT = { has_variable = eafp_mgl_tserenchimed_spawned } } create_character = { template = eafp_mgl_tserenchimed_character_template } set_variable = eafp_mgl_tserenchimed_spawned }
-	if = { limit = { NOT = { has_variable = eafp_mgl_khaisan_spawned } } create_character = { template = eafp_mgl_khaisan_character_template } set_variable = eafp_mgl_khaisan_spawned }
-	if = { limit = { NOT = { has_variable = eafp_mgl_damdinsuren_spawned } } create_character = { template = eafp_mgl_damdinsuren_character_template } set_variable = eafp_mgl_damdinsuren_spawned }
-	if = { limit = { NOT = { has_variable = eafp_mgl_magsarjav_spawned } } create_character = { template = eafp_mgl_magsarjav_character_template } set_variable = eafp_mgl_magsarjav_spawned }
+	if = { limit = { game_date >= 1885.1.1 NOT = { is_template_used = eafp_mgl_khaisan_character_template } } create_character = { template = eafp_mgl_khaisan_character_template } }
+	if = { limit = { game_date >= 1894.1.1 NOT = { is_template_used = eafp_mgl_khanddorj_character_template } } create_character = { template = eafp_mgl_khanddorj_character_template } }
+	if = { limit = { game_date >= 1896.1.1 NOT = { is_template_used = eafp_mgl_damdinsuren_character_template } } create_character = { template = eafp_mgl_damdinsuren_character_template } }
+	if = { limit = { game_date >= 1897.1.1 NOT = { is_template_used = eafp_mgl_tserenchimed_character_template } } create_character = { template = eafp_mgl_tserenchimed_character_template } }
+	if = { limit = { game_date >= 1902.1.1 NOT = { is_template_used = eafp_mgl_magsarjav_character_template } } create_character = { template = eafp_mgl_magsarjav_character_template } }
+	if = { limit = { game_date >= 1903.1.1 NOT = { is_template_used = eafp_mgl_namnansuren_character_template } } create_character = { template = eafp_mgl_namnansuren_character_template } }
+}
+
+# Country scope. Seat the chosen faction: its leader, its ideology and its place in government.
+eafp_mgl_seat_cabinet = {
+	ig:$IG$ ?= {
+		add_ideology = $IDEOLOGY$
+		add_ruling_interest_group = yes
+	}
+	if = {
+		limit = { any_scope_character = { has_template = $TEMPLATE$ is_character_alive = yes } }
+		random_scope_character = {
+			limit = { has_template = $TEMPLATE$ is_character_alive = yes }
+			if = {
+				limit = { NOT = { interest_group ?= owner.ig:$IG$ } }
+				set_interest_group = owner.ig:$IG$
+			}
+			if = {
+				limit = { is_interest_group_leader = no }
+				set_as_interest_group_leader = yes
+			}
+		}
+	}
+	else = {
+		create_character = {
+			culture = cu:mongol
+			religion = rel:gelugpa
+			interest_group = $IG$
+			ig_leader = yes
+			age = { 35 55 }
+		}
+	}
+}
+
+# Country scope (MGL). The first envoy to a region brings its own event; a later one is answered at once.
+eafp_mgl_send_envoy = {
+	add_modifier = { name = eafp_mgl_envoy_mission days = very_short_modifier_time }
+	if = {
+		limit = { s:$REGION$ = { has_variable = eafp_mgl_envoy_status } }
+		eafp_mgl_region_pledges = { REGION = $REGION$ }
+	}
+	else = {
+		set_variable = { name = eafp_mgl_envoy_abroad days = 200 }
+		s:$REGION$ = { set_variable = { name = eafp_mgl_envoy_status value = 1 } }
+		trigger_event = { id = $EVENT$ days = 180 popup = yes }
+	}
+}
+
+eafp_mgl_region_pledges = {
+	custom_tooltip = {
+		text = eafp_mgl_region_pledges_tt
+		s:$REGION$ = { set_variable = { name = eafp_mgl_envoy_status value = 3 } }
+	}
+	s:$REGION$ = {
+		add_claim = c:MGL
+		every_scope_state = {
+			limit = { NOT = { owner ?= { c:MGL ?= this } } }
+			owner = { change_relations = { country = c:MGL value = -20 } }
+		}
+	}
+}
+
+eafp_mgl_region_keeps_ties = {
+	custom_tooltip = {
+		text = eafp_mgl_region_keeps_ties_tt
+		s:$REGION$ = { set_variable = { name = eafp_mgl_envoy_status value = 2 } }
+	}
+}
+
+# Take over only the parts whose owner is in crisis. A one-state country joins whole.
+eafp_mgl_region_joins = {
+	s:$REGION$ = {
+		set_variable = { name = eafp_mgl_envoy_status value = 3 }
+		add_claim = c:MGL
+		every_scope_state = {
+			limit = {
+				NOT = { owner ?= { c:MGL ?= this } }
+				owner = { eafp_mgl_can_lose_region = yes }
+			}
+			owner = {
+				save_scope_as = eafp_mgl_former_owner
+				change_relations = { country = c:MGL value = -40 }
+			}
+			if = {
+				limit = { owner = { NOT = { any_scope_state = { is_capital = no } } } }
+				c:MGL = { annex = scope:eafp_mgl_former_owner }
+			}
+			else = { set_state_owner = c:MGL }
+		}
+	}
+	change_infamy = 5
 }
 
 # Character scope. Clear the old combined protection, then restore immortality
@@ -115,7 +193,7 @@ eafp_mgl_select_jebtsundamba = {
 		if = {
 			limit = { exists = scope:eafp_mgl_previous_jebtsundamba }
 			var:eafp_mgl_jebtsundamba_var = { save_scope_as = eafp_mgl_successor }
-			trigger_event = { id = eafp_mgl.104 popup = yes }
+			trigger_event = { id = $EVENT$ popup = yes }
 		}
 		scope:eafp_mgl_previous_jebtsundamba ?= {
 			set_character_immortal = no
@@ -146,6 +224,11 @@ eafp_mgl_update_jebtsundamba = {
 			limit = { NOT = { has_variable = eafp_mgl_eighth_succession_closed } }
 			set_variable = eafp_mgl_eighth_succession_closed
 			remove_variable = no_heirs
+			# 다스리던 복드가 세상을 떠났다면 나라의 방향을 고른다.
+			if = {
+				limit = { has_variable = eafp_mgl_bogd_enthroned }
+				trigger_event = { id = eafp_mgl.600 days = 7 popup = yes }
+			}
 			remove_variable = eafp_mgl_bogd_enthroned
 			var:eafp_mgl_jebtsundamba_var ?= {
 				set_character_immortal = no
@@ -156,18 +239,18 @@ eafp_mgl_update_jebtsundamba = {
 	}
 	else_if = {
 		limit = { game_date >= 1874.1.1 }
-		eafp_mgl_select_jebtsundamba = { TEMPLATE = eafp_mgl_bogd_khan_character_template }
+		eafp_mgl_select_jebtsundamba = { TEMPLATE = eafp_mgl_bogd_khan_character_template EVENT = eafp_mgl.106 }
 	}
 	else_if = {
 		limit = { game_date >= 1850.1.1 }
-		eafp_mgl_select_jebtsundamba = { TEMPLATE = eafp_mgl_seventh_jebtsundamba_character_template }
+		eafp_mgl_select_jebtsundamba = { TEMPLATE = eafp_mgl_seventh_jebtsundamba_character_template EVENT = eafp_mgl.105 }
 	}
 	else_if = {
 		limit = { game_date >= 1843.1.1 }
-		eafp_mgl_select_jebtsundamba = { TEMPLATE = eafp_mgl_sixth_jebtsundamba_character_template }
+		eafp_mgl_select_jebtsundamba = { TEMPLATE = eafp_mgl_sixth_jebtsundamba_character_template EVENT = eafp_mgl.104 }
 	}
 	else = {
-		eafp_mgl_select_jebtsundamba = { TEMPLATE = eafp_mgl_fifth_jebtsundamba_character_template }
+		eafp_mgl_select_jebtsundamba = { TEMPLATE = eafp_mgl_fifth_jebtsundamba_character_template EVENT = eafp_mgl.104 }
 	}
 	# Migrate an existing save once per officeholder. Do not clear busy states
 	# subsequently assigned by other gameplay on every weekly/monthly pulse.

@@ -1,12 +1,4 @@
-﻿eafp_mgl_heartland_construction_levels = {
-	value = 0
-	every_scope_building = {
-		limit = { state = { is_in_geographic_region = geographic_region_eafp_mgl_heartland } is_building_type = building_construction_sector }
-		add = this.level
-	}
-}
-
-eafp_mgl_heartland_coal_levels = {
+﻿eafp_mgl_heartland_coal_levels = {
 	value = 0
 	every_scope_building = {
 		limit = { state = { is_in_geographic_region = geographic_region_eafp_mgl_heartland } is_building_type = building_coal_mine }
@@ -34,22 +26,6 @@ eafp_mgl_heartland_raw_material_levels = {
 	value = eafp_mgl_heartland_coal_levels
 	add = eafp_mgl_heartland_iron_levels
 	add = eafp_mgl_heartland_logging_levels
-}
-
-eafp_mgl_heartland_administration_levels = {
-	value = 0
-	every_scope_building = {
-		limit = { state = { is_in_geographic_region = geographic_region_eafp_mgl_heartland } is_building_type = building_government_administration }
-		add = this.level
-	}
-}
-
-eafp_mgl_heartland_urban_levels = {
-	value = 0
-	every_scope_building = {
-		limit = { state = { is_in_geographic_region = geographic_region_eafp_mgl_heartland } is_building_type = building_urban_center }
-		add = this.level
-	}
 }
 
 eafp_mgl_heartland_tools_power_levels = {
@@ -159,4 +135,125 @@ eafp_mgl_united_gdp = {
 			add = this.gdp
 		}
 	}
+}
+
+# Costs of Mongolian state projects, kept in proportion to the economy.
+eafp_mgl_project_cost_small = {
+	value = gdp
+	multiply = 0.004
+	min = 1500
+	round = yes
+}
+
+eafp_mgl_project_cost_medium = {
+	value = gdp
+	multiply = 0.01
+	min = 3000
+	round = yes
+}
+
+eafp_mgl_project_cost_large = {
+	value = gdp
+	multiply = 0.02
+	min = 6000
+	round = yes
+}
+
+# State scope, 0 to 100: how ready the people of this state are to follow Urga.
+eafp_mgl_envoy_state_support = {
+	value = 0
+	add = { value = "culture_percent_state(cu:mongol)" multiply = 40 }
+	add = { value = "culture_percent_state(cu:buryat)" multiply = 40 }
+	add = { value = "culture_percent_state(cu:tuvan)" multiply = 40 }
+	if = {
+		limit = { turmoil >= 0.15 }
+		add = 10
+	}
+	if = {
+		limit = { owner ?= { is_at_war = yes } }
+		add = 10
+	}
+	if = {
+		limit = { owner ?= { eafp_mgl_can_lose_region = yes } }
+		add = 15
+	}
+	if = {
+		limit = {
+			exists = c:MGL
+			owner ?= { "relations(c:MGL)" >= relations_threshold:amicable }
+		}
+		add = 10
+	}
+	if = {
+		limit = { state_region = { has_variable = eafp_mgl_edict_received } }
+		add = 15
+	}
+	if = {
+		limit = { state_region = { var:eafp_mgl_envoy_status ?= 2 } }
+		add = 10
+	}
+	if = {
+		limit = { c:MGL ?= { ig:ig_devout ?= { has_ideology = ideology:ideology_eafp_mgl_bogd } } }
+		add = 15
+	}
+	if = {
+		limit = { c:MGL ?= { ig:ig_rural_folk ?= { has_ideology = ideology:ideology_eafp_mgl_steppe_federalist } } }
+		add = 10
+	}
+	min = 0
+	max = 100
+	round = yes
+}
+
+# State region scope: average over the parts Mongolia does not hold.
+eafp_mgl_envoy_foreign_parts = {
+	value = 0
+	every_scope_state = {
+		limit = { NOT = { owner ?= { c:MGL ?= this } } }
+		add = 1
+	}
+}
+
+eafp_mgl_envoy_support = {
+	value = 0
+	every_scope_state = {
+		limit = { NOT = { owner ?= { c:MGL ?= this } } }
+		add = this.eafp_mgl_envoy_state_support
+	}
+	if = {
+		limit = { eafp_mgl_envoy_foreign_parts > 1 }
+		divide = eafp_mgl_envoy_foreign_parts
+	}
+	round = yes
+}
+
+# Shown in the envoy button descriptions, which can only read values from the country scope.
+eafp_mgl_envoy_support_hinggan = {
+	value = 0
+	s:STATE_HINGGAN = { add = eafp_mgl_envoy_support }
+}
+
+eafp_mgl_envoy_support_alxa = {
+	value = 0
+	s:STATE_ALXA = { add = eafp_mgl_envoy_support }
+}
+
+eafp_mgl_envoy_support_tuva = {
+	value = 0
+	s:STATE_TUVA = { add = eafp_mgl_envoy_support }
+}
+
+eafp_mgl_envoy_support_buryatia = {
+	value = 0
+	s:STATE_BURYATIA = { add = eafp_mgl_envoy_support }
+}
+
+eafp_mgl_envoy_support_dzungaria = {
+	value = 0
+	s:STATE_DZUNGARIA = { add = eafp_mgl_envoy_support }
+}
+
+eafp_mgl_envoy_support_qinghai = {
+	value = 0
+	s:STATE_QINGHAI = { add = eafp_mgl_envoy_support }
 }

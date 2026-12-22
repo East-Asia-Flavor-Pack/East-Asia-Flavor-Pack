@@ -355,8 +355,12 @@ eafp_xinhai_qing_capitulated_effect = {
 		if = {
 			limit = { is_subject_type = subject_type_military_headquarters_china }
 			make_independent = yes
-			warlord_setup_effect = yes
-			activate_law = law_type:law_warlord_government
+			# 몽골은 군벌국이 되지 않고 je_eafp_mgl_restoration_of_the_state로 독립국을 세운다.
+			if = {
+				limit = { NOT = { c:MGL ?= this } }
+				warlord_setup_effect = yes
+				activate_law = law_type:law_warlord_government
+			}
 		}
 		else_if = {
 			limit = {
@@ -369,7 +373,6 @@ eafp_xinhai_qing_capitulated_effect = {
 		limit = { exists = c:MGL }
 		s:STATE_ULIASTAI = { add_claim = c:MGL }
 		s:STATE_URGA = { add_claim = c:MGL }
-		c:MGL = { eafp_mgl_grant_unification_claims_once = yes }
 	}
 	if = {
 		limit = {
@@ -758,7 +761,7 @@ china_shatters_effect = { # 중국 분열 때 땅 할당 + 속국 독립
 			save_scope_as = scope_XIB
 		}
 	}
-	# 몽골 (이미 합병됐을 때) - 군주제 분열국 대상 아님
+	# 몽골 (이미 합병됐을 때) - 군주제 분열국 대상이 아니며 군벌국도 되지 않는다. 독립국으로 되살아난다.
 	if = {
 		limit = {
 			exists = s:STATE_ULIASTAI.region_state:ROC
@@ -770,7 +773,8 @@ china_shatters_effect = { # 중국 분열 때 땅 할당 + 속국 독립
 			state = s:STATE_ULIASTAI.region_state:ROC
 
 			on_created = {
-				warlord_setup_effect = yes
+				activate_law = law_type:law_monarchy
+				activate_law = law_type:law_autocracy
 				if = {
 					limit = { exists = s:STATE_URGA.region_state:ROC }
 					s:STATE_URGA.region_state:ROC = {
@@ -779,12 +783,7 @@ china_shatters_effect = { # 중국 분열 때 땅 할당 + 속국 독립
 				}
 				s:STATE_ULIASTAI = { add_claim = c:MGL }
 				s:STATE_URGA = { add_claim = c:MGL }
-				c:MGL = { eafp_mgl_grant_unification_claims_once = yes }
 			}
-		}
-		c:MGL = {
-			eafp_join_chinese_central_bloc_effect = yes
-			save_scope_as = scope_MGL
 		}
 	}
 	# 투바 (몽골 이미 합병됐을 때) - 군주제 분열국 대상 아님

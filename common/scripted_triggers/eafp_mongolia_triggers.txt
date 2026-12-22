@@ -1,9 +1,71 @@
 ﻿is_eafp_mgl_united_industry_partner = {
 	is_country_alive = yes
+	save_temporary_scope_as = eafp_mgl_industry_partner
 	OR = {
 		c:MGL ?= this
 		top_overlord = c:MGL
-		has_treaty_foreign_investment_rights_with = { TARGET = c:MGL }
+		# 몽골이 상대국에 투자권을 가진 경우만 센다. 몽골이 권리를 내준 나라는 협력국이 아니다.
+		c:MGL ?= { has_treaty_foreign_investment_rights_with = { TARGET = scope:eafp_mgl_industry_partner } }
+	}
+}
+
+# Country scope: a state too shaken to hold its Mongol borderlands.
+eafp_mgl_can_lose_region = {
+	OR = {
+		has_revolution = yes
+		has_any_secessionists_broken_out = yes
+		AND = {
+			c:TUV ?= this
+			is_subject = no
+		}
+		AND = {
+			has_global_variable = china_shatters
+			is_at_war = yes
+			country_rank < rank_value:major_power
+		}
+	}
+}
+
+# Country scope (MGL). The first envoy may always leave; a second needs a region that is ready to pledge.
+eafp_mgl_envoy_possible = {
+	custom_tooltip = {
+		text = eafp_mgl_no_envoy_abroad_tt
+		NOT = { has_variable = eafp_mgl_envoy_abroad }
+	}
+	custom_tooltip = {
+		text = eafp_mgl_envoy_support_tt
+		s:$REGION$ = {
+			OR = {
+				NOT = { has_variable = eafp_mgl_envoy_status }
+				eafp_mgl_envoy_support >= 50
+			}
+		}
+	}
+}
+
+eafp_mgl_envoy_visible = {
+	NOT = { owns_entire_state_region = $REGION$ }
+	NOT = { s:$REGION$ = { var:eafp_mgl_envoy_status ?= 3 } }
+}
+
+# Event options for an envoy who has arrived.
+eafp_mgl_region_ready_to_pledge = {
+	custom_tooltip = {
+		text = eafp_mgl_region_ready_tt
+		s:$REGION$ = { eafp_mgl_envoy_support >= 50 }
+	}
+}
+
+eafp_mgl_region_ready_to_join = {
+	custom_tooltip = {
+		text = eafp_mgl_region_can_join_tt
+		s:$REGION$ = {
+			eafp_mgl_envoy_support >= 50
+			any_scope_state = {
+				NOT = { owner ?= { c:MGL ?= this } }
+				owner = { eafp_mgl_can_lose_region = yes }
+			}
+		}
 	}
 }
 
@@ -50,6 +112,11 @@ eafp_mgl_heartland_industrial_network_complete = {
 is_eafp_mgl_steppe_league_candidate = {
 	is_country_alive = yes
 	is_revolutionary = no
+	# 다른 나라의 종속국은 저널이 곧바로 실패하므로 독립한 뒤에 초청한다.
+	OR = {
+		is_subject = no
+		top_overlord = c:MGL
+	}
 	NOT = { c:MGL ?= this }
 	NOT = { has_variable = eafp_mgl_steppe_league_member }
 	NOT = { has_variable = eafp_mgl_steppe_league_immediate_rejector }
@@ -66,6 +133,7 @@ is_eafp_mgl_steppe_league_candidate = {
 		c:ALI ?= this
 		c:KAZ ?= this
 		c:KZH ?= this
+		c:BKH ?= this
 		c:UZH ?= this
 		c:OZH ?= this
 		c:KYR ?= this
@@ -85,6 +153,9 @@ is_eafp_mgl_steppe_league_candidate = {
 			state_region = s:STATE_SEMIRECHE
 			state_region = s:STATE_JETISY
 			state_region = s:STATE_FERGANA
+			state_region = s:STATE_UZBEKIA
+			state_region = s:STATE_URALSK
+			state_region = s:STATE_AKMOLINSK
 		}
 		is_eafp_mgl_steppe_representative_homeland = yes
 	}
