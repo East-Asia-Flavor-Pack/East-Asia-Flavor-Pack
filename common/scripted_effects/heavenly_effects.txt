@@ -413,7 +413,7 @@ eafp_taiping_refresh_fervor_modifier = {
 			add_modifier = {
 				name = taiping_fervor_high_modifier
 				multiplier = {
-					value = je:je_taiping_house_on_sand.scripted_bar_progress:taiping_revolutionary_fervor_progress_bar
+					value = "je:je_taiping_house_on_sand.scripted_bar_progress(taiping_revolutionary_fervor_progress_bar)"
 					subtract = 50
 					divide = 50
 				}
@@ -429,7 +429,7 @@ eafp_taiping_refresh_fervor_modifier = {
 				name = taiping_fervor_low_modifier
 				multiplier = {
 					value = 50
-					subtract = je:je_taiping_house_on_sand.scripted_bar_progress:taiping_revolutionary_fervor_progress_bar
+					subtract = "je:je_taiping_house_on_sand.scripted_bar_progress(taiping_revolutionary_fervor_progress_bar)"
 					divide = 50
 				}
 			}
@@ -439,9 +439,11 @@ eafp_taiping_refresh_fervor_modifier = {
 
 eafp_taiping_change_fervor = {
 	hidden_effect = {
-		add_progress = {
-			name = taiping_revolutionary_fervor_progress_bar
-			value = $VALUE$
+		je:je_taiping_house_on_sand ?= {
+			add_progress = {
+				name = taiping_revolutionary_fervor_progress_bar
+				value = $VALUE$
+			}
 		}
 		eafp_taiping_refresh_fervor_modifier = yes
 	}
@@ -450,24 +452,17 @@ eafp_taiping_change_fervor = {
 eafp_taiping_change_internal_conflict = {
 	hidden_effect = {
 		if = {
-			limit = { NOT = { has_variable = taiping_internal_conflict } }
+			limit = { has_journal_entry = je_taiping_internal_conflict }
+			je:je_taiping_internal_conflict = {
+				add_progress = {
+					value = $VALUE$
+					name = taiping_internal_conflict_progress_bar
+				}
+			}
 			set_variable = {
 				name = taiping_internal_conflict
-				value = 10
+				value = "je:je_taiping_internal_conflict.scripted_bar_progress(taiping_internal_conflict_progress_bar)"
 			}
-		}
-		add_progress = {
-			value = $VALUE$
-			name = taiping_internal_conflict_progress_bar
-		}
-		change_variable = {
-			name = taiping_internal_conflict
-			add = $VALUE$
-		}
-		clamp_variable = {
-			name = taiping_internal_conflict
-			min = 0
-			max = 100
 		}
 	}
 }
@@ -482,12 +477,7 @@ eafp_taiping_internal_conflict_monthly = {
 	hidden_effect = {
 		set_variable = {
 			name = taiping_internal_conflict
-			value = "scripted_bar_progress(taiping_internal_conflict_progress_bar)"
-		}
-		clamp_variable = {
-			name = taiping_internal_conflict
-			min = 0
-			max = 100
+			value = "scope:journal_entry.scripted_bar_progress(taiping_internal_conflict_progress_bar)"
 		}
 		if = {
 			limit = {
