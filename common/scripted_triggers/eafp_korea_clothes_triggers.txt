@@ -15,6 +15,19 @@ eafp_joseon_king_clothes_trigger = {
 	}
 }
 
+# 선포 직후부터 재위 중인 황제에게만 적용한다. 황태자와 섭정은 제외한다.
+eafp_korean_empire_daewonsu_trigger = {
+	ruler_clothes_trigger = yes
+	scope:character = {
+		is_female = no
+		exists = owner
+		owner = {
+			country_has_monarchy_law = yes
+			has_variable = KOR_korean_empire_declared
+		}
+	}
+}
+
 # 정부에 참여한 이해집단의 지도자에게 사모와 단령을 함께 입힌다.
 # 군부 지도자 또는 지휘관을 겸해도 구군복과 전립, 등채보다 우선한다.
 eafp_joseon_high_official_clothes_trigger = {
@@ -28,6 +41,46 @@ eafp_joseon_high_official_clothes_trigger = {
 		exists = interest_group
 		interest_group = { is_in_government = yes }
 		NOT = { has_trait = special_character_kor_daewongun }
+		exists = owner
+		owner = {
+			country_has_primary_culture = cu:korean
+			country_has_monarchy_law = yes
+			NOT = { has_variable = KOR_korean_empire_declared }
+			NOT = { has_variable = WCR_westernized_nation }
+		}
+	}
+}
+
+# 정부에 참여하지 않은 성리학자와 실학자에게 선비 복식을 입힌다.
+# 개화 이후 실학 이념이 사라지면 지식인에게 이 복식을 적용하지 않는다.
+eafp_joseon_seonbi_clothes_trigger = {
+	korean_clothes_trigger = yes
+	military_clothes_trigger = no
+	scope:character = {
+		is_adult = yes
+		is_female = no
+		is_ruler_of_own_country = no
+		is_heir_of_own_country = no
+		NOR = {
+			has_trait = special_character_kor_daewongun
+			has_role = character_role_eafp_missionary
+			has_ideology = ideology:ideology_eafp_missionary
+			has_ideology = ideology:ideology_eafp_missionary_donghak
+		}
+		exists = interest_group
+		interest_group = {
+			is_in_government = no
+			OR = {
+				AND = {
+					is_interest_group_type = ig_devout
+					has_ideology = ideology:ideology_confucian
+				}
+				AND = {
+					is_interest_group_type = ig_intelligentsia
+					has_ideology = ideology:ideology_silhak
+				}
+			}
+		}
 		exists = owner
 		owner = {
 			country_has_primary_culture = cu:korean
