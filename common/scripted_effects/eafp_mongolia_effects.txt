@@ -32,106 +32,6 @@ eafp_mgl_invite_steppe_league_candidates = {
 	}
 }
 
-# Country scope. Independence-era ministers appear once each, as soon as they are old enough for office.
-eafp_mgl_spawn_independence_cabinet = {
-	if = { limit = { game_date >= 1885.1.1 NOT = { is_template_used = eafp_mgl_khaisan_character_template } } create_character = { template = eafp_mgl_khaisan_character_template } }
-	if = { limit = { game_date >= 1894.1.1 NOT = { is_template_used = eafp_mgl_khanddorj_character_template } } create_character = { template = eafp_mgl_khanddorj_character_template } }
-	if = { limit = { game_date >= 1896.1.1 NOT = { is_template_used = eafp_mgl_damdinsuren_character_template } } create_character = { template = eafp_mgl_damdinsuren_character_template } }
-	if = { limit = { game_date >= 1897.1.1 NOT = { is_template_used = eafp_mgl_tserenchimed_character_template } } create_character = { template = eafp_mgl_tserenchimed_character_template } }
-	if = { limit = { game_date >= 1902.1.1 NOT = { is_template_used = eafp_mgl_magsarjav_character_template } } create_character = { template = eafp_mgl_magsarjav_character_template } }
-	if = { limit = { game_date >= 1903.1.1 NOT = { is_template_used = eafp_mgl_namnansuren_character_template } } create_character = { template = eafp_mgl_namnansuren_character_template } }
-}
-
-# Country scope. Seat the chosen faction: its leader, its ideology and its place in government.
-eafp_mgl_seat_cabinet = {
-	ig:$IG$ ?= {
-		add_ideology = $IDEOLOGY$
-		add_ruling_interest_group = yes
-	}
-	if = {
-		limit = { any_scope_character = { has_template = $TEMPLATE$ is_character_alive = yes } }
-		random_scope_character = {
-			limit = { has_template = $TEMPLATE$ is_character_alive = yes }
-			if = {
-				limit = { NOT = { interest_group ?= owner.ig:$IG$ } }
-				set_interest_group = owner.ig:$IG$
-			}
-			if = {
-				limit = { is_interest_group_leader = no }
-				set_as_interest_group_leader = yes
-			}
-		}
-	}
-	else = {
-		create_character = {
-			culture = cu:mongol
-			religion = rel:gelugpa
-			interest_group = $IG$
-			ig_leader = yes
-			age = { 35 55 }
-		}
-	}
-}
-
-# Country scope (MGL). The first envoy to a region brings its own event; a later one is answered at once.
-eafp_mgl_send_envoy = {
-	add_modifier = { name = eafp_mgl_envoy_mission days = very_short_modifier_time }
-	if = {
-		limit = { s:$REGION$ = { has_variable = eafp_mgl_envoy_status } }
-		eafp_mgl_region_pledges = { REGION = $REGION$ }
-	}
-	else = {
-		set_variable = { name = eafp_mgl_envoy_abroad days = 200 }
-		s:$REGION$ = { set_variable = { name = eafp_mgl_envoy_status value = 1 } }
-		trigger_event = { id = $EVENT$ days = 180 popup = yes }
-	}
-}
-
-eafp_mgl_region_pledges = {
-	custom_tooltip = {
-		text = eafp_mgl_region_pledges_tt
-		s:$REGION$ = { set_variable = { name = eafp_mgl_envoy_status value = 3 } }
-	}
-	s:$REGION$ = {
-		add_claim = c:MGL
-		every_scope_state = {
-			limit = { NOT = { owner ?= { c:MGL ?= this } } }
-			owner = { change_relations = { country = c:MGL value = -20 } }
-		}
-	}
-}
-
-eafp_mgl_region_keeps_ties = {
-	custom_tooltip = {
-		text = eafp_mgl_region_keeps_ties_tt
-		s:$REGION$ = { set_variable = { name = eafp_mgl_envoy_status value = 2 } }
-	}
-}
-
-# Take over only the parts whose owner is in crisis. A one-state country joins whole.
-eafp_mgl_region_joins = {
-	s:$REGION$ = {
-		set_variable = { name = eafp_mgl_envoy_status value = 3 }
-		add_claim = c:MGL
-		every_scope_state = {
-			limit = {
-				NOT = { owner ?= { c:MGL ?= this } }
-				owner = { eafp_mgl_can_lose_region = yes }
-			}
-			owner = {
-				save_scope_as = eafp_mgl_former_owner
-				change_relations = { country = c:MGL value = -40 }
-			}
-			if = {
-				limit = { owner = { NOT = { any_scope_state = { is_capital = no } } } }
-				c:MGL = { annex = scope:eafp_mgl_former_owner }
-			}
-			else = { set_state_owner = c:MGL }
-		}
-	}
-	change_infamy = 5
-}
-
 # Character scope. Clear the old combined protection, then restore immortality
 # alone so the officeholder is available for normal character interactions.
 eafp_mgl_clear_legacy_busy_protection = {
@@ -145,12 +45,28 @@ eafp_mgl_clear_legacy_busy_protection = {
 eafp_mgl_register_jebtsundamba = {
 	eafp_mgl_clear_legacy_busy_protection = yes
 	add_character_role = character_role_eafp_jebtsundamba
-	owner = { set_variable = { name = eafp_mgl_jebtsundamba_var value = PREV } }
+	owner = {
+		set_variable = { name = eafp_mgl_jebtsundamba_var value = PREV }
+		remove_variable = eafp_mgl_seat_to_refill
+	}
 	if = {
 		limit = { owner = { has_variable = eafp_mgl_bogd_enthroned } }
 		owner = { eafp_mgl_install_bogd_ruler = yes }
 	}
 	else = { eafp_mgl_restore_jebtsundamba_ig_leader = yes }
+}
+
+# Country scope (MGL). Mongolia returns after being annexed. The incarnation of the day may
+# already have used his template, so let the seat be filled once more, then reopen the
+# restoration journal, which completes at once and enthrones him.
+eafp_mgl_setup_revived_country = {
+	remove_variable = eafp_mgl_restoration_started
+	remove_variable = eafp_mgl_jebtsundamba_var
+	set_variable = eafp_mgl_seat_to_refill
+	if = {
+		limit = { NOT = { has_journal_entry = je_eafp_mgl_restoration_of_the_state } }
+		add_journal_entry = { type = je_eafp_mgl_restoration_of_the_state }
+	}
 }
 
 # Country scope. Reuse the living historical character before creating a new one.
@@ -166,6 +82,7 @@ eafp_mgl_select_jebtsundamba = {
 			OR = {
 				any_scope_character = { has_template = $TEMPLATE$ is_character_alive = yes }
 				NOT = { is_template_used = $TEMPLATE$ }
+				has_variable = eafp_mgl_seat_to_refill
 			}
 		}
 		clear_saved_scope = eafp_mgl_previous_jebtsundamba
@@ -173,6 +90,19 @@ eafp_mgl_select_jebtsundamba = {
 			if = {
 				limit = { is_character_alive = yes }
 				save_scope_as = eafp_mgl_previous_jebtsundamba
+			}
+		}
+		# A revived Mongolia calls its incarnation home if he outlived the annexation abroad.
+		if = {
+			limit = {
+				has_variable = eafp_mgl_seat_to_refill
+				NOT = { any_scope_character = { has_template = $TEMPLATE$ is_character_alive = yes } }
+				any_character = { has_template = $TEMPLATE$ is_character_alive = yes }
+			}
+			random_character = {
+				limit = { has_template = $TEMPLATE$ is_character_alive = yes }
+				set_home_country = c:MGL
+				transfer_character = c:MGL
 			}
 		}
 		if = {
@@ -204,7 +134,7 @@ eafp_mgl_select_jebtsundamba = {
 }
 
 # The office remains occupied until the next incarnation's installation, as in
-# Japan's continuous imperial succession. The eighth incarnation ends in 1924.
+# Japan's continuous imperial succession. The ninth follows the eighth in 1924 like any other.
 eafp_mgl_update_jebtsundamba = {
 	if = {
 		limit = {
@@ -220,22 +150,7 @@ eafp_mgl_update_jebtsundamba = {
 	}
 	if = {
 		limit = { game_date >= 1924.5.20 }
-		if = {
-			limit = { NOT = { has_variable = eafp_mgl_eighth_succession_closed } }
-			set_variable = eafp_mgl_eighth_succession_closed
-			remove_variable = no_heirs
-			# 다스리던 복드가 세상을 떠났다면 나라의 방향을 고른다.
-			if = {
-				limit = { has_variable = eafp_mgl_bogd_enthroned }
-				trigger_event = { id = eafp_mgl.600 days = 7 popup = yes }
-			}
-			remove_variable = eafp_mgl_bogd_enthroned
-			var:eafp_mgl_jebtsundamba_var ?= {
-				set_character_immortal = no
-				kill_character = { hidden = yes }
-			}
-			remove_variable = eafp_mgl_jebtsundamba_var
-		}
+		eafp_mgl_select_jebtsundamba = { TEMPLATE = eafp_mgl_ninth_jebtsundamba_character_template EVENT = eafp_mgl.108 }
 	}
 	else_if = {
 		limit = { game_date >= 1874.1.1 }
@@ -293,7 +208,6 @@ eafp_mgl_enthrone_current_jebtsundamba = {
 		limit = {
 			c:MGL ?= this
 			is_subject = no
-			game_date < 1924.5.20
 			NOT = { has_variable = eafp_mgl_bogd_enthroned }
 		}
 		eafp_mgl_update_jebtsundamba = yes

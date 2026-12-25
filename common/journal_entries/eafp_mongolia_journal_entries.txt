@@ -33,9 +33,6 @@
 	on_weekly_pulse = {
 		effect = { eafp_mgl_update_jebtsundamba = yes }
 	}
-	on_monthly_pulse = {
-		events = { eafp_mgl.100 }
-	}
 
 	outcome = {
 		header = je_standard_completion_header
@@ -44,13 +41,7 @@
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = { is_subject = no }
 		effect = {
-			if = {
-				limit = { game_date < 1924.5.20 }
-				trigger_event = { id = eafp_mgl.103 popup = yes }
-			}
-			else = { trigger_event = { id = eafp_mgl.600 popup = yes } }
-			trigger_event = { id = eafp_mgl.107 days = 14 popup = yes }
-			trigger_event = { id = eafp_mgl.210 days = 90 popup = yes }
+			trigger_event = { id = eafp_mgl.103 popup = yes }
 		}
 	}
 }
@@ -77,15 +68,6 @@ je_eafp_mgl_unite_the_mongols = {
 		container = "custom_widget_container_je_icon"
 	}
 
-	scripted_button = je_eafp_mgl_envoy_hinggan_button
-	scripted_button = je_eafp_mgl_envoy_alxa_button
-	scripted_button = je_eafp_mgl_envoy_tuva_button
-	scripted_button = je_eafp_mgl_envoy_buryatia_button
-	scripted_button = je_eafp_mgl_envoy_dzungaria_button
-	scripted_button = je_eafp_mgl_envoy_qinghai_button
-	scripted_button = je_eafp_mgl_settle_khalkha_button
-	scripted_button = je_eafp_mgl_proclaim_unity_button
-
 	is_shown_when_inactive = { c:MGL ?= ROOT }
 	possible = {
 		c:MGL ?= ROOT
@@ -95,19 +77,19 @@ je_eafp_mgl_unite_the_mongols = {
 	}
 	immediate = {
 		set_variable = eafp_mgl_unification_started
-		trigger_event = { id = eafp_mgl.300 days = 45 popup = yes }
 	}
 
-	# 보유는 청록, 귀순 약속은 황토, 연고가 있거나 사절이 간 지역은 빗금, 나머지는 자주.
+	# 보유는 청록, 우리의 통일을 지지하는 나라의 땅은 황토, 나머지는 자주.
 	map_color = {
 		if = {
-			limit = { is_in_geographic_region = geographic_region_eafp_mgl_united_industrial_area owner ?= { c:MGL ?= this } }
+			limit = { is_in_geographic_region = geographic_region_eafp_mgl_united_industrial_area owner ?= { is_eafp_mongolia = yes } }
 			value = "eafp_map_ready"
 		}
 		else_if = {
 			limit = {
 				is_in_geographic_region = geographic_region_eafp_mgl_united_industrial_area
-				state_region = { var:eafp_mgl_envoy_status ?= 3 }
+				exists = c:MGL
+				owner ?= { is_supporting_unification_candidate = { who = c:MGL country_formation = YMU } }
 			}
 			value = "eafp_map_ochre"
 		}
@@ -116,43 +98,21 @@ je_eafp_mgl_unite_the_mongols = {
 			value = "eafp_map_foreign"
 		}
 	}
-	map_color_second = {
-		if = {
-			limit = {
-				is_in_geographic_region = geographic_region_eafp_mgl_united_industrial_area
-				NOT = { owner ?= { c:MGL ?= this } }
-				state_region = {
-					has_variable = eafp_mgl_envoy_status
-					var:eafp_mgl_envoy_status < 3
-				}
-			}
-			value = "eafp_map_light_stripe"
-		}
-	}
 	map_tooltip = {
 		if = {
 			limit = { is_in_geographic_region = geographic_region_eafp_mgl_united_industrial_area }
 			if = {
-				limit = { owner ?= { c:MGL ?= this } }
+				limit = { owner ?= { is_eafp_mongolia = yes } }
 				custom_tooltip_no_bullet = eafp_map_mgl_owned
 			}
-			else = {
-				if = {
-					limit = { state_region = { var:eafp_mgl_envoy_status ?= 3 } }
-					custom_tooltip_no_bullet = eafp_map_mgl_pledged
+			else_if = {
+				limit = {
+					exists = c:MGL
+					owner ?= { is_supporting_unification_candidate = { who = c:MGL country_formation = YMU } }
 				}
-				else_if = {
-					limit = { state_region = { var:eafp_mgl_envoy_status ?= 2 } }
-					custom_tooltip_no_bullet = eafp_map_mgl_ties
-				}
-				else_if = {
-					limit = { state_region = { var:eafp_mgl_envoy_status ?= 1 } }
-					custom_tooltip_no_bullet = eafp_map_mgl_envoy_abroad
-				}
-				else = { custom_tooltip_no_bullet = eafp_map_mgl_untouched }
-				save_temporary_scope_value_as = { name = eafp_mgl_support value = eafp_mgl_envoy_state_support }
-				custom_tooltip_no_bullet = eafp_map_mgl_support
+				custom_tooltip_no_bullet = eafp_map_mgl_supporter
 			}
+			else = { custom_tooltip_no_bullet = eafp_map_mgl_foreign }
 		}
 	}
 
@@ -162,6 +122,10 @@ je_eafp_mgl_unite_the_mongols = {
 		color = "gold_positive"
 		conclusion_desc = eafp_mgl_outcome_great_mongolia_desc
 		trigger = {
+			custom_tooltip = {
+				text = eafp_mgl_formed_united_mongolia_tt
+				c:YMU ?= this
+			}
 			custom_tooltip = {
 				text = eafp_mgl_all_regions_tt
 				owns_entire_state_region = STATE_URGA
@@ -188,29 +152,14 @@ je_eafp_mgl_unite_the_mongols = {
 		conclusion_desc = eafp_mgl_outcome_unified_desc
 		trigger = {
 			custom_tooltip = {
-				text = eafp_mgl_proclaimed_unity_tt
-				var:eafp_mgl_unification_settled ?= 2
+				text = eafp_mgl_formed_united_mongolia_tt
+				c:YMU ?= this
 			}
 		}
 		effect = {
 			set_variable = eafp_mgl_unite_the_mongols_complete
 			trigger_event = { id = eafp_mgl.306 days = 1 popup = yes }
 		}
-	}
-
-	outcome = {
-		header = eafp_mgl_outcome_khalkha_header
-		effect_header = je_standard_on_completion_header
-		color = "gold_positive"
-		conclusion_desc = eafp_mgl_outcome_khalkha_desc
-		flags = { historical }
-		trigger = {
-			custom_tooltip = {
-				text = eafp_mgl_settled_khalkha_tt
-				var:eafp_mgl_unification_settled ?= 1
-			}
-		}
-		effect = { trigger_event = { id = eafp_mgl.305 days = 1 popup = yes } }
 	}
 }
 
@@ -222,7 +171,10 @@ je_eafp_mgl_echoes_of_chinggis = {
 		country_rank >= rank_value:unrecognized_regional_power
 		OR = {
 			has_variable = eafp_mgl_unite_the_mongols_complete
-			eafp_mgl_united_state_count >= 6
+			any_scope_state = {
+				is_in_geographic_region = geographic_region_eafp_mgl_united_industrial_area
+				count >= 6
+			}
 		}
 		NOT = { is_at_war = yes }
 		any_scope_state = { filter = { is_in_geographic_region = geographic_region_eafp_mgl_heartland } percent >= 0.75 turmoil < 0.2 }
@@ -238,7 +190,7 @@ je_eafp_mgl_echoes_of_chinggis = {
 	should_be_pinned_by_default_uninvolved_or_context = yes
 	weight = 240
 	transferable = no
-	is_shown_when_inactive = { c:MGL ?= ROOT }
+	is_shown_when_inactive = { is_eafp_mongolia = yes }
 
 	possible = {
 		is_subject = no
@@ -247,7 +199,10 @@ je_eafp_mgl_echoes_of_chinggis = {
 		country_rank >= rank_value:unrecognized_regional_power
 		OR = {
 			has_variable = eafp_mgl_unite_the_mongols_complete
-			eafp_mgl_united_state_count >= 6
+			any_scope_state = {
+				is_in_geographic_region = geographic_region_eafp_mgl_united_industrial_area
+				count >= 6
+			}
 		}
 		NOT = { is_at_war = yes }
 		any_scope_state = { filter = { is_in_geographic_region = geographic_region_eafp_mgl_heartland } percent >= 0.75 turmoil < 0.2 }
@@ -256,7 +211,7 @@ je_eafp_mgl_echoes_of_chinggis = {
 
 	immediate = {
 		set_variable = eafp_mgl_steppe_congress_started
-		if = { limit = { c:MGL ?= this } set_variable = eafp_mgl_steppe_league_member trigger_event = { id = eafp_mgl.400 popup = yes } }
+		if = { limit = { is_eafp_mongolia = yes } set_variable = eafp_mgl_steppe_league_member trigger_event = { id = eafp_mgl.400 popup = yes } }
 	}
 
 	outcome = {
@@ -272,20 +227,20 @@ je_eafp_mgl_echoes_of_chinggis = {
 				}
 				custom_tooltip = {
 					text = eafp_mgl_steppe_league_lost_eligibility_tt
-					AND = { NOT = { c:MGL ?= this } has_variable = eafp_mgl_invited_to_steppe_league NOT = { has_variable = eafp_mgl_steppe_league_member } NOT = { is_eafp_mgl_steppe_league_candidate = yes } }
+					AND = { is_eafp_mongolia = no has_variable = eafp_mgl_invited_to_steppe_league NOT = { has_variable = eafp_mgl_steppe_league_member } NOT = { is_eafp_mgl_steppe_league_candidate = yes } }
 				}
-				AND = { NOT = { c:MGL ?= this } is_subject = yes NOT = { top_overlord = c:MGL } }
-				AND = { c:MGL ?= this is_subject = yes }
+				AND = { is_eafp_mongolia = no is_subject = yes NOT = { top_overlord ?= { is_eafp_mongolia = yes } } }
+				AND = { is_eafp_mongolia = yes is_subject = yes }
 			}
 			# A fulfilled objective wins if both ending conditions are met.
 			hidden_trigger = {
 				NOT = {
 					AND = {
-						c:MGL ?= this
+						is_eafp_mongolia = yes
 						custom_tooltip = {
 							text = eafp_mgl_steppe_league_members_tt
 							any_country = {
-								NOT = { c:MGL ?= this }
+								is_eafp_mongolia = no
 								has_variable = eafp_mgl_steppe_league_member
 								has_variable = eafp_mgl_steppe_league_acceptor
 								count >= 2
@@ -308,11 +263,11 @@ je_eafp_mgl_echoes_of_chinggis = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
-			c:MGL ?= this
+			is_eafp_mongolia = yes
 			custom_tooltip = {
 				text = eafp_mgl_steppe_league_members_tt
 				any_country = {
-					NOT = { c:MGL ?= this }
+					is_eafp_mongolia = no
 					has_variable = eafp_mgl_steppe_league_member
 					has_variable = eafp_mgl_steppe_league_acceptor
 					count >= 2
@@ -328,8 +283,8 @@ je_eafp_mgl_echoes_of_chinggis = {
 
 je_eafp_mgl_develop_the_united_mongol_lands = {
 	activation_description = {
+		c:MGL ?= ROOT
 		is_subject = no
-		eafp_mgl_united_state_count >= 2
 	}
 
 	icon = "gfx/interface/icons/event_icons/event_industry.dds"
@@ -341,62 +296,26 @@ je_eafp_mgl_develop_the_united_mongol_lands = {
 
 	is_shown_when_inactive = { c:MGL ?= ROOT }
 	possible = {
+		c:MGL ?= ROOT
 		is_subject = no
-		eafp_mgl_united_state_count >= 2
+		NOT = { has_variable = eafp_mgl_industry_started }
+		# 막 세워진 나라는 GDP가 집계된 뒤에 시작해야 목표가 0이 되지 않는다.
+		gdp > 0
 	}
 
 	immediate = {
-		# Freeze the opening-day target; current participating GDP remains live.
-		set_variable = {
-			name = eafp_mgl_united_gdp_goal
-			value = {
-				value = eafp_mgl_united_gdp
-				multiply = 1.5
-			}
-		}
-		# 러시아 차관(211)의 답이 나온 뒤에 노선을 고른다.
-		trigger_event = { id = eafp_mgl.520 days = 365 popup = yes }
+		set_variable = eafp_mgl_industry_started
 	}
 
-	status_desc = {
-		first_valid = {
-			triggered_desc = {
-				desc = je_eafp_mgl_develop_status_state
-				trigger = { var:eafp_mgl_industry_route ?= 1 }
-			}
-			triggered_desc = {
-				desc = je_eafp_mgl_develop_status_cooperative
-				trigger = { var:eafp_mgl_industry_route ?= 2 }
-			}
-			triggered_desc = {
-				desc = je_eafp_mgl_develop_status_foreign
-				trigger = { var:eafp_mgl_industry_route ?= 3 }
-			}
-			triggered_desc = {
-				desc = je_eafp_mgl_develop_status_undecided
-				trigger = { always = yes }
-			}
-		}
+	# 저널을 시작할 때 GDP의 1.5배가 목표다.
+	current_value = {
+		value = root.gdp
 	}
-
-	# 모두 fire_only_once인 사건이다. 조건을 갖춘 사건만 후보가 되고, 나온 사건은 다시 나오지 않는다.
-	on_monthly_pulse = {
-		random_events = {
-			300 = 0
-			10 = eafp_mgl.500
-			10 = eafp_mgl.501
-			10 = eafp_mgl.502
-			10 = eafp_mgl.503
-			10 = eafp_mgl.504
-			10 = eafp_mgl.506
-			10 = eafp_mgl.507
-			10 = eafp_mgl.508
-			10 = eafp_mgl.509
-			10 = eafp_mgl.514
-			10 = eafp_mgl.522
-			10 = eafp_mgl.524
-		}
+	goal_add_value = {
+		value = root.gdp
+		multiply = 0.5
 	}
+	progressbar = yes
 
 	outcome = {
 		header = je_standard_completion_header
@@ -405,57 +324,9 @@ je_eafp_mgl_develop_the_united_mongol_lands = {
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
 			is_subject = no
-			eafp_mgl_united_state_count >= 2
-			custom_tooltip = {
-				text = eafp_mgl_united_gdp_growth_goal_tt
-				has_variable = eafp_mgl_united_gdp_goal
-				eafp_mgl_united_gdp >= var:eafp_mgl_united_gdp_goal
-			}
-			custom_tooltip = {
-				text = eafp_mgl_united_raw_reserves_goal_tt
-				eafp_mgl_united_raw_building_count > 0
-				eafp_mgl_united_healthy_raw_building_share >= 0.75
-			}
-			custom_tooltip = {
-				text = eafp_mgl_united_industry_reserves_goal_tt
-				eafp_mgl_united_industry_building_count > 0
-				eafp_mgl_united_healthy_industry_building_share >= 0.75
-			}
-			# 노선별 목표
-			trigger_if = {
-				limit = { var:eafp_mgl_industry_route ?= 1 }
-				custom_description = {
-					text = eafp_mgl_heartland_tools_power_levels_greater_or_equal
-					value = 4
-					eafp_mgl_heartland_tools_power_levels >= 4
-				}
-			}
-			trigger_else_if = {
-				limit = { var:eafp_mgl_industry_route ?= 2 }
-				custom_description = {
-					text = eafp_mgl_heartland_light_industry_levels_greater_or_equal
-					value = 5
-					eafp_mgl_heartland_light_industry_levels >= 5
-				}
-			}
-			trigger_else_if = {
-				limit = { var:eafp_mgl_industry_route ?= 3 }
-				custom_description = {
-					text = eafp_mgl_heartland_raw_material_levels_greater_or_equal
-					value = 6
-					eafp_mgl_heartland_raw_material_levels >= 6
-				}
-			}
-			trigger_else = {
-				custom_tooltip = {
-					text = eafp_mgl_industry_route_needed_tt
-					has_variable = eafp_mgl_industry_route
-				}
-			}
+			scope:journal_entry = { is_goal_complete = yes }
 		}
 		effect = {
-			remove_variable = eafp_mgl_united_gdp_goal
-			set_variable = eafp_mgl_industrial_combine_unlocked
 			add_modifier = { name = eafp_mgl_industrial_takeoff days = long_modifier_time }
 			trigger_event = { id = eafp_mgl.519 days = 1 popup = yes }
 		}

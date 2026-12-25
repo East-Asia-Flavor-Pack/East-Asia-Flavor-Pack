@@ -1,70 +1,11 @@
-﻿is_eafp_mgl_united_industry_partner = {
-	is_country_alive = yes
-	save_temporary_scope_as = eafp_mgl_industry_partner
-	OR = {
-		c:MGL ?= this
-		top_overlord = c:MGL
-		# 몽골이 상대국에 투자권을 가진 경우만 센다. 몽골이 권리를 내준 나라는 협력국이 아니다.
-		c:MGL ?= { has_treaty_foreign_investment_rights_with = { TARGET = scope:eafp_mgl_industry_partner } }
-	}
-}
-
-# Country scope: a state too shaken to hold its Mongol borderlands.
-eafp_mgl_can_lose_region = {
-	OR = {
-		has_revolution = yes
-		has_any_secessionists_broken_out = yes
-		AND = {
-			c:TUV ?= this
-			is_subject = no
-		}
-		AND = {
-			has_global_variable = china_shatters
-			is_at_war = yes
-			country_rank < rank_value:major_power
-		}
-	}
-}
-
-# Country scope (MGL). The first envoy may always leave; a second needs a region that is ready to pledge.
-eafp_mgl_envoy_possible = {
+﻿# Country scope. Forming United Mongolia changes the tag from MGL to YMU, so content that must
+# outlive unification asks for either tag.
+is_eafp_mongolia = {
 	custom_tooltip = {
-		text = eafp_mgl_no_envoy_abroad_tt
-		NOT = { has_variable = eafp_mgl_envoy_abroad }
-	}
-	custom_tooltip = {
-		text = eafp_mgl_envoy_support_tt
-		s:$REGION$ = {
-			OR = {
-				NOT = { has_variable = eafp_mgl_envoy_status }
-				eafp_mgl_envoy_support >= 50
-			}
-		}
-	}
-}
-
-eafp_mgl_envoy_visible = {
-	NOT = { owns_entire_state_region = $REGION$ }
-	NOT = { s:$REGION$ = { var:eafp_mgl_envoy_status ?= 3 } }
-}
-
-# Event options for an envoy who has arrived.
-eafp_mgl_region_ready_to_pledge = {
-	custom_tooltip = {
-		text = eafp_mgl_region_ready_tt
-		s:$REGION$ = { eafp_mgl_envoy_support >= 50 }
-	}
-}
-
-eafp_mgl_region_ready_to_join = {
-	custom_tooltip = {
-		text = eafp_mgl_region_can_join_tt
-		s:$REGION$ = {
-			eafp_mgl_envoy_support >= 50
-			any_scope_state = {
-				NOT = { owner ?= { c:MGL ?= this } }
-				owner = { eafp_mgl_can_lose_region = yes }
-			}
+		text = is_eafp_mongolia_tt
+		OR = {
+			c:MGL ?= this
+			c:YMU ?= this
 		}
 	}
 }
@@ -81,43 +22,15 @@ is_eafp_mgl_steppe_representative_homeland = {
 	}
 }
 
-eafp_mgl_heartland_industrial_network_complete = {
-	custom_description = {
-		text = eafp_mgl_heartland_tools_power_levels_greater_or_equal
-		value = 3
-		eafp_mgl_heartland_tools_power_levels >= 3
-	}
-	custom_description = {
-		text = eafp_mgl_heartland_light_industry_levels_greater_or_equal
-		value = 5
-		eafp_mgl_heartland_light_industry_levels >= 5
-	}
-	any_scope_building = {
-		filter = {
-			state = { is_in_geographic_region = geographic_region_eafp_mgl_heartland }
-			OR = { is_building_type = building_tooling_workshop is_building_type = building_power_plant is_building_type = building_food_industry is_building_type = building_textile_mill }
-		}
-		percent >= 0.75
-		cash_reserves_ratio > 0.25
-	}
-	any_scope_state = {
-		filter = { is_in_geographic_region = geographic_region_eafp_mgl_heartland }
-		percent >= 0.75
-		market_access >= 0.9
-		devastation < 0.1
-		turmoil < 0.15
-	}
-}
-
 is_eafp_mgl_steppe_league_candidate = {
 	is_country_alive = yes
 	is_revolutionary = no
 	# 다른 나라의 종속국은 저널이 곧바로 실패하므로 독립한 뒤에 초청한다.
 	OR = {
 		is_subject = no
-		top_overlord = c:MGL
+		top_overlord ?= { is_eafp_mongolia = yes }
 	}
-	NOT = { c:MGL ?= this }
+	is_eafp_mongolia = no
 	NOT = { has_variable = eafp_mgl_steppe_league_member }
 	NOT = { has_variable = eafp_mgl_steppe_league_immediate_rejector }
 	OR = {

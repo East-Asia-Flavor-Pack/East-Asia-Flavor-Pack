@@ -116,7 +116,7 @@ flowchart TD
     E1 --> R2["ROC 생성, je_xinhai_revolution(CHI)<br/>je_xinhai_revolution_kmt(ROC)"]
     E1 --> R3["warlord_china_events.1001<br/>쑨원 영입"]
     E1 --> E2["warlord_china_events.2 혁명 전파"]
-    E2 --> E4["warlord_china_events.4<br/>종속국 독립 · 투바 생성"]
+    E2 --> E4["warlord_china_events.4<br/>종속국 독립<br/>(투바는 몽골에 남음)"]
     E4 -- "군부가 아직 팔기군" --> E6["warlord_china_events.6"]
     E4 -- "그 외" --> E5["warlord_china_events.5"]
     E5 & E6 -- "a 항복" --> A["ROC가 CHI 합병"]
@@ -159,8 +159,8 @@ flowchart TD
 - 판정은 **새 국가의 수도 주**를 기준으로 한다. 인접 주를 함께 가져가는 분열국(안휘·호북·신강·서북·봉천 등)도 수도 주 점수 하나로 유형이 정해진다.
 - **광서(GNG) 특례**: 광서가 군주제 분열국(대성국)이 되면 광동·소주 중 *각각 전통적인(점수 < 4) 주*를 대성국이 가져간다. 남은 주는 다음 블록에서 광동(YUE) 분열국이 된다.
 - **버그 수정**: 영하가 없고 감숙만 남은 경우 서북 분열국이 `YUE` 태그로 생성되던 문제를 `XIB`로 고쳤다.
-- 투바(TUV)·알타이(ALI)는 판정 대상이 아니며 항상 군벌 정부 법률을 받는다.
-- 몽골(MGL)은 군벌국이 되지 않는다. 장군부에서 풀려나면 `je_eafp_mgl_restoration_of_the_state`를 통해 복드 칸국을 세우고, 이미 합병된 상태였다면 군주제 독립국으로 되살아난다.
+- 투바(TUV)·알타이(ALI)는 판정 대상이 아니며 항상 군벌 정부 법률을 받는다. 투바는 중국 분열 때 ROC가 투바를 가진 경우에만 생긴다. 몽골이 가진 투바는 분리되지 않고 몽골과 함께 독립한다.
+- 몽골(MGL)은 군벌국이 되지 않는다. 장군부에서 풀려나면 `je_eafp_mgl_restoration_of_the_state`를 통해 복드 칸국을 세운다. 이미 합병된 상태였다면 군주제 독립국으로 되살아나며, 같은 저널이 다시 열려 젭춘담바가 복드 칸으로 즉위한다.
 
 #### 2.3.2 근대화 점수 `eafp_chinese_fragment_modernity`
 

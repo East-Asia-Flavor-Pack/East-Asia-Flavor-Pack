@@ -348,7 +348,7 @@ eafp_join_chinese_central_bloc_effect = {
 
 # 신해혁명 외교전에서 청이 굴복하거나 전쟁에서 항복해 전쟁 목표로 합병된 경우 (c:ROC 스코프)
 # 청에게 예약돼 있던 warlord_china_events.4·5가 청 소멸과 함께 사라지므로,
-# 그 이벤트들이 하던 속국 독립·몽골 영유권·투바 독립·위안스카이 귀순을 여기서 대신 처리한다.
+# 그 이벤트들이 하던 속국 독립·몽골 영유권·위안스카이 귀순을 여기서 대신 처리한다.
 # 청의 속국은 합병과 함께 중화민국으로 넘어오므로 중화민국의 속국을 기준으로 처리한다.
 eafp_xinhai_qing_capitulated_effect = {
 	every_subject_or_below = {
@@ -356,6 +356,7 @@ eafp_xinhai_qing_capitulated_effect = {
 			limit = { is_subject_type = subject_type_military_headquarters_china }
 			make_independent = yes
 			# 몽골은 군벌국이 되지 않고 je_eafp_mgl_restoration_of_the_state로 독립국을 세운다.
+			# 투바를 갖고 있으면 떼어 내지 않고 함께 독립한다.
 			if = {
 				limit = { NOT = { c:MGL ?= this } }
 				warlord_setup_effect = yes
@@ -373,21 +374,6 @@ eafp_xinhai_qing_capitulated_effect = {
 		limit = { exists = c:MGL }
 		s:STATE_ULIASTAI = { add_claim = c:MGL }
 		s:STATE_URGA = { add_claim = c:MGL }
-	}
-	if = {
-		limit = {
-			exists = s:STATE_TUVA.region_state:MGL
-			NOT = { exists = c:TUV }
-		}
-		create_country = {
-			tag = TUV
-			origin = this
-			state = s:STATE_TUVA.region_state:MGL
-			on_created = {
-				warlord_setup_effect = yes
-				activate_law = law_type:law_warlord_government
-			}
-		}
 	}
 	# 위안스카이(YSK_var)가 살아 있으면 중화민국으로 데려와 이벤트 22(타협의 결과)로 이어지게 한다.
 	if = {
@@ -765,7 +751,7 @@ china_shatters_effect = { # 중국 분열 때 땅 할당 + 속국 독립
 	if = {
 		limit = {
 			exists = s:STATE_ULIASTAI.region_state:ROC
-			NOT = { exists = c:MGL }
+			NOR = { exists = c:MGL exists = c:YMU }
 		}
 		create_country = {
 			tag = MGL
@@ -785,6 +771,8 @@ china_shatters_effect = { # 중국 분열 때 땅 할당 + 속국 독립
 				s:STATE_URGA = { add_claim = c:MGL }
 			}
 		}
+		# 「국가의 복원」을 다시 열어 젭춘담바가 복드 칸으로 즉위하게 한다.
+		c:MGL = { eafp_mgl_setup_revived_country = yes }
 	}
 	# 투바 (몽골 이미 합병됐을 때) - 군주제 분열국 대상 아님
 	if = {
