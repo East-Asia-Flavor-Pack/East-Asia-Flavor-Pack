@@ -1,8 +1,8 @@
 # 몽골 콘텐츠 흐름도
 
-> 기준: `main` 커밋 `649e2e58`에 외몽골 합병 단순화, 부활 뒤 즉위 수정, 비밀 회의 제거, 투바 유지, 러시아 협상 제거, 9대 젭춘담바 계승, 칙서 제거, 사절 제거와 통일 몽골 형성, 첫 내각·할하의 경계 확정·산업 노선 제거, 통합 산업권 단순화를 더한 상태, 모드 2.3.0
+> 모드 2.3.0의 `main` 커밋 `f313f6d8`에 「초원 제국의 부활」을 추가한 상태를 기준으로 삼았다.
 >
-> 스크립트를 읽고 정리했다. 게임에서 실행해 확인한 내용은 아니다. 숫자만 적힌 이벤트는 `eafp_mgl.숫자`를 뜻한다.
+> 스크립트를 기준으로 정리했다. 새 원정 이벤트가 로드되는 것까지 확인했으며 실제 진행은 검증 전이다. 숫자만 적힌 이벤트는 `eafp_mgl.숫자`를 뜻한다.
 
 ```mermaid
 flowchart LR
@@ -37,6 +37,12 @@ flowchart TD
     E3 --> JL
     JL --> L1["초원의 제국"]:::good
     JL --> L2["초원의 연방"]:::good
+
+    E2 -- "90일 뒤 독립국이면" --> EC{"초원 제국의 부활"}:::ch
+    E3 -- "90일 뒤 독립국이면" --> EC
+    EC -- "거절" --> ER["느슨한 고삐"]:::good
+    EC -- "원정" --> EJ["네 단계의 정복과 군제 개혁"]:::je
+    EJ -- "모두 완료" --> EE["다시 선 제국"]:::good
 
     JI --> I1["새 산업 국가"]:::good
 
@@ -173,6 +179,8 @@ flowchart TD
 
     E1 --> N["초원 연맹의 통합 조건 충족"]:::je
     E2 --> N
+    E1 --> P["통합 완료 90일 뒤 독립국이면<br/>초원 제국의 부활"]:::ev
+    E2 --> P
 
     classDef je fill:#bfdbfe,stroke:#1d4ed8,color:#000
     classDef ev fill:#fef3c7,stroke:#b45309,color:#000
@@ -247,14 +255,77 @@ flowchart TD
 
 후보국은 독립국이거나 몽골의 종속국이어야 한다. 다른 나라의 종속국은 독립한 뒤에 초청할 수 있다.
 
-## 7. 코드 위치
+## 7. 초원 제국의 부활
+
+「전 몽골의 통합」이 어느 결말로 끝나든 90일 뒤에 원정 제안을 한 번 받는다. 이때 종속국이면 기회를 잃는다. 제안이나 속행 여부를 결정하기 전에 종속국이 되어도 해당 이벤트가 취소된다. 「칭기즈의 메아리」와 함께 진행할 수 있고, 연맹의 결말(409)은 원정에 영향을 주지 않는다.
+
+```mermaid
+flowchart TD
+    E1{"초원 제국의 부활"}:::ch
+    E1 -- "거절" --> R["느슨한 고삐 · 10년"]:::good
+    E1 -- "원정" --> J1["1. 하서로 가는 길"]:::je
+    J1 --> E2{"하서의 문"}:::ch
+    E2 -- "계속" --> J2["2. 장성을 넘어"]:::je
+    J2 --> E3{"벽의 안쪽"}:::ch
+    E3 -- "계속" --> J3["3. 칸의 도시"]:::je
+    J3 --> E4{"칸의 도시에서"}:::ch
+    E4 -- "계속" --> J4["4. 해 지는 초원"]:::je
+    E2 -- "중단" --> H["멈춘 말 · 5년"]:::good
+    E3 -- "중단" --> H
+    E4 -- "중단" --> H
+    J4 --> E5{"다시 선 제국"}:::ch
+    E5 --> A["대칸의 위엄"]:::good
+    E5 --> B["만호의 군대"]:::good
+    E5 --> C["여러 신앙의 제국"]:::good
+
+    classDef je fill:#bfdbfe,stroke:#1d4ed8,color:#000
+    classDef ch fill:#e9d5ff,stroke:#7e22ce,color:#000
+    classDef good fill:#bbf7d0,stroke:#15803d,color:#000
+```
+
+### 7.1 원정의 명분과 목표
+
+원정을 거절하면 「느슨한 고삐」로 10년간 악명 발생이 10% 줄고 영향력이 10% 늘어난다. 수락하면 악명이 5 오르고, 네 단계의 목표지를 가진 외국과 관계가 각각 30 나빠진다.
+
+각 단계가 시작되면 목표 지역에 **영유권**(게임 내 명분)을 얻어 주 반환을 요구할 수 있다. 이미 영유권이 있는 곳은 건너뛴다. AI 몽골은 그 단계의 목표지를 가진 외국을 정복 대상으로 삼는다. 관계 악화와 AI의 정복 대상 판정에서 몽골의 종속국, 조약항, 초원 연맹 회원국이 가진 서쪽 초원은 제외한다.
+
+**현재 단계의 영토 조건과 군제 개혁을 모두 충족해야** 다음 단계로 넘어갈 수 있다. 몽골과 종속국의 땅을 합산하고, 4단계에서만 초원 연맹 회원국의 땅도 인정한다. 분할된 주는 따로 세고 조약항은 지도와 집계에서 뺀다. 서쪽 초원에 주가 6개면 5개, 7개면 6개가 필요하다.
+
+| 단계 | 영유권을 얻는 주 지역 | 필요한 주 | 군제 개혁 | 연구 기술 | 플레이어의 최소 병종 비율 |
+|---|---|---|---|---|---|
+| 1. 하서로 가는 길 | 영하, 감숙 | 전부 | 달리는 포대 | 나폴레옹 전쟁 | 창기병 20%와 이동식·유산탄·공성 화포 중 하나 10% |
+| 2. 장성을 넘어 | 산서, 성경, 길림 남부, 헤이룽장 남부 | 75% 이상 | 새 역참 | 병참 | 창기병 30% |
+| 3. 칸의 도시 | 북경, 하북, 하남 | 전부 | 성벽을 여는 포 | 후장식 화포 | 유산탄·공성 화포 중 하나 20% |
+| 4. 해 지는 초원 | 타림 분지, 일리, 키르기즈스탄, 페르가나, 시르다리야, 우즈베키스탄 | 75% 이상 | 큰 몰이 | 군사 통계 | 창기병 40%와 유산탄 화포·공성 화포·중전차 중 하나 20% |
+
+개혁 버튼을 누를 때 창기병은 경전차로 대체할 수 있다. 병종별 비율을 합산하지 않으므로 유산탄 화포 10%와 공성 화포 10%로는 3단계 개혁을 할 수 없다. AI는 기술만 갖추면 된다.
+
+### 7.2 개혁과 결말
+
+- **진행 중**에는 「대칸의 길」로 군부 정치력이 단계별로 10·20·30·40%, 군사 연구 속도가 5·10·15·20% 오른다. 네 개혁을 모두 마치면 창기병 공격력은 총 45%, 유산탄·공성 화포 공격력은 30% 오르고 징집률은 15% 낮아진다.
+- **1~3단계를 마칠 때마다** 「대칸의 발자국」으로 5년간 군부 지지 +3, 위신 +5%, 정통성 +10을 얻는다. 여기서 멈추면 「멈춘 말」로 5년간 군부 지지 −3, 악명 감소 속도 +25%, 정통성 +5가 추가된다.
+- **진행 중 종속국이 되면** 원정은 실패한다. 실패하거나 스스로 멈춰도 이미 얻은 영유권과 영구 개혁은 남는다.
+- **4단계를 마치면** 미승인국은 승인국이 되고 군주정의 국호는 「대몽골 제국」으로 바뀐다. 국가 태그는 `YMU`로 유지된다. 완주 이력은 국가 변수 `eafp_mgl_steppe_empire_restored`에 영구히 남으므로 완주 후 군주정으로 바꾸어도 새 국호를 쓴다. 「다시 선 제국」에서 다음 중 하나를 고른다.
+
+| 선택 | 영구 효과 | 추가 효과 20년 |
+|---|---|---|
+| 대칸의 위엄 | 위신·권위 각각 +20% | 없음 |
+| 만호의 군대 | 위신·권위 각각 +10% | 사기 손실 −10%, 사기 회복·사기 피해 각각 +10% |
+| 여러 신앙의 제국 | 위신·권위 각각 +10% | 혼란 효과 −25%, 정복으로 생기는 급진파 −50%, 정통성 +10 |
+
+## 8. 코드 위치
 
 | 내용 | 파일 |
 |---|---|
-| 저널 4개 | [eafp_mongolia_journal_entries.txt](../common/journal_entries/eafp_mongolia_journal_entries.txt) |
+| 복원·통합·연맹·산업 저널과 원정 제안 예약 | [eafp_mongolia_journal_entries.txt](../common/journal_entries/eafp_mongolia_journal_entries.txt) |
+| 원정 저널 4개와 지도 | [eafp_mongolia_steppe_empire.txt](../common/journal_entries/eafp_mongolia_steppe_empire.txt) |
+| 원정 목표 지역과 저널 묶음 | [eafp_geographic_regions.txt](../common/geographic_regions/eafp_geographic_regions.txt), [eafp_journal_entries.txt](../common/journal_entry_groups/eafp_journal_entries.txt) |
+| 원정 이벤트 (`eafp_mgl_empire.1`~`5`) | [eafp_mongolia_steppe_empire.txt](../events/eafp_mgl_events/eafp_mongolia_steppe_empire.txt) |
+| 원정 문구 | [한국어](../localization/korean/eafp_mongolia_steppe_empire_l_korean.yml), [영어](../localization/english/eafp_mongolia_steppe_empire_l_english.yml), [중국어 간체](../localization/simp_chinese/eafp_mongolia_steppe_empire_l_simp_chinese.yml) |
 | 정치·외교 이벤트 (103~409) | [eafp_mongolia_politics.txt](../events/eafp_mgl_events/eafp_mongolia_politics.txt) |
 | 새 산업 국가 이벤트 (519) | [eafp_mongolia_industry_and_crises.txt](../events/eafp_mgl_events/eafp_mongolia_industry_and_crises.txt) |
-| 연맹 버튼 | [eafp_mongolia_buttons.txt](../common/scripted_buttons/eafp_mongolia_buttons.txt) |
+| 연맹과 군제 개혁 버튼 | [eafp_mongolia_buttons.txt](../common/scripted_buttons/eafp_mongolia_buttons.txt) |
+| 군제 개혁과 원정 보상 등 수정치 | [eafp_mongolia_modifiers.txt](../common/static_modifiers/eafp_mongolia_modifiers.txt) |
 | 계승, 즉위, 연맹 초청 효과 | [eafp_mongolia_effects.txt](../common/scripted_effects/eafp_mongolia_effects.txt) |
 | 통합 진행도의 주 수 | [eafp_mongolia_values.txt](../common/script_values/eafp_mongolia_values.txt) |
 | 몽골(`MGL`·`YMU`) 판정, 연맹 후보 판정 | [eafp_mongolia_triggers.txt](../common/scripted_triggers/eafp_mongolia_triggers.txt) |

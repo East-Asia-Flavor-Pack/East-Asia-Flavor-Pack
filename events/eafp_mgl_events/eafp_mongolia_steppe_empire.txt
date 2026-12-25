@@ -1,0 +1,268 @@
+﻿namespace = eafp_mgl_empire
+
+# 「전 몽골의 통합」이 끝나고 90일 뒤: 제국의 길로 갈지 고른다
+eafp_mgl_empire.1 = {
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_mgl_empire.1.t
+	desc = eafp_mgl_empire.1.d
+	flavor = eafp_mgl_empire.1.f
+	fire_only_once = yes
+	duration = 3
+	event_image = { video = "asia_politician_parliament_motion" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
+	trigger = { is_subject = no }
+	cancellation_trigger = { is_subject = yes }
+
+	option = {
+		name = eafp_mgl_empire.1.a
+		default_option = yes
+		ai_chance = {
+			base = 15
+		}
+		add_modifier = { name = eafp_mgl_empire_loosened_reins days = long_modifier_time }
+	}
+	option = {
+		name = eafp_mgl_empire.1.b
+		ai_chance = {
+			base = 1
+			modifier = { trigger = { country_rank >= rank_value:unrecognized_major_power } add = 3 }
+			modifier = { trigger = { has_global_variable = china_shatters } add = 3 }
+			modifier = { trigger = { ig:ig_armed_forces ?= { is_in_government = yes } } add = 2 }
+		}
+		custom_tooltip = eafp_mgl_empire_path_tt
+		change_infamy = 5
+		custom_tooltip = {
+			text = eafp_mgl_empire_relations_tt
+			every_country = {
+				limit = {
+					NOT = { this = ROOT }
+					NOT = { is_subject_of = ROOT }
+					any_scope_state = {
+						is_treaty_port = no
+						OR = {
+							is_in_geographic_region = geographic_region_eafp_mgl_empire_hexi
+							is_in_geographic_region = geographic_region_eafp_mgl_empire_north
+							is_in_geographic_region = geographic_region_eafp_mgl_empire_capital
+							AND = {
+								is_in_geographic_region = geographic_region_eafp_mgl_empire_west
+								owner ?= { NOT = { has_variable = eafp_mgl_steppe_league_member } }
+							}
+						}
+					}
+				}
+				change_relations = { country = ROOT value = -30 }
+			}
+		}
+		every_state_region_in_eafp_mgl_empire_hexi = {
+			limit = { NOT = { ROOT = { has_claim = PREV } } }
+			add_claim = ROOT
+		}
+		add_journal_entry = { type = je_eafp_mgl_empire_hexi }
+		hidden_effect = {
+			if = {
+				limit = { is_player = no }
+				every_country = {
+					limit = {
+						NOT = { this = ROOT }
+						NOT = { is_subject_of = ROOT }
+						any_scope_state = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_hexi }
+					}
+					ROOT = { set_secret_goal = { country = PREV secret_goal = conquer } }
+				}
+			}
+		}
+	}
+}
+
+# 1단계 완료: 하서를 얻음
+eafp_mgl_empire.2 = {
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_mgl_empire.2.t
+	desc = eafp_mgl_empire.2.d
+	flavor = eafp_mgl_empire.2.f
+	fire_only_once = yes
+	duration = 3
+	event_image = { video = "ep1_ca_mountain_pass_military" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+	cancellation_trigger = { is_subject = yes }
+
+	option = {
+		name = eafp_mgl_empire.2.a
+		default_option = yes
+		ai_chance = {
+			base = 80
+		}
+		every_state_region_in_eafp_mgl_empire_north = {
+			limit = { NOT = { ROOT = { has_claim = PREV } } }
+			add_claim = ROOT
+		}
+		add_journal_entry = { type = je_eafp_mgl_empire_beyond_the_wall }
+		hidden_effect = {
+			if = {
+				limit = { is_player = no }
+				every_country = {
+					limit = {
+						NOT = { this = ROOT }
+						NOT = { is_subject_of = ROOT }
+						any_scope_state = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_north }
+					}
+					ROOT = { set_secret_goal = { country = PREV secret_goal = conquer } }
+				}
+			}
+		}
+	}
+	option = {
+		name = eafp_mgl_empire.2.b
+		ai_chance = {
+			base = 20
+			modifier = { trigger = { infamy >= infamy_threshold:notorious } add = 60 }
+		}
+		add_modifier = { name = eafp_mgl_empire_halted days = normal_modifier_time }
+	}
+}
+
+# 2단계 완료: 장성을 넘음
+eafp_mgl_empire.3 = {
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_mgl_empire.3.t
+	desc = eafp_mgl_empire.3.d
+	flavor = eafp_mgl_empire.3.f
+	fire_only_once = yes
+	duration = 3
+	event_image = { video = "ep1_cossacks" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+	cancellation_trigger = { is_subject = yes }
+
+	option = {
+		name = eafp_mgl_empire.3.a
+		default_option = yes
+		ai_chance = {
+			base = 80
+		}
+		every_state_region_in_eafp_mgl_empire_capital = {
+			limit = { NOT = { ROOT = { has_claim = PREV } } }
+			add_claim = ROOT
+		}
+		add_journal_entry = { type = je_eafp_mgl_empire_city_of_the_khan }
+		hidden_effect = {
+			if = {
+				limit = { is_player = no }
+				every_country = {
+					limit = {
+						NOT = { this = ROOT }
+						NOT = { is_subject_of = ROOT }
+						any_scope_state = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_capital }
+					}
+					ROOT = { set_secret_goal = { country = PREV secret_goal = conquer } }
+				}
+			}
+		}
+	}
+	option = {
+		name = eafp_mgl_empire.3.b
+		ai_chance = {
+			base = 20
+			modifier = { trigger = { infamy >= infamy_threshold:notorious } add = 60 }
+		}
+		add_modifier = { name = eafp_mgl_empire_halted days = normal_modifier_time }
+	}
+}
+
+# 3단계 완료: 칸의 도시를 얻음
+eafp_mgl_empire.4 = {
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_mgl_empire.4.t
+	desc = eafp_mgl_empire.4.d
+	flavor = eafp_mgl_empire.4.f
+	fire_only_once = yes
+	duration = 3
+	event_image = { video = "ep1_transfer_of_authority" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	cancellation_trigger = { is_subject = yes }
+
+	option = {
+		name = eafp_mgl_empire.4.a
+		default_option = yes
+		ai_chance = {
+			base = 80
+		}
+		every_state_region_in_eafp_mgl_empire_west = {
+			limit = { NOT = { ROOT = { has_claim = PREV } } }
+			add_claim = ROOT
+		}
+		add_journal_entry = { type = je_eafp_mgl_empire_sunset_steppe }
+		hidden_effect = {
+			if = {
+				limit = { is_player = no }
+				every_country = {
+					limit = {
+						NOT = { this = ROOT }
+						NOT = { is_subject_of = ROOT }
+						NOT = { has_variable = eafp_mgl_steppe_league_member }
+						any_scope_state = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_west }
+					}
+					ROOT = { set_secret_goal = { country = PREV secret_goal = conquer } }
+				}
+			}
+		}
+	}
+	option = {
+		name = eafp_mgl_empire.4.b
+		ai_chance = {
+			base = 20
+			modifier = { trigger = { infamy >= infamy_threshold:notorious } add = 60 }
+		}
+		add_modifier = { name = eafp_mgl_empire_halted days = normal_modifier_time }
+	}
+}
+
+# 4단계 완료: 제국을 무엇으로 묶을지 고른다
+eafp_mgl_empire.5 = {
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_mgl_empire.5.t
+	desc = eafp_mgl_empire.5.d
+	flavor = eafp_mgl_empire.5.f
+	fire_only_once = yes
+	duration = 3
+	event_image = { video = "votp_monarch_holding_court" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	icon = "gfx/interface/icons/event_icons/event_imperial_eagle.dds"
+	option = {
+		name = eafp_mgl_empire.5.a
+		default_option = yes
+		ai_chance = {
+			base = 40
+		}
+		add_modifier = { name = eafp_mgl_empire_majesty }
+	}
+	option = {
+		name = eafp_mgl_empire.5.b
+		ai_chance = {
+			base = 30
+		}
+		add_modifier = { name = eafp_mgl_empire_majesty multiplier = 0.5 }
+		add_modifier = { name = eafp_mgl_empire_ten_thousand days = very_long_modifier_time }
+	}
+	option = {
+		name = eafp_mgl_empire.5.c
+		ai_chance = {
+			base = 30
+		}
+		add_modifier = { name = eafp_mgl_empire_majesty multiplier = 0.5 }
+		add_modifier = { name = eafp_mgl_empire_many_faiths days = very_long_modifier_time }
+	}
+}

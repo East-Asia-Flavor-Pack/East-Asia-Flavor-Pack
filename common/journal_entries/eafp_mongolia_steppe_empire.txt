@@ -1,0 +1,338 @@
+﻿je_eafp_mgl_empire_hexi = {
+	activation_description = { always = yes }
+
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+	group = je_group_eafp_mgl_steppe_empire
+	dlc = dlc_eafp
+	should_be_pinned_by_default_uninvolved_or_context = yes
+	weight = 250
+	transferable = no
+	can_revolution_inherit = yes
+
+	scripted_button = je_eafp_mgl_galloping_batteries_button
+
+	# 단계가 오를수록 군부의 힘과 군사 연구 속도가 커진다. 저널이 끝나면 사라진다.
+	immediate = {
+		scope:journal_entry = { add_modifier = { name = eafp_mgl_empire_march multiplier = 1 } }
+	}
+
+	# 우리와 종속국의 땅은 청록, 아직 얻지 못한 땅은 자주.
+	map_color = {
+		if = {
+			limit = {
+				is_treaty_port = no
+				is_in_geographic_region = geographic_region_eafp_mgl_empire_hexi
+				owner ?= { OR = { is_eafp_mongolia = yes top_overlord ?= { is_eafp_mongolia = yes } } }
+			}
+			value = "eafp_map_ready"
+		}
+		else_if = {
+			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_hexi }
+			value = "eafp_map_foreign"
+		}
+	}
+	map_tooltip = {
+		if = {
+			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_hexi }
+			if = {
+				limit = { owner ?= { is_eafp_mongolia = yes } }
+				custom_tooltip_no_bullet = eafp_map_mgl_owned
+			}
+			else_if = {
+				limit = { owner ?= { top_overlord ?= { is_eafp_mongolia = yes } } }
+				custom_tooltip_no_bullet = eafp_map_mgl_subject
+			}
+			else = { custom_tooltip_no_bullet = eafp_map_mgl_foreign }
+		}
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			is_subject = no
+			has_modifier = eafp_mgl_galloping_batteries
+			any_state_in_eafp_mgl_empire_hexi = {
+				filter = { is_treaty_port = no }
+				custom_tooltip = {
+					text = owned_by_this_country_or_subjects_scopeless_tt
+					owner ?= { OR = { this = ROOT is_subject_of = ROOT } }
+				}
+				percent = 1
+				list_scopes = yes
+				show_trigger_per_scope = yes
+			}
+		}
+		effect = {
+			add_modifier = { name = eafp_mgl_empire_spoils days = normal_modifier_time }
+			trigger_event = { id = eafp_mgl_empire.2 popup = yes }
+		}
+	}
+
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = { is_subject = yes }
+	}
+}
+
+je_eafp_mgl_empire_beyond_the_wall = {
+	activation_description = { always = yes }
+
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	group = je_group_eafp_mgl_steppe_empire
+	dlc = dlc_eafp
+	should_be_pinned_by_default_uninvolved_or_context = yes
+	weight = 251
+	transferable = no
+	can_revolution_inherit = yes
+
+	scripted_button = je_eafp_mgl_relay_stations_button
+
+	# 단계가 오를수록 군부의 힘과 군사 연구 속도가 커진다. 저널이 끝나면 사라진다.
+	immediate = {
+		scope:journal_entry = { add_modifier = { name = eafp_mgl_empire_march multiplier = 2 } }
+	}
+
+	# 우리와 종속국의 땅은 청록, 아직 얻지 못한 땅은 자주.
+	map_color = {
+		if = {
+			limit = {
+				is_treaty_port = no
+				is_in_geographic_region = geographic_region_eafp_mgl_empire_north
+				owner ?= { OR = { is_eafp_mongolia = yes top_overlord ?= { is_eafp_mongolia = yes } } }
+			}
+			value = "eafp_map_ready"
+		}
+		else_if = {
+			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_north }
+			value = "eafp_map_foreign"
+		}
+	}
+	map_tooltip = {
+		if = {
+			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_north }
+			if = {
+				limit = { owner ?= { is_eafp_mongolia = yes } }
+				custom_tooltip_no_bullet = eafp_map_mgl_owned
+			}
+			else_if = {
+				limit = { owner ?= { top_overlord ?= { is_eafp_mongolia = yes } } }
+				custom_tooltip_no_bullet = eafp_map_mgl_subject
+			}
+			else = { custom_tooltip_no_bullet = eafp_map_mgl_foreign }
+		}
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			is_subject = no
+			has_modifier = eafp_mgl_relay_stations
+			any_state_in_eafp_mgl_empire_north = {
+				filter = { is_treaty_port = no }
+				custom_tooltip = {
+					text = owned_by_this_country_or_subjects_scopeless_tt
+					owner ?= { OR = { this = ROOT is_subject_of = ROOT } }
+				}
+				percent >= 0.75
+				list_scopes = yes
+				show_trigger_per_scope = yes
+			}
+		}
+		effect = {
+			add_modifier = { name = eafp_mgl_empire_spoils days = normal_modifier_time }
+			trigger_event = { id = eafp_mgl_empire.3 popup = yes }
+		}
+	}
+
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = { is_subject = yes }
+	}
+}
+
+je_eafp_mgl_empire_city_of_the_khan = {
+	activation_description = { always = yes }
+
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+	group = je_group_eafp_mgl_steppe_empire
+	dlc = dlc_eafp
+	should_be_pinned_by_default_uninvolved_or_context = yes
+	weight = 252
+	transferable = no
+	can_revolution_inherit = yes
+
+	scripted_button = je_eafp_mgl_wall_breakers_button
+
+	# 단계가 오를수록 군부의 힘과 군사 연구 속도가 커진다. 저널이 끝나면 사라진다.
+	immediate = {
+		scope:journal_entry = { add_modifier = { name = eafp_mgl_empire_march multiplier = 3 } }
+	}
+
+	# 우리와 종속국의 땅은 청록, 아직 얻지 못한 땅은 자주.
+	map_color = {
+		if = {
+			limit = {
+				is_treaty_port = no
+				is_in_geographic_region = geographic_region_eafp_mgl_empire_capital
+				owner ?= { OR = { is_eafp_mongolia = yes top_overlord ?= { is_eafp_mongolia = yes } } }
+			}
+			value = "eafp_map_ready"
+		}
+		else_if = {
+			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_capital }
+			value = "eafp_map_foreign"
+		}
+	}
+	map_tooltip = {
+		if = {
+			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_capital }
+			if = {
+				limit = { owner ?= { is_eafp_mongolia = yes } }
+				custom_tooltip_no_bullet = eafp_map_mgl_owned
+			}
+			else_if = {
+				limit = { owner ?= { top_overlord ?= { is_eafp_mongolia = yes } } }
+				custom_tooltip_no_bullet = eafp_map_mgl_subject
+			}
+			else = { custom_tooltip_no_bullet = eafp_map_mgl_foreign }
+		}
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			is_subject = no
+			has_modifier = eafp_mgl_wall_breakers
+			any_state_in_eafp_mgl_empire_capital = {
+				filter = { is_treaty_port = no }
+				custom_tooltip = {
+					text = owned_by_this_country_or_subjects_scopeless_tt
+					owner ?= { OR = { this = ROOT is_subject_of = ROOT } }
+				}
+				percent = 1
+				list_scopes = yes
+				show_trigger_per_scope = yes
+			}
+		}
+		effect = {
+			add_modifier = { name = eafp_mgl_empire_spoils days = normal_modifier_time }
+			trigger_event = { id = eafp_mgl_empire.4 popup = yes }
+		}
+	}
+
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = { is_subject = yes }
+	}
+}
+
+je_eafp_mgl_empire_sunset_steppe = {
+	activation_description = { always = yes }
+
+	icon = "gfx/interface/icons/event_icons/event_imperial_eagle.dds"
+	group = je_group_eafp_mgl_steppe_empire
+	dlc = dlc_eafp
+	should_be_pinned_by_default_uninvolved_or_context = yes
+	weight = 253
+	transferable = no
+	can_revolution_inherit = yes
+
+	scripted_button = je_eafp_mgl_great_hunt_button
+
+	# 단계가 오를수록 군부의 힘과 군사 연구 속도가 커진다. 저널이 끝나면 사라진다.
+	immediate = {
+		scope:journal_entry = { add_modifier = { name = eafp_mgl_empire_march multiplier = 4 } }
+	}
+
+	# 서쪽에서는 초원 연맹 회원국의 땅도 인정한다.
+	map_color = {
+		if = {
+			limit = {
+				is_treaty_port = no
+				is_in_geographic_region = geographic_region_eafp_mgl_empire_west
+				owner ?= { OR = { is_eafp_mongolia = yes top_overlord ?= { is_eafp_mongolia = yes } has_variable = eafp_mgl_steppe_league_member } }
+			}
+			value = "eafp_map_ready"
+		}
+		else_if = {
+			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_west }
+			value = "eafp_map_foreign"
+		}
+	}
+	map_tooltip = {
+		if = {
+			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_west }
+			if = {
+				limit = { owner ?= { is_eafp_mongolia = yes } }
+				custom_tooltip_no_bullet = eafp_map_mgl_owned
+			}
+			else_if = {
+				limit = { owner ?= { top_overlord ?= { is_eafp_mongolia = yes } } }
+				custom_tooltip_no_bullet = eafp_map_mgl_subject
+			}
+			else_if = {
+				limit = { owner ?= { has_variable = eafp_mgl_steppe_league_member } }
+				custom_tooltip_no_bullet = eafp_map_mgl_league
+			}
+			else = { custom_tooltip_no_bullet = eafp_map_mgl_foreign }
+		}
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = {
+			is_subject = no
+			has_modifier = eafp_mgl_great_hunt
+			any_state_in_eafp_mgl_empire_west = {
+				filter = { is_treaty_port = no }
+				custom_tooltip = {
+					text = eafp_mgl_empire_west_owner_tt
+					owner ?= { OR = { this = ROOT is_subject_of = ROOT has_variable = eafp_mgl_steppe_league_member } }
+				}
+				percent >= 0.75
+				list_scopes = yes
+				show_trigger_per_scope = yes
+			}
+		}
+		effect = {
+			custom_tooltip = {
+				text = eafp_mgl_empire_restored_tt
+				set_variable = eafp_mgl_steppe_empire_restored
+			}
+			if = {
+				limit = { is_country_type = unrecognized }
+				set_country_type = recognized
+			}
+			trigger_event = { id = eafp_mgl_empire.5 popup = yes }
+		}
+	}
+
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = { is_subject = yes }
+	}
+}
