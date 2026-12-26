@@ -21,7 +21,7 @@ korea_on_monthly_pulse_country = {
 		c:KOR ?= THIS
 	}
 	effect = {
-		# 예약된 입후는 기존 월간 처리에만 연결. 양쪽에 별도 월간 사건을 복제하지 않는다.
+		# 조정과 반란국 모두 동궁이 비었으면 현 임금의 후보 순서를 확인한다.
 		if = {
 			limit = { eafp_kor_has_royal_succession = yes }
 			ruler = { eafp_kor_set_royal_generation = yes }
@@ -102,40 +102,9 @@ korea_on_character_death = {
 		OR = {
 			owner ?= { OR = { c:KOR ?= THIS has_variable = eafp_kor_revolt_court } }
 			has_variable = eafp_kor_deposed
-			has_variable = eafp_kor_royal_generation
 		}
 	}
 	effect = {
-		# A dynasty can straddle two countries. In a diverging game do not invent later sons
-		# of a father who died before their conception. Only the biological branches need this.
-		if = {
-			limit = { has_template = eafp_kor_yi_hui2_character_template }
-			set_global_variable = { name = eafp_kor_hui2_death_year value = year }
-		}
-		else_if = {
-			limit = { has_template = eafp_kor_yi_seungeung_character_template }
-			set_global_variable = { name = eafp_kor_seungeung_death_year value = year }
-		}
-		else_if = {
-			limit = { has_template = eafp_kor_yi_jaemyeon_character_template }
-			set_global_variable = { name = eafp_kor_jaemyeon_death_year value = year }
-		}
-		else_if = {
-			limit = { has_template = eafp_kor_yi_deokju_character_template }
-			set_global_variable = { name = eafp_kor_deokju_death_year value = year }
-		}
-		else_if = {
-			limit = { has_template = eafp_kor_yi_hyeong_character_template }
-			set_global_variable = { name = eafp_kor_hyeong_death_year value = year }
-		}
-		else_if = {
-			limit = { has_template = eafp_kor_yi_gang_character_template }
-			set_global_variable = { name = eafp_kor_gang_death_year value = year }
-		}
-		else_if = {
-			limit = { has_template = eafp_kor_yi_eun_character_template }
-			set_global_variable = { name = eafp_kor_eun_death_year value = year }
-		}
 		if = {
 			limit = { has_variable = eafp_kor_deposed }
 			post_notification = eafp_kor_former_king_died
@@ -193,56 +162,6 @@ korea_on_character_death = {
 						}
 						heir = { set_variable = regency_complete }
 					}
-				}
-			}
-		}
-		if = {
-			limit = { has_template = eafp_kor_yi_junyong_character_template }
-			# 이준용의 실제 사망 때 입후가 무산됐다면 뒤의 달력 날짜로 되살리지 않는다.
-			if = {
-				limit = {
-					OR = {
-						game_date < 1917.1.1
-						AND = {
-							is_ruler_of_own_country = yes
-							NOT = {
-								owner ?= {
-									heir ?= {
-										has_template = eafp_kor_yi_u_character_template
-										has_variable = eafp_kor_unhyeong
-									}
-								}
-							}
-						}
-					}
-				}
-				set_global_variable = eafp_kor_unhyeong_closed
-			}
-			else_if = {
-				# 왕이 아니던 이준용의 후사도 기록한다. 이미 등장한 이우는 같은 나라 안에서만 입후시킨다.
-				limit = {
-					is_ruler_of_own_country = no
-					is_template_used = eafp_kor_yi_u_character_template
-				}
-				if = {
-					limit = {
-						owner ?= {
-							any_scope_character = {
-								has_template = eafp_kor_yi_u_character_template
-								eafp_kor_free_prince = yes
-								NOT = { has_variable = eafp_kor_adopted_to }
-							}
-						}
-					}
-					owner = {
-						every_scope_character = {
-							limit = { has_template = eafp_kor_yi_u_character_template }
-							set_variable = eafp_kor_unhyeong
-						}
-					}
-				}
-				else = {
-					set_global_variable = eafp_kor_unhyeong_closed
 				}
 			}
 		}
@@ -686,7 +605,6 @@ eafp_kor_resolve_royal_war = {
 				heir ?= { disinherit_character = yes }
 				remove_variable = no_heirs
 				remove_variable = king_generation_var
-				remove_variable = eafp_kor_punggye
 				remove_variable = eafp_kor_byeon_reigned
 				remove_variable = eafp_var_je_regent_regnal_year
 				var:eafp_var_je_regent_character ?= { set_character_busy_and_immortal = no }
