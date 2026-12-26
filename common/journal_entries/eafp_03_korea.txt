@@ -294,7 +294,10 @@ REPLACE:je_korean_rebellion = {
 	should_be_involved = {
 		OR = {
 			c:KOR ?= this
-			civil_war_origin_country ?= c:KOR
+			AND = {
+				civil_war_origin_country ?= c:KOR
+				is_secessionist = no
+			}
 		}
 		# Japan and China are added by event
 	}
@@ -314,12 +317,14 @@ REPLACE:je_korean_rebellion = {
 	# Added by event
 
 	immediate = {
+		# 이 표식이 없는 기존 저장만 당시 임금으로 승패를 추정한다.
+		scope:journal_entry = { set_variable = eafp_kor_tracks_revolution }
 		c:KOR ?= {
 			save_scope_as = korea_scope
-			ruler = {
+			ruler ?= {
 				save_scope_as = korea_ruler_scope
 			}
-			overlord = {
+			overlord ?= {
 				save_scope_as = china_scope
 			}
 		}
@@ -328,9 +333,47 @@ REPLACE:je_korean_rebellion = {
 		}
 		random_country = {
 			limit = {
-				civil_war_origin_country = scope:korea_scope
+				civil_war_origin_country ?= scope:korea_scope
+				is_secessionist = no
+				OR = {
+					NOT = { exists = scope:target }
+					scope:target ?= THIS
+				}
 			}
 			save_scope_as = korea_rebellion_scope
+		}
+	}
+
+	# 취소된 혁명에는 승자도 개입 보상도 없다. 당일 종전 처리가 끝나도록 기다린다.
+	outcome = {
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		flags = { hidden invalid_outcome }
+		trigger = {
+			OR = {
+				NOT = { exists = c:KOR }
+				AND = {
+					scope:journal_entry ?= {
+						has_variable = eafp_kor_tracks_revolution
+						journal_entry_age >= 1
+					}
+					c:KOR ?= {
+						has_revolution = no
+						NOR = {
+							has_variable = eafp_kor_war_result
+							has_variable = eafp_kor_court_ended
+							has_variable = eafp_kor_revolt_country
+						}
+					}
+				}
+			}
+		}
+		effect = {
+			scope:journal_entry ?= {
+				every_scope_je_involved = {
+					remove_variable = sided_with_korean_gov
+					remove_variable = sided_with_korean_rebels
+				}
+			}
 		}
 	}
 
@@ -340,12 +383,23 @@ REPLACE:je_korean_rebellion = {
 		color = "gold_positive"
 		conclusion_desc = eafp_je_korean_rebellion_complete_conclusion_desc
 		trigger = {
-			scope:korea_scope ?= {
+			c:KOR ?= {
 				has_revolution = no
 				custom_tooltip = {
-					text = korean_ruler_retained_tt
-					scope:korea_ruler_scope = {
-						is_ruler_of_own_country = yes
+					text = je_korean_rebellion_government_victory
+					OR = {
+						var:eafp_kor_war_result ?= flag:court
+						# 구 저장에서만 개전 당시 임금으로 판정한다. 전쟁 중 정상 승계는 패전이 아니다.
+						AND = {
+							NOR = {
+								scope:journal_entry ?= { has_variable = eafp_kor_tracks_revolution }
+								has_variable = eafp_kor_court_ended
+								has_variable = eafp_kor_war_result
+								has_variable = eafp_kor_revolt_country
+							}
+							scope:korea_scope ?= { has_revolution = no }
+							scope:korea_ruler_scope ?= { is_ruler_of_own_country = yes }
+						}
 					}
 				}
 			}
@@ -395,6 +449,10 @@ REPLACE:je_korean_rebellion = {
 						days = long_modifier_time
 					}
 				}
+				every_scope_je_involved = {
+					remove_variable = sided_with_korean_gov
+					remove_variable = sided_with_korean_rebels
+				}
 			}
 		}
 	}
@@ -408,29 +466,22 @@ REPLACE:je_korean_rebellion = {
 			c:KOR ?= {
 				has_revolution = no
 				custom_tooltip = {
-					text = korean_ruler_deposed_tt
+					text = je_korean_rebellion_rebel_victory
 					OR = {
-						NOT = { exists = scope:korea_ruler_scope }
-						scope:korea_ruler_scope ?= {
-							is_ruler_of_own_country = no
-						}
-					}
-				}
-			}
-			# A fulfilled objective wins if both ending conditions are met.
-			hidden_trigger = {
-				NOT = {
-					AND = {
-						scope:korea_scope ?= {
-							has_revolution = no
-							custom_tooltip = {
-								text = korean_ruler_retained_tt
-								scope:korea_ruler_scope = {
-									is_ruler_of_own_country = yes
-								}
+						var:eafp_kor_war_result ?= flag:monarchy
+						var:eafp_kor_war_result ?= flag:republic
+						AND = {
+							NOR = {
+								scope:journal_entry ?= { has_variable = eafp_kor_tracks_revolution }
+								has_variable = eafp_kor_court_ended
+								has_variable = eafp_kor_war_result
+								has_variable = eafp_kor_revolt_country
+							}
+							OR = {
+								NOT = { exists = scope:korea_ruler_scope }
+								scope:korea_ruler_scope ?= { is_ruler_of_own_country = no }
 							}
 						}
-
 					}
 				}
 			}
@@ -462,6 +513,10 @@ REPLACE:je_korean_rebellion = {
 						name = modifier_failed_korean_intervention
 						days = long_modifier_time
 					}
+				}
+				every_scope_je_involved = {
+					remove_variable = sided_with_korean_gov
+					remove_variable = sided_with_korean_rebels
 				}
 			}
 		}

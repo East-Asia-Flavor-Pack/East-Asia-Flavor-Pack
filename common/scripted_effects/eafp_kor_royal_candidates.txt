@@ -1,0 +1,428 @@
+﻿# A single person serves both paths. A used template is NEVER a request for a new copy.
+# Country scope. Scope results are local to this dispatch, not long-lived country variables.
+eafp_kor_find_prince = {
+	if = {
+		limit = { is_template_used = eafp_kor_yi_$ID$_character_template }
+		random_scope_character = {
+			limit = {
+				has_template = eafp_kor_yi_$ID$_character_template
+				eafp_kor_free_prince = yes
+				OR = { always = $HEIR$ age >= 10 }
+			}
+			save_scope_as = $RESULT$
+		}
+		# A prince can defect from the court, but a coronation cannot abduct the other side's heir.
+		if = {
+			limit = {
+				always = $DEFECT$
+				NOT = { exists = scope:$RESULT$ }
+				exists = scope:eafp_kor_court
+			}
+			save_scope_as = eafp_kor_uprising
+			scope:eafp_kor_court = {
+				random_scope_character = {
+					limit = {
+						has_template = eafp_kor_yi_$ID$_character_template
+						eafp_kor_free_prince = yes
+						age >= 10
+					}
+					transfer_character = scope:eafp_kor_uprising
+					if = {
+						limit = { owner ?= scope:eafp_kor_uprising }
+						save_scope_as = $RESULT$
+					}
+				}
+			}
+		}
+	}
+	else_if = {
+		limit = { eafp_kor_can_introduce_$ID$ = { HEIR = $HEIR$ } }
+		create_character = {
+			template = eafp_kor_yi_$ID$_character_template
+			save_scope_as = $RESULT$
+		}
+	}
+}
+
+eafp_kor_try_claimant = {
+	if = {
+		limit = { NOT = { exists = scope:eafp_kor_claimant } }
+		eafp_kor_find_prince = { ID = $ID$ HEIR = no DEFECT = yes RESULT = eafp_kor_claimant }
+	}
+}
+
+eafp_kor_try_heir = {
+	if = {
+		limit = {
+			NOT = { exists = heir }
+			NOT = { exists = scope:eafp_kor_successor }
+		}
+		eafp_kor_find_prince = { ID = $ID$ HEIR = yes DEFECT = no RESULT = eafp_kor_successor }
+		if = {
+			limit = { exists = scope:eafp_kor_successor }
+			scope:eafp_kor_successor = { eafp_kor_assign_royal_name = yes }
+			set_heir = scope:eafp_kor_successor
+		}
+	}
+}
+
+# Birth and emergency adoption both advance one genealogical step, never one reign.
+# This is also used by the heir-born hook for children created by the game.
+eafp_kor_name_child = {
+	if = {
+		limit = {
+			exists = owner.ruler
+			NOT = { has_variable = eafp_kor_royal_generation }
+		}
+		owner.ruler = {
+			eafp_kor_set_royal_generation = yes
+			if = { # 구버전의 무작위 왕에게 계보가 없는 경우
+				limit = { NOT = { has_variable = eafp_kor_royal_generation } }
+				set_variable = { name = eafp_kor_royal_generation value = 2 }
+			}
+		}
+		set_variable = { name = eafp_kor_royal_generation value = owner.ruler.var:eafp_kor_royal_generation }
+		change_variable = { name = eafp_kor_royal_generation add = 1 }
+		if = {
+			limit = { var:eafp_kor_royal_generation > 5 }
+			set_variable = { name = eafp_kor_royal_generation value = 1 }
+		}
+		eafp_kor_assign_royal_name = yes
+	}
+}
+
+# Do not offer a son already adopted into another house as a spare adoption.
+eafp_kor_try_collateral = {
+	if = {
+		limit = {
+			always = $HEIR$
+			eafp_kor_can_adopt_collateral = { ID = $ID$ }
+		}
+		eafp_kor_try_heir = { ID = $ID$ }
+	}
+	else_if = {
+		limit = { always = $CLAIM$ }
+		eafp_kor_try_claimant = { ID = $ID$ }
+	}
+}
+
+# Only after the reign-specific order is exhausted. Oldest available collateral first.
+# Special-case claimants are restricted to their own events. Never use a protected Crown Prince.
+eafp_kor_search_generation = {
+	switch = {
+		trigger = scope:eafp_kor_generation
+		1 = {
+			eafp_kor_try_collateral = { ID = hui2 HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			eafp_kor_try_collateral = { ID = gyeongeung HEIR = $HEIR$ CLAIM = $CLAIM$ }
+		}
+		2 = {
+			if = {
+				limit = { NOT = { scope:eafp_kor_sovereign ?= { has_template = eafp_kor_yi_junyong_character_template } } }
+				eafp_kor_try_collateral = { ID = jaemyeon HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			}
+			eafp_kor_try_collateral = { ID = jaesun HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			# 일반 방계 입후에서도 이 집의 입후 시기와 선순위자를 건너뛰지 않는다.
+			if = {
+				limit = {
+					OR = {
+						always = $CLAIM$
+						game_date >= 1863.10.29
+						NOT = { ruler ?= { has_template = eafp_kor_yi_hui2_character_template } }
+					}
+				}
+				eafp_kor_try_collateral = { ID = deokju HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			}
+			eafp_kor_try_collateral = { ID = jaeseong HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			eafp_kor_try_collateral = { ID = jaegak HEIR = $HEIR$ CLAIM = $CLAIM$ }
+		}
+		3 = {
+			eafp_kor_try_collateral = { ID = seon HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			if = {
+				limit = { NOT = { scope:eafp_kor_sovereign ?= { has_template = eafp_kor_yi_jaemyeon_character_template } } }
+				eafp_kor_try_collateral = { ID = junyong HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			}
+			# 일반 방계 입후에서도 이 집의 입후 시기와 선순위자를 건너뛰지 않는다.
+			if = {
+				limit = {
+					OR = {
+						always = $CLAIM$
+						AND = {
+							game_date >= 1893.1.1
+							eafp_kor_line_predecessor_gone = { ID = eonyong }
+						}
+						ruler ?= {
+							NOR = {
+								has_template = eafp_kor_yi_deokju_character_template
+								has_template = eafp_kor_yi_jaeseong_character_template
+								has_template = eafp_kor_yi_jaesun_character_template
+								has_template = eafp_kor_yi_hanyong_character_template
+							}
+						}
+					}
+				}
+				eafp_kor_try_collateral = { ID = wanyong HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			}
+			eafp_kor_try_collateral = { ID = hanyong HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			eafp_kor_try_collateral = { ID = gang HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			eafp_kor_try_collateral = { ID = eonyong HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			eafp_kor_try_collateral = { ID = gwanyong HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			eafp_kor_try_collateral = { ID = eun HEIR = $HEIR$ CLAIM = $CLAIM$ }
+		}
+		4 = {
+			eafp_kor_try_collateral = { ID = haeseung HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			if = {
+				limit = { NOT = { scope:eafp_kor_sovereign ?= { has_template = eafp_kor_yi_gang_character_template } } }
+				eafp_kor_try_collateral = { ID = geon HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			}
+			if = {
+				limit = {
+					OR = {
+						AND = {
+							always = $HEIR$
+							NOR = {
+								eafp_kor_u_in_unhyeong = yes
+								ruler ?= { has_template = eafp_kor_yi_junyong_character_template }
+							}
+						}
+						AND = {
+							always = $CLAIM$
+							OR = {
+								NOT = { scope:eafp_kor_sovereign ?= { has_template = eafp_kor_yi_gang_character_template } }
+								scope:eafp_kor_court ?= { eafp_kor_u_in_unhyeong = yes }
+							}
+						}
+					}
+				}
+				eafp_kor_try_collateral = { ID = u HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			}
+			if = {
+				limit = { NOT = { scope:eafp_kor_sovereign ?= { has_template = eafp_kor_yi_eun_character_template } } }
+				eafp_kor_try_collateral = { ID = jin HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			}
+			if = {
+				limit = { NOT = { scope:eafp_kor_sovereign ?= { has_template = eafp_kor_yi_eun_character_template } } }
+				eafp_kor_try_collateral = { ID = gu HEIR = $HEIR$ CLAIM = $CLAIM$ }
+			}
+		}
+		5 = {
+			eafp_kor_try_collateral = { ID = haechang HEIR = $HEIR$ CLAIM = $CLAIM$ }
+		}
+	}
+}
+
+eafp_kor_next_generation = {
+	if = {
+		limit = { scope:eafp_kor_generation >= 5 }
+		save_scope_value_as = { name = eafp_kor_generation value = 1 }
+	}
+	else = {
+		save_scope_value_as = {
+			name = eafp_kor_generation
+			value = { value = scope:eafp_kor_generation add = 1 }
+		}
+	}
+}
+
+eafp_kor_fallback_heir = {
+	if = {
+		limit = {
+			NOT = { exists = heir }
+			NOT = { exists = scope:eafp_kor_successor }
+		}
+		ruler = {
+			save_scope_as = eafp_kor_sovereign
+			eafp_kor_set_royal_generation = yes
+			if = {
+				limit = { NOT = { has_variable = eafp_kor_royal_generation } }
+				set_variable = { name = eafp_kor_royal_generation value = 2 }
+			}
+			save_scope_value_as = { name = eafp_kor_generation value = var:eafp_kor_royal_generation }
+		}
+		eafp_kor_next_generation = yes
+		eafp_kor_search_generation = { HEIR = yes CLAIM = no }
+		if = {
+			limit = { NOT = { exists = scope:eafp_kor_successor } }
+			create_character = {
+				noble = yes
+				age = { 5 14 }
+				save_scope_as = eafp_kor_successor
+			}
+			scope:eafp_kor_successor = {
+				set_last_name = Yi
+				eafp_kor_name_child = yes
+			}
+			set_heir = scope:eafp_kor_successor
+		}
+	}
+}
+# Character scope. Both a normal succession and the victor take over the same Korean journals.
+eafp_kor_enter_court = {
+	eafp_kor_set_royal_generation = yes
+	if = {
+		limit = { NOT = { has_variable = eafp_kor_royal_generation } }
+		# A previous mod version could have created an anonymous Yi without a generation.
+		set_variable = { name = eafp_kor_royal_generation value = 2 }
+	}
+	eafp_kor_assign_royal_name = yes
+	# 사망한 임금 대신 실제로 즉위한 인물을 기준으로 일지를 시작한다.
+	if = {
+		limit = {
+			is_adult = no
+			has_variable = regency_complete
+			owner = {
+				has_journal_entry = je_korean_kings_health
+				has_journal_entry = je_sedo_politics
+				NOT = { has_technology_researched = quinine }
+				country_je_sedo_politics_is_invalid = no
+			}
+		}
+		owner = {
+			set_variable = {
+				name = eafp_var_je_regent_regnal_year
+				value = 1
+			}
+			if = {
+				limit = { NOT = { exists = var:eafp_var_je_regent_character } }
+				eafp_effect_regent_assign = yes
+			}
+			if = {
+				limit = { NOT = { has_journal_entry = je_korean_regent } }
+				add_journal_entry = { type = je_korean_regent }
+			}
+		}
+	}
+	else_if = {
+		# 어린 임금의 재위 중 성년 후계자가 즉위하면 이전 수렴청정을 끝낸다.
+		limit = {
+			is_adult = yes
+			owner = { has_journal_entry = je_korean_regent }
+		}
+		owner = {
+			remove_variable = eafp_var_je_regent_regnal_year
+		}
+	}
+	owner = {
+		if = {
+			limit = { has_variable = eafp_kor_revolt_country }
+			set_variable = { name = eafp_kor_court_king value = ruler }
+		}
+		if = {
+			limit = { has_variable = king_generation_var }
+			change_variable = { name = king_generation_var add = 1 }
+		}
+		else = {
+			set_variable = { name = king_generation_var value = 1 }
+		}
+		if = {
+			limit = {
+				ruler ?= { has_template = eafp_kor_yi_byeon_character_template }
+				NOT = { has_variable = eafp_kor_byeon_reigned }
+			}
+			# 동궁으로 등장한 것만으로는 철종 대의 군호와 입후가 성립하지 않는다.
+			set_variable = eafp_kor_byeon_reigned
+			if = {
+				limit = { NOT = { has_variable = eafp_kor_punggye } }
+				set_variable = { name = eafp_kor_punggye value = flag:waiting days = 730 }
+			}
+		}
+		eafp_kor_select_successor = { URGENT = no }
+	}
+}
+
+# Uprising country scope, at formation or if this side actually adopts monarchy during the war.
+eafp_kor_install_claimant = {
+	clear_saved_scope = eafp_kor_claimant
+	clear_saved_scope = eafp_kor_sovereign
+	clear_saved_scope = eafp_revolt_kings_ig
+	var:eafp_kor_revolt_court = {
+		save_scope_as = eafp_kor_court
+		ruler ?= {
+			save_scope_as = eafp_kor_sovereign
+			eafp_kor_set_royal_generation = yes
+		}
+	}
+	ordered_interest_group = {
+		limit = { is_in_government = yes }
+		order_by = ig_clout
+		position = 0
+		save_scope_as = eafp_revolt_kings_ig
+	}
+
+	eafp_kor_select_claimant = yes
+	if = {
+		limit = { NOT = { exists = scope:eafp_kor_claimant } }
+		save_scope_value_as = { name = eafp_kor_generation value = 2 }
+		if = {
+			limit = { scope:eafp_kor_sovereign ?= { has_variable = eafp_kor_royal_generation } }
+			save_scope_value_as = { name = eafp_kor_generation value = scope:eafp_kor_sovereign.var:eafp_kor_royal_generation }
+		}
+		eafp_kor_search_generation = { HEIR = no CLAIM = yes }
+		if = {
+			limit = { NOT = { exists = scope:eafp_kor_claimant } }
+			eafp_kor_next_generation = yes
+			eafp_kor_search_generation = { HEIR = no CLAIM = yes }
+		}
+		if = {
+			limit = { NOT = { exists = scope:eafp_kor_claimant } }
+			create_character = {
+				age = { 10 32 }
+				noble = yes
+				save_scope_as = eafp_kor_claimant
+			}
+			scope:eafp_kor_claimant = {
+				set_last_name = Yi
+				set_variable = { name = eafp_kor_royal_generation value = scope:eafp_kor_generation }
+			}
+		}
+	}
+
+	if = {
+		limit = {
+			scope:eafp_kor_claimant ?= { has_template = eafp_kor_yi_u_character_template }
+			scope:eafp_kor_court = { eafp_kor_u_in_unhyeong = yes }
+		}
+		scope:eafp_kor_claimant = { set_variable = eafp_kor_unhyeong }
+	}
+	# 원국의 출생 제한은 양쪽에 적용한다. 입후와 형제 책봉은 자연 출생과 별개다.
+	if = {
+		limit = { scope:eafp_kor_court = { has_variable = no_heirs } }
+		set_variable = no_heirs
+	}
+	# The engine may already have generated a temporary heir for the rebel state.
+	heir ?= { disinherit_character = yes }
+	scope:eafp_kor_claimant = {
+		if = {
+			limit = { exists = scope:eafp_revolt_kings_ig }
+			set_interest_group = scope:eafp_revolt_kings_ig
+		}
+		eafp_kor_assign_royal_name = yes
+		set_variable = is_kor_revolt_king_eafp
+		scope:eafp_kor_court = {
+			set_variable = { name = eafp_kor_rebel_king value = scope:eafp_kor_claimant }
+		}
+		if = {
+			limit = { is_adult = no }
+			set_variable = regency_complete
+		}
+		if = {
+			limit = { has_template = eafp_kor_yi_hui2_character_template }
+			add_modifier = { name = eafp_modi_revolt_king days = very_short_modifier_time is_decaying = yes }
+			add_modifier = { name = eafp_modi_kings_health_bad months = -1 }
+		}
+		else = {
+			add_modifier = { name = eafp_modi_revolt_king days = normal_modifier_time is_decaying = yes }
+		}
+		if = {
+			limit = { is_ruler_of_own_country = no }
+			set_character_as_ruler = yes
+		}
+		post_notification = eafp_kor_royal_claimant
+	}
+	if = {
+		limit = {
+			ruler ?= scope:eafp_kor_claimant
+			NOT = { exists = heir }
+		}
+		eafp_kor_select_successor = { URGENT = no }
+	}
+}

@@ -1,0 +1,258 @@
+﻿# Character scope. 계보상 항렬은 왕이 된 순서와 다르다. 입양·형제 승계에도 보존한다.
+# 가상 방계는 출신 가계를 아는 호출부에서 eafp_kor_royal_generation을 지정한다.
+eafp_kor_set_royal_generation = {
+	if = {
+		limit = { NOT = { has_variable = eafp_kor_royal_generation } }
+		if = { # 木
+			limit = {
+				OR = {
+					has_template = eafp_kor_yi_byeon_character_template
+					has_template = eafp_kor_yi_wongyeong_character_template
+					has_template = eafp_kor_yi_gyeongeung_character_template
+					has_template = eafp_kor_yi_hui2_character_template
+					has_template = eafp_kor_yi_ho_character_template
+					has_template = eafp_kor_yi_seungeung_character_template
+				}
+			}
+			set_variable = { name = eafp_kor_royal_generation value = 1 }
+		}
+		else_if = { # 火
+			limit = {
+				OR = {
+					has_template = eafp_kor_yi_hwan_character_template
+					has_template = eafp_kor_yi_hyeong_character_template
+					has_template = eafp_kor_yi_deokju_character_template
+					has_template = eafp_kor_yi_jaeseong_character_template
+					has_template = eafp_kor_yi_jaesun_character_template
+					has_template = eafp_kor_yi_jaegak_character_template
+					has_template = eafp_kor_yi_jaeseon_character_template
+					has_template = eafp_kor_yi_jaemyeon_character_template
+				}
+			}
+			set_variable = { name = eafp_kor_royal_generation value = 2 }
+		}
+		else_if = { # 土
+			limit = {
+				OR = {
+					has_template = eafp_kor_yi_cheok_character_template
+					has_template = eafp_kor_yi_eonyong_character_template
+					has_template = eafp_kor_yi_wanyong_character_template
+					has_template = eafp_kor_yi_hanyong_character_template
+					has_template = eafp_kor_yi_gwanyong_character_template
+					has_template = eafp_kor_yi_junyong_character_template
+					has_template = eafp_kor_yi_seon_character_template
+					has_template = eafp_kor_yi_gang_character_template
+					has_template = eafp_kor_yi_eun_character_template
+				}
+			}
+			set_variable = { name = eafp_kor_royal_generation value = 3 }
+		}
+		else_if = { # 金
+			limit = {
+				OR = {
+					has_template = eafp_kor_yi_haeseung_character_template
+					has_template = eafp_kor_yi_hajeon_character_template
+					has_template = eafp_kor_yi_geon_character_template
+					has_template = eafp_kor_yi_u_character_template
+					has_template = eafp_kor_yi_jin_character_template
+					has_template = eafp_kor_yi_gu_character_template
+				}
+			}
+			set_variable = { name = eafp_kor_royal_generation value = 4 }
+		}
+		else_if = { # 水
+			limit = { has_template = eafp_kor_yi_haechang_character_template }
+			set_variable = { name = eafp_kor_royal_generation value = 5 }
+		}
+	}
+}
+
+# 각 벽자의 음을 고유 키로 쓰므로 글자가 다른 동음도 같은 예약으로 처리된다.
+# 인물 변수는 책봉 후 실제 확정한 휘를 계보에서 찾을 때 쓴다. 사망·폐위·진영 소멸 후에도
+# 피휘해야 하므로 전주 이씨의 기사용 음 목록은 양쪽 진영이 공유하고 캠페인 내내 보존한다.
+eafp_kor_try_royal_name = {
+	if = {
+		limit = {
+			NOT = { has_variable = eafp_kor_royal_name }
+			NOT = {
+				is_target_in_global_variable_list = {
+					name = eafp_kor_used_royal_names
+					target = flag:eafp_kor_royal_hwi_$READING$
+				}
+			}
+		}
+		set_first_name = eafp_kor_royal_hwi_$READING$
+		set_variable = { name = eafp_kor_royal_name value = flag:eafp_kor_royal_hwi_$READING$ }
+		add_to_global_variable_list = {
+			name = eafp_kor_used_royal_names
+			target = flag:eafp_kor_royal_hwi_$READING$
+		}
+	}
+}
+
+# Character scope. 세습 군주·동궁에게만 호출한다. 책봉, 거병, 승전 시 재호출해도 개명은 한 번이다.
+eafp_kor_assign_royal_name = {
+	eafp_kor_set_royal_generation = yes
+	if = {
+		limit = {
+			has_variable = eafp_kor_royal_generation
+			NOT = { has_variable = eafp_kor_royal_name }
+		}
+		# 실제 국왕의 템플릿 이름은 변경하지 않는다. 이 네 음과 선왕의 휘는 후보표에서 이미 제외했다.
+		if = {
+			limit = { has_template = eafp_kor_yi_hwan_character_template }
+			set_variable = { name = eafp_kor_royal_name value = flag:eafp_kor_royal_hwi_hwan }
+		}
+		else_if = {
+			limit = { has_template = eafp_kor_yi_byeon_character_template }
+			set_variable = { name = eafp_kor_royal_name value = flag:eafp_kor_royal_hwi_byeon }
+		}
+		else_if = {
+			limit = { has_template = eafp_kor_yi_hyeong_character_template }
+			set_variable = { name = eafp_kor_royal_name value = flag:eafp_kor_royal_hwi_hyeong }
+		}
+		else_if = {
+			limit = { has_template = eafp_kor_yi_cheok_character_template }
+			set_variable = { name = eafp_kor_royal_name value = flag:eafp_kor_royal_hwi_cheok }
+		}
+		else = {
+			switch = {
+				trigger = var:eafp_kor_royal_generation
+				1 = { # 木
+					if = {
+						limit = { has_template = eafp_kor_yi_wongyeong_character_template }
+						eafp_kor_try_royal_name = { READING = gye } # 이원경 → 이계(㮷)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_gyeongeung_character_template }
+						eafp_kor_try_royal_name = { READING = ji } # 이경응 → 이지(㯄)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_hui2_character_template }
+						eafp_kor_try_royal_name = { READING = jeon } # 이희 → 이전(㮵)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_ho_character_template }
+						eafp_kor_try_royal_name = { READING = seung } # 이호 → 이승(㮱)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_seungeung_character_template }
+						eafp_kor_try_royal_name = { READING = mu } # 이승응 → 이무(㮘)
+					}
+					eafp_kor_try_royal_name = { READING = bok } # 이복(㯷)
+					eafp_kor_try_royal_name = { READING = bin } # 이빈(㰋)
+					eafp_kor_try_royal_name = { READING = eom } # 이엄(㭺)
+				}
+				2 = { # 火
+					if = {
+						limit = { has_template = eafp_kor_yi_deokju_character_template }
+						eafp_kor_try_royal_name = { READING = bu } # 이덕주 → 이부(㷆)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_jaeseong_character_template }
+						eafp_kor_try_royal_name = { READING = seop } # 이재성 → 이섭(㸎)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_jaesun_character_template }
+						eafp_kor_try_royal_name = { READING = ham } # 이재순 → 이함(㶰)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_jaegak_character_template }
+						eafp_kor_try_royal_name = { READING = cheom } # 이재각 → 이첨(㶺)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_jaeseon_character_template }
+						eafp_kor_try_royal_name = { READING = chu } # 이재선 → 이추(㷃)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_jaemyeon_character_template }
+						eafp_kor_try_royal_name = { READING = chi } # 이재면 → 이치(㶴)
+					}
+					eafp_kor_try_royal_name = { READING = muk } # 이묵(㷵)
+					eafp_kor_try_royal_name = { READING = an } # 이안(㷳)
+					eafp_kor_try_royal_name = { READING = hoe } # 이회(㷄)
+				}
+				3 = { # 土
+					if = {
+						limit = { has_template = eafp_kor_yi_eonyong_character_template }
+						eafp_kor_try_royal_name = { READING = seong } # 이언용 → 이성(㙚)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_wanyong_character_template }
+						eafp_kor_try_royal_name = { READING = hyeop } # 이완용 → 이협(㙝)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_hanyong_character_template }
+						eafp_kor_try_royal_name = { READING = jip } # 이한용 → 이집(㙫)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_gwanyong_character_template }
+						eafp_kor_try_royal_name = { READING = bo } # 이관용 → 이보(㙛)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_junyong_character_template }
+						eafp_kor_try_royal_name = { READING = gi } # 이준용 → 이기(㙨)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_seon_character_template }
+						eafp_kor_try_royal_name = { READING = guk } # 이선 → 이국(㘲)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_gang_character_template }
+						eafp_kor_try_royal_name = { READING = dae } # 이강 → 이대(㙵)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_eun_character_template }
+						eafp_kor_try_royal_name = { READING = eun } # 이은 → 이은(㙬)
+					}
+					eafp_kor_try_royal_name = { READING = seo } # 이서(㘧)
+					eafp_kor_try_royal_name = { READING = tae } # 이태(㙂)
+					eafp_kor_try_royal_name = { READING = geun } # 이근(㘦)
+				}
+				4 = { # 金
+					if = {
+						limit = { has_template = eafp_kor_yi_haeseung_character_template }
+						eafp_kor_try_royal_name = { READING = chang } # 이해승 → 이창(䥊)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_hajeon_character_template }
+						eafp_kor_try_royal_name = { READING = cheol } # 이하전 → 이철(䥫)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_geon_character_template }
+						eafp_kor_try_royal_name = { READING = su } # 이건 → 이수(䥙)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_u_character_template }
+						eafp_kor_try_royal_name = { READING = bak } # 이우 → 이박(䥬)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_jin_character_template }
+						eafp_kor_try_royal_name = { READING = jeung } # 이진 → 이증(䥌)
+					}
+					else_if = {
+						limit = { has_template = eafp_kor_yi_gu_character_template }
+						eafp_kor_try_royal_name = { READING = cho } # 이구 → 이초(䥚)
+					}
+					eafp_kor_try_royal_name = { READING = wol } # 이월(䤦)
+					eafp_kor_try_royal_name = { READING = sok } # 이속(䥔)
+					eafp_kor_try_royal_name = { READING = eon } # 이언(䤷)
+				}
+				5 = { # 水
+					if = {
+						limit = { has_template = eafp_kor_yi_haechang_character_template }
+						eafp_kor_try_royal_name = { READING = hyo } # 이해창 → 이효(㵿)
+					}
+					eafp_kor_try_royal_name = { READING = sik } # 이식(㵓)
+					eafp_kor_try_royal_name = { READING = chung } # 이충(㳘)
+					eafp_kor_try_royal_name = { READING = gan } # 이간(㵎)
+				}
+			}
+			# 예비 휘까지 모두 소진되면 출생 당시의 이름과 항렬을 보존한다.
+			if = {
+				limit = { NOT = { has_variable = eafp_kor_royal_name } }
+				set_variable = { name = eafp_kor_royal_name value = flag:eafp_kor_royal_hwi_unassigned }
+			}
+		}
+	}
+}

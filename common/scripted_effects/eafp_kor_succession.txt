@@ -1,0 +1,507 @@
+﻿# 국가 범위. 친자와 형제의 순서로 책봉할 때 이미 출계한 사람은 생가에서 제외한다.
+eafp_kor_try_birth_heir = {
+	if = {
+		limit = {
+			NOR = { exists = heir exists = scope:eafp_kor_successor }
+			eafp_kor_can_adopt_collateral = { ID = $ID$ }
+		}
+		eafp_kor_try_heir = { ID = $ID$ }
+	}
+}
+
+# 국가 범위. 책봉이 성립한 아이에게만 실제 양가를 남긴다.
+# 생부는 템플릿과 계보 설명이 보존한다. 양부 사망 뒤에도 남아야 하므로 인물 참조 대신 가계를 쓴다.
+eafp_kor_try_adopt_heir = {
+	if = {
+		limit = {
+			NOR = { exists = heir exists = scope:eafp_kor_successor }
+			trigger_if = {
+				limit = { is_template_used = eafp_kor_yi_$ID$_character_template }
+				NOT = {
+					any_scope_character = {
+						has_template = eafp_kor_yi_$ID$_character_template
+						has_variable = eafp_kor_adopted_to
+						NOT = { var:eafp_kor_adopted_to = flag:$HOUSE$ }
+					}
+				}
+			}
+		}
+		eafp_kor_try_heir = { ID = $ID$ }
+		scope:eafp_kor_successor ?= {
+			set_variable = { name = eafp_kor_adopted_to value = flag:$HOUSE$ }
+		}
+	}
+}
+
+# 국가 범위. 이재덕의 아들과 같은 항렬인 이완용은 이언용의 양자가 아니다.
+# 이재성·이재덕의 직계 및 영평군 집안의 차순위에서 같은 은언궁 입후 조건을 쓴다.
+eafp_kor_try_euneon_heir = {
+	if = {
+		limit = {
+			NOT = { exists = scope:eafp_kor_successor }
+			game_date >= 1893.1.1
+			eafp_kor_line_predecessor_gone = { ID = eonyong }
+		}
+		eafp_kor_try_adopt_heir = { ID = wanyong HOUSE = euneon }
+	}
+}
+
+# 국가 범위. 이한용이 먼저 죽으면 양손 이해승이 잇는다. 손자를 다시 아들로 올리지 않는다.
+eafp_kor_try_cheongan_descendants = {
+	if = {
+		limit = {
+			NOR = { exists = heir exists = scope:eafp_kor_successor }
+		}
+		eafp_kor_try_adopt_heir = { ID = hanyong HOUSE = jaesun }
+		if = {
+			limit = {
+				NOT = { exists = scope:eafp_kor_successor }
+				game_date >= 1890.6.22
+				eafp_kor_line_predecessor_gone = { ID = hanyong }
+			}
+			eafp_kor_try_adopt_heir = { ID = haeseung HOUSE = hanyong }
+		}
+	}
+}
+
+# 국가 범위. 운현궁에 입양된 이우는 생가의 후계자를 겸할 수 없다.
+eafp_kor_try_unhyeong_heir = {
+	if = {
+		limit = {
+			NOR = { exists = heir exists = scope:eafp_kor_successor }
+			NOT = {
+				any_scope_character = {
+					has_template = eafp_kor_yi_u_character_template
+					has_variable = eafp_kor_adopted_to
+				}
+			}
+		}
+		eafp_kor_try_heir = { ID = u }
+		scope:eafp_kor_successor ?= { set_variable = eafp_kor_unhyeong }
+	}
+}
+
+# 국가 범위. 별가에서 이우를 방계로 부를 때도 그가 이미 이은 운현궁 계통은 유지한다.
+eafp_kor_try_collateral_u = {
+	if = {
+		limit = { NOT = { exists = scope:eafp_kor_successor } }
+		if = {
+			limit = { eafp_kor_u_in_unhyeong = yes }
+			eafp_kor_try_unhyeong_heir = yes
+		}
+		else = {
+			eafp_kor_try_birth_heir = { ID = u }
+		}
+	}
+}
+
+# 국가 범위. URGENT = no는 생전 책봉, yes는 사망 시점의 공석 해소다.
+# 공통 후보 조회는 첫 성공 뒤 나머지 시도를 건너뛴다. 기존 동궁과 원자 탄생 사건이 우선이다.
+eafp_kor_select_successor = {
+	clear_saved_scope = eafp_kor_successor
+	if = {
+		limit = {
+			eafp_kor_has_royal_succession = yes
+			NOT = { exists = heir }
+		}
+
+		# 헌종·철종의 봉영은 사망 시에만 진행한다. 형제나 선왕과의 관계를 다시 쓰지 않는다.
+		if = {
+			limit = { ruler = { has_template = eafp_kor_yi_hwan_character_template } }
+			if = {
+				limit = { always = $URGENT$ }
+				eafp_kor_try_adopt_heir = { ID = byeon HOUSE = sunjo }
+				eafp_kor_try_heir = { ID = gyeongeung }
+				eafp_kor_try_heir = { ID = hui2 }
+			}
+		}
+		else_if = {
+			limit = { ruler = { has_template = eafp_kor_yi_byeon_character_template } }
+			if = {
+				limit = { always = $URGENT$ }
+				eafp_kor_try_adopt_heir = { ID = hyeong HOUSE = ikjong }
+				eafp_kor_try_heir = { ID = jaemyeon }
+				eafp_kor_try_heir = { ID = jaesun }
+			}
+		}
+		else_if = {
+			limit = { ruler = { has_template = eafp_kor_yi_hyeong_character_template } }
+			# 이척의 정상 탄생은 .346이 담당한다. 급사한 경우에만 적자와 서자를 순서대로 찾는다.
+			if = {
+				limit = { always = $URGENT$ }
+				if = {
+					limit = { game_date >= 1874.3.25 }
+					eafp_kor_try_birth_heir = { ID = cheok }
+				}
+				eafp_kor_try_birth_heir = { ID = seon }
+				eafp_kor_try_birth_heir = { ID = gang }
+				eafp_kor_try_birth_heir = { ID = eun }
+				eafp_kor_try_heir = { ID = jaemyeon }
+			}
+		}
+		else_if = {
+			limit = { ruler = { has_template = eafp_kor_yi_cheok_character_template } }
+			if = {
+				limit = { game_date >= 1907.8.7 }
+				eafp_kor_try_birth_heir = { ID = eun }
+				eafp_kor_try_birth_heir = { ID = gang }
+				eafp_kor_try_heir = { ID = junyong }
+			}
+			else_if = {
+				limit = { always = $URGENT$ }
+				eafp_kor_try_birth_heir = { ID = gang }
+				eafp_kor_try_birth_heir = { ID = eun }
+				eafp_kor_try_heir = { ID = junyong }
+			}
+		}
+		else_if = {
+			limit = { ruler = { has_template = eafp_kor_yi_seon_character_template } }
+			# 고종 재위 때만 원자 탄생 사건을 기다린다. 이선이 재위하면 이척은 왕세제다.
+			eafp_kor_try_birth_heir = { ID = cheok }
+			if = {
+				limit = {
+					NOT = { exists = scope:eafp_kor_successor }
+					OR = {
+						always = $URGENT$
+						eafp_kor_line_exhausted = { ID = cheok FROM = 1874.3.25 }
+					}
+				}
+				eafp_kor_try_birth_heir = { ID = gang }
+				eafp_kor_try_birth_heir = { ID = eun }
+				eafp_kor_try_heir = { ID = junyong }
+			}
+		}
+		else_if = {
+			limit = { ruler = { has_template = eafp_kor_yi_gang_character_template } }
+			eafp_kor_try_birth_heir = { ID = geon }
+			if = {
+				limit = {
+					NOT = { exists = scope:eafp_kor_successor }
+					game_date >= 1912.11.15
+					eafp_kor_u_in_unhyeong = no
+				}
+				eafp_kor_try_birth_heir = { ID = u }
+			}
+			if = {
+				limit = {
+					NOT = { exists = scope:eafp_kor_successor }
+					OR = {
+						always = $URGENT$
+						AND = {
+							eafp_kor_line_exhausted = { ID = geon FROM = 1909.10.28 }
+							OR = {
+								eafp_kor_u_in_unhyeong = yes
+								eafp_kor_line_exhausted = { ID = u FROM = 1912.11.15 }
+							}
+						}
+					}
+				}
+				eafp_kor_try_birth_heir = { ID = eun }
+			}
+		}
+		else_if = {
+			limit = { ruler = { has_template = eafp_kor_yi_eun_character_template } }
+			eafp_kor_try_birth_heir = { ID = jin }
+			eafp_kor_try_birth_heir = { ID = gu }
+			if = {
+				limit = {
+					NOT = { exists = scope:eafp_kor_successor }
+					OR = {
+						always = $URGENT$
+						AND = {
+							eafp_kor_line_exhausted = { ID = gu FROM = 1931.12.29 }
+							eafp_kor_line_exhausted = { ID = jin FROM = 1921.8.18 }
+						}
+					}
+				}
+				eafp_kor_try_birth_heir = { ID = gang }
+				eafp_kor_try_heir = { ID = geon }
+			}
+		}
+
+		# 강화도 집안과 풍계군. 왕세제와 양자, 양손을 구별한다.
+		else_if = {
+			limit = { ruler = { has_template = eafp_kor_yi_wongyeong_character_template } }
+			eafp_kor_try_birth_heir = { ID = gyeongeung }
+			eafp_kor_try_birth_heir = { ID = byeon }
+			eafp_kor_try_heir = { ID = hui2 }
+		}
+		else_if = {
+			limit = { ruler = { has_template = eafp_kor_yi_hui2_character_template } }
+			# 철종 14년 음력 9월 17일. 생전에는 이 시점까지 서자 책봉을 유보한다.
+			if = {
+				limit = { game_date >= 1863.10.29 }
+				eafp_kor_try_adopt_heir = { ID = deokju HOUSE = hui2 }
+			}
+			if = {
+				limit = { OR = { always = $URGENT$ game_date >= 1863.10.29 } }
+				eafp_kor_try_birth_heir = { ID = jaeseong }
+				eafp_kor_try_heir = { ID = gyeongeung }
+				eafp_kor_try_heir = { ID = jaemyeon }
+			}
+		}
+		else_if = {
+			limit = { ruler = { has_template = eafp_kor_yi_gyeongeung_character_template } }
+			eafp_kor_try_adopt_heir = { ID = jaesun HOUSE = gyeongeung }
+			if = {
+				limit = {
+					NOT = { exists = scope:eafp_kor_successor }
+					game_date >= 1875.2.19
+					eafp_kor_line_predecessor_gone = { ID = jaesun }
+				}
+				eafp_kor_try_cheongan_descendants = yes
+			}
+			if = {
+				limit = {
+					NOT = { exists = scope:eafp_kor_successor }
+					OR = {
+						always = $URGENT$
+						AND = {
+							eafp_kor_line_exhausted = { ID = haeseung FROM = 1890.6.22 }
+							eafp_kor_line_exhausted = { ID = hanyong FROM = 1875.2.19 }
+							eafp_kor_line_exhausted = { ID = jaesun FROM = 1851.12.31 }
+						}
+					}
+				}
+				eafp_kor_try_heir = { ID = jaemyeon }
+			}
+		}
+		else_if = {
+			limit = {
+				ruler = {
+					OR = {
+						has_template = eafp_kor_yi_ho_character_template
+						has_template = eafp_kor_yi_seungeung_character_template
+						has_template = eafp_kor_yi_hajeon_character_template
+					}
+				}
+			}
+			if = {
+				limit = { ruler = { has_template = eafp_kor_yi_ho_character_template } }
+				eafp_kor_try_adopt_heir = { ID = jaegak HOUSE = ho }
+			}
+			else_if = {
+				limit = { ruler = { has_template = eafp_kor_yi_seungeung_character_template } }
+				# 이재각이 이호에게 출계한 진행에서는 생가에서 중복 책봉하지 않는다.
+				eafp_kor_try_birth_heir = { ID = jaegak }
+			}
+			else = {
+				eafp_kor_try_adopt_heir = { ID = haechang HOUSE = hajeon }
+			}
+			if = {
+				limit = {
+					NOT = { exists = scope:eafp_kor_successor }
+					OR = {
+						always = $URGENT$
+						AND = {
+							ruler = { has_template = eafp_kor_yi_hajeon_character_template }
+							eafp_kor_line_exhausted = { ID = haechang FROM = 1865.10.15 }
+						}
+						AND = {
+							NOT = { ruler = { has_template = eafp_kor_yi_hajeon_character_template } }
+							eafp_kor_line_exhausted = { ID = jaegak FROM = 1874.12.31 }
+						}
+					}
+				}
+				eafp_kor_try_heir = { ID = jaemyeon }
+				eafp_kor_try_heir = { ID = jaesun }
+			}
+		}
+		else_if = {
+			limit = {
+				ruler = {
+					OR = {
+						has_template = eafp_kor_yi_deokju_character_template
+						has_template = eafp_kor_yi_jaeseong_character_template
+					}
+				}
+			}
+			eafp_kor_try_birth_heir = { ID = eonyong }
+			eafp_kor_try_euneon_heir = yes
+			if = {
+				limit = {
+					NOT = { exists = scope:eafp_kor_successor }
+					OR = {
+						always = $URGENT$
+						AND = {
+							eafp_kor_line_exhausted = { ID = wanyong FROM = 1893.1.1 }
+							eafp_kor_line_exhausted = { ID = eonyong FROM = 1887.1.1 }
+						}
+					}
+				}
+				if = {
+					limit = { ruler = { has_template = eafp_kor_yi_deokju_character_template } }
+					eafp_kor_try_birth_heir = { ID = jaeseong }
+				}
+				eafp_kor_try_heir = { ID = jaesun }
+				eafp_kor_try_heir = { ID = junyong }
+			}
+		}
+		else_if = {
+			limit = {
+				ruler = {
+					OR = {
+						has_template = eafp_kor_yi_jaesun_character_template
+						has_template = eafp_kor_yi_hanyong_character_template
+					}
+				}
+			}
+			if = {
+				limit = { ruler = { has_template = eafp_kor_yi_jaesun_character_template } }
+				eafp_kor_try_cheongan_descendants = yes
+			}
+			else = {
+				eafp_kor_try_adopt_heir = { ID = haeseung HOUSE = hanyong }
+			}
+			if = {
+				limit = {
+					NOT = { exists = scope:eafp_kor_successor }
+					OR = {
+						always = $URGENT$
+						AND = {
+							eafp_kor_line_exhausted = { ID = haeseung FROM = 1890.6.22 }
+							OR = {
+								ruler = { has_template = eafp_kor_yi_hanyong_character_template }
+								eafp_kor_line_exhausted = { ID = hanyong FROM = 1875.2.19 }
+							}
+						}
+					}
+				}
+				eafp_kor_try_euneon_heir = yes
+				eafp_kor_try_heir = { ID = junyong }
+			}
+		}
+
+		# 흥선군 집안. 운현궁의 종주가 바뀌었다는 사실만으로 조선의 왕을 바꾸지 않는다.
+		else_if = {
+			limit = { ruler = { has_template = eafp_kor_yi_jaemyeon_character_template } }
+			eafp_kor_try_birth_heir = { ID = junyong }
+			if = {
+				limit = {
+					NOT = { exists = scope:eafp_kor_successor }
+					eafp_kor_u_in_unhyeong = yes
+				}
+				eafp_kor_try_unhyeong_heir = yes
+			}
+			if = {
+				limit = {
+					NOT = { exists = scope:eafp_kor_successor }
+					OR = {
+						always = $URGENT$
+						AND = {
+							eafp_kor_line_exhausted = { ID = junyong FROM = 1870.6.25 }
+							OR = {
+								has_global_variable = eafp_kor_unhyeong_closed
+								eafp_kor_line_exhausted = { ID = u FROM = 1917.3.23 }
+							}
+						}
+					}
+				}
+				eafp_kor_try_heir = { ID = gang }
+				eafp_kor_try_heir = { ID = eun }
+			}
+		}
+		else_if = {
+			limit = { ruler = { has_template = eafp_kor_yi_jaeseon_character_template } }
+			eafp_kor_try_adopt_heir = { ID = gwanyong HOUSE = jaeseon }
+			if = {
+				limit = {
+					NOT = { exists = scope:eafp_kor_successor }
+					OR = {
+						always = $URGENT$
+						eafp_kor_line_exhausted = { ID = gwanyong FROM = 1891.2.13 }
+					}
+				}
+				eafp_kor_try_heir = { ID = junyong }
+				eafp_kor_try_heir = { ID = gang }
+			}
+		}
+		else_if = {
+			limit = {
+				ruler = { has_template = eafp_kor_yi_junyong_character_template }
+				always = $URGENT$
+			}
+			# 이준용이 살아 있을 때는 1917년이 지나도 사후 입양을 실행하지 않는다.
+			if = {
+				limit = { game_date >= 1917.1.1 }
+				eafp_kor_try_unhyeong_heir = yes
+			}
+			eafp_kor_try_heir = { ID = gang }
+			eafp_kor_try_heir = { ID = eun }
+			eafp_kor_try_heir = { ID = geon }
+		}
+
+		# 아래 집들은 이미 책봉한 자녀가 없고 당장 왕위를 이어야 할 때만 방계를 찾는다.
+		else_if = {
+			limit = {
+				always = $URGENT$
+				ruler = {
+					OR = {
+						has_template = eafp_kor_yi_jaegak_character_template
+						has_template = eafp_kor_yi_haechang_character_template
+						has_template = eafp_kor_yi_eonyong_character_template
+						has_template = eafp_kor_yi_wanyong_character_template
+						has_template = eafp_kor_yi_gwanyong_character_template
+						has_template = eafp_kor_yi_haeseung_character_template
+					}
+				}
+			}
+			eafp_kor_try_heir = { ID = geon }
+			eafp_kor_try_collateral_u = yes
+			eafp_kor_try_heir = { ID = gu }
+		}
+		else_if = {
+			limit = {
+				always = $URGENT$
+				ruler = {
+					OR = {
+						has_template = eafp_kor_yi_geon_character_template
+						has_template = eafp_kor_yi_u_character_template
+					}
+				}
+			}
+			if = {
+				limit = { ruler = { has_template = eafp_kor_yi_u_character_template } }
+				eafp_kor_try_birth_heir = { ID = geon }
+			}
+			else_if = {
+				limit = { eafp_kor_u_in_unhyeong = no }
+				eafp_kor_try_birth_heir = { ID = u }
+			}
+			eafp_kor_try_heir = { ID = gu }
+			eafp_kor_try_heir = { ID = haeseung }
+		}
+		else_if = {
+			limit = {
+				always = $URGENT$
+				ruler = {
+					OR = {
+						has_template = eafp_kor_yi_jin_character_template
+						has_template = eafp_kor_yi_gu_character_template
+					}
+				}
+			}
+			if = {
+				limit = { ruler = { has_template = eafp_kor_yi_jin_character_template } }
+				eafp_kor_try_birth_heir = { ID = gu }
+			}
+			else = {
+				eafp_kor_try_birth_heir = { ID = jin }
+			}
+			eafp_kor_try_heir = { ID = geon }
+			eafp_kor_try_collateral_u = yes
+		}
+
+		if = {
+			limit = {
+				always = $URGENT$
+				NOR = { exists = heir exists = scope:eafp_kor_successor }
+			}
+			eafp_kor_fallback_heir = yes
+			scope:eafp_kor_successor ?= {
+				set_variable = { name = eafp_kor_adopted_to value = flag:collateral }
+			}
+		}
+		scope:eafp_kor_successor ?= { post_notification = eafp_kor_heir_named }
+	}
+}

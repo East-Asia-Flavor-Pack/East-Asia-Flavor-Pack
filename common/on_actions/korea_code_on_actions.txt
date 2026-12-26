@@ -21,8 +21,37 @@ korea_on_monthly_pulse_country = {
 		c:KOR ?= THIS
 	}
 	effect = {
+		# 예약된 입후는 기존 월간 처리에만 연결. 양쪽에 별도 월간 사건을 복제하지 않는다.
+		if = {
+			limit = { eafp_kor_has_royal_succession = yes }
+			ruler = { eafp_kor_set_royal_generation = yes }
+			# 새 즉위 처리가 없던 저장도 현재 재위자가 철종이면 다음 대에 이력을 남긴다.
+			if = {
+				limit = {
+					NOT = { has_variable = eafp_kor_byeon_reigned }
+					ruler = { has_template = eafp_kor_yi_byeon_character_template }
+				}
+				set_variable = eafp_kor_byeon_reigned
+			}
+			if = {
+				limit = { NOT = { exists = heir } }
+				eafp_kor_select_successor = { URGENT = no }
+			}
+		}
+		var:eafp_kor_revolt_country ?= {
+			if = {
+				limit = {
+					eafp_kor_has_royal_succession = yes
+					ruler ?= { has_variable = is_kor_revolt_king_eafp }
+					NOT = { exists = heir }
+				}
+				eafp_kor_select_successor = { URGENT = no }
+			}
+		}
 		if = { # 무적 대왕대비 제거
 			limit = {
+				country_has_monarchy_law = yes
+				NOT = { has_variable = eafp_kor_dynasty_ended }
 				any_scope_character = {
 					has_role = character_role_kor_grand_empress_dowager
 					NOR = {
@@ -70,59 +99,96 @@ korea_on_acquired_technology = {
 
 korea_on_character_death = {
 	trigger = {
-		exists = owner
-		c:KOR ?= owner
+		OR = {
+			owner ?= { OR = { c:KOR ?= THIS has_variable = eafp_kor_revolt_court } }
+			has_variable = eafp_kor_deposed
+			has_variable = eafp_kor_royal_generation
+		}
 	}
 	effect = {
-		##군주
+		# A dynasty can straddle two countries. In a diverging game do not invent later sons
+		# of a father who died before their conception. Only the biological branches need this.
 		if = {
+			limit = { has_template = eafp_kor_yi_hui2_character_template }
+			set_global_variable = { name = eafp_kor_hui2_death_year value = year }
+		}
+		else_if = {
+			limit = { has_template = eafp_kor_yi_seungeung_character_template }
+			set_global_variable = { name = eafp_kor_seungeung_death_year value = year }
+		}
+		else_if = {
+			limit = { has_template = eafp_kor_yi_jaemyeon_character_template }
+			set_global_variable = { name = eafp_kor_jaemyeon_death_year value = year }
+		}
+		else_if = {
+			limit = { has_template = eafp_kor_yi_deokju_character_template }
+			set_global_variable = { name = eafp_kor_deokju_death_year value = year }
+		}
+		else_if = {
+			limit = { has_template = eafp_kor_yi_hyeong_character_template }
+			set_global_variable = { name = eafp_kor_hyeong_death_year value = year }
+		}
+		else_if = {
+			limit = { has_template = eafp_kor_yi_gang_character_template }
+			set_global_variable = { name = eafp_kor_gang_death_year value = year }
+		}
+		else_if = {
+			limit = { has_template = eafp_kor_yi_eun_character_template }
+			set_global_variable = { name = eafp_kor_eun_death_year value = year }
+		}
+		if = {
+			limit = { has_variable = eafp_kor_deposed }
+			post_notification = eafp_kor_former_king_died
+		}
+		else_if = {
 			limit = {
 				is_ruler_of_own_country = yes
-				owner = {
-					country_has_monarchy_law = yes
-					government_transfer_of_power = hereditary
-				}
+				owner ?= { eafp_kor_has_royal_succession = yes }
 			}
 			save_scope_as = ruler
 			owner = {
-				trigger_event = { id = eafp_kor_mainline.100 popup = yes }
-
-				# 즉위 전에 후계자를 확정한다. 퀴닌 연구와 일지 종료가 같은 날일 수 있다.
 				if = {
+					limit = { c:KOR ?= THIS NOT = { has_variable = eafp_kor_revolt_court } }
+					trigger_event = { id = eafp_kor_mainline.100 popup = yes }
+				}
+				# The engine installs the heir after this hook. Do not force a second accession.
+				if = {
+					limit = { NOT = { exists = heir } }
+					eafp_kor_select_successor = { URGENT = yes }
+				}
+				if = {
+					limit = { has_variable = eafp_kor_revolt_court }
+					heir ?= {
+						set_variable = is_kor_revolt_king_eafp
+						if = { limit = { is_adult = no } set_variable = regency_complete }
+					}
+				}
+				else_if = {
 					limit = {
 						has_journal_entry = je_korean_kings_health
 						NOT = { has_technology_researched = quinine }
+						exists = heir
 					}
 					if = {
 						limit = {
-							NOT = { exists = heir }
 							scope:ruler = { has_template = eafp_kor_yi_hwan_character_template }
+							heir = { has_template = eafp_kor_yi_byeon_character_template }
 						}
-						create_character = {
-							template = eafp_kor_yi_byeon_character_template
-							heir = yes
-							on_created = { set_character_busy_and_immortal = yes }
-						}
+						heir = { set_character_busy_and_immortal = yes }
 						trigger_event = { id = eafp_kor_mainline.111 }
 					}
 					else_if = {
 						limit = {
-							NOT = { exists = heir }
 							scope:ruler = { has_template = eafp_kor_yi_byeon_character_template }
+							heir = { has_template = eafp_kor_yi_hyeong_character_template }
 						}
-						create_character = {
-							template = eafp_kor_yi_hyeong_character_template
-							heir = yes
-							on_created = { set_character_busy_and_immortal = yes }
-						}
+						heir = { set_character_busy_and_immortal = yes }
 						trigger_event = { id = eafp_kor_mainline.114 }
 					}
-					# 바닐라 on_new_ruler보다 먼저 수렴청정 대상만 표시한다.
 					if = {
 						limit = {
 							has_journal_entry = je_sedo_politics
 							country_je_sedo_politics_is_invalid = no
-							exists = heir
 							heir = { is_adult = no }
 						}
 						heir = { set_variable = regency_complete }
@@ -130,105 +196,159 @@ korea_on_character_death = {
 				}
 			}
 		}
-		##
 		if = {
-			limit = {
-				has_template = eafp_kor_kim_yugun_character_template	#김유근
-				owner = { has_journal_entry = je_sedo_politics }
+			limit = { has_template = eafp_kor_yi_junyong_character_template }
+			# 이준용의 실제 사망 때 입후가 무산됐다면 뒤의 달력 날짜로 되살리지 않는다.
+			if = {
+				limit = {
+					OR = {
+						game_date < 1917.1.1
+						AND = {
+							is_ruler_of_own_country = yes
+							NOT = {
+								owner ?= {
+									heir ?= {
+										has_template = eafp_kor_yi_u_character_template
+										has_variable = eafp_kor_unhyeong
+									}
+								}
+							}
+						}
+					}
+				}
+				set_global_variable = eafp_kor_unhyeong_closed
 			}
-			owner = {
-				create_character = {
-					# 조만영
-					template = eafp_kor_jo_manyeong_character_template
+			else_if = {
+				# 왕이 아니던 이준용의 후사도 기록한다. 이미 등장한 이우는 같은 나라 안에서만 입후시킨다.
+				limit = {
+					is_ruler_of_own_country = no
+					is_template_used = eafp_kor_yi_u_character_template
+				}
+				if = {
+					limit = {
+						owner ?= {
+							any_scope_character = {
+								has_template = eafp_kor_yi_u_character_template
+								eafp_kor_free_prince = yes
+								NOT = { has_variable = eafp_kor_adopted_to }
+							}
+						}
+					}
+					owner = {
+						every_scope_character = {
+							limit = { has_template = eafp_kor_yi_u_character_template }
+							set_variable = eafp_kor_unhyeong
+						}
+					}
+				}
+				else = {
+					set_global_variable = eafp_kor_unhyeong_closed
 				}
 			}
 		}
-		else_if = {
-			limit = {
-				has_template = eafp_kor_jo_manyeong_character_template	#조만영
-				owner = { has_journal_entry = je_sedo_politics }
-			}
-			owner = {
-				create_character = {
-					# 김흥근
-					template = eafp_kor_kim_heunggeun_character_template
-					on_created = {
-						set_character_busy_and_immortal = yes
+		# Other Joseon political deaths belong to the original court only.
+		if = {
+			limit = { owner ?= { c:KOR ?= THIS NOT = { has_variable = eafp_kor_dynasty_ended } } }
+			##
+			if = {
+				limit = {
+					has_template = eafp_kor_kim_yugun_character_template	#김유근
+					owner = { has_journal_entry = je_sedo_politics }
+				}
+				owner = {
+					create_character = {
+						# 조만영
+						template = eafp_kor_jo_manyeong_character_template
 					}
 				}
 			}
-		}
-		else_if = {
-			limit = {
-				has_template = eafp_kor_kim_heunggeun_character_template	#김흥근
-				owner = { has_journal_entry = je_sedo_politics }
-			}
-			owner = {
-				create_character = {
-					# 김좌근. 김조순의 삼남.
-					template = eafp_kor_kim_juagun_character_template
-					on_created = {
-						set_character_busy_and_immortal = yes
+			else_if = {
+				limit = {
+					has_template = eafp_kor_jo_manyeong_character_template	#조만영
+					owner = { has_journal_entry = je_sedo_politics }
+				}
+				owner = {
+					create_character = {
+						# 김흥근
+						template = eafp_kor_kim_heunggeun_character_template
+						on_created = {
+							set_character_busy_and_immortal = yes
+						}
 					}
 				}
 			}
-		}
-		else_if = {
-			limit = {
-				has_template = eafp_kor_kim_juagun_character_template	#김좌근
-				owner = { has_journal_entry = je_sedo_politics }
-			}
-			owner = {
-				create_character = {
-					# 김병학
-					template = eafp_kor_kim_byeonghak_character_template
-					on_created = {
-						set_character_busy_and_immortal = yes
+			else_if = {
+				limit = {
+					has_template = eafp_kor_kim_heunggeun_character_template	#김흥근
+					owner = { has_journal_entry = je_sedo_politics }
+				}
+				owner = {
+					create_character = {
+						# 김좌근. 김조순의 삼남.
+						template = eafp_kor_kim_juagun_character_template
+						on_created = {
+							set_character_busy_and_immortal = yes
+						}
 					}
 				}
 			}
-		}
-		else_if = {
-			limit = {
-				has_template = eafp_kor_kim_byeonghak_character_template	#김병학
-				owner = { has_journal_entry = je_sedo_politics }
-			}
-			owner = {
-				create_character = {
-					# 김병기
-					template = eafp_kor_kim_byeonggi_character_template
-					on_created = {
-						set_character_busy_and_immortal = yes
+			else_if = {
+				limit = {
+					has_template = eafp_kor_kim_juagun_character_template	#김좌근
+					owner = { has_journal_entry = je_sedo_politics }
+				}
+				owner = {
+					create_character = {
+						# 김병학
+						template = eafp_kor_kim_byeonghak_character_template
+						on_created = {
+							set_character_busy_and_immortal = yes
+						}
 					}
 				}
 			}
-		}
-		else_if = {
-			limit = {
-				has_template = eafp_kor_kim_byeonggi_character_template	#김병기
-				owner = { has_journal_entry = je_sedo_politics }
-			}
-			owner = {
-				create_character = {
-					# 김병국
-					template = eafp_kor_kim_byeongguk_character_template
-					on_created = {
-						set_character_busy_and_immortal = yes
+			else_if = {
+				limit = {
+					has_template = eafp_kor_kim_byeonghak_character_template	#김병학
+					owner = { has_journal_entry = je_sedo_politics }
+				}
+				owner = {
+					create_character = {
+						# 김병기
+						template = eafp_kor_kim_byeonggi_character_template
+						on_created = {
+							set_character_busy_and_immortal = yes
+						}
 					}
 				}
 			}
-		}
-		else_if = {
-			limit = {
-				has_template = eafp_kor_kim_byeongguk_character_template	#김병국
-				owner = { has_journal_entry = je_sedo_politics }
+			else_if = {
+				limit = {
+					has_template = eafp_kor_kim_byeonggi_character_template	#김병기
+					owner = { has_journal_entry = je_sedo_politics }
+				}
+				owner = {
+					create_character = {
+						# 김병국
+						template = eafp_kor_kim_byeongguk_character_template
+						on_created = {
+							set_character_busy_and_immortal = yes
+						}
+					}
+				}
 			}
-			owner = {
-				create_character = {
-					# 김승규
-					template = eafp_kor_kim_seunggyu_character_template
-					on_created = {
-						set_character_busy_and_immortal = yes
+			else_if = {
+				limit = {
+					has_template = eafp_kor_kim_byeongguk_character_template	#김병국
+					owner = { has_journal_entry = je_sedo_politics }
+				}
+				owner = {
+					create_character = {
+						# 김승규
+						template = eafp_kor_kim_seunggyu_character_template
+						on_created = {
+							set_character_busy_and_immortal = yes
+						}
 					}
 				}
 			}
@@ -236,219 +356,57 @@ korea_on_character_death = {
 	}
 }
 
+# A claimant's accession belongs to the victorious court, not to the temporary tag.
 korea_on_new_ruler = {
 	trigger = {
 		owner ?= {
-			c:KOR ?= THIS
-			has_gov_regency = no
+			eafp_kor_has_royal_succession = yes
+			OR = { has_gov_regency = no has_variable = eafp_kor_revolt_court }
 		}
 	}
 	effect = {
-		# 사망한 임금 대신 실제로 즉위한 인물을 기준으로 일지를 시작한다.
 		if = {
-			limit = {
-				is_adult = no
-				has_variable = regency_complete
+			limit = { owner = { has_variable = eafp_kor_revolt_court } }
+			if = {
+				limit = { has_variable = is_kor_revolt_king_eafp }
+				eafp_kor_assign_royal_name = yes
 				owner = {
-					has_journal_entry = je_korean_kings_health
-					has_journal_entry = je_sedo_politics
-					NOT = { has_technology_researched = quinine }
-					country_je_sedo_politics_is_invalid = no
-				}
-			}
-			owner = {
-				set_variable = {
-					name = eafp_var_je_regent_regnal_year
-					value = 1
-				}
-				if = {
-					limit = { NOT = { exists = var:eafp_var_je_regent_character } }
-					eafp_effect_regent_assign = yes
-				}
-				if = {
-					limit = { NOT = { has_journal_entry = je_korean_regent } }
-					add_journal_entry = { type = je_korean_regent }
+					var:eafp_kor_revolt_court ?= {
+						set_variable = { name = eafp_kor_rebel_king value = ROOT }
+					}
+					eafp_kor_select_successor = { URGENT = no }
 				}
 			}
 		}
 		else_if = {
-			# 어린 임금의 재위 중 성년 후계자가 즉위하면 이전 수렴청정을 끝낸다.
 			limit = {
-				is_adult = yes
-				owner = { has_journal_entry = je_korean_regent }
+				NOR = {
+					has_variable = is_kor_revolt_king_eafp
+					owner.var:eafp_kor_victory_pending ?= THIS
+				}
 			}
-			owner = {
-				remove_variable = eafp_var_je_regent_regnal_year
-			}
+			eafp_kor_enter_court = yes
 		}
-		owner = {
-			if = {
-				limit = {
-					country_has_monarchy_law = yes
-					government_transfer_of_power = hereditary
-					has_variable = king_generation_var
-				}
-				change_variable = {
-					name = king_generation_var
-					add = 1
-				}
-				if = {
-					limit = {
-						NOT = { has_journal_entry = je_korean_kings_health }
-						NOT = { has_variable = no_heirs }
-						NOT = { exists = heir }
-						ruler = { is_adult = yes }
-					}
+	}
+}
 
-					switch = {
-						trigger = var:king_generation_var
-						2 = {
-							random_list = {
-								1 = {
-									create_character = {
-										first_name = "Yeob"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-								1 = {
-									create_character = {
-										first_name = "On2"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-							}
-						}
-						3 = {
-							random_list = {
-								1 = {
-									create_character = {
-										first_name = "Hyeong"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-								1 = {
-									create_character = {
-										first_name = "Hui3"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-								1 = {
-									create_character = {
-										first_name = "Go"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-							}
-						}
-						4 = {
-							random_list = {
-								1 = {
-									create_character = {
-										first_name = "Cheok"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-								1 = {
-									create_character = {
-										first_name = "Seon2"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-								1 = {
-									create_character = {
-										first_name = "Gang2"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-								1 = {
-									create_character = {
-										first_name = "Eun2"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-								1 = {
-									create_character = {
-										first_name = "Yuk2"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-								1 = {
-									create_character = {
-										first_name = "U2"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-							}
-						}
-						5 = {
-							random_list = {
-								1 = {
-									create_character = {
-										first_name = "Geun"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-								1 = {
-									create_character = {
-										first_name = "Gon"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-								1 = {
-									create_character = {
-										first_name = "Hyeon2"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-								1 = {
-									create_character = {
-										first_name = "Seok2"
-										last_name = "Yi"
-										heir = yes
-										age = { 5 10 }
-									}
-								}
-							}
-						}
-						fallback = {
-							create_character = {
-								last_name = "Yi"
-								heir = yes
-								age = { 5 10 }
-							}
-							remove_variable = king_generation_var
-						}
-					}
-				}
-			}
+# Natural births from outside .19/.346 follow the parent's generation as well.
+eafp_kor_on_heir_born = {
+	trigger = {
+		owner ?= {
+			eafp_kor_has_royal_succession = yes
+			NOT = { has_variable = no_heirs }
+		}
+		is_character_alive = yes
+		is_heir_of_own_country = yes
+		NOT = { has_variable = eafp_kor_royal_name }
+	}
+	effect = {
+		eafp_kor_assign_royal_name = yes
+		if = {
+			limit = { NOT = { has_variable = eafp_kor_royal_generation } }
+			set_last_name = Yi
+			eafp_kor_name_child = yes
 		}
 	}
 }
@@ -486,7 +444,7 @@ korea_on_mobilized_army = {
 				post_notification = eafp_message_sedo_politics_mobilized_army
 			}
 		}
-		
+
 	}
 }
 korea_on_diplo_play_start = {
@@ -508,417 +466,281 @@ korea_on_diplo_play_start = {
 	}
 }
 
+# ROOT = original country. scope:target = actual revolution, not a secession.
 korea_on_revolution_start = {
+	trigger = {
+		c:KOR ?= THIS
+		scope:target ?= { is_secessionist = no }
+		# 같은 전쟁의 개전 통지가 중복되어도 추대와 개명을 반복하지 않는다.
+		NOT = { var:eafp_kor_revolt_country ?= scope:target }
+	}
 	effect = {
-		scope:target ?= {
+		remove_variable = eafp_kor_war_result
+		remove_variable = eafp_kor_victory_pending
+		remove_variable = eafp_kor_court_ended
+		remove_variable = eafp_kor_rebel_king
+		remove_variable = eafp_kor_court_king
+		set_variable = { name = eafp_kor_revolt_country value = scope:target }
+		if = {
+			limit = { eafp_kor_monarchy = yes exists = ruler }
+			set_variable = { name = eafp_kor_court_king value = ruler }
+			# 승전자가 표식을 계속 가지고 있던 이전 저장의 호환 처리
+			ruler = { remove_variable = is_kor_revolt_king_eafp }
+		}
+		scope:target = {
+			set_variable = { name = eafp_kor_revolt_court value = ROOT }
 			if = {
-				limit = {
-					c:KOR ?= PREV
-					has_law_or_variant = law_type:law_monarchy
-				}
-				ordered_interest_group = {
-					limit = {
-						is_in_government = yes
-					}
-					order_by = ig_clout
-					position = 0
-					save_scope_as = eafp_revolt_kings_ig
-				}
+				limit = { eafp_kor_monarchy = yes }
+				remove_variable = eafp_kor_dynasty_ended
+				eafp_kor_install_claimant = yes
+			}
+		}
+	}
+}
+
+# on_law_activated runs after enactment, including changes made by script.
+eafp_kor_royal_law_changed = {
+	trigger = {
+		law_type = { is_same_law_group_as = law_type:law_monarchy }
+		owner ?= {
+			OR = {
+				exists = var:eafp_kor_revolt_court
+				AND = { c:KOR ?= THIS has_variable = eafp_kor_dynasty_ended }
+			}
+		}
+	}
+	effect = {
+		owner = {
+			if = {
+				limit = { eafp_kor_monarchy = yes }
+				remove_variable = eafp_kor_dynasty_ended
 				if = {
 					limit = {
-						scope:eafp_revolt_kings_ig = {
-							OR = {
-								is_interest_group_type = ig_landowners
-								is_interest_group_type = ig_devout
-							}
-						}
-						PREV = {
-							ruler = {
-								has_template = eafp_kor_yi_hwan_character_template
-							}
-							any_scope_character = {
-								NOT = { has_template = eafp_kor_yi_hui2_character_template }
-								count = all
-							}
-						}
+						exists = var:eafp_kor_revolt_court
+						NOT = { ruler ?= { has_variable = is_kor_revolt_king_eafp } }
 					}
-					create_character = {	#익평군 이희 추대
-						template = eafp_kor_yi_hui2_character_template
-						interest_group = scope:eafp_revolt_kings_ig
-						on_created = {
-							add_modifier = {
-								name = eafp_modi_revolt_king
-								days = very_short_modifier_time
-								is_decaying = yes
-							}
-							set_variable = is_kor_revolt_king_eafp
-							add_random_trait = skill
-							add_modifier = {
-								name = eafp_modi_kings_health_bad
-								months = -1
-							}
-						}
+					eafp_kor_install_claimant = yes
+				}
+			}
+			else_if = {
+				limit = { exists = var:eafp_kor_revolt_court }
+				heir ?= {
+					if = {
+						limit = { has_variable = eafp_kor_royal_generation }
+						disinherit_character = yes
 					}
 				}
-				else = {
-					owner = {
-						if = {
-							limit = { has_variable = king_generation_var }
-							switch = {
-								trigger = var:king_generation_var
-								1 = {
-									random_list = {
-										1 = {
-											create_character = {
-												first_name = "Byeon"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-										1 = {
-											create_character = {
-												first_name = "Yeob"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-										1 = {
-											create_character = {
-												first_name = "On2"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-									}
-								}
-								2 = {
-									random_list = {
-										1 = {
-											create_character = {
-												first_name = "Hyeong"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-										1 = {
-											create_character = {
-												first_name = "Hui3"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-										1 = {
-											create_character = {
-												first_name = "Go"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-									}
-								}
-								3 = {
-									random_list = {
-										1 = {
-											create_character = {
-												first_name = "Cheok"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-										1 = {
-											create_character = {
-												first_name = "Seon2"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-										1 = {
-											create_character = {
-												first_name = "Gang2"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-										1 = {
-											create_character = {
-												first_name = "Eun2"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-										1 = {
-											create_character = {
-												first_name = "Yuk2"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-										1 = {
-											create_character = {
-												first_name = "U2"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-									}
-								}
-								4 = {
-									random_list = {
-										1 = {
-											create_character = {
-												first_name = "Geun"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-										1 = {
-											create_character = {
-												first_name = "Gon"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-										1 = {
-											create_character = {
-												first_name = "Hyeon2"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-										1 = {
-											create_character = {
-												first_name = "Seok2"
-												last_name = "Yi"
-												ruler = yes
-												age = { 10 32 }
-												interest_group = scope:eafp_revolt_kings_ig
-												on_created = {
-													add_random_trait = skill
-													add_modifier = {
-														name = eafp_modi_revolt_king
-														days = normal_modifier_time
-														is_decaying = yes
-													}
-													set_variable = is_kor_revolt_king_eafp
-												}
-											}
-										}
-									}
-								}
-								fallback = {
-									create_character = {
-										last_name = "Yi"
-										ruler = yes
-										age = { 10 32 }
-										interest_group = scope:eafp_revolt_kings_ig
-										on_created = {
-											add_random_trait = skill
-											add_modifier = {
-												name = eafp_modi_revolt_king
-												days = normal_modifier_time
-												is_decaying = yes
-											}
-											set_variable = is_kor_revolt_king_eafp
-										}
-									}
-									remove_variable = king_generation_var
-								}
-							}
-						}
-					}
-
-					create_character = {	#이씨 추대
-						last_name = "Yi"
-						ruler = yes
-						age = { 10 32 }
-						interest_group = scope:eafp_revolt_kings_ig
-						on_created = {
-							add_random_trait = skill
-							add_modifier = {
-								name = eafp_modi_revolt_king
-								days = normal_modifier_time
-								is_decaying = yes
-							}
-							set_variable = is_kor_revolt_king_eafp
-						}
-					}
+				remove_variable = no_heirs
+				var:eafp_kor_revolt_court = {
+					var:eafp_kor_rebel_king ?= { remove_variable = is_kor_revolt_king_eafp }
+					remove_variable = eafp_kor_rebel_king
 				}
 			}
 		}
-		#
-		
 	}
 }
-korea_on_civil_war_won = {
+
+# 종전 통지는 승자 확정 전에 온다. 다른 분리전은 건너뛰고, 취소되면 양측 표식이 만료된다.
+eafp_kor_royal_war_ended = {
 	trigger = {
-		ruler = { has_variable = is_kor_revolt_king_eafp }
+		c:KOR ?= THIS
+		exists = scope:target
+		scope:target ?= var:eafp_kor_revolt_country
 	}
 	effect = {
+		if = {
+			limit = { eafp_kor_monarchy = yes exists = ruler }
+			set_variable = { name = eafp_kor_court_king value = ruler days = 1 }
+		}
+		else = {
+			remove_variable = eafp_kor_court_king
+		}
+		if = {
+			limit = { scope:target.ruler ?= { has_variable = is_kor_revolt_king_eafp } }
+			set_variable = { name = eafp_kor_rebel_king value = scope:target.ruler days = 1 }
+			scope:target.ruler = { set_variable = { name = is_kor_revolt_king_eafp days = 1 } }
+		}
+		else = {
+			remove_variable = eafp_kor_rebel_king
+		}
+		set_variable = { name = eafp_kor_revolt_country value = scope:target days = 1 }
+		# 패전국 소멸로 인물 참조가 사라져도 종전 직전의 정체는 구별해야 한다.
+		if = {
+			limit = { eafp_kor_monarchy = yes }
+			set_variable = { name = eafp_kor_court_ended value = flag:monarchy days = 1 }
+		}
+		else = {
+			set_variable = { name = eafp_kor_court_ended value = flag:republic days = 1 }
+		}
+		scope:target = {
+			set_variable = { name = eafp_kor_revolt_court value = ROOT days = 1 }
+			# 반란국에만 남겨 원국 변수 상속과 구별한다.
+			if = {
+				limit = { eafp_kor_monarchy = yes }
+				set_variable = { name = eafp_kor_rebel_result value = flag:monarchy days = 1 }
+				if = {
+					limit = { heir ?= { has_variable = eafp_kor_royal_generation } }
+					set_variable = { name = eafp_kor_rebel_heir value = heir days = 1 }
+				}
+			}
+			else = {
+				set_variable = { name = eafp_kor_rebel_result value = flag:republic days = 1 }
+			}
+		}
+	}
+}
+
+# Run without the one-day delay in 00_code_on_actions_definition.txt.
+# Victory and the international journal must agree even when a king died during the war.
+eafp_kor_resolve_royal_war = {
+	trigger = {
+		OR = {
+			has_variable = eafp_kor_rebel_result
+			has_variable = eafp_kor_court_ended
+			# 구 저장은 전쟁의 대상국 대신 추대자에게만 표식이 있다.
+			AND = {
+				c:KOR ?= THIS
+				has_revolution = no
+				NOR = { has_variable = eafp_kor_revolt_country has_variable = eafp_kor_revolt_court }
+				ruler ?= { has_variable = is_kor_revolt_king_eafp }
+			}
+		}
+	}
+	effect = {
+		if = {
+			limit = {
+				OR = {
+					has_variable = eafp_kor_rebel_result
+					var:eafp_kor_revolt_country ?= THIS
+					NOT = { has_variable = eafp_kor_court_ended }
+				}
+			}
+			remove_variable = eafp_kor_revolt_court
+			remove_variable = eafp_kor_revolt_country
+			remove_variable = eafp_kor_wongyeong_pending
+			if = {
+				limit = { eafp_kor_monarchy = yes }
+				set_variable = { name = eafp_kor_war_result value = flag:monarchy days = 60 }
+				remove_variable = eafp_kor_dynasty_ended
+				# 합병 과정에서 임시 군주로 바뀐 경우에만 종전 직전의 생존자 본인을 복구한다.
+				if = {
+					limit = {
+						var:eafp_kor_rebel_king ?= {
+							owner ?= ROOT
+							is_character_alive = yes
+							is_ruler_of_any_country = no
+							has_variable = is_kor_revolt_king_eafp
+						}
+					}
+					var:eafp_kor_rebel_king = { set_character_as_ruler = yes }
+				}
+				if = {
+					limit = { exists = ruler }
+					set_variable = { name = eafp_kor_victory_pending value = ruler days = 3 }
+				}
+				# 왕실 항렬만으로는 양쪽 동궁이 구별되지 않는다. 종전 직전의 반란국 동궁만 유지한다.
+				if = {
+					limit = {
+						exists = heir
+						OR = {
+							AND = {
+								var:eafp_kor_rebel_result ?= flag:monarchy
+								NOT = { heir ?= var:eafp_kor_rebel_heir }
+							}
+							NOT = { heir = { has_variable = eafp_kor_royal_generation } }
+						}
+					}
+					heir = { disinherit_character = yes }
+				}
+				if = {
+					limit = {
+						NOT = { exists = heir }
+						var:eafp_kor_rebel_heir ?= {
+							is_character_alive = yes
+							is_ruler_of_any_country = no
+							owner ?= ROOT
+						}
+					}
+					set_heir = var:eafp_kor_rebel_heir
+				}
+				ruler ?= {
+					remove_variable = is_kor_revolt_king_eafp
+					eafp_kor_enter_court = yes
+					post_notification = eafp_kor_royal_victory
+				}
+			}
+			else_if = {
+				limit = {
+					OR = {
+						var:eafp_kor_court_ended ?= flag:monarchy
+						has_variable = eafp_kor_court_king
+					}
+				}
+				set_variable = { name = eafp_kor_war_result value = flag:republic days = 60 }
+				# 종결 시점의 게임 일수와 폐주를 보존한다. 복고해도 옛 동궁은 복원하지 않는다.
+				set_variable = { name = eafp_kor_dynasty_ended value = day_value }
+				if = {
+					limit = { exists = var:eafp_kor_court_king }
+					set_variable = { name = eafp_kor_last_king value = var:eafp_kor_court_king }
+				}
+				heir ?= { disinherit_character = yes }
+				remove_variable = no_heirs
+				remove_variable = king_generation_var
+				remove_variable = eafp_kor_punggye
+				remove_variable = eafp_kor_byeon_reigned
+				remove_variable = eafp_var_je_regent_regnal_year
+				var:eafp_var_je_regent_character ?= { set_character_busy_and_immortal = no }
+				remove_variable = eafp_var_je_regent_character
+				every_scope_character = {
+					limit = {
+						OR = {
+							has_variable = eafp_kor_royal_generation
+							has_variable = is_kor_revolt_king_eafp
+							has_role = character_role_kor_grand_empress_dowager
+						}
+					}
+					remove_variable = is_kor_revolt_king_eafp
+					remove_variable = regency_complete
+					set_character_busy_and_immortal = no
+				}
+				post_notification = eafp_kor_dynasty_ended
+			}
+			else = {
+				# 공화정 내전의 승패도 국제 일지에 전달하되 이미 끝난 왕조는 다시 폐지하지 않는다.
+				set_variable = { name = eafp_kor_war_result value = flag:republic days = 60 }
+			}
+			var:eafp_kor_court_king ?= {
+				if = {
+					limit = { is_character_alive = yes NOT = { ROOT.ruler ?= THIS } }
+					set_variable = eafp_kor_deposed
+					set_character_busy_and_immortal = no
+				}
+			}
+		}
+		else = {
+			set_variable = { name = eafp_kor_war_result value = flag:court days = 60 }
+			var:eafp_kor_rebel_king ?= {
+				remove_variable = is_kor_revolt_king_eafp
+				set_variable = eafp_kor_defeated_claimant
+			}
+		}
+		remove_variable = eafp_kor_rebel_heir
+		remove_variable = eafp_kor_rebel_result
+		remove_variable = eafp_kor_court_ended
+		remove_variable = eafp_kor_court_king
+		remove_variable = eafp_kor_rebel_king
+		remove_variable = eafp_kor_revolt_country
+	}
+}
+
+korea_on_civil_war_won = {
+	trigger = {
+		ruler ?= var:eafp_kor_victory_pending
+		var:eafp_kor_war_result ?= flag:monarchy
+		eafp_kor_monarchy = yes
+	}
+	effect = {
+		remove_variable = eafp_kor_victory_pending
 		if = {
 			limit = {
 				has_journal_entry = je_korean_kings_health

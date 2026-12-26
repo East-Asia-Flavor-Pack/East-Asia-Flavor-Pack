@@ -435,7 +435,7 @@ gg_korea.7 = { # Korean Uprising
 			triggered_desc = {
 				desc = gg_korea.7.ta
 				trigger = {
-					scope:korea_rebellion_scope = {
+					scope:korea_rebellion_scope ?= {
 						ig:ig_rural_folk ?= {
 							is_in_government = yes
 						}
@@ -445,7 +445,7 @@ gg_korea.7 = { # Korean Uprising
 			triggered_desc = {
 				desc = gg_korea.7.tb
 				trigger = {
-					scope:korea_rebellion_scope = {
+					scope:korea_rebellion_scope ?= {
 						NOT = {
 							ig:ig_rural_folk ?= {
 								is_in_government = yes
@@ -490,19 +490,38 @@ gg_korea.7 = { # Korean Uprising
 
 	duration = 3
 
+	trigger = {
+		exists = je:je_korean_rebellion
+		c:KOR ?= { has_revolution = yes }
+		OR = {
+			NOT = { exists = scope:target }
+			scope:target ?= {
+				civil_war_origin_country ?= c:KOR
+				is_secessionist = no
+			}
+		}
+	}
+
 	immediate = {
+		remove_variable = sided_with_korean_gov
+		remove_variable = sided_with_korean_rebels
 		c:KOR ?= {
 			save_scope_as = korea_scope
-			overlord = {
+			overlord ?= {
 				save_scope_as = china_scope
 			}
 		}
-		random_country_in_east_asia = {
+		random_country = {
 			limit = {
 				civil_war_origin_country ?= scope:korea_scope
+				is_secessionist = no
+				OR = {
+					NOT = { exists = scope:target }
+					scope:target ?= THIS
+				}
 			}
 			save_scope_as = korea_rebellion_scope
-			capital = {
+			capital ?= {
 				save_scope_as = korea_rebellion_capital
 			}
 		}
@@ -515,26 +534,30 @@ gg_korea.7 = { # Korean Uprising
 			base = 50
 		}
 		if = {
-			limit = {
-				is_ai = yes
+			limit = { eafp_kor_can_intervene = yes }
+			remove_variable = sided_with_korean_rebels
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				set_secret_goal = {
+					country = scope:korea_rebellion_scope
+					secret_goal = conquer
+				}
+				set_secret_goal = {
+					country = scope:korea_scope
+					secret_goal = protect
+				}
 			}
-			set_secret_goal = {
-				country = scope:korea_rebellion_scope
-				secret_goal = conquer
+			je:je_korean_rebellion ?= {
+				add_involved_country = ROOT
 			}
-			set_secret_goal = {
-				country = scope:korea_scope
-				secret_goal = protect
-			}
-		}
-		je:je_korean_rebellion ?= {
-			add_involved_country = ROOT
-		}
-		set_variable = sided_with_korean_gov
-		scope:korea_scope ?= {
-			create_diplomatic_catalyst = {
-				type = catalyst_event_positive
-				target = root
+			set_variable = sided_with_korean_gov
+			scope:korea_scope ?= {
+				create_diplomatic_catalyst = {
+					type = catalyst_event_positive
+					target = root
+				}
 			}
 		}
 	}
@@ -542,12 +565,12 @@ gg_korea.7 = { # Korean Uprising
 	option = { # Side with the rebels
 		name = gg_korea.7.b
 		trigger = {
-			scope:korea_scope = {
+			scope:korea_scope ?= {
 				NOT = {
 					is_subject_of = ROOT
 				}
 			}
-			scope:korea_rebellion_scope = {
+			scope:korea_rebellion_scope ?= {
 				NOT = {
 					ig:ig_rural_folk ?= {
 						is_in_government = yes
@@ -559,28 +582,32 @@ gg_korea.7 = { # Korean Uprising
 			base = 50
 		}
 		if = {
-			limit = {
-				is_ai = yes
+			limit = { eafp_kor_can_intervene = yes }
+			remove_variable = sided_with_korean_gov
+			if = {
+				limit = {
+					is_ai = yes
+				}
+				set_secret_goal = {
+					country = scope:korea_scope
+					secret_goal = conquer
+				}
+				set_secret_goal = {
+					country = scope:korea_rebellion_scope
+					secret_goal = protect
+				}
 			}
-			set_secret_goal = {
-				country = scope:korea_scope
-				secret_goal = conquer
+			je:je_korean_rebellion ?= {
+				add_involved_country = ROOT
 			}
-			set_secret_goal = {
-				country = scope:korea_rebellion_scope
-				secret_goal = protect
-			}
+			set_variable = sided_with_korean_rebels
 		}
-		je:je_korean_rebellion ?= {
-			add_involved_country = ROOT
-		}
-		set_variable = sided_with_korean_rebels
 	}
 
 	option = { # Declare lack of interest
 		name = gg_korea.7.c
 		trigger = {
-			scope:korea_scope = {
+			scope:korea_scope ?= {
 				NOT = {
 					is_subject_of = ROOT
 				}

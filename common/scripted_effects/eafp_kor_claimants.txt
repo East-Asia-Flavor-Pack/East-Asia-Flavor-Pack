@@ -1,0 +1,227 @@
+﻿# 군주제 반란국 범위. scope:eafp_kor_court는 개전 당시의 조정이다.
+# 첫 적격자만 scope:eafp_kor_claimant로 남긴다. 일반 방계와 즉위는 호출자가 처리한다.
+eafp_kor_select_claimant = {
+	# 헌종. 민진용 옥사가 진행 중인 동안에만 이원경을 앞세운다.
+	if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_hwan_character_template } }
+		if = {
+			limit = { scope:eafp_kor_court = { has_variable = eafp_kor_wongyeong_pending } }
+			eafp_kor_try_claimant = { ID = wongyeong }
+			if = {
+				limit = { scope:eafp_kor_claimant ?= { has_template = eafp_kor_yi_wongyeong_character_template } }
+				scope:eafp_kor_court = { remove_variable = eafp_kor_wongyeong_pending }
+			}
+		}
+		eafp_kor_try_claimant = { ID = hui2 }
+		eafp_kor_try_claimant = { ID = gyeongeung }
+		eafp_kor_try_claimant = { ID = hajeon }
+	}
+	# 철종. 1862년의 이하전, 문출된 이호, 기본 순위 순이다.
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_byeon_character_template } }
+		if = {
+			limit = { year = 1862 }
+			eafp_kor_try_claimant = { ID = hajeon }
+		}
+		if = {
+			limit = { scope:eafp_kor_court = { var:eafp_kor_punggye ?= flag:expelled } }
+			eafp_kor_try_claimant = { ID = ho }
+		}
+		eafp_kor_try_claimant = { ID = gyeongeung }
+		eafp_kor_try_claimant = { ID = hui2 }
+		if = {
+			limit = { scope:eafp_kor_court = { eafp_kor_seungeung_adopted = yes } }
+			eafp_kor_try_claimant = { ID = seungeung }
+		}
+		else_if = {
+			limit = {
+				scope:eafp_kor_court = {
+					eafp_kor_ho_adopted = yes
+					NOT = { var:eafp_kor_punggye ?= flag:expelled }
+				}
+			}
+			eafp_kor_try_claimant = { ID = ho }
+		}
+	}
+	# 고종. 추대 모의가 있었던 해에만 기본 순서를 바꾼다.
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_hyeong_character_template } }
+		if = {
+			limit = { year = 1881 }
+			eafp_kor_try_claimant = { ID = jaeseon }
+		}
+		if = {
+			limit = { OR = { year = 1886 year = 1894 } }
+			eafp_kor_try_claimant = { ID = junyong }
+			eafp_kor_try_claimant = { ID = jaemyeon }
+		}
+		else = {
+			eafp_kor_try_claimant = { ID = jaemyeon }
+			eafp_kor_try_claimant = { ID = junyong }
+		}
+		eafp_kor_try_claimant = { ID = gang }
+	}
+	# 순종
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_cheok_character_template } }
+		eafp_kor_try_claimant = { ID = gang }
+		eafp_kor_try_claimant = { ID = junyong }
+		eafp_kor_try_claimant = { ID = eun }
+	}
+	# 이강의 차남 이우는 이미 운현궁으로 출계한 경우에만 부친에 맞선다.
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_gang_character_template } }
+		eafp_kor_try_claimant = { ID = eun }
+		eafp_kor_try_claimant = { ID = junyong }
+		if = {
+			limit = { scope:eafp_kor_court = { eafp_kor_u_in_unhyeong = yes } }
+			eafp_kor_try_claimant = { ID = u }
+		}
+	}
+	# 이은
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_eun_character_template } }
+		eafp_kor_try_claimant = { ID = gang }
+		eafp_kor_try_claimant = { ID = geon }
+		eafp_kor_try_claimant = { ID = u }
+	}
+	# 이원경
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_wongyeong_character_template } }
+		eafp_kor_try_claimant = { ID = hui2 }
+		eafp_kor_try_claimant = { ID = gyeongeung }
+		eafp_kor_try_claimant = { ID = jaemyeon }
+	}
+	# 익평군 이희
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_hui2_character_template } }
+		eafp_kor_try_claimant = { ID = gyeongeung }
+		eafp_kor_try_claimant = { ID = jaemyeon }
+		if = {
+			limit = { scope:eafp_kor_court = { eafp_kor_ho_adopted = yes } }
+			eafp_kor_try_claimant = { ID = ho }
+		}
+		else_if = {
+			limit = { scope:eafp_kor_court = { eafp_kor_seungeung_adopted = yes } }
+			eafp_kor_try_claimant = { ID = seungeung }
+		}
+	}
+	# 영평군 이경응
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_gyeongeung_character_template } }
+		eafp_kor_try_claimant = { ID = hui2 }
+		eafp_kor_try_claimant = { ID = jaemyeon }
+		eafp_kor_try_claimant = { ID = junyong }
+	}
+	# 풍계군 집안의 이호 또는 이승응
+	else_if = {
+		limit = {
+			scope:eafp_kor_court.ruler ?= {
+				OR = {
+					has_template = eafp_kor_yi_ho_character_template
+					has_template = eafp_kor_yi_seungeung_character_template
+				}
+			}
+		}
+		eafp_kor_try_claimant = { ID = gyeongeung }
+		eafp_kor_try_claimant = { ID = hui2 }
+		eafp_kor_try_claimant = { ID = jaemyeon }
+	}
+	# 이하전
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_hajeon_character_template } }
+		eafp_kor_try_claimant = { ID = gyeongeung }
+		eafp_kor_try_claimant = { ID = jaemyeon }
+		eafp_kor_try_claimant = { ID = jaesun }
+	}
+	# 이덕주·이재성·이재순·이재각·이해창
+	else_if = {
+		limit = {
+			scope:eafp_kor_court.ruler ?= {
+				OR = {
+					has_template = eafp_kor_yi_deokju_character_template
+					has_template = eafp_kor_yi_jaeseong_character_template
+					has_template = eafp_kor_yi_jaesun_character_template
+					has_template = eafp_kor_yi_jaegak_character_template
+					has_template = eafp_kor_yi_haechang_character_template
+				}
+			}
+		}
+		eafp_kor_try_claimant = { ID = jaemyeon }
+		eafp_kor_try_claimant = { ID = junyong }
+		eafp_kor_try_claimant = { ID = gang }
+	}
+	# 이재면
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_jaemyeon_character_template } }
+		eafp_kor_try_claimant = { ID = gang }
+		eafp_kor_try_claimant = { ID = eun }
+		eafp_kor_try_claimant = { ID = jaesun }
+	}
+	# 이재선
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_jaeseon_character_template } }
+		eafp_kor_try_claimant = { ID = jaemyeon }
+		eafp_kor_try_claimant = { ID = gang }
+		eafp_kor_try_claimant = { ID = junyong }
+	}
+	# 이준용
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_junyong_character_template } }
+		eafp_kor_try_claimant = { ID = gang }
+		eafp_kor_try_claimant = { ID = eun }
+		eafp_kor_try_claimant = { ID = geon }
+	}
+	# 완화군 이선
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_seon_character_template } }
+		eafp_kor_try_claimant = { ID = junyong }
+		eafp_kor_try_claimant = { ID = jaemyeon }
+		eafp_kor_try_claimant = { ID = gang }
+	}
+	# 이언용·이한용·이완용·이관용·이해승
+	else_if = {
+		limit = {
+			scope:eafp_kor_court.ruler ?= {
+				OR = {
+					has_template = eafp_kor_yi_eonyong_character_template
+					has_template = eafp_kor_yi_hanyong_character_template
+					has_template = eafp_kor_yi_wanyong_character_template
+					has_template = eafp_kor_yi_gwanyong_character_template
+					has_template = eafp_kor_yi_haeseung_character_template
+				}
+			}
+		}
+		eafp_kor_try_claimant = { ID = junyong }
+		eafp_kor_try_claimant = { ID = gang }
+		eafp_kor_try_claimant = { ID = eun }
+	}
+	# 이건
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_geon_character_template } }
+		eafp_kor_try_claimant = { ID = u }
+		eafp_kor_try_claimant = { ID = eun }
+		eafp_kor_try_claimant = { ID = haeseung }
+	}
+	# 이우
+	else_if = {
+		limit = { scope:eafp_kor_court.ruler ?= { has_template = eafp_kor_yi_u_character_template } }
+		eafp_kor_try_claimant = { ID = geon }
+		eafp_kor_try_claimant = { ID = eun }
+		eafp_kor_try_claimant = { ID = haeseung }
+	}
+	# 이진·이구
+	else_if = {
+		limit = {
+			scope:eafp_kor_court.ruler ?= {
+				OR = {
+					has_template = eafp_kor_yi_jin_character_template
+					has_template = eafp_kor_yi_gu_character_template
+				}
+			}
+		}
+		eafp_kor_try_claimant = { ID = geon }
+		eafp_kor_try_claimant = { ID = u }
+		eafp_kor_try_claimant = { ID = haeseung }
+	}
+}

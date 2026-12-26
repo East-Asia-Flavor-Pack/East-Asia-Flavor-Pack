@@ -1,5 +1,7 @@
 ﻿##왕의 건강
 je_korean_kings_health = {
+	can_revolution_inherit = yes
+
 	activation_description = {
 		always = yes
 	}
@@ -28,19 +30,29 @@ je_korean_kings_health = {
 	outcome = {
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
 		flags = { hidden invalid_outcome }
-		trigger = { country_has_monarchy_law = no }
+		trigger = {
+			OR = {
+				country_has_monarchy_law = no
+				has_variable = eafp_kor_dynasty_ended
+			}
+		}
 		effect = {
 			remove_variable = no_heirs
-			# 정체 변경으로 이미 물러난 국왕도 보호를 해제한다.
+			var:eafp_kor_revolt_country ?= { remove_variable = no_heirs }
+			# 반정 군주와 책봉된 동궁도 포함한다. 구 저장의 왕족은 템플릿으로 찾는다.
 			every_scope_character = {
 				limit = {
 					OR = {
+						has_variable = eafp_kor_royal_generation
 						has_template = eafp_kor_yi_hwan_character_template
 						has_template = eafp_kor_yi_byeon_character_template
 						has_template = eafp_kor_yi_hyeong_character_template
+						has_template = eafp_kor_yi_cheok_character_template
+						has_template = eafp_kor_yi_hui2_character_template
 					}
 				}
 				set_character_busy_and_immortal = no
+				remove_variable = regency_complete
 			}
 		}
 	}
@@ -52,6 +64,7 @@ je_korean_kings_health = {
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
 			country_has_monarchy_law = yes
+			NOT = { has_variable = eafp_kor_dynasty_ended }
 			has_technology_researched = quinine
 		}
 		effect = {
@@ -68,6 +81,7 @@ je_korean_kings_health = {
 				}
 			}
 			remove_variable = no_heirs
+			var:eafp_kor_revolt_country ?= { remove_variable = no_heirs }
 			# 정상 완료에서 이어진 이벤트만 허용한다. 이전 저장의 고종 즉위 예약과 구분한다.
 			save_scope_as = eafp_kor_health_completed_country
 			if = {
@@ -153,7 +167,9 @@ je_korean_kings_health = {
 			# 헌종
 			if = {
 				limit = {
-					ruler = {
+					country_has_monarchy_law = yes
+					NOT = { has_variable = eafp_kor_dynasty_ended }
+					ruler ?= {
 						OR = {
 							has_trait = kor_hwan_slot_1
 							has_trait = kor_hwan_slot_2
@@ -269,6 +285,7 @@ je_korean_kings_health = {
 			if = {
 				limit = {
 					country_has_monarchy_law = yes
+					NOT = { has_variable = eafp_kor_dynasty_ended }
 					NOT = { has_variable = no_heirs }
 				}
 				set_variable = no_heirs
@@ -277,6 +294,7 @@ je_korean_kings_health = {
 				limit = {
 					NOT = { has_technology_researched = quinine }
 					country_has_monarchy_law = yes
+					NOT = { has_variable = eafp_kor_dynasty_ended }
 					government_transfer_of_power = hereditary
 					exists = ruler
 					scope:journal_entry ?= {
@@ -952,6 +970,8 @@ je_samjeong_ijeongcheong = {
 }
 ##철종 경연
 je_king_cheoljong_education = {
+	can_revolution_inherit = yes
+
 	activation_description = {
 		always = yes
 	}
@@ -978,6 +998,8 @@ je_king_cheoljong_education = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			country_has_monarchy_law = yes
+			ruler ?= { has_template = eafp_kor_yi_byeon_character_template }
 			custom_tooltip = {
 				text = je_king_cheoljong_education_objective_tt
 				scope:journal_entry = {
@@ -1015,26 +1037,20 @@ je_king_cheoljong_education = {
 		color = "blue_negative"
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
-			ruler = {
-				NOT = { has_template = eafp_kor_yi_byeon_character_template }
-			}
-			# A fulfilled objective wins if both ending conditions are met.
-			hidden_trigger = {
-				NOT = {
-					AND = {
-						custom_tooltip = {
-							text = je_king_cheoljong_education_objective_tt
-							scope:journal_entry = {
-								"scripted_bar_progress(eafp_progress_bar_king_cheoljong_education)" >= 200
-							}
-						}
-
-					}
-				}
+			OR = {
+				country_has_monarchy_law = no
+				NOT = { ruler ?= { has_template = eafp_kor_yi_byeon_character_template } }
 			}
 		}
 		effect = {
 			remove_variable = eafp_var_je_king_cheoljong_education_royal_lecture
+			every_scope_character = {
+				limit = {
+					has_template = eafp_kor_yi_byeon_character_template
+					has_modifier = eafp_modi_cheoljong_royal_lecture
+				}
+				remove_modifier = eafp_modi_cheoljong_royal_lecture
+			}
 		}
 	}
 
@@ -1067,6 +1083,8 @@ je_king_cheoljong_education = {
 }
 ##수렴청정
 je_korean_regent = {
+	can_revolution_inherit = yes
+
 	activation_description = {
 		always = yes
 	}
@@ -1103,6 +1121,7 @@ je_korean_regent = {
 		flags = { hidden invalid_outcome }
 		trigger = {
 			OR = {
+				has_variable = eafp_kor_dynasty_ended
 				country_je_sedo_politics_is_invalid = yes
 				NOT = { has_variable = eafp_var_je_regent_regnal_year }
 			}
@@ -1123,6 +1142,8 @@ je_korean_regent = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			country_je_sedo_politics_is_invalid = no
+			NOT = { has_variable = eafp_kor_dynasty_ended }
 			ruler ?= {
 				is_adult = yes
 			}
@@ -1165,7 +1186,14 @@ je_korean_regent = {
 
 	on_weekly_pulse = {
 		effect = {
-			eafp_regent_lifespan_pulse = yes  # 대왕대비 등장&퇴장
+			if = {
+				limit = {
+					country_je_sedo_politics_is_invalid = no
+					NOT = { has_variable = eafp_kor_dynasty_ended }
+					has_variable = eafp_var_je_regent_regnal_year
+				}
+				eafp_regent_lifespan_pulse = yes
+			}
 		}
 	}
 
@@ -1242,6 +1270,8 @@ je_korean_regent_inactive = {
 }
 ##세도정치
 je_sedo_politics = {
+	can_revolution_inherit = yes
+
 	activation_description = {
 		always = yes
 	}
@@ -1295,24 +1325,27 @@ je_sedo_politics = {
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
 		flags = { hidden invalid_outcome }
 		trigger = {
-			country_je_sedo_politics_is_invalid = yes
+			OR = {
+				country_je_sedo_politics_is_invalid = yes
+				has_variable = eafp_kor_dynasty_ended
+			}
 		}
 		effect = {
 			hidden_effect = {
-				ig:ig_landowners = {
-					leader = {
-						set_character_busy_and_immortal = no
-					}
-				}
 				remove_variable = eafp_var_je_sedo_politics_balance
 				remove_variable = eafp_var_je_sedo_politics_account
+				remove_variable = eafp_scripted_button_sedo_politics_balance_authority
+				remove_variable = eafp_scripted_button_sedo_politics_balance_bureaucracy
+				remove_variable = eafp_scripted_button_sedo_politics_balance_money
+				remove_variable = eafp_var_button_regent_balance_cooltime
 				remove_modifier = eafp_modi_sedo_they_are_angry
 				remove_modifier = eafp_modi_sedo_politics_power_balance_5_country
-				ig:ig_landowners.leader = {
+				ig:ig_landowners.leader ?= { remove_modifier = eafp_modi_sedo_politics_power_balance_5_character }
+				# 지주 지도자가 바뀌어도 세도 가문에 붙인 보호만 해제한다. 새 정권 인물은 처분하지 않는다.
+				every_scope_character = {
+					limit = { has_trait = special_character_sedo_family_leader }
+					set_character_busy_and_immortal = no
 					remove_modifier = eafp_modi_sedo_politics_power_balance_5_character
-					kill_character = {
-						hidden = yes
-					}
 				}
 			}
 		}
@@ -1324,6 +1357,8 @@ je_sedo_politics = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			country_je_sedo_politics_is_invalid = no
+			NOT = { has_variable = eafp_kor_dynasty_ended }
 			custom_tooltip = {
 				text = je_sedo_politics_complete_tt
 				var:eafp_var_je_sedo_politics_balance <= 0
@@ -1331,19 +1366,24 @@ je_sedo_politics = {
 		}
 		effect = {
 			hidden_effect = {
-				ig:ig_landowners = {
-					leader = {
-						set_character_busy_and_immortal = no
-					}
-				}
 				remove_variable = eafp_var_je_sedo_politics_balance
 				remove_variable = eafp_var_je_sedo_politics_account
+				remove_variable = eafp_scripted_button_sedo_politics_balance_authority
+				remove_variable = eafp_scripted_button_sedo_politics_balance_bureaucracy
+				remove_variable = eafp_scripted_button_sedo_politics_balance_money
+				remove_variable = eafp_var_button_regent_balance_cooltime
 				remove_modifier = eafp_modi_sedo_they_are_angry
 				remove_modifier = eafp_modi_sedo_politics_power_balance_5_country
-				ig:ig_landowners.leader = {
+				ig:ig_landowners.leader ?= {
 					remove_modifier = eafp_modi_sedo_politics_power_balance_5_character
-					kill_character = {
-						hidden = yes
+					if = {
+						limit = {
+							has_trait = special_character_sedo_family_leader
+							is_ruler_of_own_country = no
+							is_heir_of_own_country = no
+						}
+						set_character_busy_and_immortal = no
+						kill_character = { hidden = yes }
 					}
 				}
 			}
@@ -1352,12 +1392,22 @@ je_sedo_politics = {
 
 	on_weekly_pulse = {
 		effect = {
-			eafp_sedo_politics_corruption_roll = yes # 사익추구 활동 굴림
-			eafp_sedo_politics_lifespan_pulse = yes # 세도정치 인물 등장&퇴장
+			if = {
+				limit = {
+					country_je_sedo_politics_is_invalid = no
+					NOT = { has_variable = eafp_kor_dynasty_ended }
+				}
+				eafp_sedo_politics_corruption_roll = yes
+				eafp_sedo_politics_lifespan_pulse = yes
+			}
 
 			# 왕권 강화 반복
 			if = {
-				limit = { is_ai = no }
+				limit = {
+					is_ai = no
+					country_je_sedo_politics_is_invalid = no
+					NOT = { has_variable = eafp_kor_dynasty_ended }
+				}
 				if = {
 					limit = {
 						has_variable = eafp_scripted_button_sedo_politics_balance_authority
@@ -1459,35 +1509,30 @@ je_sedo_politics = {
 	}
 	on_monthly_pulse = {
 		effect = {
-			#AI 조정
 			if = {
 				limit = {
-					is_ai = yes
+					country_je_sedo_politics_is_invalid = no
+					NOT = { has_variable = eafp_kor_dynasty_ended }
+				}
+				eafp_sedo_politics_corruption_passive = yes
+				if = {	#헌종 왕권 강화책 뽑기
+					limit = {
+						ruler ?= {
+							has_template = eafp_kor_yi_hwan_character_template
+							age >= 16
+						}
+					}
+					eafp_sedo_politics_authority_event_roll = yes
 				}
 				change_variable = {
 					name = eafp_var_je_sedo_politics_balance
-					add = -0
+					add = eafp_val_sedo_politics_monthly
 				}
-			}
-			eafp_sedo_politics_corruption_passive = yes
-			if = {	#헌종 왕권 강화책 뽑기
-				limit = {
-					ruler = {
-						has_template = eafp_kor_yi_hwan_character_template
-						age >= 16
-					}
+				clamp_variable = {
+					name = eafp_var_je_sedo_politics_balance
+					min = 0
+					max = 500
 				}
-				eafp_sedo_politics_authority_event_roll = yes
-			}
-			#
-			change_variable = {
-				name = eafp_var_je_sedo_politics_balance
-				add = eafp_val_sedo_politics_monthly
-			}
-			clamp_variable = {
-				name = eafp_var_je_sedo_politics_balance
-				min = 0
-				max = 500
 			}
 		}
 		events = {
@@ -1736,6 +1781,7 @@ je_korean_fading_power = {
 
 	possible = {
 		c:KOR ?= THIS
+		country_has_monarchy_law = yes
 		OR = {
 			custom_tooltip = {
 				text = je_korean_land_problem_complete_cond_tt
@@ -1751,6 +1797,7 @@ je_korean_fading_power = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			country_has_monarchy_law = yes
 			custom_tooltip = {
 				text = je_korean_land_problem_complete_cond_tt
 				has_variable = eafp_var_sam_all_clear

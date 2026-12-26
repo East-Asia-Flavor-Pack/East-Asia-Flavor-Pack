@@ -1,0 +1,97 @@
+﻿# 국가 범위. 입후나 대습 판단에만 쓴다. 다른 궁에서 살아 있는 아들을 사망자로 보지 않는다.
+# 아직 태어나지 않은 사람은 아래 판정에 넣지 않는다. 호출부에서 후손의 출생·입후 시기를 먼저 확인한다.
+eafp_kor_line_predecessor_gone = {
+	trigger_if = {
+		limit = { is_template_used = eafp_kor_yi_$ID$_character_template }
+		NOT = {
+			any_character = {
+				has_template = eafp_kor_yi_$ID$_character_template
+				is_character_alive = yes
+			}
+		}
+	}
+	trigger_else = {
+		NOT = { eafp_kor_can_introduce_$ID$ = { HEIR = yes } }
+	}
+}
+
+# 국가 범위. 생전에는 출생·입후 시기 이후 사망 또는 영구 실격이 확인된 경우만 차순위로 넘긴다.
+# 타국 생존, 일시적인 부재, 아직 오지 않은 생일은 단절이 아니다.
+eafp_kor_line_exhausted = {
+	game_date >= $FROM$
+	trigger_if = {
+		limit = { is_template_used = eafp_kor_yi_$ID$_character_template }
+		NOT = {
+			any_character = {
+				has_template = eafp_kor_yi_$ID$_character_template
+				is_character_alive = yes
+				NOR = {
+					has_variable = eafp_kor_deposed
+					has_variable = eafp_kor_defeated_claimant
+				}
+			}
+		}
+	}
+	trigger_else = {
+		NOT = { eafp_kor_can_introduce_$ID$ = { HEIR = yes } }
+	}
+}
+
+# 국가 범위. 이미 입후된 사람은 생가의 직계 명단이나 다른 집의 새 입양에 쓰지 않는다.
+# 같은 양가에서 다시 부를 때는 별도로 양가 이름을 대조한다.
+eafp_kor_can_adopt_collateral = {
+	trigger_if = {
+		limit = { is_template_used = eafp_kor_yi_$ID$_character_template }
+		NOT = {
+			any_scope_character = {
+				has_template = eafp_kor_yi_$ID$_character_template
+				OR = {
+					has_variable = eafp_kor_adopted_to
+					has_variable = eafp_kor_unhyeong
+				}
+			}
+		}
+	}
+}
+
+# 국가 범위. 이미 맺은 양가와 이강 쪽의 책봉은 보존한다.
+# 1917년 3월 23일 이후 첫 등장할 때도 적용하도록 생성 직후의 무직 이우를 포함한다.
+eafp_kor_u_in_unhyeong = {
+	OR = {
+		AND = {
+			is_template_used = eafp_kor_yi_u_character_template
+			any_character = {
+				has_template = eafp_kor_yi_u_character_template
+				is_character_alive = yes
+				has_variable = eafp_kor_unhyeong
+			}
+		}
+		AND = {
+			NOT = { has_global_variable = eafp_kor_unhyeong_closed }
+			# 생전 등장한 이준용은 1917년부터 실제 사망 직후, 미등장 시에는 기록상의 입후일부터 판정한다.
+			OR = {
+				game_date >= 1917.3.23
+				AND = {
+					game_date >= 1917.1.1
+					is_template_used = eafp_kor_yi_junyong_character_template
+				}
+			}
+			# 이재면이 아들 출생 전에 죽은 세계에는 입후할 운현궁 종주도 없다.
+			OR = {
+				is_template_used = eafp_kor_yi_junyong_character_template
+				NOT = { has_global_variable = eafp_kor_jaemyeon_death_year }
+				global_var:eafp_kor_jaemyeon_death_year >= 1869
+			}
+			eafp_kor_line_predecessor_gone = { ID = junyong }
+			trigger_if = {
+				limit = { is_template_used = eafp_kor_yi_u_character_template }
+				any_character = {
+					has_template = eafp_kor_yi_u_character_template
+					eafp_kor_free_prince = yes
+					NOT = { has_variable = eafp_kor_adopted_to }
+				}
+			}
+			trigger_else = { eafp_kor_can_introduce_u = { HEIR = yes } }
+		}
+	}
+}
