@@ -16,6 +16,7 @@ eafp_qing_cixi_in_power = {
 
 eafp_qing_personal_rule = {
 	eafp_qing_cixi_in_power = yes
+	has_gov_regency = no
 	NOT = { has_variable = eafp_qing_regency }
 	ruler ?= { is_adult = yes }
 }
@@ -33,6 +34,7 @@ eafp_qing_challenge_active = {
 # opened for one emperor must not be executable after the next accession.
 eafp_qing_court_rules = {
 	eafp_qing_cixi_in_power = yes
+	has_gov_regency = no
 	exists = ruler
 	OR = {
 		var:eafp_qing_regency ?= flag:both
@@ -53,7 +55,24 @@ eafp_qing_can_depose = {
 	eafp_qing_court_rules = yes
 	is_ai = no
 	custom_tooltip = {
+		text = eafp_qing_requires_heir_tt
+		exists = heir
+		heir ?= {
+			eafp_qing_at_court = yes
+			is_heir_of_own_country = yes
+			is_ruler_of_any_country = no
+			NOT = { has_variable = eafp_qing_reigned }
+		}
+	}
+	custom_tooltip = {
 		text = eafp_qing_deposition_cooldown_tt
 		NOT = { has_variable = eafp_qing_deposition_cooldown }
 	}
+}
+
+# Confirmation and cancellation both use the people named in the open decree.
+eafp_qing_decree_valid = {
+	eafp_qing_can_depose = yes
+	scope:qing_incumbent ?= ruler
+	scope:qing_candidate ?= heir
 }

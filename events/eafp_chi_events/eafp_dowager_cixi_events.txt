@@ -17,7 +17,8 @@ dowager_cixi_events.1 = {
 
 	trigger = {
 		game_date >= 1861.11.2
-		eafp_qing_reign = { TEMPLATE = eafp_chi_tongzhi_template }
+		eafp_qing_historical_reign = yes
+		ruler ?= { is_adult = no }
 		var:eafp_qing_regency ?= flag:council
 		NOT = { has_variable = eafp_qing_cixi }
 		NOT = { has_journal_entry = je_dowager_cixi }
@@ -26,7 +27,8 @@ dowager_cixi_events.1 = {
 
 	cancellation_trigger = {
 		OR = {
-			NOT = { eafp_qing_reign = { TEMPLATE = eafp_chi_tongzhi_template } }
+			eafp_qing_historical_reign = no
+			ruler ?= { is_adult = yes }
 			NOT = { var:eafp_qing_regency ?= flag:council }
 			has_variable = eafp_qing_cixi
 			is_template_used = eafp_chi_xingzhen_yehe_nara_template
@@ -82,11 +84,7 @@ dowager_cixi_events.1 = {
 
 	option = {
 		name = dowager_cixi_events.1.b
-		hidden_effect = {
-			ruler = { set_first_name = Zaichun }
-			eafp_qing_after_cixi = yes
-			set_variable = { name = eafp_qing_regency value = flag:council }
-		}
+		hidden_effect = { eafp_qing_after_cixi = yes }
 		ai_chance = { base = 0 }
 	}
 }
@@ -219,7 +217,7 @@ dowager_cixi_events.5 = { # 무술정변
 	trigger = {
 		game_date >= 1898.9.21
 		eafp_qing_personal_rule = yes
-		eafp_qing_reign = { TEMPLATE = eafp_chi_guangxu_template }
+		eafp_qing_historical_reign = yes
 	}
 
 	immediate = {
@@ -530,22 +528,13 @@ dowager_cixi_events.50 = {
 	}
 }
 
-# Save the proposed candidate at opening and run the same selection again
-# on confirmation. A changed recommendation requires a fresh decision.
+# A decree applies only to the emperor and existing heir shown when it opened.
 dowager_cixi_events.51 = {
 	dlc = dlc_eafp
 	type = country_event
 	placement = root
 	title = dowager_cixi_events.51.t
-	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = { eafp_qing_has_claimant = yes }
-				desc = dowager_cixi_events.51.d
-			}
-			desc = dowager_cixi_events.51.none
-		}
-	}
+	desc = dowager_cixi_events.51.d
 	flavor = dowager_cixi_events.51.f
 	duration = 3
 	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
@@ -555,18 +544,9 @@ dowager_cixi_events.51 = {
 	trigger = { eafp_qing_can_depose = yes }
 	immediate = {
 		ruler = { save_scope_as = qing_incumbent }
-		eafp_qing_resolve_candidate = { COURT = yes }
+		heir = { save_scope_as = qing_candidate }
 	}
-	cancellation_trigger = {
-		OR = {
-			eafp_qing_can_depose = no
-			NOT = { scope:qing_incumbent ?= ruler }
-			AND = {
-				exists = scope:qing_candidate
-				eafp_qing_has_claimant = no
-			}
-		}
-	}
+	cancellation_trigger = { eafp_qing_decree_valid = no }
 
 	option = {
 		name = dowager_cixi_events.51.a
@@ -576,184 +556,61 @@ dowager_cixi_events.51 = {
 
 	option = {
 		name = dowager_cixi_events.51.b
-		trigger = { eafp_qing_has_claimant = yes }
+		trigger = { eafp_qing_decree_valid = yes }
 		ai_chance = { base = 0 }
 		show_as_tooltip = { add_modifier = { name = eafp_qing_deposition years = 3 } }
 		hidden_effect = {
 			if = {
-				limit = {
-					eafp_qing_can_depose = yes
-					scope:qing_incumbent ?= ruler
-					eafp_qing_has_claimant = yes
+				limit = { eafp_qing_decree_valid = yes }
+				# Retain the former emperor at court without creating a new heir.
+				scope:qing_incumbent = {
+					if = {
+						limit = { NOT = { has_role = character_role_eafp_qing_prince } }
+						save_temporary_scope_as = qing_added_role
+						add_character_role = character_role_eafp_qing_prince
+					}
 				}
-				scope:qing_candidate = { save_scope_as = qing_proposed }
-				eafp_qing_resolve_candidate = { COURT = yes }
 				if = {
-					limit = {
-						scope:qing_candidate ?= scope:qing_proposed
-						eafp_qing_has_claimant = yes
-					}
-					# Stage only reversible role changes. The game's succession
-					# hook confirms the new emperor and leaves the dated path.
+					limit = { NOT = { has_variable = hide_ruler_change_notification } }
+					save_temporary_scope_as = qing_silenced_notification
+					set_variable = { name = hide_ruler_change_notification days = 3 }
+				}
+				scope:qing_candidate = {
 					if = {
-						limit = { heir ?= { has_variable = eafp_qing_provisional } }
-						heir = { save_temporary_scope_as = qing_tentative }
-					}
-					scope:qing_incumbent = {
-						set_variable = eafp_qing_deposed
-						if = {
-							limit = { NOT = { has_role = character_role_eafp_qing_prince } }
-							save_temporary_scope_as = qing_added_role
-							add_character_role = character_role_eafp_qing_prince
+						limit = {
+							is_adult = no
+							NOT = { has_variable = regency_complete }
 						}
+						save_temporary_scope_as = qing_guarded_regency
+						eafp_qing_prepare_regency = yes
 					}
+					set_character_as_ruler = yes
+				}
+				if = {
+					limit = { ruler ?= scope:qing_candidate }
+					scope:qing_incumbent ?= { remove_variable = chi_child }
 					if = {
-						limit = { NOT = { has_variable = hide_ruler_change_notification } }
-						save_temporary_scope_as = qing_silenced_notification
-						set_variable = { name = hide_ruler_change_notification days = 3 }
+						limit = { eafp_qing_cixi_in_power = yes }
+						set_variable = { name = eafp_qing_deposition_cooldown months = 12 }
 					}
-					scope:qing_candidate = {
-						if = {
-							limit = {
-								is_adult = no
-								eafp_qing_is_dynast = yes
-								NOT = { has_variable = regency_complete }
-							}
-							save_temporary_scope_as = qing_guarded_regency
-							eafp_qing_prepare_regency = yes
-						}
-						set_character_as_ruler = yes
-					}
+					# Each successful decree has its own expiry date.
 					if = {
-						limit = { ruler ?= scope:qing_proposed }
-						scope:qing_incumbent ?= { remove_variable = chi_child }
-						if = {
-							limit = {
-								exists = scope:qing_tentative
-								heir ?= scope:qing_tentative
-								NOT = { ruler ?= scope:qing_tentative }
-							}
-							heir = {
-								remove_variable = eafp_qing_provisional
-								eafp_qing_release_regency = yes
-								disinherit_character = yes
-							}
-						}
-						if = {
-							limit = { eafp_qing_cixi_in_power = yes }
-							set_variable = { name = eafp_qing_deposition_cooldown months = 12 }
-						}
-						# Each successful decree has its own expiry date.
-						if = {
-							limit = { NOT = { has_modifier = eafp_qing_deposition } }
-							add_modifier = { name = eafp_qing_deposition years = 3 }
-						}
-						else_if = {
-							limit = { NOT = { has_modifier = eafp_qing_deposition_2 } }
-							add_modifier = { name = eafp_qing_deposition_2 years = 3 }
-						}
-						else = { add_modifier = { name = eafp_qing_deposition_3 years = 3 } }
+						limit = { NOT = { has_modifier = eafp_qing_deposition } }
+						add_modifier = { name = eafp_qing_deposition years = 3 }
 					}
-					else = {
-						scope:qing_incumbent ?= { remove_variable = eafp_qing_deposed }
-						scope:qing_added_role ?= { remove_character_role = character_role_eafp_qing_prince }
-						scope:qing_guarded_regency ?= { eafp_qing_release_regency = yes }
-						scope:qing_silenced_notification ?= { remove_variable = hide_ruler_change_notification }
+					else_if = {
+						limit = { NOT = { has_modifier = eafp_qing_deposition_2 } }
+						add_modifier = { name = eafp_qing_deposition_2 years = 3 }
 					}
+					else = { add_modifier = { name = eafp_qing_deposition_3 years = 3 } }
 				}
 				else = {
-					trigger_event = { id = dowager_cixi_events.51 days = 1 popup = yes }
+					scope:qing_added_role ?= { remove_character_role = character_role_eafp_qing_prince }
+					scope:qing_guarded_regency ?= { eafp_qing_release_regency = yes }
+					scope:qing_silenced_notification ?= { remove_variable = hide_ruler_change_notification }
 				}
 			}
 		}
-	}
-}
-
-# Preview both branches. Preparing a prince does not grant him the heir role.
-dowager_cixi_events.52 = {
-	dlc = dlc_eafp
-	type = country_event
-	placement = root
-	title = dowager_cixi_events.52.t
-	desc = {
-		first_valid = {
-			triggered_desc = {
-				trigger = {
-					eafp_qing_has_successor = yes
-					scope:qing_court_choice ?= heir
-				}
-				desc = dowager_cixi_events.52.heir
-			}
-			triggered_desc = {
-				trigger = {
-					exists = scope:qing_court_choice
-					exists = scope:qing_free_choice
-				}
-				desc = dowager_cixi_events.52.d
-			}
-			triggered_desc = {
-				trigger = { exists = scope:qing_court_choice }
-				desc = dowager_cixi_events.52.court
-			}
-			triggered_desc = {
-				trigger = { exists = scope:qing_free_choice }
-				desc = dowager_cixi_events.52.free
-			}
-			desc = dowager_cixi_events.52.none
-		}
-	}
-	flavor = dowager_cixi_events.52.f
-	duration = 3
-	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
-
-	trigger = {
-		eafp_qing_cixi_in_power = yes
-		exists = ruler
-	}
-	immediate = {
-		clear_saved_scope = qing_court_choice
-		clear_saved_scope = qing_free_choice
-		ruler = { save_scope_as = qing_incumbent }
-		eafp_qing_resolve_candidate = { COURT = yes }
-		if = {
-			limit = { eafp_qing_has_candidate = yes }
-			scope:qing_candidate = { save_scope_as = qing_court_choice }
-		}
-		eafp_qing_resolve_candidate = { COURT = no }
-		if = {
-			limit = { eafp_qing_has_candidate = yes }
-			scope:qing_candidate = { save_scope_as = qing_free_choice }
-		}
-	}
-	cancellation_trigger = {
-		OR = {
-			eafp_qing_cixi_in_power = no
-			NOT = { scope:qing_incumbent ?= ruler }
-			scope:qing_court_choice ?= { eafp_qing_at_court = no }
-			scope:qing_free_choice ?= { eafp_qing_at_court = no }
-			AND = {
-				eafp_qing_has_successor = yes
-				OR = {
-					NOT = { heir ?= scope:qing_court_choice }
-					NOT = { heir ?= scope:qing_free_choice }
-				}
-			}
-			AND = {
-				eafp_qing_has_successor = no
-				NOT = { has_variable = eafp_qing_pujun_nominated }
-				OR = {
-					scope:qing_court_choice ?= { has_template = eafp_chi_pujun_template }
-					scope:qing_free_choice ?= { has_template = eafp_chi_pujun_template }
-				}
-			}
-		}
-	}
-	option = {
-		name = dowager_cixi_events.52.a
-		default_option = yes
-		ai_chance = { base = 100 }
 	}
 }
 

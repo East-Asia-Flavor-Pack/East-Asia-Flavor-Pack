@@ -139,11 +139,35 @@ chi_flavor.5 = { # 황제가 성년이 됨
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
 	immediate = {
-		ruler = { remove_variable = chi_child }
+		ruler = {
+			remove_variable = chi_child
+			eafp_qing_release_regency = yes
+		}
+		# A naturally born sovereign may still be a child on the date of
+		# the planned transfer of power. Finish it on coming of age.
 		if = {
 			limit = {
+				eafp_qing_historical_reign = yes
+				var:eafp_qing_next ?= flag:recall
+				var:eafp_qing_regency ?= flag:both
+			}
+			trigger_event = { id = qing_succession.5 }
+		}
+		else_if = {
+			limit = {
+				eafp_qing_historical_reign = yes
+				game_date >= 1889.3.4
+				var:eafp_qing_regency ?= flag:guidance
+			}
+			trigger_event = { id = qing_succession.10 }
+		}
+		else_if = {
+			limit = {
 				eafp_qing_monarchy = yes
-				NOT = { has_variable = eafp_qing_historical }
+				OR = {
+					NOT = { has_variable = eafp_qing_historical }
+					var:eafp_qing_regency ?= flag:council
+				}
 			}
 			eafp_qing_assign_government = yes
 		}
