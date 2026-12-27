@@ -1,0 +1,496 @@
+﻿# Country scope throughout. eafp_dai_next is local to a single selection, never a country variable.
+# Existing living princes can outlive their real counterparts. Never recreate a used template.
+eafp_dai_consider = {
+	if = {
+		limit = {
+			NOT = { exists = scope:eafp_dai_next }
+			game_date >= $BORN$
+		}
+		if = {
+			limit = { heir ?= { eafp_dai_eligible_prince = { TEMPLATE = $TEMPLATE$ } } }
+			heir = { save_scope_as = eafp_dai_next }
+		}
+		else_if = {
+			limit = { is_template_used = $TEMPLATE$ }
+			random_scope_character = {
+				limit = { eafp_dai_eligible_prince = { TEMPLATE = $TEMPLATE$ } }
+				save_scope_as = eafp_dai_next
+			}
+		}
+		else_if = {
+			limit = { game_date < $UNTIL$ }
+			create_character = {
+				template = $TEMPLATE$
+				save_scope_as = eafp_dai_next
+			}
+		}
+		# Set this BEFORE accession. Vanilla regency.1 otherwise replaces a child emperor.
+		scope:eafp_dai_next ?= {
+			if = {
+				limit = { is_adult = no NOT = { has_variable = regency_complete } }
+				set_variable = regency_complete
+			}
+		}
+	}
+}
+
+# Only candidates whose fathers could die before their birth need this check.
+eafp_dai_consider_descendant = {
+	if = {
+		limit = {
+			NOT = { exists = scope:eafp_dai_next }
+			eafp_dai_birth_possible = { TEMPLATE = $TEMPLATE$ }
+		}
+		eafp_dai_consider = { TEMPLATE = $TEMPLATE$ BORN = $BORN$ UNTIL = $UNTIL$ }
+	}
+}
+
+# Birth/first attestation and exclusive creation cutoffs, shared by the family and coup lists.
+# Hồng Bảo: the first lunar month is reported. Its opening day is a conservative cutoff.
+# Hồng Hưu loses eligibility after the 1884 succession. Vĩnh Ngoạn is first attested in 1907.
+eafp_dai_try_tu_duc = { eafp_dai_consider = { TEMPLATE = eafp_dai_tu_duc BORN = 1829.9.22 UNTIL = 1883.7.20 } }
+eafp_dai_try_duc_duc = { eafp_dai_consider = { TEMPLATE = eafp_dai_duc_duc BORN = 1852.2.23 UNTIL = 1884.10.24 } }
+eafp_dai_try_hiep_hoa = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_hiep_hoa BORN = 1847.11.1 UNTIL = 1883.11.30 } }
+eafp_dai_try_kien_phuc = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_kien_phuc BORN = 1869.2.12 UNTIL = 1884.7.31 } }
+eafp_dai_try_ham_nghi = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_ham_nghi BORN = 1871.8.3 UNTIL = 1944.1.14 } }
+eafp_dai_try_dong_khanh = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_dong_khanh BORN = 1864.2.19 UNTIL = 1889.1.28 } }
+eafp_dai_try_thanh_thai = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_thanh_thai BORN = 1879.3.14 UNTIL = 1954.3.24 } }
+eafp_dai_try_duy_tan = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_duy_tan BORN = 1900.9.19 UNTIL = 1945.12.26 } }
+eafp_dai_try_khai_dinh = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_khai_dinh BORN = 1885.10.8 UNTIL = 1925.11.6 } }
+eafp_dai_try_bao_dai = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_bao_dai BORN = 1913.10.22 UNTIL = 1997.8.1 } }
+eafp_dai_try_mien_dinh = { eafp_dai_consider = { TEMPLATE = eafp_dai_mien_dinh BORN = 1810.8.5 UNTIL = 1886.11.5 } }
+eafp_dai_try_hong_bao = { eafp_dai_consider = { TEMPLATE = eafp_dai_hong_bao BORN = 1825.4.19 UNTIL = 1854.1.30 } }
+eafp_dai_try_hong_huu = {
+	if = {
+		limit = { game_date < 1884.10.21 }
+		eafp_dai_consider = { TEMPLATE = eafp_dai_hong_huu BORN = 1835.10.2 UNTIL = 1884.10.21 }
+	}
+}
+eafp_dai_try_buu_liem = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_buu_liem BORN = 1884.1.1 UNTIL = 1940.8.5 } }
+eafp_dai_try_buu_tung = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_buu_tung BORN = 1886.3.1 UNTIL = 1900.1.23 } }
+eafp_dai_try_buu_trac = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_buu_trac BORN = 1889.1.1 UNTIL = 1967.1.1 } }
+eafp_dai_try_minh_duc = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_minh_duc BORN = 1910.7.6 UNTIL = 1991.1.1 } }
+eafp_dai_try_vinh_ngoan = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_vinh_ngoan BORN = 1907.1.1 UNTIL = 9999.1.1 } }
+eafp_dai_try_bao_ngoc = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_bao_ngoc BORN = 1933.1.31 UNTIL = 9999.1.1 } }
+eafp_dai_try_bao_vang = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_bao_vang BORN = 1934.4.8 UNTIL = 9999.1.1 } }
+eafp_dai_try_vinh_giao = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_vinh_giao BORN = 1913.1.1 UNTIL = 1983.1.1 } }
+eafp_dai_try_vinh_xuong = { eafp_dai_consider_descendant = { TEMPLATE = eafp_dai_vinh_xuong BORN = 1935.1.1 UNTIL = 2024.1.1 } }
+
+# Shared tails of the kinship order, reached only after the preferred relatives.
+eafp_dai_early_princes = {
+	eafp_dai_try_duc_duc = yes
+	eafp_dai_try_dong_khanh = yes
+	eafp_dai_try_kien_phuc = yes
+	eafp_dai_later_princes = yes
+}
+
+eafp_dai_hong_cai_collaterals = {
+	eafp_dai_try_hong_bao = yes
+	eafp_dai_try_tu_duc = yes
+	eafp_dai_try_hong_huu = yes
+	eafp_dai_try_hiep_hoa = yes
+	eafp_dai_try_mien_dinh = yes
+	eafp_dai_try_dong_khanh = yes
+	eafp_dai_try_kien_phuc = yes
+	eafp_dai_try_ham_nghi = yes
+	eafp_dai_try_khai_dinh = yes
+	eafp_dai_try_buu_tung = yes
+	eafp_dai_try_bao_dai = yes
+}
+
+eafp_dai_duc_duc_collaterals = {
+	eafp_dai_try_thanh_thai = yes
+	eafp_dai_try_buu_liem = yes
+	eafp_dai_try_duy_tan = yes
+	eafp_dai_try_vinh_ngoan = yes
+	eafp_dai_try_vinh_giao = yes
+	eafp_dai_try_vinh_xuong = yes
+}
+
+eafp_dai_dong_khanh_collaterals = {
+	eafp_dai_try_kien_phuc = yes
+	eafp_dai_try_ham_nghi = yes
+	eafp_dai_try_bao_dai = yes
+	eafp_dai_try_hong_bao = yes
+	eafp_dai_try_tu_duc = yes
+	eafp_dai_try_hong_huu = yes
+	eafp_dai_try_hiep_hoa = yes
+	eafp_dai_try_mien_dinh = yes
+	eafp_dai_try_duc_duc = yes
+	eafp_dai_duc_duc_collaterals = yes
+}
+
+eafp_dai_khai_dinh_collaterals = {
+	eafp_dai_try_dong_khanh = yes
+	eafp_dai_try_buu_tung = yes
+	eafp_dai_try_kien_phuc = yes
+	eafp_dai_try_ham_nghi = yes
+	eafp_dai_try_hong_bao = yes
+	eafp_dai_try_tu_duc = yes
+	eafp_dai_try_hong_huu = yes
+	eafp_dai_try_hiep_hoa = yes
+	eafp_dai_try_mien_dinh = yes
+	eafp_dai_try_duc_duc = yes
+	eafp_dai_try_thanh_thai = yes
+	eafp_dai_try_duy_tan = yes
+	eafp_dai_try_vinh_ngoan = yes
+	eafp_dai_try_vinh_giao = yes
+	eafp_dai_try_vinh_xuong = yes
+}
+
+eafp_dai_ham_nghi_collaterals = {
+	eafp_dai_try_dong_khanh = yes
+	eafp_dai_try_kien_phuc = yes
+	eafp_dai_try_hong_bao = yes
+	eafp_dai_try_tu_duc = yes
+	eafp_dai_try_hong_huu = yes
+	eafp_dai_try_hiep_hoa = yes
+	eafp_dai_try_khai_dinh = yes
+	eafp_dai_try_buu_tung = yes
+	eafp_dai_try_mien_dinh = yes
+	eafp_dai_try_duc_duc = yes
+	eafp_dai_try_bao_dai = yes
+	eafp_dai_duc_duc_collaterals = yes
+}
+
+eafp_dai_later_princes = {
+	eafp_dai_try_ham_nghi = yes
+	eafp_dai_try_thanh_thai = yes
+	eafp_dai_try_buu_liem = yes
+	eafp_dai_try_khai_dinh = yes
+	eafp_dai_try_buu_tung = yes
+	eafp_dai_try_duy_tan = yes
+	eafp_dai_try_vinh_ngoan = yes
+	eafp_dai_try_bao_dai = yes
+	eafp_dai_try_vinh_giao = yes
+	eafp_dai_try_vinh_xuong = yes
+}
+
+eafp_dai_buu_liem_collaterals = {
+	eafp_dai_try_thanh_thai = yes
+	eafp_dai_try_duy_tan = yes
+	eafp_dai_try_vinh_ngoan = yes
+	eafp_dai_hong_cai_collaterals = yes
+}
+
+eafp_dai_thanh_thai_collaterals = {
+	eafp_dai_try_vinh_giao = yes
+	eafp_dai_try_vinh_xuong = yes
+	eafp_dai_hong_cai_collaterals = yes
+}
+
+# First follow the explicit household priorities in docs/vietnam_imperial_succession.md,
+# then use blood distance (ties by age). The sons of Hàm Nghi and Duy Tân belong only
+# to their uninterrupted lines, never to the families installed after their exile.
+eafp_dai_prepare_heir = {
+	clear_saved_scope = eafp_dai_next
+	if = {
+		limit = { ruler = { has_template = DAI_minh_mang_nguyen_phuoc } }
+		eafp_dai_consider = { TEMPLATE = DAI_thieu_tri_nguyen_phuoc BORN = 1807.6.6 UNTIL = 1847.11.4 }
+		eafp_dai_try_mien_dinh = yes
+		eafp_dai_try_hong_bao = yes
+		eafp_dai_try_tu_duc = yes
+		eafp_dai_try_hong_huu = yes
+		eafp_dai_try_hiep_hoa = yes
+		eafp_dai_early_princes = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = DAI_thieu_tri_nguyen_phuoc } }
+		eafp_dai_try_tu_duc = yes
+		eafp_dai_try_hong_bao = yes
+		eafp_dai_try_hong_huu = yes
+		eafp_dai_try_hiep_hoa = yes
+		eafp_dai_try_mien_dinh = yes
+		eafp_dai_early_princes = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_tu_duc } }
+		eafp_dai_try_duc_duc = yes
+		eafp_dai_try_hiep_hoa = yes
+		eafp_dai_try_kien_phuc = yes
+		eafp_dai_try_hong_bao = yes
+		eafp_dai_try_hong_huu = yes
+		eafp_dai_try_mien_dinh = yes
+		eafp_dai_try_dong_khanh = yes
+		eafp_dai_later_princes = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_duc_duc } }
+		eafp_dai_try_hiep_hoa = yes
+		eafp_dai_try_kien_phuc = yes
+		eafp_dai_try_thanh_thai = yes
+		eafp_dai_try_buu_liem = yes
+		eafp_dai_try_duy_tan = yes
+		eafp_dai_try_vinh_ngoan = yes
+		eafp_dai_try_vinh_giao = yes
+		eafp_dai_try_vinh_xuong = yes
+		eafp_dai_try_hong_bao = yes
+		eafp_dai_try_tu_duc = yes
+		eafp_dai_try_hong_huu = yes
+		eafp_dai_try_mien_dinh = yes
+		eafp_dai_try_dong_khanh = yes
+		eafp_dai_try_ham_nghi = yes
+		eafp_dai_try_khai_dinh = yes
+		eafp_dai_try_buu_tung = yes
+		eafp_dai_try_bao_dai = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_hiep_hoa } }
+		eafp_dai_try_kien_phuc = yes
+		eafp_dai_try_hong_bao = yes
+		eafp_dai_try_tu_duc = yes
+		eafp_dai_try_hong_huu = yes
+		eafp_dai_try_mien_dinh = yes
+		eafp_dai_try_duc_duc = yes
+		eafp_dai_try_dong_khanh = yes
+		eafp_dai_later_princes = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_kien_phuc } }
+		eafp_dai_try_ham_nghi = yes
+		eafp_dai_try_dong_khanh = yes
+		eafp_dai_try_hong_huu = yes
+		eafp_dai_try_hong_bao = yes
+		eafp_dai_try_tu_duc = yes
+		eafp_dai_try_hiep_hoa = yes
+		eafp_dai_try_khai_dinh = yes
+		eafp_dai_try_buu_tung = yes
+		eafp_dai_try_mien_dinh = yes
+		eafp_dai_try_duc_duc = yes
+		eafp_dai_try_bao_dai = yes
+		eafp_dai_duc_duc_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_ham_nghi } }
+		eafp_dai_try_buu_trac = yes
+		eafp_dai_try_minh_duc = yes
+		eafp_dai_try_khai_dinh = yes
+		eafp_dai_try_thanh_thai = yes
+		eafp_dai_try_dong_khanh = yes
+		eafp_dai_try_kien_phuc = yes
+		eafp_dai_try_hong_bao = yes
+		eafp_dai_try_tu_duc = yes
+		eafp_dai_try_hong_huu = yes
+		eafp_dai_try_hiep_hoa = yes
+		eafp_dai_try_buu_tung = yes
+		eafp_dai_try_mien_dinh = yes
+		eafp_dai_try_duc_duc = yes
+		eafp_dai_try_bao_dai = yes
+		eafp_dai_try_buu_liem = yes
+		eafp_dai_try_duy_tan = yes
+		eafp_dai_try_vinh_ngoan = yes
+		eafp_dai_try_vinh_giao = yes
+		eafp_dai_try_vinh_xuong = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_dong_khanh } }
+		eafp_dai_try_khai_dinh = yes
+		eafp_dai_try_buu_tung = yes
+		eafp_dai_dong_khanh_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_thanh_thai } }
+		eafp_dai_try_duy_tan = yes
+		eafp_dai_try_vinh_ngoan = yes
+		eafp_dai_try_buu_liem = yes
+		eafp_dai_try_duc_duc = yes
+		eafp_dai_thanh_thai_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_duy_tan } }
+		eafp_dai_try_bao_ngoc = yes
+		eafp_dai_try_bao_vang = yes
+		eafp_dai_try_vinh_ngoan = yes
+		eafp_dai_try_buu_liem = yes
+		eafp_dai_try_thanh_thai = yes
+		eafp_dai_try_duc_duc = yes
+		eafp_dai_thanh_thai_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_khai_dinh } }
+		eafp_dai_try_bao_dai = yes
+		eafp_dai_try_buu_liem = yes
+		eafp_dai_khai_dinh_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_bao_dai } }
+		eafp_dai_try_buu_liem = yes
+		eafp_dai_try_khai_dinh = yes
+		eafp_dai_khai_dinh_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_mien_dinh } }
+		eafp_dai_try_hong_bao = yes
+		eafp_dai_try_tu_duc = yes
+		eafp_dai_try_hong_huu = yes
+		eafp_dai_try_hiep_hoa = yes
+		eafp_dai_early_princes = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_hong_bao } }
+		eafp_dai_try_tu_duc = yes
+		eafp_dai_try_hong_huu = yes
+		eafp_dai_try_hiep_hoa = yes
+		eafp_dai_try_mien_dinh = yes
+		eafp_dai_early_princes = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_hong_huu } }
+		eafp_dai_try_hong_bao = yes
+		eafp_dai_try_tu_duc = yes
+		eafp_dai_try_hiep_hoa = yes
+		eafp_dai_try_mien_dinh = yes
+		eafp_dai_early_princes = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_buu_liem } }
+		eafp_dai_try_vinh_giao = yes
+		eafp_dai_try_vinh_xuong = yes
+		eafp_dai_try_duc_duc = yes
+		eafp_dai_buu_liem_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_buu_tung } }
+		eafp_dai_try_dong_khanh = yes
+		eafp_dai_try_khai_dinh = yes
+		eafp_dai_dong_khanh_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_buu_trac } }
+		eafp_dai_try_minh_duc = yes
+		eafp_dai_try_ham_nghi = yes
+		eafp_dai_ham_nghi_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_minh_duc } }
+		eafp_dai_try_ham_nghi = yes
+		eafp_dai_try_buu_trac = yes
+		eafp_dai_ham_nghi_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_vinh_ngoan } }
+		eafp_dai_try_thanh_thai = yes
+		eafp_dai_try_duc_duc = yes
+		eafp_dai_try_duy_tan = yes
+		eafp_dai_try_buu_liem = yes
+		eafp_dai_thanh_thai_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_bao_ngoc } }
+		eafp_dai_try_bao_vang = yes
+		eafp_dai_try_duy_tan = yes
+		eafp_dai_try_thanh_thai = yes
+		eafp_dai_try_duc_duc = yes
+		eafp_dai_try_vinh_ngoan = yes
+		eafp_dai_try_buu_liem = yes
+		eafp_dai_thanh_thai_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_bao_vang } }
+		eafp_dai_try_duy_tan = yes
+		eafp_dai_try_thanh_thai = yes
+		eafp_dai_try_bao_ngoc = yes
+		eafp_dai_try_duc_duc = yes
+		eafp_dai_try_vinh_ngoan = yes
+		eafp_dai_try_buu_liem = yes
+		eafp_dai_thanh_thai_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_vinh_giao } }
+		eafp_dai_try_vinh_xuong = yes
+		eafp_dai_try_buu_liem = yes
+		eafp_dai_try_duc_duc = yes
+		eafp_dai_buu_liem_collaterals = yes
+	}
+	else_if = {
+		limit = { ruler = { has_template = eafp_dai_vinh_xuong } }
+		eafp_dai_try_buu_liem = yes
+		eafp_dai_try_duc_duc = yes
+		eafp_dai_try_vinh_giao = yes
+		eafp_dai_buu_liem_collaterals = yes
+	}
+	# A displaced, exiled or disqualified prince (including Hồng Hưu after October 1884)
+	# must not inherit by default when all candidates have been exhausted.
+	if = {
+		limit = {
+			NOT = { exists = scope:eafp_dai_next }
+			heir ?= { eafp_dai_nguyen_dynast = yes }
+		}
+		heir = { disinherit_character = yes }
+	}
+	# A vanilla heir is left alone if no eligible relative was found.
+	eafp_dai_designate_heir = yes
+	clear_saved_scope = eafp_dai_next
+}
+
+# A displaced prince must survive as a character, e.g. Bửu Đảo from 1889 until 1916.
+# The non-office role is removed after he acquires an actual office again.
+eafp_dai_preserve_prince = {
+	heir ?= {
+		if = {
+			limit = {
+				is_character_alive = yes
+				eafp_dai_nguyen_dynast = yes
+				NOT = { this = scope:eafp_dai_next }
+				NOT = { has_role = character_role_notable }
+			}
+			add_character_role = character_role_notable
+		}
+	}
+}
+
+eafp_dai_designate_heir = {
+	if = {
+		limit = {
+			exists = scope:eafp_dai_next
+			NOT = { heir ?= scope:eafp_dai_next }
+		}
+		eafp_dai_preserve_prince = yes
+		set_heir = scope:eafp_dai_next
+		scope:eafp_dai_next = {
+			if = {
+				limit = { is_heir_of_own_country = yes has_role = character_role_notable }
+				remove_character_role = character_role_notable
+			}
+		}
+	}
+}
+
+# The two palace coups, three forced abdications and the French succession at Đồng Khánh's death.
+# Pass the cause through on_new_ruler. The accession event takes its own snapshot.
+# The short expiry also cleans up if the engine cancels the change of ruler.
+eafp_dai_enforce_succession = {
+	if = {
+		limit = { exists = scope:eafp_dai_next }
+		eafp_dai_preserve_prince = yes
+		if = {
+			limit = { exists = heir NOT = { heir = scope:eafp_dai_next } }
+			heir = { disinherit_character = yes }
+		}
+		# A ruler assigned directly by history may leave before the first yearly tick.
+		# Apply vanilla on_new_ruler's minimum only when missing, before his successor
+		# checks the roster. Deposition keeps the former emperor alive, not eligible.
+		ruler = {
+			if = {
+				limit = { NOT = { has_variable = year_in_power } }
+				set_variable = { name = year_in_power value = 1 }
+			}
+			if = {
+				limit = {
+					NOT = { has_template = eafp_dai_dong_khanh }
+					NOT = { has_role = character_role_notable }
+				}
+				add_character_role = character_role_notable
+			}
+		}
+		scope:eafp_dai_next = {
+			set_variable = { name = eafp_dai_court_accession days = 7 }
+			set_character_as_ruler = yes
+			if = {
+				limit = { is_ruler_of_own_country = yes has_role = character_role_notable }
+				remove_character_role = character_role_notable
+			}
+		}
+	}
+	clear_saved_scope = eafp_dai_next
+}

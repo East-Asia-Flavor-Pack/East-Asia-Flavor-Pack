@@ -1,0 +1,82 @@
+﻿# 국가 스코프. 지도에서는 ROOT가 주이므로 ROOT를 쓰지 않는다
+eafp_dai_is_western_power = {
+	NOT = { top_overlord ?= { c:NVT ?= this } }
+	OR = {
+		any_primary_culture = { has_discrimination_trait_group = heritage_group_european }
+		top_overlord ?= { any_primary_culture = { has_discrimination_trait_group = heritage_group_european } }
+	}
+}
+
+eafp_dai_is_cham_movement = {
+	is_political_movement_type = movement_cultural_minority
+	culture ?= cu:champa
+}
+
+# 바닐라 소수 문화 운동이 CPA 이외의 태그로 분리 독립해도 참족 봉기로 판정한다.
+eafp_dai_champa_seceding = {
+	any_diplomatic_play = {
+		is_diplomatic_play_type = dp_secession
+		target_is = ROOT
+		initiator = {
+			OR = {
+				c:CPA ?= this
+				country_has_primary_culture = cu:champa
+			}
+		}
+	}
+}
+
+# 조약항을 넘기거나 매입 대금을 정산하기 직전에도 다시 확인한다.
+eafp_dai_port_offer_valid = {
+	this = scope:eafp_dai_port_owner
+	scope:eafp_dai_demanded_state ?= {
+		owner = ROOT
+		is_treaty_port = yes
+	}
+	scope:eafp_dai_claimant ?= {
+		is_subject = no
+		has_journal_entry = je_eafp_dai_expel_west
+		trigger_if = {
+			limit = { exists = scope:eafp_dai_price }
+			gold_reserves >= scope:eafp_dai_price
+		}
+	}
+}
+
+# 크메르 문제의 성공 조건과 부역 감면에 같은 주 범위를 쓴다.
+eafp_khmer_settled_homeland = {
+	state_region = { is_homeland = cu:khmer }
+	culture_percent_state = { target = cu:khmer value > 0 }
+}
+
+eafp_dai_is_khmer_movement = {
+	is_political_movement_type = movement_cultural_minority
+	culture ?= cu:khmer
+}
+
+# 외교전 범위. 독립은 진서성만, 분리 독립은 다른 태그로 일어난 크메르계 봉기도 포함한다.
+eafp_khmer_revolt_play = {
+	OR = {
+		AND = {
+			is_diplomatic_play_type = dp_independence
+			initiator = { c:CAM ?= this }
+		}
+		AND = {
+			is_diplomatic_play_type = dp_secession
+			initiator = {
+				OR = {
+					c:CAM ?= this
+					country_has_primary_culture = cu:khmer
+				}
+			}
+		}
+	}
+}
+
+# 국가 범위. 시암이 아직 외교전에 가담하지 않은 경우에도 피요구국에서 검사한다.
+eafp_khmer_revolt_active = {
+	any_diplomatic_play = {
+		target_is = prev
+		eafp_khmer_revolt_play = yes
+	}
+}

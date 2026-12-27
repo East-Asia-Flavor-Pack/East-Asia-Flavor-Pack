@@ -1,0 +1,266 @@
+﻿je_eafp_dai_industry = {
+	activation_description = {
+		always = yes
+	}
+
+	icon = "gfx/interface/icons/event_icons/event_industry.dds"
+	group = je_group_technology
+	dlc = dlc_eafp
+
+	is_shown_in_lobby = {
+		c:DAI ?= this
+	}
+
+	immediate = {
+		s:STATE_TONKIN = { save_scope_as = eafp_dai_tonkin }
+		s:STATE_ANNAM = { save_scope_as = eafp_dai_annam }
+		s:STATE_MEKONG = { save_scope_as = eafp_dai_mekong }
+	}
+
+	scripted_button = je_eafp_dai_industry_hoa_mai_button
+	scripted_button = je_eafp_dai_industry_artisan_button
+	scripted_button = je_eafp_dai_industry_mission_button
+	scripted_button = je_eafp_dai_industry_hired_works_button
+
+	status_desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = je_eafp_dai_industry_status_foreign
+				trigger = {
+					OR = {
+						has_modifier = eafp_dai_foreign_contract_modifier
+						any_country = {
+							NOT = { THIS = ROOT }
+							OR = { is_country_type = recognized is_country_type = colonial is_country_type = company }
+							ROOT = { "gdp_ownership_ratio(prev)" > 0.05 }
+						}
+					}
+				}
+			}
+			triggered_desc = {
+				desc = je_eafp_dai_industry_status_circuit
+				trigger = {
+					has_modifier = eafp_dai_hoa_mai_modifier
+					has_modifier = eafp_dai_artisan_rank_modifier
+					has_modifier = eafp_dai_overseas_mission_modifier
+					has_modifier = eafp_dai_hired_works_modifier
+				}
+			}
+			triggered_desc = {
+				desc = je_eafp_dai_industry_status_engine
+				trigger = {
+					country_has_building_type_levels = { target = bt:building_motor_industry value >= 1 }
+				}
+			}
+			desc = je_eafp_dai_industry_status_net
+		}
+	}
+
+	# 고리마다 1씩 더한다. 외국 기사와 계약 중이거나 한 나라의 지분이 5%를 넘으면 순환이 멈춘다.
+	scaling_modifiers_while_active = {
+		modifier = eafp_dai_closed_circuit_modifier
+		value = {
+			value = 0
+			if = {
+				limit = { has_modifier = eafp_dai_hoa_mai_modifier }
+				add = 1
+			}
+			if = {
+				limit = { has_modifier = eafp_dai_artisan_rank_modifier }
+				add = 1
+			}
+			if = {
+				limit = { has_modifier = eafp_dai_overseas_mission_modifier }
+				add = 1
+			}
+			if = {
+				limit = { has_modifier = eafp_dai_hired_works_modifier }
+				add = 1
+			}
+			if = {
+				limit = {
+					OR = {
+						has_modifier = eafp_dai_foreign_contract_modifier
+						any_country = {
+							NOT = { THIS = ROOT }
+							OR = { is_country_type = recognized is_country_type = colonial is_country_type = company }
+							ROOT = { "gdp_ownership_ratio(prev)" > 0.05 }
+						}
+					}
+				}
+				multiply = 0
+			}
+		}
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_eafp_dai_industry_completed_desc
+		trigger = {
+			# 아홉 목표 중 일곱 이상을 동시에 충족하면 완료한다.
+			calc_true_if = {
+				amount >= 7
+
+				# 화매의 그물: 설탕, 베, 연장
+				custom_tooltip = {
+					text = eafp_dai_industry_goal_1_tt
+					country_has_building_type_levels = { target = bt:building_sugar_plantation value >= 10 }
+					country_has_building_type_levels = { target = bt:building_food_industry value >= 10 }
+				}
+				custom_tooltip = {
+					text = eafp_dai_industry_goal_2_tt
+					country_has_building_type_levels = { target = bt:building_textile_mill value >= 10 }
+				}
+				custom_tooltip = {
+					text = eafp_dai_industry_goal_3_tt
+					country_has_building_type_levels = { target = bt:building_tooling_workshop value >= 10 }
+				}
+
+				# 무고의 기관: 검은 돌, 기계배, 쇠붙이
+				custom_tooltip = {
+					text = eafp_dai_industry_goal_4_tt
+					has_building_levels_in_state_region = { region = STATE_TONKIN building = building_coal_mine levels >= 10 }
+				}
+				custom_tooltip = {
+					text = eafp_dai_industry_goal_5_tt
+					has_building_levels_in_state_region = { region = STATE_ANNAM building = building_motor_industry levels >= 3 }
+					country_has_building_type_levels = { target = bt:building_shipyard value >= 5 }
+				}
+				custom_tooltip = {
+					text = eafp_dai_industry_goal_6_tt
+					country_has_building_type_levels = { target = bt:building_steel_mill value >= 5 }
+				}
+
+				# 물길의 나라: 포구, 품삯, 글
+				custom_tooltip = {
+					text = eafp_dai_industry_goal_7_tt
+					has_building_levels_in_state_region = { region = STATE_TONKIN building = building_port levels >= 3 }
+					has_building_levels_in_state_region = { region = STATE_ANNAM building = building_port levels >= 3 }
+					has_building_levels_in_state_region = { region = STATE_MEKONG building = building_port levels >= 3 }
+				}
+				custom_tooltip = {
+					text = eafp_dai_industry_goal_8_tt
+					NOT = { has_law_or_variant = law_type:law_serfdom }
+					has_law_or_variant = law_type:law_slavery_banned
+				}
+				custom_tooltip = {
+					text = eafp_dai_industry_goal_9_tt
+					literacy_rate >= 0.25
+				}
+			}
+		}
+		effect = {
+			set_variable = eafp_dai_industry_complete
+			trigger_event = { id = eafp_dai_industry.13 popup = yes }
+		}
+		event_outcome_effect_desc = {
+			header = eafp_dai_industry.13.a
+			effect = {
+				add_modifier = {
+					name = eafp_dai_village_arsenal_modifier
+					days = stupidly_long_modifier_time
+				}
+			}
+		}
+		event_outcome_effect_desc = {
+			header = eafp_dai_industry.13.b
+			effect = {
+				add_modifier = {
+					name = eafp_dai_vu_kho_standard_modifier
+					days = stupidly_long_modifier_time
+				}
+			}
+		}
+		event_outcome_effect_desc = {
+			header = eafp_dai_industry.13.c
+			effect = {
+				custom_tooltip = eafp_dai_industry_vu_kho_company_tt
+				add_loyalists = { value = medium_radicals pop_type = aristocrats }
+				add_radicals = { value = small_radicals pop_type = laborers }
+			}
+		}
+	}
+
+	on_monthly_pulse = {
+		# 날짜와 조건이 맞는 첫 월간 검사에서 발생
+		events = {
+			eafp_dai_industry.1  # 세묘의 아홉 솥
+			eafp_dai_industry.4  # 깨진 물통
+			eafp_dai_industry.6  # 동찌에우의 품삯
+			eafp_dai_industry.10 # 관선 운항 중단 상소
+		}
+		random_events = {
+			240 = 0
+			10 = eafp_dai_industry.2  # 설탕 할당량
+			10 = eafp_dai_industry.8  # 기선 한 척의 값어치
+		}
+	}
+
+	# 분할된 주 지역에서 우리 소유의 주만 건물 단계로 판정한다.
+	map_color = {
+		if = {
+			limit = {
+				OR = {
+					state_region = s:STATE_TONKIN
+					state_region = s:STATE_ANNAM
+					state_region = s:STATE_MEKONG
+				}
+			}
+			if = {
+				limit = { NOT = { owner ?= { has_journal_entry = je_eafp_dai_industry } } }
+				value = "eafp_map_foreign"
+			}
+			else_if = {
+				limit = {
+					OR = {
+						AND = {
+							state_region = s:STATE_TONKIN
+							owner = {
+								has_building_levels_in_state_region = { region = STATE_TONKIN building = building_coal_mine levels >= 10 }
+								has_building_levels_in_state_region = { region = STATE_TONKIN building = building_port levels >= 3 }
+							}
+						}
+						AND = {
+							state_region = s:STATE_ANNAM
+							owner = {
+								has_building_levels_in_state_region = { region = STATE_ANNAM building = building_motor_industry levels >= 3 }
+								has_building_levels_in_state_region = { region = STATE_ANNAM building = building_port levels >= 3 }
+							}
+						}
+						AND = {
+							state_region = s:STATE_MEKONG
+							owner = {
+								has_building_levels_in_state_region = { region = STATE_MEKONG building = building_port levels >= 3 }
+							}
+						}
+					}
+				}
+				value = "eafp_map_ready"
+			}
+			else = {
+				value = "eafp_map_ochre"
+			}
+		}
+	}
+
+	map_tooltip = {
+		if = {
+			limit = { state_region = s:STATE_TONKIN }
+			custom_tooltip_no_bullet = eafp_map_dai_industry_tonkin
+		}
+		else_if = {
+			limit = { state_region = s:STATE_ANNAM }
+			custom_tooltip_no_bullet = eafp_map_dai_industry_annam
+		}
+		else_if = {
+			limit = { state_region = s:STATE_MEKONG }
+			custom_tooltip_no_bullet = eafp_map_dai_industry_mekong
+		}
+	}
+
+	weight = 110
+	can_revolution_inherit = yes
+	should_be_pinned_by_default_uninvolved_or_context = yes
+}

@@ -1,0 +1,178 @@
+﻿je_eafp_dai_industry_hoa_mai_button = {
+	name = "je_eafp_dai_industry_hoa_mai_button"
+	desc = "je_eafp_dai_industry_hoa_mai_button_desc"
+
+	visible = { always = yes }
+
+	possible = {
+		NOT = { has_modifier = eafp_dai_hoa_mai_modifier }
+		OR = {
+			country_has_building_type_levels = { target = bt:building_sugar_plantation value >= 1 }
+			country_has_building_type_levels = { target = bt:building_silk_plantation value >= 1 }
+			country_has_building_type_levels = { target = bt:building_textile_mill value >= 1 }
+			country_has_building_type_levels = { target = bt:building_food_industry value >= 1 }
+		}
+	}
+
+	effect = {
+		add_modifier = {
+			name = eafp_dai_hoa_mai_modifier
+			days = normal_modifier_time
+		}
+		add_modifier = {
+			name = eafp_dai_hoa_mai_cost_modifier
+			days = normal_modifier_time
+			multiplier = money_amount_multiplier_small
+		}
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = { net_fixed_income > money_amount_multiplier_small }
+			add = 25
+		}
+		if = {
+			limit = {
+				net_fixed_income > money_amount_multiplier_medium
+				gold_reserves > 0
+			}
+			add = 75
+		}
+		if = {
+			limit = {
+				OR = {
+					is_diplomatic_play_committed_participant = yes
+					is_at_war = yes
+				}
+			}
+			add = -1000
+		}
+	}
+}
+
+je_eafp_dai_industry_artisan_button = {
+	name = "je_eafp_dai_industry_artisan_button"
+	desc = "je_eafp_dai_industry_artisan_button_desc"
+
+	visible = { always = yes }
+
+	possible = {
+		NOT = { has_modifier = eafp_dai_artisan_rank_modifier }
+		country_has_building_type_levels = { target = bt:building_tooling_workshop value >= 1 }
+		bureaucracy >= 50
+	}
+
+	effect = {
+		add_modifier = {
+			name = eafp_dai_artisan_rank_modifier
+			days = normal_modifier_time
+		}
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = { bureaucracy >= 100 }
+			add = 75
+		}
+	}
+}
+
+je_eafp_dai_industry_mission_button = {
+	name = "je_eafp_dai_industry_mission_button"
+	desc = "je_eafp_dai_industry_mission_button_desc"
+
+	visible = { always = yes }
+
+	possible = {
+		NOT = { has_modifier = eafp_dai_overseas_mission_modifier }
+		NOT = { has_modifier = eafp_dai_sea_ban_modifier }
+		NOT = { has_law_or_variant = law_type:law_isolationism }
+		is_at_war = no
+		country_has_building_type_levels = { target = bt:building_port value >= 2 }
+	}
+
+	effect = {
+		add_modifier = {
+			name = eafp_dai_overseas_mission_modifier
+			days = normal_modifier_time
+		}
+		add_modifier = {
+			name = eafp_dai_overseas_mission_cost_modifier
+			days = normal_modifier_time
+			multiplier = money_amount_multiplier_very_small
+		}
+		if = {
+			limit = {
+				NOT = { has_technology_researched = atmospheric_engine }
+				can_research = atmospheric_engine
+			}
+			add_technology_progress = { progress = 3500 technology = atmospheric_engine }
+		}
+		else_if = {
+			limit = {
+				NOT = { has_technology_researched = paddle_steamer }
+				can_research = paddle_steamer
+			}
+			add_technology_progress = { progress = 2500 technology = paddle_steamer }
+		}
+		else_if = {
+			limit = {
+				NOT = { has_technology_researched = mechanical_tools }
+				can_research = mechanical_tools
+			}
+			add_technology_progress = { progress = 3500 technology = mechanical_tools }
+		}
+		else_if = {
+			limit = {
+				NOT = { has_technology_researched = watertube_boiler }
+				can_research = watertube_boiler
+			}
+			add_technology_progress = { progress = 3500 technology = watertube_boiler }
+		}
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = { net_fixed_income > money_amount_multiplier_very_small }
+			add = 100
+		}
+		if = {
+			limit = {
+				OR = {
+					is_diplomatic_play_committed_participant = yes
+					is_at_war = yes
+				}
+			}
+			add = -1000
+		}
+	}
+}
+
+je_eafp_dai_industry_hired_works_button = {
+	name = "je_eafp_dai_industry_hired_works_button"
+	desc = "je_eafp_dai_industry_hired_works_button_desc"
+
+	visible = { always = yes }
+
+	possible = {
+		NOT = { has_modifier = eafp_dai_hired_works_modifier }
+		has_building_levels_in_state_region = { region = STATE_TONKIN building = building_coal_mine levels >= 1 }
+	}
+
+	effect = {
+		add_modifier = {
+			name = eafp_dai_hired_works_modifier
+			days = normal_modifier_time
+		}
+		add_modifier = {
+			name = eafp_dai_hired_works_cost_modifier
+			days = normal_modifier_time
+			multiplier = money_amount_multiplier_small
+		}
+	}
+
+	# ai_chance는 화매 선대와 같다
+}

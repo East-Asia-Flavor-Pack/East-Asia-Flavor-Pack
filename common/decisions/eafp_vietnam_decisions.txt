@@ -1,0 +1,72 @@
+﻿eafp_dai_sever_tribute_decision = {
+	is_shown = {
+		OR = {
+			AND = { c:DAI ?= this has_modifier = eafp_dai_southeast_hegemon }
+			c:NVT ?= this
+		}
+		is_subject_type = subject_type_tributary
+		overlord ?= { OR = { c:CHI ?= this country_has_primary_culture = cu:han } }
+		NOT = { has_modifier = eafp_dai_quiet_arming }	# .21에서 미루면 5년 동안 숨는다
+	}
+	possible = {
+		is_subject_type = subject_type_tributary
+		is_at_war = no
+		overlord ?= { OR = { c:CHI ?= this country_has_primary_culture = cu:han } }
+		NOT = { has_modifier = eafp_dai_quiet_arming }
+	}
+	when_taken = { trigger_event = { id = eafp_dai_expansion.21 popup = yes } }
+	ai_chance = {
+		value = 0
+		if = { limit = { overlord ?= { is_at_war = yes } } add = 1 }
+	}
+}
+
+eafp_dai_tribute_assembly_decision = {
+	is_shown = {
+		OR = {
+			AND = { c:DAI ?= this has_modifier = eafp_dai_southeast_hegemon }
+			c:NVT ?= this
+		}
+	}
+	possible = {
+		is_at_war = no
+		in_default = no
+		any_subject_or_below = { count >= 3 }
+		custom_tooltip = {
+			text = eafp_dai_assembly_not_recent_tt
+			NOT = { has_modifier = eafp_dai_tribute_assembly }
+		}
+	}
+	when_taken = {
+		add_modifier = { name = eafp_dai_tribute_assembly days = long_modifier_time }
+		trigger_event = { id = eafp_dai_expansion.15 popup = yes }
+	}
+	ai_chance = { value = 1 }
+}
+
+eafp_dai_proclaim_southern_order_decision = {
+	is_shown = { has_journal_entry = je_eafp_dai_expel_west }
+	possible = {
+		c:NVT ?= this
+		is_subject = no
+		NOT = { has_modifier = eafp_dai_southern_order }
+		NOT = { has_modifier = eafp_dai_lord_of_southern_seas }
+		is_at_war = no
+		custom_tooltip = {
+			text = eafp_dai_no_west_indochina_tt
+			NOT = { any_state_in_indochina = { owner = { eafp_dai_is_western_power = yes } } }
+		}
+		custom_tooltip = {
+			text = eafp_dai_no_west_south_china_tt
+			NOT = { any_state_in_south_china = { owner = { eafp_dai_is_western_power = yes } } }
+		}
+	}
+	when_taken = {
+		if = {
+			limit = { NOT = { any_state_in_indonesia = { owner = { eafp_dai_is_western_power = yes } } } }
+			add_modifier = { name = eafp_dai_lord_of_southern_seas }
+		}
+		else = { add_modifier = { name = eafp_dai_southern_order } }
+	}
+	ai_chance = { value = 1 }
+}

@@ -1,8 +1,7 @@
-﻿je_khmer_issue = {
+﻿je_khmer_issue = { # 크메르 문제
 	activation_description = {
 		always = yes
 	}
- # 크메르 문제
 	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
 
 	group = je_group_historical_content
@@ -13,11 +12,18 @@
 	}
 
 	immediate = {
-		c:CAM = { save_scope_as = cambodia_country_scope }
+		s:STATE_CAMBODIA = { save_scope_as = khmer_region }
 		cu:khmer = {
 			save_scope_as = khmer_culture_scope
 		}
 	}
+
+	timeout = 7300 # 20년
+
+	scripted_button = eafp_khmer_royal_button
+	scripted_button = eafp_khmer_corvee_button
+	scripted_button = eafp_khmer_posts_button
+	scripted_button = eafp_khmer_registers_button
 
 	modifiers_while_active = {
 		dai_raging_rebellion_modifier
@@ -29,17 +35,28 @@
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
-			NOT = { exists = c:CAM }
-			any_scope_state = {
-				filter = {
-					state_region = { is_homeland = cu:khmer }
-					culture_percent_state = {
-						target = cu:khmer
-						value > 0
-					}
+			custom_tooltip = {
+				text = eafp_khmer_tran_tay_annexed_tt
+				NOT = { exists = c:CAM }
+				p:xD45279.state = {
+					owner = ROOT
+					is_treaty_port = no
 				}
+			}
+			custom_tooltip = {
+				text = eafp_khmer_tran_tay_incorporated_tt
+				p:xD45279.state = {
+					owner = ROOT
+					is_incorporated = yes
+				}
+			}
+			custom_tooltip = {
+				text = eafp_khmer_no_revolt_tt
+				eafp_khmer_revolt_active = no
+			}
+			any_scope_state = {
+				filter = { eafp_khmer_settled_homeland = yes }
 				count = all
-				state_region = { is_homeland = cu:khmer }
 				is_incorporated = yes
 				loyalist_fraction = {
 					value >= 0.20
@@ -48,15 +65,8 @@
 			}
 			OR = {
 				any_scope_state = {
-					filter = {
-						state_region = { is_homeland = cu:khmer }
-						culture_percent_state = {
-							target = cu:khmer
-							value > 0
-						}
-					}
+					filter = { eafp_khmer_settled_homeland = yes }
 					count = all
-					state_region = { is_homeland = cu:khmer }
 					culture_percent_state = {
 						target = cu:vietnamese
 						value >= 0.2
@@ -66,13 +76,17 @@
 			}
 		}
 		effect = {
-			trigger_event = { id = khmer_issue_events.1 }
+			trigger_event = { id = khmer_issue_events.1 popup = yes }
 		}
 		event_outcome_effect_desc = {
 			header = khmer_issue_events.1.a
 			effect = {
 				every_scope_state = {
 					limit = { state_region = { is_homeland = cu:khmer } }
+					if = {
+						limit = { has_modifier = caithoquiluu_modifier }
+						remove_modifier = caithoquiluu_modifier
+					}
 					add_modifier = {
 						name = caithoquiluu_modifier
 						days = very_long_modifier_time
@@ -88,56 +102,37 @@
 		color = "blue_negative"
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
-			# je_khmer_issue_fail
-			c:CAM ?= {
-				NOT = { is_subject_of = c:DAI }
-			}
-			# A fulfilled objective wins if both ending conditions are met.
-			hidden_trigger = {
-				NOT = {
+			custom_tooltip = {
+				text = je_khmer_issue_fail
+				OR = {
+					eafp_khmer_revolt_active = yes
 					AND = {
-						NOT = { exists = c:CAM }
-						any_scope_state = {
-							filter = {
-								state_region = { is_homeland = cu:khmer }
-								culture_percent_state = {
-									target = cu:khmer
-									value > 0
-								}
-							}
-							count = all
-							state_region = { is_homeland = cu:khmer }
-							is_incorporated = yes
-							loyalist_fraction = {
-								value >= 0.20
-								culture = cu:khmer
-							}
-						}
-						OR = {
-							any_scope_state = {
-								filter = {
-									state_region = { is_homeland = cu:khmer }
-									culture_percent_state = {
-										target = cu:khmer
-										value > 0
-									}
-								}
-								count = all
-								state_region = { is_homeland = cu:khmer }
-								culture_percent_state = {
-									target = cu:vietnamese
-									value >= 0.2
-								}
-							}
-							cultural_acceptance_base = { target = cu:khmer value >= acceptance_status_4 }
-						}
-
+						exists = c:CAM
+						c:CAM ?= { NOT = { is_direct_subject_of = ROOT } }
 					}
 				}
 			}
 		}
 		effect = {
-			trigger_event = { id = khmer_issue_events.2 }
+			eafp_khmer_issue_failure = yes
+		}
+	}
+
+	outcome = {
+		header = JOURNAL_ENTRY_TIMEOUT
+		effect_header = JOURNAL_ENTRY_ON_TIMEOUT
+		color = "blue_negative"
+		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
+		flags = { timeout }
+		effect = {
+			custom_tooltip = {
+				text = eafp_khmer_timeout_tt
+				if = {
+					limit = { eafp_khmer_revolt_active = no }
+					eafp_khmer_force_revolt = yes
+				}
+				eafp_khmer_issue_failure = yes
+			}
 		}
 	}
 
@@ -145,29 +140,19 @@
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
 		flags = { hidden invalid_outcome }
 		trigger = {
-			hidden_trigger = {
-				NAND = {
-					exists = c:CAM
-					any_diplomatic_play = {
-						initiator = c:CAM
-						target = ROOT
-						is_diplomatic_play_type = dp_secession
+			NOT = { exists = c:CAM }
+			eafp_khmer_revolt_active = no
+			OR = {
+				NOT = { any_scope_state = { count >= 2 } }
+				NOT = {
+					any_scope_state = {
+						state_region = { is_homeland = cu:khmer }
+						is_treaty_port = no
 					}
-				}
-			}
-			NOT = {
-				any_scope_state = {
-					state_region = { is_homeland = cu:khmer }
 				}
 			}
 		}
 		effect = {}
-	}
-
-	on_monthly_pulse = {
-		effect = {
-
-		}
 	}
 
 	weight = 100

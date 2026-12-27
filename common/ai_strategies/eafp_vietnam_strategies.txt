@@ -1,0 +1,58 @@
+﻿# 저널 실패·시간 초과 시 시암이 외교전에 가담하기 전에 적용한다.
+ai_strategy_eafp_siam_khmer = {
+	icon = "gfx/interface/icons/ai_strategy_icons/protect_region.dds"
+	type = diplomatic
+
+	possible = {
+		c:SIA ?= this
+		is_subject = no
+		is_player = no
+		OR = {
+			c:DAI ?= { eafp_khmer_revolt_active = yes }
+			c:NVT ?= { eafp_khmer_revolt_active = yes }
+		}
+	}
+	weight = { value = 0 } # 저널 효과로만 선택
+
+	# 다른 외교전의 중립도는 건드리지 않는다.
+	diplomatic_play_support = {
+		value = 0
+		if = {
+			limit = {
+				scope:enemy_country = { OR = { c:DAI ?= this c:NVT ?= this } }
+				OR = {
+					AND = {
+						scope:diplomatic_play_type = play_type:dp_independence
+						scope:country = { c:CAM ?= this }
+					}
+					AND = {
+						scope:diplomatic_play_type = play_type:dp_secession
+						scope:country = {
+							OR = {
+								c:CAM ?= this
+								country_has_primary_culture = cu:khmer
+							}
+						}
+					}
+				}
+			}
+			add = {
+				value = 150
+				desc = "eafp_siam_khmer_support"
+			}
+		}
+	}
+
+	diplomatic_play_boldness = {
+		value = 0
+		if = {
+			limit = {
+				scope:diplomatic_play ?= {
+					eafp_khmer_revolt_play = yes
+					target = { OR = { c:DAI ?= this c:NVT ?= this } }
+				}
+			}
+			add = 100
+		}
+	}
+}

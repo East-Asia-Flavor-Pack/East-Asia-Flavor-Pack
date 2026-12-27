@@ -1,0 +1,106 @@
+﻿# Country. Keep the original court on forming Nam Việt, never a breakaway tag.
+eafp_dai_home_country = {
+	OR = {
+		c:DAI ?= this
+		AND = { c:NVT ?= this was_formed_from = DAI }
+	}
+	is_revolutionary = no
+	is_secessionist = no
+}
+
+eafp_dai_nguyen_court = {
+	eafp_dai_home_country = yes
+	country_has_monarchy_law = yes
+	country_has_non_monarchy_law = no
+	government_transfer_of_power = hereditary
+	has_gov_regency = no
+	NOT = { is_subject_type = subject_type_personal_union }
+	ruler ?= {
+		is_ruler_of_own_country = yes
+		eafp_dai_nguyen_dynast = yes
+	}
+}
+
+# Government types are first selected before history creates the starting ruler.
+# Check the dynasty once a ruler exists. Do not query transfer_of_power during selection.
+eafp_dai_imperial_titles = {
+	eafp_dai_home_country = yes
+	has_law = law_type:law_monarchy
+	has_gov_regency = no
+	is_domain_alliance_gov = no
+	NOR = {
+		is_subject_type = subject_type_crown_land
+		is_subject_type = subject_type_personal_union
+	}
+	OR = {
+		NOT = { exists = ruler }
+		ruler ?= { eafp_dai_nguyen_dynast = yes }
+	}
+}
+
+# character. Neither a shared surname nor an inherited dynasty variable is proof of identity.
+eafp_dai_nguyen_dynast = {
+	OR = {
+		has_template = DAI_minh_mang_nguyen_phuoc
+		has_template = DAI_thieu_tri_nguyen_phuoc
+		has_template = eafp_dai_tu_duc
+		has_template = eafp_dai_duc_duc
+		has_template = eafp_dai_hiep_hoa
+		has_template = eafp_dai_kien_phuc
+		has_template = eafp_dai_ham_nghi
+		has_template = eafp_dai_dong_khanh
+		has_template = eafp_dai_thanh_thai
+		has_template = eafp_dai_duy_tan
+		has_template = eafp_dai_khai_dinh
+		has_template = eafp_dai_bao_dai
+		has_template = eafp_dai_mien_dinh
+		has_template = eafp_dai_hong_bao
+		has_template = eafp_dai_hong_huu
+		has_template = eafp_dai_buu_liem
+		has_template = eafp_dai_buu_tung
+		has_template = eafp_dai_buu_trac
+		has_template = eafp_dai_minh_duc
+		has_template = eafp_dai_vinh_ngoan
+		has_template = eafp_dai_bao_ngoc
+		has_template = eafp_dai_bao_vang
+		has_template = eafp_dai_vinh_giao
+		has_template = eafp_dai_vinh_xuong
+	}
+}
+
+# Only a direct French dependency or one whose ultimate overlord is France.
+eafp_dai_french_intervention = {
+	is_subject = yes
+	OR = {
+		overlord ?= { c:FRA ?= this }
+		top_overlord ?= { c:FRA ?= this }
+	}
+}
+
+# character. Vanilla on_new_ruler retains year_in_power after abdication or deposition.
+eafp_dai_eligible_prince = {
+	has_template = $TEMPLATE$
+	is_character_alive = yes
+	is_ruler_of_any_country = no
+	is_in_exile_pool = no
+	is_in_void = no
+	was_exiled = no
+	NOT = { has_variable = year_in_power }
+}
+
+# Country. A record is added only if the biological father died before conception.
+eafp_dai_birth_possible = {
+	NOT = { is_target_in_variable_list = { name = eafp_dai_impossible_births target = flag:$TEMPLATE$ } }
+}
+
+# Both brothers have already been born by the July 1884 decision.
+# Check the roster without spawning the brother who might never be selected.
+eafp_dai_brother_available = {
+	OR = {
+		AND = {
+			NOT = { is_template_used = $TEMPLATE$ }
+			eafp_dai_birth_possible = { TEMPLATE = $TEMPLATE$ }
+		}
+		any_scope_character = { eafp_dai_eligible_prince = { TEMPLATE = $TEMPLATE$ } }
+	}
+}

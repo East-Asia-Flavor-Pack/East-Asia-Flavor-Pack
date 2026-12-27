@@ -1,0 +1,313 @@
+﻿# Extend the code hooks. Keep vanilla's Russia chain, regencies and other EAFP countries intact.
+on_new_ruler = {
+	on_actions = { eafp_dai_on_accession }
+}
+on_character_death = {
+	on_actions = { eafp_dai_on_family_death eafp_dai_on_monarch_death }
+}
+on_monthly_pulse_country = {
+	on_actions = { eafp_dai_succession_calendar }
+}
+
+# Character scope, like Russia's on_new_ruler dispatch. Only a real change of ruler announces a reign.
+eafp_dai_on_accession = {
+	trigger = {
+		is_ruler_of_own_country = yes
+		NOT = { has_template = DAI_minh_mang_nguyen_phuoc }
+		owner ?= { eafp_dai_nguyen_court = yes ruler ?= root }
+	}
+	effect = {
+		owner = {
+			eafp_dai_prepare_heir = yes
+			trigger_event = { id = eafp_dai_succession.1 popup = yes }
+			if = {
+				limit = {
+					game_date >= 1883.1.1
+					game_date < 1883.12.1
+					ruler = { has_template = eafp_dai_duc_duc }
+				}
+				trigger_event = { id = eafp_dai_succession.3 days = 3 }
+			}
+		}
+	}
+}
+
+# Register only the births ruled out by an early death, before the dying sovereign's
+# heir is selected. Nine months allows for posthumous births. A father's death date is
+# lost when his character is removed. These exclusions remain true for this country's
+# whole campaign, including a change of tag. Adoption does not affect biological descent.
+eafp_dai_on_family_death = {
+	trigger = {
+		owner ?= { eafp_dai_home_country = yes }
+		eafp_dai_nguyen_dynast = yes
+	}
+	effect = {
+		if = {
+			limit = { has_template = DAI_thieu_tri_nguyen_phuoc }
+			owner = {
+				if = {
+					limit = { game_date < 1847.2.1 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_hiep_hoa }
+				}
+				# Hồng Cai (1845), father of the three brothers, is not himself a candidate.
+				if = {
+					limit = { game_date < 1845.3.13 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_dong_khanh }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_kien_phuc }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_ham_nghi }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_khai_dinh }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_buu_tung }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_bao_dai }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_buu_trac }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_minh_duc }
+				}
+			}
+		}
+		else_if = {
+			limit = { has_template = eafp_dai_duc_duc }
+			owner = {
+				if = {
+					limit = { game_date < 1878.6.14 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_thanh_thai }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_duy_tan }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_vinh_ngoan }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_bao_ngoc }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_bao_vang }
+				}
+				if = {
+					limit = { game_date < 1883.4.1 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_buu_liem }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_vinh_giao }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_vinh_xuong }
+				}
+			}
+		}
+		else_if = {
+			limit = { has_template = eafp_dai_dong_khanh }
+			owner = {
+				if = {
+					limit = { game_date < 1885.1.8 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_khai_dinh }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_bao_dai }
+				}
+				if = {
+					limit = { game_date < 1885.6.1 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_buu_tung }
+				}
+			}
+		}
+		else_if = {
+			limit = { has_template = eafp_dai_thanh_thai }
+			owner = {
+				if = {
+					limit = { game_date < 1899.12.19 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_duy_tan }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_bao_ngoc }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_bao_vang }
+				}
+				if = {
+					limit = { game_date < 1900.4.1 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_vinh_ngoan }
+				}
+			}
+		}
+		else_if = {
+			limit = { has_template = eafp_dai_ham_nghi }
+			owner = {
+				if = {
+					limit = { game_date < 1888.4.1 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_buu_trac }
+				}
+				if = {
+					limit = { game_date < 1909.10.6 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_minh_duc }
+				}
+			}
+		}
+		else_if = {
+			limit = { has_template = eafp_dai_khai_dinh }
+			owner = {
+				if = {
+					limit = { game_date < 1913.1.22 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_bao_dai }
+				}
+			}
+		}
+		else_if = {
+			limit = { has_template = eafp_dai_duy_tan }
+			owner = {
+				if = {
+					limit = { game_date < 1932.4.30 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_bao_ngoc }
+				}
+				if = {
+					limit = { game_date < 1933.7.8 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_bao_vang }
+				}
+			}
+		}
+		else_if = {
+			limit = { has_template = eafp_dai_buu_liem }
+			owner = {
+				if = {
+					limit = { game_date < 1912.4.1 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_vinh_giao }
+				}
+				if = {
+					limit = { game_date < 1934.4.1 }
+					add_to_variable_list = { name = eafp_dai_impossible_births target = flag:eafp_dai_vinh_xuong }
+				}
+			}
+		}
+		if = {
+			limit = { is_heir_of_own_country = yes is_ruler_of_own_country = no }
+			owner = {
+				if = {
+					limit = { eafp_dai_nguyen_court = yes }
+					ruler = { save_scope_as = eafp_dai_surviving_monarch }
+					trigger_event = { id = eafp_dai_succession.4 days = 1 }
+				}
+			}
+		}
+	}
+}
+
+# The heir is normally already in place (including for abdication). Recheck births and deaths
+# at the vacancy itself. Only Đồng Khánh's death, not a voluntary abdication, invites this override.
+eafp_dai_on_monarch_death = {
+	trigger = {
+		is_ruler_of_own_country = yes
+		owner ?= { eafp_dai_nguyen_court = yes ruler ?= root }
+	}
+	effect = {
+		owner = {
+			clear_saved_scope = eafp_dai_next
+			if = {
+				limit = {
+					ruler = { has_template = eafp_dai_dong_khanh }
+					eafp_dai_french_intervention = yes
+				}
+				eafp_dai_try_thanh_thai = yes
+			}
+			if = {
+				limit = { exists = scope:eafp_dai_next }
+				eafp_dai_enforce_succession = yes
+			}
+			else_if = {
+				# Never override the player's designation at Kiến Phúc's death.
+				limit = {
+					NOT = {
+						AND = {
+							ruler = { has_template = eafp_dai_kien_phuc }
+							heir ?= { eafp_dai_eligible_prince = { TEMPLATE = eafp_dai_dong_khanh } }
+						}
+					}
+				}
+				eafp_dai_prepare_heir = yes
+			}
+		}
+	}
+}
+
+# One country only. An eligible child supersedes a provisional collateral heir after birth.
+# Every intervention has a single calendar window. No catch-up after later subjugation.
+eafp_dai_succession_calendar = {
+	trigger = { eafp_dai_nguyen_court = yes }
+	effect = {
+		eafp_dai_prepare_heir = yes
+		# Russia's monthly 25% illness roll, limited to the two years starting in
+		# the historical month. No scheduled death after a missed window, no
+		# replacement of a different dynasty, and no random heir forced onto the throne.
+		if = {
+			limit = {
+				OR = {
+					AND = { game_date >= 1841.1.1 game_date < 1843.1.1 ruler = { has_template = DAI_minh_mang_nguyen_phuoc } }
+					AND = { game_date >= 1847.11.1 game_date < 1849.11.1 ruler = { has_template = DAI_thieu_tri_nguyen_phuoc } }
+					AND = { game_date >= 1889.1.1 game_date < 1891.1.1 ruler = { has_template = eafp_dai_dong_khanh } }
+					AND = { game_date >= 1925.11.1 game_date < 1927.11.1 ruler = { has_template = eafp_dai_khai_dinh } }
+				}
+				ruler = { is_immortal = no }
+				heir ?= { eafp_dai_nguyen_dynast = yes }
+			}
+			random = {
+				chance = 25
+				ruler = { kill_character = yes }
+			}
+		}
+		else_if = {
+			limit = {
+				game_date >= 1883.7.1
+				game_date < 1883.8.1
+				ruler = { has_template = eafp_dai_tu_duc }
+				heir ?= { eafp_dai_nguyen_dynast = yes }
+			}
+			ruler = { kill_character = yes }
+		}
+		else_if = {
+			limit = {
+				game_date >= 1883.12.1
+				game_date < 1884.1.1
+				ruler = { has_template = eafp_dai_hiep_hoa }
+			}
+			eafp_dai_try_kien_phuc = yes
+			if = {
+				limit = { exists = scope:eafp_dai_next }
+				ruler = { save_scope_as = eafp_dai_hiep_hoa_deposed }
+				eafp_dai_enforce_succession = yes
+				if = {
+					limit = { ruler ?= { has_template = eafp_dai_kien_phuc } }
+					scope:eafp_dai_hiep_hoa_deposed ?= { kill_character = yes }
+				}
+			}
+		}
+		else_if = {
+			limit = {
+				game_date >= 1884.7.1
+				game_date < 1884.8.1
+				ruler = { has_template = eafp_dai_kien_phuc }
+			}
+			if = {
+				limit = {
+					eafp_dai_brother_available = { TEMPLATE = eafp_dai_ham_nghi }
+					eafp_dai_brother_available = { TEMPLATE = eafp_dai_dong_khanh }
+				}
+				trigger_event = { id = eafp_dai_succession.2 popup = yes }
+			}
+			else_if = {
+				# The standing order already selects the sole brother, Hồng Hưu or the closest relative.
+				limit = { heir ?= { eafp_dai_nguyen_dynast = yes } }
+				ruler = { kill_character = yes }
+			}
+		}
+		else_if = {
+			limit = {
+				game_date >= 1885.9.1
+				game_date < 1885.10.1
+				ruler = { has_template = eafp_dai_ham_nghi }
+				eafp_dai_french_intervention = yes
+			}
+			eafp_dai_try_dong_khanh = yes
+			eafp_dai_enforce_succession = yes
+		}
+		else_if = {
+			limit = {
+				game_date >= 1907.9.1
+				game_date < 1907.10.1
+				ruler = { has_template = eafp_dai_thanh_thai }
+				eafp_dai_french_intervention = yes
+			}
+			eafp_dai_try_duy_tan = yes
+			eafp_dai_enforce_succession = yes
+		}
+		else_if = {
+			limit = {
+				game_date >= 1916.5.1
+				game_date < 1916.6.1
+				ruler = { has_template = eafp_dai_duy_tan }
+				eafp_dai_french_intervention = yes
+			}
+			eafp_dai_try_khai_dinh = yes
+			eafp_dai_enforce_succession = yes
+		}
+	}
+}

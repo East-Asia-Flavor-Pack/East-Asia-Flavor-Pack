@@ -1,0 +1,80 @@
+﻿# 저널 소유국 기준. 종속국이 남아 있으면 그 정부가 독립을 요구한다.
+eafp_khmer_force_revolt = {
+	if = {
+		limit = { c:CAM ?= { is_direct_subject_of = ROOT } }
+		c:CAM = {
+			create_diplomatic_play = {
+				type = dp_independence
+				target_country = ROOT
+				add_war_goal = { holder = ROOT type = annex_country target_country = c:CAM }
+			}
+		}
+	}
+	else_if = {
+		limit = {
+			NOT = { exists = c:CAM }
+			any_scope_state = { count >= 2 }
+		}
+		# 프놈펜이 있는 주, 캄보디아 내 다른 주, 나머지 크메르 본토 순.
+		ordered_scope_state = {
+			limit = {
+				is_treaty_port = no
+				state_region = { is_homeland = cu:khmer }
+			}
+			order_by = {
+				value = 0
+				if = { limit = { this = p:xD45279.state } add = 4 }
+				if = { limit = { state_region = s:STATE_CAMBODIA } add = 2 }
+				if = { limit = { is_capital = no } add = 1 }
+			}
+			position = 0
+			check_range_bounds = no
+			save_scope_as = eafp_khmer_uprising_state
+		}
+		if = {
+			limit = { exists = scope:eafp_khmer_uprising_state }
+			create_country = {
+				tag = CAM
+				origin = ROOT
+				state = scope:eafp_khmer_uprising_state
+			}
+			c:CAM ?= {
+				create_diplomatic_play = {
+					type = dp_secession
+					target_country = ROOT
+					annex_as_civil_war = yes
+					add_war_goal = {
+						holder = ROOT
+						type = annex_country
+						target_country = c:CAM
+						primary_demand = yes
+					}
+				}
+			}
+		}
+	}
+}
+
+# 기존 외교전과 기한 만료로 발생한 외교전 모두 같은 처리를 거친다.
+eafp_khmer_issue_failure = {
+	if = {
+		limit = { eafp_khmer_revolt_active = yes }
+		custom_tooltip = {
+			text = eafp_khmer_siam_response_tt
+			c:SIA ?= {
+				if = {
+					limit = { is_subject = no }
+					if = {
+						limit = { has_truce_with = ROOT }
+						end_truce = ROOT
+					}
+					if = {
+						limit = { is_player = no }
+						set_strategy = ai_strategy_eafp_siam_khmer
+					}
+				}
+			}
+		}
+	}
+	trigger_event = { id = khmer_issue_events.2 popup = yes }
+}
