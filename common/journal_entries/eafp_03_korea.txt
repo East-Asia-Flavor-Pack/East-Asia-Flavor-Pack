@@ -317,10 +317,9 @@ REPLACE:je_korean_rebellion = {
 	# Added by event
 
 	immediate = {
-		# 이 표식이 없는 기존 저장만 당시 임금으로 승패를 추정한다.
-		scope:journal_entry = { set_variable = eafp_kor_tracks_revolution }
 		c:KOR ?= {
 			save_scope_as = korea_scope
+			# 바닐라 일지 설명에 개전 당시 임금의 이름과 칭호를 표시한다.
 			ruler ?= {
 				save_scope_as = korea_ruler_scope
 			}
@@ -352,10 +351,7 @@ REPLACE:je_korean_rebellion = {
 			OR = {
 				NOT = { exists = c:KOR }
 				AND = {
-					scope:journal_entry ?= {
-						has_variable = eafp_kor_tracks_revolution
-						journal_entry_age >= 1
-					}
+					scope:journal_entry ?= { journal_entry_age >= 1 }
 					c:KOR ?= {
 						has_revolution = no
 						NOR = {
@@ -387,20 +383,7 @@ REPLACE:je_korean_rebellion = {
 				has_revolution = no
 				custom_tooltip = {
 					text = je_korean_rebellion_government_victory
-					OR = {
-						var:eafp_kor_war_result ?= flag:court
-						# 구 저장에서만 개전 당시 임금으로 판정한다. 전쟁 중 정상 승계는 패전이 아니다.
-						AND = {
-							NOR = {
-								scope:journal_entry ?= { has_variable = eafp_kor_tracks_revolution }
-								has_variable = eafp_kor_court_ended
-								has_variable = eafp_kor_war_result
-								has_variable = eafp_kor_revolt_country
-							}
-							scope:korea_scope ?= { has_revolution = no }
-							scope:korea_ruler_scope ?= { is_ruler_of_own_country = yes }
-						}
-					}
+					var:eafp_kor_war_result ?= flag:court
 				}
 			}
 		}
@@ -470,18 +453,6 @@ REPLACE:je_korean_rebellion = {
 					OR = {
 						var:eafp_kor_war_result ?= flag:monarchy
 						var:eafp_kor_war_result ?= flag:republic
-						AND = {
-							NOR = {
-								scope:journal_entry ?= { has_variable = eafp_kor_tracks_revolution }
-								has_variable = eafp_kor_court_ended
-								has_variable = eafp_kor_war_result
-								has_variable = eafp_kor_revolt_country
-							}
-							OR = {
-								NOT = { exists = scope:korea_ruler_scope }
-								scope:korea_ruler_scope ?= { is_ruler_of_own_country = no }
-							}
-						}
 					}
 				}
 			}

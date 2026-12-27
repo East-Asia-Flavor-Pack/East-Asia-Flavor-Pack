@@ -39,18 +39,9 @@ je_korean_kings_health = {
 		effect = {
 			remove_variable = no_heirs
 			var:eafp_kor_revolt_country ?= { remove_variable = no_heirs }
-			# 반정 군주와 책봉된 동궁도 포함한다. 구 저장의 왕족은 템플릿으로 찾는다.
+			# 시작 군주와 이후 책봉·즉위한 왕족의 보호를 해제한다.
 			every_scope_character = {
-				limit = {
-					OR = {
-						has_variable = eafp_kor_royal_generation
-						has_template = eafp_kor_yi_hwan_character_template
-						has_template = eafp_kor_yi_byeon_character_template
-						has_template = eafp_kor_yi_hyeong_character_template
-						has_template = eafp_kor_yi_cheok_character_template
-						has_template = eafp_kor_yi_hui2_character_template
-					}
-				}
+				limit = { has_variable = eafp_kor_royal_generation }
 				set_character_busy_and_immortal = no
 				remove_variable = regency_complete
 			}
@@ -82,7 +73,7 @@ je_korean_kings_health = {
 			}
 			remove_variable = no_heirs
 			var:eafp_kor_revolt_country ?= { remove_variable = no_heirs }
-			# 정상 완료에서 이어진 이벤트만 허용한다. 이전 저장의 고종 즉위 예약과 구분한다.
+			# 일지를 완료한 나라에서만 원자 탄생을 처리한다.
 			save_scope_as = eafp_kor_health_completed_country
 			if = {
 				limit = { ruler ?= { has_template = eafp_kor_yi_hyeong_character_template } }
@@ -281,15 +272,6 @@ je_korean_kings_health = {
 
 	on_weekly_pulse = {
 		effect = {
-			# 이전 저장에서 일지 도중 제한이 풀렸으면 복구한다.
-			if = {
-				limit = {
-					country_has_monarchy_law = yes
-					NOT = { has_variable = eafp_kor_dynasty_ended }
-					NOT = { has_variable = no_heirs }
-				}
-				set_variable = no_heirs
-			}
 			if = {
 				limit = {
 					NOT = { has_technology_researched = quinine }

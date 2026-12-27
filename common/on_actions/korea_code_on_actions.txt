@@ -23,20 +23,11 @@ korea_on_monthly_pulse_country = {
 	effect = {
 		# 조정과 반란국 모두 동궁이 비었으면 현 임금의 후보 순서를 확인한다.
 		if = {
-			limit = { eafp_kor_has_royal_succession = yes }
-			ruler = { eafp_kor_set_royal_generation = yes }
-			# 새 즉위 처리가 없던 저장도 현재 재위자가 철종이면 다음 대에 이력을 남긴다.
-			if = {
-				limit = {
-					NOT = { has_variable = eafp_kor_byeon_reigned }
-					ruler = { has_template = eafp_kor_yi_byeon_character_template }
-				}
-				set_variable = eafp_kor_byeon_reigned
+			limit = {
+				eafp_kor_has_royal_succession = yes
+				NOT = { exists = heir }
 			}
-			if = {
-				limit = { NOT = { exists = heir } }
-				eafp_kor_select_successor = { URGENT = no }
-			}
+			eafp_kor_select_successor = { URGENT = no }
 		}
 		var:eafp_kor_revolt_country ?= {
 			if = {
@@ -403,8 +394,6 @@ korea_on_revolution_start = {
 		if = {
 			limit = { country_has_monarchy_law = yes exists = ruler }
 			set_variable = { name = eafp_kor_court_king value = ruler }
-			# 승전자가 표식을 계속 가지고 있던 이전 저장의 호환 처리
-			ruler = { remove_variable = is_kor_revolt_king_eafp }
 		}
 		scope:target = {
 			set_variable = { name = eafp_kor_revolt_court value = ROOT }
@@ -516,13 +505,6 @@ eafp_kor_resolve_royal_war = {
 		OR = {
 			has_variable = eafp_kor_rebel_result
 			has_variable = eafp_kor_court_ended
-			# 구 저장은 전쟁의 대상국 대신 추대자에게만 표식이 있다.
-			AND = {
-				c:KOR ?= THIS
-				has_revolution = no
-				NOR = { has_variable = eafp_kor_revolt_country has_variable = eafp_kor_revolt_court }
-				ruler ?= { has_variable = is_kor_revolt_king_eafp }
-			}
 		}
 	}
 	effect = {
@@ -531,7 +513,6 @@ eafp_kor_resolve_royal_war = {
 				OR = {
 					has_variable = eafp_kor_rebel_result
 					var:eafp_kor_revolt_country ?= THIS
-					NOT = { has_variable = eafp_kor_court_ended }
 				}
 			}
 			remove_variable = eafp_kor_revolt_court

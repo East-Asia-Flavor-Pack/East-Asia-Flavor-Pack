@@ -293,13 +293,13 @@ flowchart TD
 
 | 처리 시점 | 스크립트와 확인할 동작 |
 |---|---|
-| 개전 | [혁명 발발](../common/on_actions/korea_code_on_actions.txt#L389)에서 반란국의 군주제 법을 확인한다. [반란 후보표](../common/scripted_effects/eafp_kor_claimants.txt)와 [특별 사건 조건](../common/scripted_triggers/eafp_kor_claimants.txt)이 우선순위를 정한다. |
+| 개전 | [혁명 발발](../common/on_actions/korea_code_on_actions.txt#L380)에서 반란국의 군주제 법을 확인한다. [반란 후보표](../common/scripted_effects/eafp_kor_claimants.txt)와 [특별 사건 조건](../common/scripted_triggers/eafp_kor_claimants.txt)이 우선순위를 정한다. |
 | 종친 조회 | [등장 시기와 결격 조건](../common/scripted_triggers/eafp_kor_royal_candidates.txt)을 거쳐 [공통 인선 처리](../common/scripted_effects/eafp_kor_royal_candidates.txt)에서 기존 인물을 먼저 찾는다. [기존 인물](../common/character_templates/eafp_character_templates_KOR.txt)과 [추가 종친 25명](../common/character_templates/eafp_kor_royal_templates.txt)은 개명 뒤에도 같은 템플릿을 쓴다. |
-| 왕위 계승 | [월간 점검](../common/on_actions/korea_code_on_actions.txt#L19)과 [군주 사망](../common/on_actions/korea_code_on_actions.txt#L100)이 같은 [계승표](../common/scripted_effects/eafp_kor_succession.txt)를 사용한다. 동궁이 이미 있으면 바꾸지 않는다. |
-| 출생과 즉위 | [새 임금과 자연 출생](../common/on_actions/korea_code_on_actions.txt#L279), [조선 사건](../events/eafp_kor_events/eafp_kor_mainline.txt)의 원자 탄생·봉영 처리가 [휘와 항렬](../common/scripted_effects/eafp_kor_royal_names.txt)을 공유한다. 이척은 원자 탄생 때에는 신생아이고, 뒤늦게 처음 불려오면 1874년생으로 계산한다. |
+| 왕위 계승 | [월간 점검](../common/on_actions/korea_code_on_actions.txt#L19)과 [군주 사망](../common/on_actions/korea_code_on_actions.txt#L91)이 같은 [계승표](../common/scripted_effects/eafp_kor_succession.txt)를 사용한다. 동궁이 이미 있으면 바꾸지 않는다. |
+| 출생과 즉위 | [새 임금과 자연 출생](../common/on_actions/korea_code_on_actions.txt#L270), [조선 사건](../events/eafp_kor_events/eafp_kor_mainline.txt)의 원자 탄생·봉영 처리가 [휘와 항렬](../common/scripted_effects/eafp_kor_royal_names.txt)을 공유한다. 이척은 원자 탄생 때에는 신생아이고, 뒤늦게 처음 불려오면 1874년생으로 계산한다. |
 | 왕실 알림 | [알림](../common/messages/eafp_kor_royal_messages.txt)에 [원명, 항렬과 휘](../common/customizable_localization/eafp_kor_royal_names.txt)를 표시한다. [한국어 표기](../localization/korean/eafp_kor_royal_names_l_korean.yml)에서 벽자의 자형과 문자 번호를 대조할 수 있다. |
-| 전쟁 중 정체 변경과 승패 | [법 적용과 혁명 종료](../common/on_actions/korea_code_on_actions.txt#L421)에서 진영과 동궁을 확인한다. [승리 호출 순서](../common/on_actions/00_code_on_actions_definition.txt#L140)에 따라 [승패 확정](../common/on_actions/korea_code_on_actions.txt#L514)은 당일, 일지 수치 보정은 다음 날 실행한다. |
-| 왕조 종결 | [주상의 상태·수렴청정·세도정치](../common/journal_entries/eafp_korean_journal.txt)는 왕실 보호와 섭정 기록을 정리한다. [국제 일지 「조선 혁명」](../common/journal_entries/eafp_03_korea.txt)은 승패 기록을 먼저 확인한다. |
+| 전쟁 중 정체 변경과 승패 | [법 적용과 혁명 종료](../common/on_actions/korea_code_on_actions.txt#L410)에서 진영과 동궁을 확인한다. [승리 호출 순서](../common/on_actions/00_code_on_actions_definition.txt#L140)에 따라 [승패 확정](../common/on_actions/korea_code_on_actions.txt#L503)은 당일, 일지 수치 보정은 다음 날 실행한다. |
+| 왕조 종결 | [주상의 상태·수렴청정·세도정치](../common/journal_entries/eafp_korean_journal.txt)는 왕실 보호와 섭정 기록을 정리한다. [국제 일지 「조선 혁명」](../common/journal_entries/eafp_03_korea.txt)은 개전 당시 임금을 설명에만 표시한다. 승패는 종전 기록으로만 판정한다. |
 
 아래 표는 게임 안에서 확인할 사례다. 특히 합병 순간의 인물 이전, 저장 후 재개, 알림의 글꼴 표시는 실제 플레이에서 확인한다.
 
