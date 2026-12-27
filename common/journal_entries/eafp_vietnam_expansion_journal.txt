@@ -1,0 +1,553 @@
+﻿je_eafp_dai_hegemony = {
+	activation_description = {
+		custom_tooltip = {
+			text = eafp_dai_south_at_peace_tt
+			NOT = { AND = { exists = c:CPA has_war_with = c:CPA } }
+			NOT = { eafp_dai_champa_seceding = yes }
+		}
+		custom_tooltip = {
+			text = eafp_dai_no_foreign_overlord_tt
+			OR = {
+				is_subject = no
+				overlord ?= { OR = { c:CHI ?= this country_has_primary_culture = cu:han } }
+			}
+		}
+	}
+	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
+	group = je_group_historical_content
+	dlc = dlc_eafp
+	weight = 95
+	can_revolution_inherit = yes
+	should_be_pinned_by_default_uninvolved_or_context = yes
+
+	is_shown_when_inactive = {
+		c:DAI ?= this
+		NOT = { has_modifier = eafp_dai_southeast_hegemon }
+	}
+
+	possible = {
+		c:DAI ?= this
+		NOT = { has_modifier = eafp_dai_southeast_hegemon }
+		custom_tooltip = {
+			text = eafp_dai_south_at_peace_tt
+			NOT = { AND = { exists = c:CPA has_war_with = c:CPA } }
+			NOT = { eafp_dai_champa_seceding = yes }
+		}
+		custom_tooltip = {
+			text = eafp_dai_no_foreign_overlord_tt
+			OR = {
+				is_subject = no
+				overlord ?= { OR = { c:CHI ?= this country_has_primary_culture = cu:han } }
+			}
+		}
+	}
+
+	immediate = {
+		s:STATE_TONKIN = { save_scope_as = eafp_dai_tonkin }
+		s:STATE_ANNAM = { save_scope_as = eafp_dai_annam }
+		s:STATE_MEKONG = { save_scope_as = eafp_dai_mekong }
+		s:STATE_CAMBODIA = { save_scope_as = eafp_dai_cambodia }
+		s:STATE_LAOS = { save_scope_as = eafp_dai_laos }
+		s:STATE_CHIANG_MAI = { save_scope_as = eafp_dai_chiang_mai }
+		s:STATE_NAKHON_RATCHASIMA = { save_scope_as = eafp_dai_nakhon_ratchasima }
+		s:STATE_BANGKOK = { save_scope_as = eafp_dai_bangkok }
+		c:SIA ?= { save_scope_as = eafp_dai_siam }
+		trigger_event = { id = eafp_dai_expansion.10 popup = yes }
+	}
+
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = eafp_dai_hegemony_concluded_desc
+		trigger = {
+			hidden_trigger = {
+				OR = {
+					is_subject = no
+					overlord ?= { OR = { c:CHI ?= this country_has_primary_culture = cu:han } }
+				}
+			}
+			custom_tooltip = {
+				text = eafp_dai_hold_vietnam_tt
+				NOT = {
+					any_state_in_indochina = {
+						OR = {
+							state_region = s:STATE_TONKIN
+							state_region = s:STATE_ANNAM
+							state_region = s:STATE_MEKONG
+						}
+						owner = {
+							NOT = { this = ROOT }
+							NOT = { is_subject_of = ROOT }
+							NOT = { is_country_type = decentralized }
+						}
+					}
+				}
+			}
+			custom_tooltip = {
+				text = eafp_dai_hold_cambodia_tt
+				NOT = {
+					any_state_in_indochina = {
+						state_region = s:STATE_CAMBODIA
+						owner = {
+							NOT = { this = ROOT }
+							NOT = { is_subject_of = ROOT }
+							NOT = { is_country_type = decentralized }
+						}
+					}
+				}
+			}
+			custom_tooltip = {
+				text = eafp_dai_hold_laos_tt
+				NOT = {
+					any_state_in_indochina = {
+						state_region = s:STATE_LAOS
+						owner = {
+							NOT = { this = ROOT }
+							NOT = { is_subject_of = ROOT }
+							NOT = { is_country_type = decentralized }
+						}
+					}
+				}
+			}
+			custom_tooltip = {
+				text = eafp_dai_hold_chiang_mai_tt
+				NOT = {
+					any_state_in_indochina = {
+						state_region = s:STATE_CHIANG_MAI
+						owner = {
+							NOT = { this = ROOT }
+							NOT = { is_subject_of = ROOT }
+							NOT = { is_country_type = decentralized }
+						}
+					}
+				}
+			}
+			custom_tooltip = {
+				text = eafp_dai_hold_nakhon_ratchasima_tt
+				NOT = {
+					any_state_in_indochina = {
+						state_region = s:STATE_NAKHON_RATCHASIMA
+						owner = {
+							NOT = { this = ROOT }
+							NOT = { is_subject_of = ROOT }
+							NOT = { is_country_type = decentralized }
+						}
+					}
+				}
+			}
+			custom_tooltip = {
+				text = eafp_dai_hold_bangkok_tt
+				NOT = {
+					any_state_in_indochina = {
+						state_region = s:STATE_BANGKOK
+						owner = {
+							NOT = { this = ROOT }
+							NOT = { is_subject_of = ROOT }
+							NOT = { is_country_type = decentralized }
+						}
+					}
+				}
+			}
+
+			custom_tooltip = {
+				text = eafp_dai_first_in_indochina_tt
+				NOT = {
+					any_country = {
+						is_subject = no
+						NOT = { this = ROOT }
+						capital ?= { is_in_geographic_region = geographic_region_indochina }
+						prestige > ROOT.prestige
+					}
+				}
+			}
+		}
+		effect = {
+			add_modifier = { name = eafp_dai_southeast_hegemon }
+			trigger_event = { id = eafp_dai_expansion.19 popup = yes }
+		}
+	}
+
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = eafp_dai_expansion_subjugated_desc
+		trigger = {
+			custom_tooltip = {
+				text = eafp_dai_foreign_overlord_tt
+				is_subject = yes
+				overlord ?= {
+					NOT = { c:CHI ?= this }
+					NOT = { country_has_primary_culture = cu:han }
+				}
+			}
+		}
+		effect = { trigger_event = { id = eafp_dai_expansion.18 popup = yes } }
+	}
+
+	on_monthly_pulse = {
+		random_events = {
+			150 = 0
+			8 = eafp_dai_expansion.11
+			8 = eafp_dai_expansion.12
+			6 = eafp_dai_expansion.13
+		}
+	}
+
+	# 지도의 ROOT는 주이므로 저널 소유국은 태그로 부른다
+	map_color = {
+		if = {
+			limit = {
+				OR = {
+					state_region = s:STATE_TONKIN
+					state_region = s:STATE_ANNAM
+					state_region = s:STATE_MEKONG
+					state_region = s:STATE_CAMBODIA
+					state_region = s:STATE_LAOS
+					state_region = s:STATE_CHIANG_MAI
+					state_region = s:STATE_NAKHON_RATCHASIMA
+					state_region = s:STATE_BANGKOK
+				}
+			}
+			if = {
+				limit = { exists = c:DAI owner ?= { OR = { c:DAI = this is_subject_of = c:DAI } } }
+				value = "eafp_map_ready"
+			}
+			else_if = {
+				limit = { owner ?= { is_country_type = decentralized } }
+				value = "eafp_map_neutral"
+			}
+			else = { value = "eafp_map_foreign" }
+		}
+	}
+	map_tooltip = {
+		if = {
+			limit = {
+				OR = {
+					state_region = s:STATE_TONKIN
+					state_region = s:STATE_ANNAM
+					state_region = s:STATE_MEKONG
+					state_region = s:STATE_CAMBODIA
+					state_region = s:STATE_LAOS
+					state_region = s:STATE_CHIANG_MAI
+					state_region = s:STATE_NAKHON_RATCHASIMA
+					state_region = s:STATE_BANGKOK
+				}
+			}
+			if = {
+				limit = { exists = c:DAI owner ?= { OR = { c:DAI = this is_subject_of = c:DAI } } }
+				custom_tooltip_no_bullet = eafp_map_dai_ours
+			}
+			else_if = {
+				limit = { owner ?= { is_country_type = decentralized } }
+				custom_tooltip_no_bullet = eafp_map_dai_decentralized
+			}
+			else = { custom_tooltip_no_bullet = eafp_map_dai_foreign }
+		}
+	}
+}
+
+je_eafp_dai_liangguang = {
+	activation_description = { has_modifier = eafp_dai_southeast_hegemon is_subject = no }
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+	group = je_group_historical_content
+	dlc = dlc_eafp
+	weight = 94
+	can_revolution_inherit = yes
+	should_be_pinned_by_default_uninvolved_or_context = yes
+
+	is_shown_when_inactive = { c:DAI ?= this }
+	possible = {
+		c:DAI ?= this
+		has_modifier = eafp_dai_southeast_hegemon
+		is_subject = no
+		trigger_if = {
+			limit = { is_ai = yes }
+			hidden_trigger = {
+				NOT = {
+					any_state_in_south_china = {
+						state_region = s:STATE_GUANGDONG
+						owner = {
+							NOT = { eafp_dai_is_western_power = yes }
+							army_power_projection > ROOT.army_power_projection
+						}
+					}
+				}
+			}
+		}
+	}
+
+	immediate = {
+		s:STATE_GUANGDONG = { save_scope_as = eafp_dai_guangdong }
+		s:STATE_SHAOZHOU = { save_scope_as = eafp_dai_shaozhou }
+		s:STATE_GUANGXI = { save_scope_as = eafp_dai_guangxi }
+		s:STATE_FUJIAN = { save_scope_as = eafp_dai_fujian }
+		trigger_event = { id = eafp_dai_expansion.20 popup = yes }
+	}
+
+	outcome = {	# 두 결말의 조건을 배타적으로 둔다
+		header = eafp_dai_outcome_baiyue_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = eafp_dai_outcome_baiyue_desc
+		trigger = {
+			custom_tooltip = { text = eafp_dai_formed_nanyue_tt c:NVT ?= this }
+			custom_tooltip = {
+				text = eafp_dai_hold_fujian_tt
+				any_scope_state = { state_region = s:STATE_FUJIAN is_treaty_port = no }
+				NOT = {
+					any_state_in_south_china = {
+						state_region = s:STATE_FUJIAN
+						owner = { NOT = { this = ROOT } NOT = { eafp_dai_is_western_power = yes } }
+					}
+				}
+			}
+		}
+		effect = {
+			add_primary_culture = cu:zhuang
+			add_primary_culture = cu:min
+			add_modifier = { name = eafp_dai_baiyue_empire days = very_long_modifier_time }
+			trigger_event = { id = eafp_dai_expansion.29 popup = yes }
+		}
+	}
+	outcome = {
+		header = eafp_dai_outcome_nanyue_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = eafp_dai_outcome_nanyue_desc
+		trigger = {
+			custom_tooltip = { text = eafp_dai_formed_nanyue_tt c:NVT ?= this }
+			custom_tooltip = {
+				text = eafp_dai_without_fujian_tt
+				NOT = {
+					AND = {
+						any_scope_state = { state_region = s:STATE_FUJIAN is_treaty_port = no }
+						NOT = {
+							any_state_in_south_china = {
+								state_region = s:STATE_FUJIAN
+								owner = { NOT = { this = ROOT } NOT = { eafp_dai_is_western_power = yes } }
+							}
+						}
+					}
+				}
+			}
+		}
+		effect = {
+			add_modifier = { name = eafp_dai_nanyue_restored days = very_long_modifier_time }
+			trigger_event = { id = eafp_dai_expansion.29 popup = yes }
+		}
+	}
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = eafp_dai_expansion_subjugated_desc
+		trigger = { is_subject = yes NOT = { c:NVT ?= this } }
+		effect = { trigger_event = { id = eafp_dai_expansion.18 popup = yes } }
+	}
+
+	on_monthly_pulse = {
+		events = {
+			eafp_dai_expansion.25
+		}
+		random_events = {
+			150 = 0
+			8 = eafp_dai_expansion.22
+			8 = eafp_dai_expansion.23
+			10 = eafp_dai_expansion.24
+		}
+	}
+
+	map_color = {
+		if = {
+			limit = {
+				OR = {
+					state_region = s:STATE_GUANGDONG
+					state_region = s:STATE_SHAOZHOU
+					state_region = s:STATE_GUANGXI
+					state_region = s:STATE_FUJIAN
+				}
+			}
+			if = {
+				limit = { owner ?= { OR = { c:DAI ?= this c:NVT ?= this } } }
+				value = "eafp_map_ready"
+			}
+			else_if = {
+				limit = { owner ?= { eafp_dai_is_western_power = yes } }
+				value = "eafp_map_orange"
+			}
+			else_if = {
+				limit = { state_region = s:STATE_FUJIAN }
+				value = "eafp_map_ochre"
+			}
+			else = { value = "eafp_map_foreign" }
+		}
+	}
+	map_tooltip = {
+		if = {
+			limit = {
+				OR = {
+					state_region = s:STATE_GUANGDONG
+					state_region = s:STATE_SHAOZHOU
+					state_region = s:STATE_GUANGXI
+					state_region = s:STATE_FUJIAN
+				}
+			}
+			if = {
+				limit = { owner ?= { OR = { c:DAI ?= this c:NVT ?= this } } }
+				custom_tooltip_no_bullet = eafp_map_dai_ours
+			}
+			else_if = {
+				limit = { owner ?= { eafp_dai_is_western_power = yes } }
+				custom_tooltip_no_bullet = eafp_map_dai_port
+			}
+			else_if = {
+				limit = { state_region = s:STATE_FUJIAN }
+				custom_tooltip_no_bullet = eafp_map_dai_optional
+			}
+			else = { custom_tooltip_no_bullet = eafp_map_dai_foreign }
+		}
+	}
+}
+
+je_eafp_dai_expel_west = {
+	activation_description = { c:NVT ?= this is_subject = no }
+	icon = "gfx/interface/icons/event_icons/event_fire.dds"
+	group = je_group_historical_content
+	dlc = dlc_eafp
+	weight = 93
+	can_revolution_inherit = yes
+	should_be_pinned_by_default_uninvolved_or_context = yes
+
+	is_shown_when_inactive = {
+		OR = { c:DAI ?= this c:NVT ?= this }
+		NOT = { has_modifier = eafp_dai_southern_order }
+		NOT = { has_modifier = eafp_dai_lord_of_southern_seas }
+	}
+	possible = {
+		c:NVT ?= this
+		is_subject = no
+		NOT = { has_modifier = eafp_dai_southern_order }
+		NOT = { has_modifier = eafp_dai_lord_of_southern_seas }
+	}
+	immediate = { trigger_event = { id = eafp_dai_expansion.30 popup = yes } }
+	modifiers_while_active = { eafp_dai_banner_of_expulsion }
+
+	outcome = {
+		header = eafp_dai_outcome_southern_seas_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = eafp_dai_outcome_southern_seas_desc
+		trigger = {
+			custom_tooltip = {
+				text = eafp_dai_southern_order_proclaimed_tt
+				OR = { has_modifier = eafp_dai_southern_order has_modifier = eafp_dai_lord_of_southern_seas }
+			}
+			custom_tooltip = {
+				text = eafp_dai_with_islands_tt
+				has_modifier = eafp_dai_lord_of_southern_seas
+			}
+		}
+		effect = { trigger_event = { id = eafp_dai_expansion.39 popup = yes } }
+	}
+	outcome = {
+		header = eafp_dai_outcome_expelled_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = eafp_dai_outcome_expelled_desc
+		trigger = {
+			custom_tooltip = {
+				text = eafp_dai_southern_order_proclaimed_tt
+				OR = { has_modifier = eafp_dai_southern_order has_modifier = eafp_dai_lord_of_southern_seas }
+			}
+			custom_tooltip = {
+				text = eafp_dai_mainland_only_tt
+				has_modifier = eafp_dai_southern_order
+			}
+		}
+		effect = { trigger_event = { id = eafp_dai_expansion.39 popup = yes } }
+	}
+	outcome = {
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
+		color = "blue_negative"
+		conclusion_desc = eafp_dai_expansion_subjugated_desc
+		trigger = {
+			is_subject = yes
+			NOT = { has_modifier = eafp_dai_southern_order }
+			NOT = { has_modifier = eafp_dai_lord_of_southern_seas }
+		}
+		effect = { trigger_event = { id = eafp_dai_expansion.18 popup = yes } }
+	}
+
+	on_monthly_pulse = {
+		random_events = {
+			150 = 0
+			12 = eafp_dai_expansion.31
+			8 = eafp_dai_expansion.32
+		}
+	}
+
+	map_color = {
+		if = {
+			limit = {
+				OR = {
+					is_in_geographic_region = geographic_region_indochina
+					is_in_geographic_region = geographic_region_south_china
+					is_in_geographic_region = geographic_region_indonesia
+				}
+			}
+			if = {
+				limit = { exists = c:NVT owner ?= { OR = { c:NVT = this is_subject_of = c:NVT } } }
+				value = "eafp_map_ready"
+			}
+			else_if = {
+				limit = { owner ?= { any_primary_culture = { has_discrimination_trait_group = heritage_group_european } } }
+				value = "eafp_map_foreign"
+			}
+			else_if = {
+				limit = { owner ?= { eafp_dai_is_western_power = yes } }
+				value = "eafp_map_ochre"
+			}
+			else = { value = "eafp_map_neutral" }
+		}
+	}
+	map_color_second = {	# 빗금 = 최대 결말에만 필요한 권역의 서양 땅
+		if = {
+			limit = {
+				is_in_geographic_region = geographic_region_indonesia
+				owner ?= { eafp_dai_is_western_power = yes }
+			}
+			value = "eafp_map_light_stripe"
+		}
+	}
+	map_tooltip = {
+		if = {
+			limit = {
+				OR = {
+					is_in_geographic_region = geographic_region_indochina
+					is_in_geographic_region = geographic_region_south_china
+					is_in_geographic_region = geographic_region_indonesia
+				}
+			}
+			if = {
+				limit = { exists = c:NVT owner ?= { OR = { c:NVT = this is_subject_of = c:NVT } } }
+				custom_tooltip_no_bullet = eafp_map_dai_ours
+			}
+			else_if = {
+				limit = { owner ?= { any_primary_culture = { has_discrimination_trait_group = heritage_group_european } } }
+				custom_tooltip_no_bullet = eafp_map_dai_western
+			}
+			else_if = {
+				limit = { owner ?= { eafp_dai_is_western_power = yes } }
+				custom_tooltip_no_bullet = eafp_map_dai_western_subject
+			}
+			else = { custom_tooltip_no_bullet = eafp_map_dai_bystander }
+			if = {
+				limit = { is_in_geographic_region = geographic_region_indonesia }
+				custom_tooltip_no_bullet = eafp_map_dai_indonesia_note
+			}
+		}
+	}
+}

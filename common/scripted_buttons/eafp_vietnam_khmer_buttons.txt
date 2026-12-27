@@ -1,0 +1,202 @@
+﻿eafp_khmer_royal_button = {
+	name = "eafp_khmer_royal_button"
+	desc = "eafp_khmer_royal_button_desc"
+
+	visible = { has_journal_entry = je_khmer_issue }
+
+	cooldown = { years = 3 }
+
+	possible = {
+		eafp_khmer_revolt_active = no
+		exists = c:CAM
+		c:CAM ?= { is_direct_subject_of = ROOT }
+		in_default = no
+	}
+
+	effect = {
+		c:CAM ?= {
+			add_liberty_desire = -10
+			change_relations = { country = ROOT value = 10 }
+		}
+		add_modifier = {
+			name = eafp_khmer_royal_stipends
+			years = 3
+			multiplier = money_amount_multiplier_very_small
+		}
+		cu:khmer = { add_fervor = 2 }
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = {
+				c:CAM ?= { liberty_desire >= 25 }
+				net_fixed_income > money_amount_multiplier_very_small
+			}
+			add = 100
+		}
+	}
+}
+
+eafp_khmer_corvee_button = {
+	name = "eafp_khmer_corvee_button"
+	desc = "eafp_khmer_corvee_button_desc"
+
+	visible = { has_journal_entry = je_khmer_issue }
+
+	cooldown = { days = normal_modifier_time }
+
+	possible = {
+		eafp_khmer_revolt_active = no
+		in_default = no
+		any_scope_state = { eafp_khmer_settled_homeland = yes }
+	}
+
+	effect = {
+		every_scope_state = {
+			limit = { eafp_khmer_settled_homeland = yes }
+			add_loyalists_in_state = { culture = cu:khmer value = 0.05 }
+		}
+		if = {
+			limit = {
+				any_political_movement = { eafp_dai_is_khmer_movement = yes }
+			}
+			random_political_movement = {
+				limit = { eafp_dai_is_khmer_movement = yes }
+				add_modifier = {
+					name = eafp_khmer_corvee_relief
+					days = normal_modifier_time
+				}
+				civil_war ?= { add_civil_war_progress = -0.15 }
+			}
+		}
+		add_modifier = {
+			name = eafp_khmer_corvee_cost
+			days = normal_modifier_time
+			multiplier = money_amount_multiplier_small
+		}
+		cu:khmer = { add_fervor = 3 }
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = {
+				net_fixed_income > money_amount_multiplier_small
+				any_scope_state = {
+					eafp_khmer_settled_homeland = yes
+					loyalist_fraction = { value < 0.20 culture = cu:khmer }
+				}
+			}
+			add = 100
+		}
+	}
+}
+
+eafp_khmer_posts_button = {
+	name = "eafp_khmer_posts_button"
+	desc = "eafp_khmer_posts_button_desc"
+
+	visible = { has_journal_entry = je_khmer_issue }
+
+	cooldown = { days = normal_modifier_time }
+
+	possible = {
+		eafp_khmer_revolt_active = no
+		authority >= 100
+		has_building_levels_in_state_region = {
+			region = STATE_MEKONG
+			building = building_barrack
+			levels >= 10
+		}
+		any_political_movement = { eafp_dai_is_khmer_movement = yes }
+	}
+
+	effect = {
+		random_political_movement = {
+			limit = { eafp_dai_is_khmer_movement = yes }
+			add_modifier = {
+				name = eafp_khmer_river_patrols
+				days = normal_modifier_time
+			}
+			civil_war ?= { add_civil_war_progress = -0.15 }
+		}
+		add_modifier = {
+			name = eafp_khmer_posts_cost
+			days = normal_modifier_time
+		}
+		cu:khmer = { add_fervor = 8 }
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = {
+				any_political_movement = {
+					eafp_dai_is_khmer_movement = yes
+					political_movement_radicalism >= 0.5
+				}
+			}
+			add = 100
+		}
+	}
+}
+
+eafp_khmer_registers_button = {
+	name = "eafp_khmer_registers_button"
+	desc = "eafp_khmer_registers_button_desc"
+
+	visible = { has_journal_entry = je_khmer_issue }
+
+	cooldown = { days = long_modifier_time }
+
+	possible = {
+		eafp_khmer_revolt_active = no
+		NOT = { exists = c:CAM }
+		p:xD45279.state = {
+			owner = ROOT
+			is_treaty_port = no
+			is_incorporated = no
+		}
+		is_at_war = no
+		bureaucracy >= 50
+	}
+
+	effect = {
+		p:xD45279.state = {
+			add_modifier = {
+				name = eafp_khmer_cadastre
+				days = long_modifier_time
+			}
+		}
+		add_modifier = {
+			name = eafp_khmer_registrars
+			days = long_modifier_time
+		}
+		if = {
+			limit = {
+				any_political_movement = { eafp_dai_is_khmer_movement = yes }
+			}
+			random_political_movement = {
+				limit = { eafp_dai_is_khmer_movement = yes }
+				add_modifier = {
+					name = eafp_khmer_household_checks
+					days = long_modifier_time
+				}
+				civil_war ?= { add_civil_war_progress = -0.25 }
+			}
+		}
+		cu:khmer = { add_fervor = 12 }
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = {
+				bureaucracy >= 50
+				p:xD45279.state = { is_incorporated = no }
+			}
+			add = 100
+		}
+	}
+}

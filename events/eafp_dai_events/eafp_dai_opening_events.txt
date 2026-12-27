@@ -1,0 +1,123 @@
+﻿namespace = dai_opening
+
+dai_opening.1 = {
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = dai_opening.1.t
+	desc = dai_opening.1.d
+	flavor = dai_opening.1.f
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	event_image = { texture = "gfx/event_pictures/vietnam.dds" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	fire_only_once = yes
+
+	immediate = {
+		cu:champa = { save_scope_as = vn_cham }
+	}
+
+	option = {
+		name = dai_opening.1.a
+		default_option = yes
+
+		cu:champa = { add_fervor = 5 }
+		random_political_movement = {
+			limit = { eafp_dai_is_cham_movement = yes }
+			add_modifier = { name = eafp_dai_champa_subdued days = normal_modifier_time }
+		}
+		trigger_event = { id = dai_opening.2 popup = yes }
+
+		ai_chance = { base = 60 }
+	}
+
+	option = {
+		name = dai_opening.1.b
+
+		cu:champa = { add_fervor = 2 }
+		ig:ig_landowners = {
+			add_modifier = { name = eafp_dai_court_displeased days = normal_modifier_time }
+		}
+		trigger_event = { id = dai_opening.2 popup = yes }
+
+		ai_chance = { base = 15 }
+	}
+
+	option = {
+		name = dai_opening.1.c
+
+		cu:champa = { add_fervor = 8 }
+		random_political_movement = {
+			limit = { eafp_dai_is_cham_movement = yes }
+			add_modifier = { name = eafp_dai_champa_subdued multiplier = 3 days = normal_modifier_time }
+		}
+		every_scope_state = {
+			limit = { state_region = s:STATE_MEKONG }
+			add_radicals_in_state = { culture = cu:champa value = 0.10 }
+		}
+		trigger_event = { id = dai_opening.2 popup = yes }
+
+		ai_chance = { base = 25 }
+	}
+}
+
+dai_opening.2 = {
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = dai_opening.2.t
+	desc = dai_opening.2.d
+	flavor = dai_opening.2.f
+	icon = "gfx/interface/icons/event_icons/event_skull.dds"
+	event_image = { video = "unspecific_devastation" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+	fire_only_once = yes
+
+	immediate = {
+		s:STATE_MEKONG = { save_scope_as = vn_mekong }
+	}
+
+	option = {
+		name = dai_opening.2.a
+
+		add_radicals = { religion = rel:catholic value = large_radicals }
+		ig:ig_landowners = {
+			add_modifier = { name = eafp_dai_court_pleased days = normal_modifier_time }
+		}
+		if = {
+			limit = { exists = c:FRA }
+			change_relations = { country = c:FRA value = -30 }
+		}
+
+		ai_chance = { base = 30 }
+	}
+
+	option = {
+		name = dai_opening.2.b
+
+		add_modifier = { name = eafp_dai_south_purge days = normal_modifier_time }
+		every_scope_state = {
+			limit = { state_region = s:STATE_MEKONG }
+			add_radicals_in_state = { value = 0.05 }
+		}
+
+		ai_chance = { base = 20 }
+	}
+
+	option = {
+		name = dai_opening.2.c
+		default_option = yes
+
+		every_scope_state = {
+			limit = { state_region = s:STATE_MEKONG }
+			add_modifier = { name = eafp_dai_south_survey days = long_modifier_time }
+			add_radicals_in_state = { pop_type = aristocrats value = 0.10 }
+		}
+		ig:ig_landowners = {
+			add_modifier = { name = eafp_dai_court_displeased days = normal_modifier_time }
+		}
+
+		ai_chance = { base = 50 }
+	}
+}
