@@ -2,7 +2,7 @@
 
 ## 원본
 
-한국학중앙연구원 디지털인문학연구소의 한양도성 타임머신 [2022년 복식 3D 모델 목록](https://dh.aks.ac.kr/hanyang2/wiki/index.php/2022_3D%EB%AA%A8%EB%8D%B8%EB%A7%81-%EB%B3%B5%EC%8B%9D)에서 복식 078 「18세기 사모」 저폴리 모델을 사용했다. [고증 문서](https://dh.aks.ac.kr/hanyang2/wiki/index.php/18%EC%84%B8%EA%B8%B0_%EC%82%AC%EB%AA%A8)에는 김현승의 이름이 기재되어 있다.
+한국학중앙연구원 디지털인문학연구소의 한양도성 타임머신 [2022년 복식 3D 모델 목록](https://dh.aks.ac.kr/hanyang2/wiki/index.php/2022_3D%EB%AA%A8%EB%8D%B8%EB%A7%81-%EB%B3%B5%EC%8B%9D)에서 복식 078 ‘18세기 사모’ 저폴리 모델을 사용했다. [고증 문서](https://dh.aks.ac.kr/hanyang2/wiki/index.php/18%EC%84%B8%EA%B8%B0_%EC%82%AC%EB%AA%A8)에는 김현승의 이름이 기재되어 있다.
 
 - [원본 GLB](https://dh.aks.ac.kr/hanyang2/glb/2022/%EB%B3%B5%EC%8B%9D/3D-18%EC%84%B8%EA%B8%B0_%EC%82%AC%EB%AA%A8.glb)를 2026년 12월 13일에 내려받아 이 폴더에 그대로 보관했다.
 - 파일명은 `3D-18세기_사모.glb`이며 SHA-256은 `acb999d9471df4c747f3d7da9ca8c66f21d3601dfde8893bee39d1b07cb4a693`이다.

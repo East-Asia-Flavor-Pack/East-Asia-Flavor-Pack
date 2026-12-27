@@ -1,6 +1,6 @@
 ---
 name: victoria-3-text-writing
-description: Draft, rewrite, translate, or review player-facing Victoria 3 mod localization, especially event titles, descriptions, flavor text, options, journal titles and reasons, status text, goals, buttons, and tooltips for East Asia Flavor Pack. Use when prose quality, historical voice, field-specific style, or English/Korean/Simplified Chinese localization matters; use the general Victoria 3 modding skill for scripting-only work.
+description: Draft, rewrite, translate, or review player-facing Victoria 3 mod localization for East Asia Flavor Pack. Use for events, journals, buttons, tooltips, historical voice, and vanilla punctuation in English, Korean, or Simplified Chinese. Use the general Victoria 3 modding skill for scripting-only work.
 ---
 
 # Victoria 3 Text Writing
@@ -39,6 +39,7 @@ Use the feature's existing keys, scopes, variables, conditions, and localization
 4. Draft the authored language first, then localize meaning rather than sentence order.
    - Keep all script expressions and formatting tokens unchanged across languages.
    - Rebuild rhythm, honorifics, particles, and idiom for the target language.
+   - Follow [vanilla punctuation by language](references/localization-syntax.md#vanilla-punctuation-by-language) when drafting, translating, or editing. For visible punctuation, matching vanilla fields in the target language take precedence over the source text and inconsistent nearby mod entries. Avoid both forms of East Asian corner quotes.
    - If no source language is identified, treat the most complete nearby EAFP language as the semantic source and state that assumption.
 
 5. Review the text in context.
@@ -48,6 +49,7 @@ Use the feature's existing keys, scopes, variables, conditions, and localization
    - Read dynamic substitutions aloud as if populated; repair grammar around them without changing the expression.
 
 6. Validate keys, tokens, and file format before finishing.
+   - Review the edited values in each language for quote nesting, paired marks, ellipses, separators, and spacing. For punctuation-only edits, confirm that wording, numbers, and game syntax are unchanged.
    - Preserve the neighboring `:0`/`:1` or unversioned key convention.
    - Preserve the language header and exact key spelling.
    - Save edited mod text as UTF-8 with BOM and CRLF.

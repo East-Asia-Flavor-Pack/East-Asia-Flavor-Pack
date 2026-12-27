@@ -75,7 +75,7 @@ flowchart TD
     classDef court fill:#dbeafe,stroke:#2563eb,color:#172554
 ```
 
-**신유정변은 정무를 맡을 세력을 정하는 선택이다.** 어느 쪽을 선택해도 이미 즉위한 군주는 그대로다. 양궁을 지지하면 「서태후의 영향」 일지가 열린다. 명망과 정변 위험을 관리하면서 황제가 직접 정무를 맡을 시기를 살핀다. 1873년 2월에 아직 미성년이면 양궁이 계속 정무를 맡고, 그해 친정일과 이듬해 재수렴 사이에 성년이 되면 그때 정무를 넘긴다.
+**신유정변은 정무를 맡을 세력을 정하는 선택이다.** 어느 쪽을 선택해도 이미 즉위한 군주는 그대로다. 양궁을 지지하면 ‘서태후의 영향’ 일지가 열린다. 명망과 정변 위험을 관리하면서 황제가 직접 정무를 맡을 시기를 살핀다. 1873년 2월에 아직 미성년이면 양궁이 계속 정무를 맡고, 그해 친정일과 이듬해 재수렴 사이에 성년이 되면 그때 정무를 넘긴다.
 
 ### 광서 연간의 수렴과 친정
 
@@ -208,8 +208,8 @@ flowchart TD
 ```
 
 - **동치와 광서**의 아버지들은 형제이고 어머니들은 친자매다. 두 황제는 친사촌이면서 이종사촌이다. 서태후는 동치의 생모이자 광서의 이모다. [고궁박물원 광서제 연보](https://www.dpm.org.cn/court/lineage/226254.html) · [1875년 공친왕의 통고와 주청 미국 공사의 보고](https://history.state.gov/historicaldocuments/frus1875v01/d145)
-- **광서와 재풍**은 이복형제다. 부의(푸이)는 광서의 조카다. 1875년의 순친왕은 혁현, 1908년의 순친왕은 그 아들 재풍이다. [국립고궁박물원 황실 사진전](https://theme.npm.edu.tw/exh105/PhotoRetrospective/ch/page-2.html) · [국립고궁박물관 「청 황제와 황후의 계보」](https://www.gogung.go.kr/cmmn/FileDown.do?fileNm=2019_theShenyangPalaceMuseum_leaflet.pdf#page=15)
-- **부준과 부의**는 모두 부(溥) 항렬이다. 부준의 친부 재의는 혁종의 차남으로 다른 집안에 입양됐다. 두 사람은 도광제의 5남과 7남에게서 각각 이어진 증손이다. [『청사고』 권165 황자세계표](https://zh.wikisource.org/wiki/清史稿/卷165) · [중국제일역사당안관의 부준 관련 문서](https://www.qinghistory.cn/c/431/431805.shtml)
+- **광서와 재풍**은 이복형제다. 부의(푸이)는 광서의 조카다. 1875년의 순친왕은 혁현, 1908년의 순친왕은 그 아들 재풍이다. [국립고궁박물원 황실 사진전](https://theme.npm.edu.tw/exh105/PhotoRetrospective/ch/page-2.html) · [국립고궁박물관 ‘청 황제와 황후의 계보’](https://www.gogung.go.kr/cmmn/FileDown.do?fileNm=2019_theShenyangPalaceMuseum_leaflet.pdf#page=15)
+- **부준과 부의**는 모두 부(溥) 항렬이다. 부준의 친부 재의는 혁종의 차남으로 다른 집안에 입양됐다. 두 사람은 도광제의 5남과 7남에게서 각각 이어진 증손이다. [‘청사고’ 권165 황자세계표](https://zh.wikisource.org/wiki/清史稿/卷165) · [중국제일역사당안관의 부준 관련 문서](https://www.qinghistory.cn/c/431/431805.shtml)
 
 ### 방계와 순친왕가의 종친
 
@@ -235,10 +235,10 @@ flowchart TD
     classDef em fill:#ffedb1,stroke:#a15c09,color:#422006,stroke-width:2px
 ```
 
-- **부륜**은 도광제의 장남 혁위의 양자 재치에게서 태어났다. 1875년에 추천됐다는 기록이 전한다. [『청사고』 황자세계표](https://zh.wikisource.org/wiki/清史稿/卷165) · [국립공공정보도서관 부륜 약전](https://edata.nlpi.edu.tw/CNH/Personage/personage.aspx?ID=0000909)
-- **공친왕가**의 재징은 혁흔의 장남이다. 재징에게 자식이 없어 동생 재형의 아들 부위가 양자로 들어갔다. 부위가 이은 공친왕 작위와 황제 자리는 구별한다. 부유는 부위의 친동생, 위잔은 부위의 아들이다. [고궁박물원 「공친왕 자녀의 삶」](https://www.dpm.org.cn/Uploads/File/2020/04/27/u5ea691f3669e0.pdf) · [부위 약전](https://edata.nlpi.edu.tw/CNH/Personage/personage.aspx?ID=0000531) · [국립역사박물관 부유 약전](https://artistsday.nmh.gov.tw/art11.html) · [위잔의 회고](https://www.chinanews.com/cul/2014/05-15/6173447.shtml)
+- **부륜**은 도광제의 장남 혁위의 양자 재치에게서 태어났다. 1875년에 추천됐다는 기록이 전한다. [‘청사고’ 황자세계표](https://zh.wikisource.org/wiki/清史稿/卷165) · [국립공공정보도서관 부륜 약전](https://edata.nlpi.edu.tw/CNH/Personage/personage.aspx?ID=0000909)
+- **공친왕가**의 재징은 혁흔의 장남이다. 재징에게 자식이 없어 동생 재형의 아들 부위가 양자로 들어갔다. 부위가 이은 공친왕 작위와 황제 자리는 구별한다. 부유는 부위의 친동생, 위잔은 부위의 아들이다. [고궁박물원 ‘공친왕 자녀의 삶’](https://www.dpm.org.cn/Uploads/File/2020/04/27/u5ea691f3669e0.pdf) · [부위 약전](https://edata.nlpi.edu.tw/CNH/Personage/personage.aspx?ID=0000531) · [국립역사박물관 부유 약전](https://artistsday.nmh.gov.tw/art11.html) · [위잔의 회고](https://www.chinanews.com/cul/2014/05-15/6173447.shtml)
 - **순친왕가**의 부의와 부걸은 같은 어머니에게서 태어났고, 넷째 부임은 이복동생이다. 셋째 부기(溥倛)는 어려서 세상을 떠났다. [부임의 가족 회고](https://www.chinanews.com.cn/cul/2013/07-04/5002593.shtml) · [부걸 약전](https://zhouenlai.people.com.cn/n1/2017/0227/c409117-29110363.html) · [부임의 생애와 모계](https://culture.people.com.cn/n/2015/0412/c22219-26831717.html)
-- **돈친왕가**에서는 혁종의 장남 재렴과 그 아들 부칭(溥偁)을 거쳐 육암(毓嵒, 1918년생)으로 이어진다. 부준은 재렴의 동생 재의의 아들이다. [『청사고』 권221](https://zh.wikisource.org/wiki/清史稿/卷221) · [황실 종보의 돈친왕가 기록](https://www.axjlzp.com/newn482.html)
+- **돈친왕가**에서는 혁종의 장남 재렴과 그 아들 부칭(溥偁)을 거쳐 육암(毓嵒, 1918년생)으로 이어진다. 부준은 재렴의 동생 재의의 아들이다. [‘청사고’ 권221](https://zh.wikisource.org/wiki/清史稿/卷221) · [황실 종보의 돈친왕가 기록](https://www.axjlzp.com/newn482.html)
 
 ### 황실에서 이은 계통
 
@@ -254,7 +254,7 @@ flowchart TD
     classDef em fill:#ffedb1,stroke:#a15c09,color:#422006,stroke-width:2px
 ```
 
-1875년 조칙에 나오는 **문종**은 함풍제다. 재첨은 함풍제의 아들로 들어가 동치제의 동생이 됐다. 1908년 조칙의 **목종**은 동치제, **대행황제**는 막 세상을 떠난 광서제다. 두 조칙에서 누구의 아들로 삼았는지를 구분해야 33년 뒤 같은 문제가 다시 등장하는 이유가 드러난다. [「동치황제유조」](https://zh.wikisource.org/wiki/同治皇帝遺詔) · [『대청선통정기』 권1 첫 세 황태후 명령](https://zh.wikisource.org/wiki/清實錄/宣統政紀/卷1)
+1875년 조칙에 나오는 **문종**은 함풍제다. 재첨은 함풍제의 아들로 들어가 동치제의 동생이 됐다. 1908년 조칙의 **목종**은 동치제, **대행황제**는 막 세상을 떠난 광서제다. 두 조칙에서 누구의 아들로 삼았는지를 구분해야 33년 뒤 같은 문제가 다시 등장하는 이유가 드러난다. [‘동치황제유조’](https://zh.wikisource.org/wiki/同治皇帝遺詔) · [‘대청선통정기’ 권1 첫 세 황태후 명령](https://zh.wikisource.org/wiki/清實錄/宣統政紀/卷1)
 
 ### 실제 대통 계승일과 즉위식
 
@@ -273,8 +273,8 @@ flowchart TD
 - 도광제가 **1846년**에 남기고 대신들이 **1850년**에 개봉한 밀지에는 넷째 아들 혁저를 황태자로, 여섯째 혁흔을 친왕으로 삼으라는 뜻이 함께 담겼다. [고궁박물원 함풍제 연보](https://www.dpm.org.cn/court/lineage/226247.html) · [혁저 전기](https://en.wikisource.org/wiki/Eminent_Chinese_of_the_Ch%27ing_Period/I-chu)
 - **1861년**에 함풍제는 아들 재순을 후계자로 세우고 여덟 대신에게 보좌를 맡겼다. 황후 뉴호록씨가 동태후(자안), 재순의 생모 예허나라씨가 서태후(자희)다. 황후와 재순에게 각각 주어진 어상(御賞)과 동도당(同道堂) 두 인장은 양궁이 정무에 관여할 근거가 됐다. [고궁박물원 신유정변](https://www.dpm.org.cn/court/event/156213.html) · [수렴청정과 두 인장](https://www.dpm.org.cn/court/event/157160.html) · [서태후 약전](https://www.dpm.org.cn/court/figure/102753.html)
 - **1873년**에 동치제가 친정을 시작했다. 이듬해 말 병세가 깊어지자 두 태후가 다시 상주문을 살폈다. [1873년 2월 23일 친정](https://history.state.gov/historicaldocuments/frus1873p1v1/d61) · [동치제 말년 기록](https://en.wikisource.org/wiki/Eminent_Chinese_of_the_Ch%27ing_Period/Tsai-ch%27un)
-- **1875년**에 동치제가 자녀 없이 승하하자 서태후가 지지한 재첨을 두 태후가 공동으로 지명했다. 재첨이 함풍제의 아들이 되면서 두 태후는 새 황제의 어머니로서 다시 수렴할 수 있었다. 이 정치적 이점을 계승 결정의 배경으로 보는 해석도 있다. [1875년 승계 조칙과 수렴청정 청원](https://history.state.gov/historicaldocuments/frus1875v01/d145) · [고궁박물원 광서제 연보](https://www.dpm.org.cn/court/lineage/226254.html) · [궈웨이둥, 「광서조의 계통 논쟁」 1~2절](https://www.qinghistory.cn/c/362/362275.shtml)
-- **1879년**에 오가독이 남긴 유소를 논의한 뒤 조정은 장차 광서제의 아들 중 황위를 이을 이가 동치제의 후사도 된다고 밝혔다. [『덕종경황제실록』 권92의 논의 지시](https://zh.wikisource.org/wiki/德宗景皇帝實錄/卷92) · [권93 계축일의 최종 결정](https://zh.wikisource.org/wiki/德宗景皇帝實錄/卷93)
+- **1875년**에 동치제가 자녀 없이 승하하자 서태후가 지지한 재첨을 두 태후가 공동으로 지명했다. 재첨이 함풍제의 아들이 되면서 두 태후는 새 황제의 어머니로서 다시 수렴할 수 있었다. 이 정치적 이점을 계승 결정의 배경으로 보는 해석도 있다. [1875년 승계 조칙과 수렴청정 청원](https://history.state.gov/historicaldocuments/frus1875v01/d145) · [고궁박물원 광서제 연보](https://www.dpm.org.cn/court/lineage/226254.html) · [궈웨이둥, ‘광서조의 계통 논쟁’ 1~2절](https://www.qinghistory.cn/c/362/362275.shtml)
+- **1879년**에 오가독이 남긴 유소를 논의한 뒤 조정은 장차 광서제의 아들 중 황위를 이을 이가 동치제의 후사도 된다고 밝혔다. [‘덕종경황제실록’ 권92의 논의 지시](https://zh.wikisource.org/wiki/德宗景皇帝實錄/卷92) · [권93 계축일의 최종 결정](https://zh.wikisource.org/wiki/德宗景皇帝實錄/卷93)
 - **1887년**에 광서제가 친정례를 올린 뒤에도 서태후는 훈정을 계속했다. 1889년에 정무를 돌려주었고, 1898년에는 무술정변으로 광서제를 영대에 유폐했다. 광서제는 황위에 그대로 있었다. [1888년 조칙](https://history.state.gov/historicaldocuments/frus1888p1/d193) · [귀정일을 기록한 보고](https://history.state.gov/historicaldocuments/frus1893/d256) · [1898년 경보에 실린 조칙](https://history.state.gov/historicaldocuments/frus1898/d147) · [고궁박물원 수렴청정 해설](https://www.dpm.org.cn/court/event/157160.html)
-- **1900년 1월 24일** 서태후의 뜻에 따라 단군왕 재의의 아들 부준을 동치제의 후사로 삼았다. 광서제가 계속 재위하는 가운데 1901년 11월 30일 조정은 부준의 대아가 칭호를 거두었다. [1900년 1월 24일 조칙과 29일 외교 보고](https://history.state.gov/historicaldocuments/frus1900/d86) · [중국제일역사당안관, 「광서조 대아가 부준 당안」의 지명·철회 상유](https://www.qinghistory.cn/c/431/431805.shtml) · [광서 27년 10월 20일과 양력 대조](https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/1901e.pdf)
-- **1908년 11월 13일** 순친왕 재풍의 아들 부의를 궁으로 들였다. 14일 광서제가 승하하자 부의가 대통을 잇고 재풍이 섭정을 맡았다. 15일 서태후가 사망했다. 부의의 즉위식은 12월 2일에 열렸다. [『청사고』 권25](https://zh.wikisource.org/wiki/清史稿/卷25) · [『대청선통정기』 권1](https://zh.wikisource.org/wiki/清實錄/宣統政紀/卷1) · [섭정 규정 제1·2조](https://history.state.gov/historicaldocuments/frus1909/d143) · [주미 청국 공사의 승계 통고](https://history.state.gov/historicaldocuments/frus1908/d126) · [즉위식 통고](https://history.state.gov/historicaldocuments/frus1908/d138)
+- **1900년 1월 24일** 서태후의 뜻에 따라 단군왕 재의의 아들 부준을 동치제의 후사로 삼았다. 광서제가 계속 재위하는 가운데 1901년 11월 30일 조정은 부준의 대아가 칭호를 거두었다. [1900년 1월 24일 조칙과 29일 외교 보고](https://history.state.gov/historicaldocuments/frus1900/d86) · [중국제일역사당안관, ‘광서조 대아가 부준 당안’의 지명·철회 상유](https://www.qinghistory.cn/c/431/431805.shtml) · [광서 27년 10월 20일과 양력 대조](https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/1901e.pdf)
+- **1908년 11월 13일** 순친왕 재풍의 아들 부의를 궁으로 들였다. 14일 광서제가 승하하자 부의가 대통을 잇고 재풍이 섭정을 맡았다. 15일 서태후가 사망했다. 부의의 즉위식은 12월 2일에 열렸다. [‘청사고’ 권25](https://zh.wikisource.org/wiki/清史稿/卷25) · [‘대청선통정기’ 권1](https://zh.wikisource.org/wiki/清實錄/宣統政紀/卷1) · [섭정 규정 제1·2조](https://history.state.gov/historicaldocuments/frus1909/d143) · [주미 청국 공사의 승계 통고](https://history.state.gov/historicaldocuments/frus1908/d126) · [즉위식 통고](https://history.state.gov/historicaldocuments/frus1908/d138)

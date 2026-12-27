@@ -92,11 +92,27 @@ The corpus also contains legacy or alias forms such as `#b`, `#BOLD`, color tags
 
 Use `$EFFECT_LIST_BULLET$` or the bullet convention already established by the relevant vanilla/EAFP UI. Do not put manual mechanics into narrative text when a custom tooltip can display them more clearly.
 
-## Quotes, Paragraphs, and Comments
+## Vanilla Punctuation by Language
 
-- Preserve the quote convention of the file. Current files contain escaped quotes (`\"…\"`), doubled edge quotes (`""…""`), and unescaped dialogue inside the outer localization delimiters.
-- For new text, prefer the proven convention used in adjacent entries of the same language. Check the result in game when nested quotation marks are complex.
-- Use target-language typography inside the value: English curly or straight quotes consistently, Korean quotation marks consistent with nearby text, and Chinese `“…”`/`‘…’` where appropriate.
+Compare the same kind of field under `game/localization/<language>/`. When possible, look up the same vanilla key across the target languages. Follow each language's usual treatment of dialogue, attribution, titles, and UI labels. A speaker's pause and a compact progress label can require different punctuation.
+
+| Language | Quotations and titles | Pauses, lists, and spacing |
+|---|---|---|
+| Korean | Use `\"대사\"` for dialogue and `\"작품명\"` for a quoted work. Use `'인용'` for an inner quote or a short highlighted term. Attach particles directly, as in `\"$NVT$\"을`. | Use `...` for a pause, with a space before the next word in running text. Prefer `갑, 을, 병` for lists and `항목: 값` for labels. |
+| English | Use straight double quotes for speech and quoted works, single quotes inside them, and straight apostrophes in contractions and possessives. | Use `...` for a pause, `A, B, and C` for a list, and `Label: value` for a label. Follow comparable vanilla usage for dashes and attributions. |
+| Simplified Chinese | Use `“对话”`, nested `‘引语’`, and `《作品名》` for works. | Use `，。！？：；（）`, `、` for lists, `……` for pauses, and `——` for a prose dash or attribution. Omit padding around Chinese punctuation. Keep `·` in names and work/chapter titles where appropriate. |
+
+These are EAFP defaults for the three locales. Do not use corner quotes (U+300C through U+300F), including in new source notes. Choose separators by meaning. A map tooltip can use a colon before its status and parentheses around its owner. Keep numerical signs, decimal points, thousands separators, and ranges distinct from prose.
+
+The table's short examples are illustrative. Two vanilla comparisons from Victoria 3 1.15.3 show the conventions in context.
+
+- `events/japan_events/ep2_japan_political_events.txt` selects `japan_politics.1.f` as `flavor`. Compare the quotation and work attribution in `ep2_04_l_korean.yml` and its English and Simplified Chinese counterparts.
+- In `events/agitators_events/agitators_election_events.txt` the option `name` selects `agitators_election_events.35.a`. Its value in `agitators_4_l_korean.yml` and the English equivalent end in `...`. The Simplified Chinese value ends in `……`.
+
+## String Delimiters, Paragraphs, and Comments
+
+- Keep the outer ASCII double quotes in all three languages. For visible straight double quotes, `\"` is the usual EAFP escape. Some English files use literal inner double quotes. Preserve working serialization when the displayed punctuation already matches vanilla.
+- Edit prose separately from keys, version suffixes, comments, and markup. Protect `[SCOPE.sCountry('target_country').GetName]`, `$KEY$`, `#b;italic text#!` delimiters, tooltip arguments, icons, and `\n` escapes. Avoid global character replacement. In particular, `#!` closes formatting and the apostrophes in scope calls delimit arguments.
 - Use `\n\n` between prose paragraphs, a quotation and attribution, or narrative and mechanics. Use a single `\n` for list rows or dialogue turns when a full paragraph break is unnecessary.
 - An inline `# comment` after the closing value is not player-facing. Preserve useful source or translator notes, but do not expose TODOs as localization.
 

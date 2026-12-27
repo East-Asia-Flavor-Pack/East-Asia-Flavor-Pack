@@ -165,7 +165,7 @@ Choose one dominant mode:
 
 - **Vignette:** a clerk, soldier, merchant, farmer, courtier, or traveler encounters the change. Use one or two concrete details and a small turn of thought.
 - **Dialogue or speech:** let competing assumptions appear in the speaker's words. Keep voices socially and historically plausible.
-- **Historical quotation:** use exact wording and attribution only when verified. Put attribution after a line break, commonly `\n\n—Name, Work or Year`.
+- **Historical quotation:** use exact wording and attribution only when verified. Separate the attribution with `\n\n` and follow the target language's attribution style.
 - **Documentary excerpt:** a decree, petition, memorial, newspaper item, regulation, or treaty clause. Condense aggressively and retain the institutional cadence.
 - **Lyric image:** use a repeated object or contrast—old and new ships, smoke over a frontier, a silent throne—to imply the larger transition.
 
@@ -192,7 +192,7 @@ Use a recognized project or a concise thematic frame. Titles commonly take these
 - institutional reform;
 - territorial or diplomatic objective;
 - metaphor that is explained by the reason text;
-- series title plus phase, using the punctuation already established nearby.
+- series title plus phase, using the separator found in comparable vanilla journals in the target language.
 
 ### Reason
 
@@ -217,6 +217,8 @@ Do not imitate placeholder-like EAFP lines such as “the displayed requirements
 
 ## Language Registers
 
+Apply [vanilla punctuation by language](localization-syntax.md#vanilla-punctuation-by-language) to all fields, including dialogue, work titles, and UI labels.
+
 ### English
 
 - Use idiomatic modern English with restrained period color.
@@ -240,7 +242,6 @@ Do not imitate placeholder-like EAFP lines such as “the displayed requirements
 - Use concise titles and standard full-width Chinese punctuation in prose and dialogue.
 - Keep dynamic expressions adjacent to the Chinese text unless the expression itself requires spacing.
 - Event descriptions favor compact formal narrative; journal reasons can use a state voice such as `我们必须…` when the owner speaks.
-- Use `“…”` for dialogue and `《…》` for works where appropriate. Do not mix straight, curly, and corner quotes without a local reason.
 - Translate the meaning and institutional register, not Korean or English word order. Verify established Chinese names, offices, reign titles, and transliterations in nearby EAFP and vanilla files.
 
 ## Length Calibration
