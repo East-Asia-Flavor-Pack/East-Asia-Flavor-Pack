@@ -85,6 +85,16 @@ has_bakufu_politician_mission = {
 	}
 }
 
+# 정한론의 교섭 거부와 개전 요구는 조선이 일본과 대치하거나 일본에 종속된 동안에는 나오지 않는다.
+eafp_seikanron_peacetime = {
+	exists = c:KOR
+	NOR = {
+		has_war_with = c:KOR
+		is_diplomatic_play_enemy_of = c:KOR
+		c:KOR ?= { is_subject_of = ROOT }
+	}
+}
+
 # 번벌 정치
 
 # 집권 IG에 속한 원로가 한 명 이상이다. 흠정 헌법의 집권 조건이다.
@@ -233,6 +243,16 @@ eafp_hanbatsu_minken_rebellion = {
 	}
 }
 
+# 국가 범위. 칙유를 준비 중이거나 헌법을 약속한 뒤에는 버튼과 청원 사건을 닫는다.
+eafp_hanbatsu_awaiting_edict = {
+	has_journal_entry = je_hanbatsu_oligarchy
+	has_law = law_type:law_hanbatsu_oligarchy
+	NOR = {
+		has_variable = eafp_var_hanbatsu_constitution
+		has_variable = eafp_var_hanbatsu_drafting_edict
+	}
+}
+
 # 칙유에서 약속한 반포 시한이 돌아왔다. 이때까지 준비를 마치지 못했으면 연기 이벤트(.13)를 보낸다.
 eafp_hanbatsu_deadline_reached = {
 	custom_tooltip = {
@@ -293,4 +313,158 @@ eafp_hanbatsu_genro_council_possible = {
 	NOT = { has_modifier = eafp_modi_genro_kaigi_sangyo }
 	NOT = { has_modifier = eafp_modi_genro_kaigi_zeisei }
 	NOT = { has_modifier = eafp_modi_genro_kaigi_cooldown }
+}
+
+# 가라후토 개척. 이하 국가 스코프는 일본, 러시아 사건에서는 c:JAP로 전환한다.
+eafp_karafuto_active = {
+	c:JAP ?= THIS
+	has_journal_entry = je_karafuto
+	has_state_in_state_region = STATE_HOKKAIDO
+	NOT = { has_variable = eafp_jap_taming_north_failed }
+}
+
+# 러시아령 회사의 거점도 포함한다. 외만주만 가진 러시아는 사할린 청구권이 있어야 개입한다.
+eafp_karafuto_russian_presence = {
+	NOT = { owns_entire_state_region = STATE_SAKHALIN }
+	exists = c:RUS
+	c:RUS ?= {
+		OR = {
+			has_state_in_state_region = STATE_SAKHALIN
+			any_subject_or_below = { has_state_in_state_region = STATE_SAKHALIN }
+			AND = {
+				has_state_in_state_region = STATE_OUTER_MANCHURIA
+				has_claim = s:STATE_SAKHALIN
+			}
+		}
+	}
+}
+
+eafp_karafuto_peace = {
+	OR = {
+		NOT = { exists = c:RUS }
+		NOR = {
+			has_war_with = c:RUS
+			is_diplomatic_play_enemy_of = c:RUS
+		}
+	}
+}
+
+eafp_karafuto_can_talk = {
+	eafp_karafuto_active = yes
+	eafp_karafuto_russian_presence = yes
+	eafp_karafuto_peace = yes
+}
+
+# 러시아에 답을 청하거나 답신을 검토하는 동안 단 한 건의 교섭만 열어 둔다.
+eafp_karafuto_pending = {
+	OR = {
+		var:eafp_karafuto_stage ?= flag:incident
+		var:eafp_karafuto_stage ?= flag:talks
+		eafp_karafuto_reply_pending = yes
+	}
+}
+
+eafp_karafuto_reply_pending = {
+	OR = {
+		var:eafp_karafuto_stage ?= flag:counter
+		var:eafp_karafuto_stage ?= flag:refused
+	}
+}
+
+eafp_karafuto_outpost = {
+	has_state_in_state_region = STATE_SAKHALIN
+	s:STATE_SAKHALIN.region_state:JAP ?= {
+		has_active_building = building_port
+		OR = {
+			has_active_building = building_fishing_wharf
+			has_active_building = building_logging_camp
+		}
+	}
+}
+
+# 조업 협정은 홋카이도에 원양 어단의 모항을 갖추어도 이행할 수 있다.
+eafp_karafuto_fleet = {
+	s:STATE_HOKKAIDO.region_state:JAP ?= {
+		any_scope_building = { is_building_type = building_port level >= 2 }
+		any_scope_building = { is_building_type = building_fishing_wharf level >= 3 }
+		has_active_building = building_port
+		has_active_building = building_fishing_wharf
+	}
+}
+
+# 대만 원정. 청의 답변 이벤트에서도 일본 국가 스코프로 전환하여 사용한다.
+eafp_formosa_active = {
+	c:JAP ?= THIS
+	has_journal_entry = je_formosa_expedition
+	owns_entire_state_region = STATE_RYUKYU_ISLANDS
+	NOT = { owns_entire_state_region = STATE_FORMOSA }
+}
+
+eafp_formosa_can_survey = {
+	eafp_formosa_active = yes
+	NOT = { has_claim = s:STATE_FORMOSA }
+	je:je_formosa_expedition ?= {
+		"scripted_bar_progress(formosa_survey_progress_bar)" < 24
+	}
+}
+
+eafp_formosa_briefing = {
+	OR = {
+		var:eafp_formosa_stage ?= flag:briefing
+		var:eafp_formosa_stage ?= flag:reopen
+	}
+}
+
+eafp_formosa_awaiting_china = {
+	OR = {
+		var:eafp_formosa_stage ?= flag:offer
+		var:eafp_formosa_stage ?= flag:demand
+	}
+}
+
+eafp_formosa_pending = {
+	OR = {
+		eafp_formosa_briefing = yes
+		eafp_formosa_awaiting_china = yes
+		var:eafp_formosa_stage ?= flag:counter
+	}
+}
+
+eafp_formosa_terms_valid = {
+	has_claim = s:STATE_FORMOSA
+	eafp_formosa_can_negotiate = yes
+}
+
+# 일본 AI는 청의 위기 중에만 매입을 제안하고, 한 위기에서 두 번 교섭하지 않는다.
+eafp_formosa_can_offer = {
+	eafp_formosa_can_pay = { PRICE = 1000000 }
+	OR = {
+		is_ai = no
+		AND = {
+			NOT = { has_variable = eafp_formosa_ai_wait_for_recovery }
+			c:CHI ?= { eafp_formosa_qing_in_crisis = yes }
+		}
+	}
+}
+
+# 무상 할양 압박은 함대를 동원할 수 있고 상대와 휴전 또는 동맹 중이 아닐 때만 가능하다.
+eafp_formosa_can_demand = {
+	# 매입할 여력이 있는 AI는 매입을 우선한다. 함대 시위는 청의 전황이 불리할 때만 고려한다.
+	OR = {
+		is_ai = no
+		AND = {
+			NOT = { has_variable = eafp_formosa_ai_wait_for_recovery }
+			c:CHI ?= { eafp_formosa_losing_war = yes }
+			naval_power_projection > c:CHI.naval_power_projection
+			NOT = { eafp_formosa_can_pay = { PRICE = 1000000 } }
+		}
+	}
+	naval_power_projection > 0
+	aggressive_diplomatic_plays_permitted = yes
+	NOR = {
+		has_truce_with = c:CHI
+		owes_obligation_to = c:CHI
+		has_treaty_alliance_with = { TARGET = c:CHI }
+		has_treaty_defensive_pact_with = { TARGET = c:CHI }
+	}
 }

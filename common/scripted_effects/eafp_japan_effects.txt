@@ -50,26 +50,9 @@ vanilla_daimyo_loyalty_calc = {
 }
 
 hitotsubashiha_vs_nankiha_start_effect = {
-	save_scope_value_as = {
-		name = sum
-		value = {
-			value = var:hitotsubashiha_influence_var
-			add = var:nankiha_influence_var
-			divide = 2
-		}
-	}
-	change_variable = {
-		name = hitotsubashiha_influence_var
-		add = scope:sum
-	}
-	change_variable = {
-		name = nankiha_influence_var
-		add = scope:sum
-	}
-	clear_saved_scope = sum
+	# 계승 논쟁이 시작되어도 양 파벌이 쌓은 영향력은 그대로 유지한다.
 	set_variable = hitotsubashiha_vs_nankiha_start
 	bakufu_kaikaku_progress_bar_calc = yes
-
 }
 
 appoint_tairo_effect = {
@@ -1916,6 +1899,60 @@ eafp_hanbatsu_clear_genro_slot = {
 	}
 }
 
+# 국가 범위. 월간 진척과 일회성 보상 양쪽에서 최초 도달을 확인한다.
+# 칙유를 내릴 자격(정당성 50)과 청원 발생은 별개다. 기반이 하락해도 시계는 되돌리지 않는다.
+eafp_hanbatsu_start_petitions = {
+	if = {
+		limit = {
+			eafp_hanbatsu_awaiting_edict = yes
+			NOT = { has_variable = eafp_var_hanbatsu_petition_pressure }
+			eafp_hanbatsu_bar_value >= 40
+		}
+		trigger_event = { id = hanbatsu_oligarchy_events.21 popup = yes }
+	}
+}
+
+# 운동이 해산되었다가 다시 생겨도 해당 단계의 참여 활동 보정을 한 번만 붙인다.
+eafp_hanbatsu_sync_minken_pressure = {
+	every_political_movement = {
+		limit = {
+			eafp_hanbatsu_is_minken_movement = yes
+			NOT = { has_modifier = eafp_modi_hanbatsu_minken_pressure }
+		}
+		add_modifier = {
+			name = eafp_modi_hanbatsu_minken_pressure
+			multiplier = owner.var:eafp_var_hanbatsu_petition_pressure
+		}
+	}
+}
+
+# 단계 교체, 칙유의 두 노선, 번벌 정치의 모든 결말에서 공통으로 정리한다.
+eafp_hanbatsu_clear_petition_pressure = {
+	hidden_effect = {
+		remove_variable = eafp_var_hanbatsu_petition_pressure
+		remove_variable = eafp_var_hanbatsu_petition_months_left
+		remove_modifier = eafp_modi_hanbatsu_unanswered_petitions
+		every_political_movement = {
+			limit = { has_modifier = eafp_modi_hanbatsu_minken_pressure }
+			remove_modifier = eafp_modi_hanbatsu_minken_pressure
+		}
+	}
+}
+
+# 첫 청원부터 반년마다 한 단계씩 교체한다. 마지막 단계에서는 다음 사건을 세지 않는다.
+eafp_hanbatsu_set_petition_pressure = {
+	hidden_effect = {
+		eafp_hanbatsu_clear_petition_pressure = yes
+		set_variable = { name = eafp_var_hanbatsu_petition_pressure value = $SCALE$ }
+		if = {
+			limit = { var:eafp_var_hanbatsu_petition_pressure < 10 }
+			set_variable = { name = eafp_var_hanbatsu_petition_months_left value = 6 }
+		}
+		add_modifier = { name = eafp_modi_hanbatsu_unanswered_petitions multiplier = $SCALE$ }
+		eafp_hanbatsu_sync_minken_pressure = yes
+	}
+}
+
 # 칙유에서 약속한 헌법 반포 시한을 지금부터 YEARS년 뒤로 정한다. (국가 스코프)
 # 시한은 시간제 변수이며, 변수가 사라지면 시한이 돌아온 것이다. 남은 기간은 저널 상태 텍스트에 표시한다.
 eafp_hanbatsu_set_kenpo_deadline = {
@@ -1932,12 +1969,20 @@ eafp_hanbatsu_set_kenpo_deadline = {
 # 국회 개설 칙유에서 정하는 첫 반포 시한. 흠정 헌법과 의원내각 헌법에 똑같이 적용한다.
 # 내각과 자유민권의 선동 여부와 관계없이 3년이다.
 eafp_hanbatsu_set_chokuyu_deadline = {
+	if = {
+		limit = { has_variable = eafp_var_hanbatsu_petition_pressure }
+		custom_tooltip = eafp_hanbatsu_petition_relief_tt
+		eafp_hanbatsu_clear_petition_pressure = yes
+	}
+	hidden_effect = { remove_variable = eafp_var_hanbatsu_drafting_edict }
 	eafp_hanbatsu_set_kenpo_deadline = { YEARS = 3 }
 }
 
 # 저널 종료 때 저널 전용 상태를 정리한다. 원로 특성은 흠정 헌법의 원로 정치가 이어질 때만 남긴다.
 eafp_hanbatsu_clear_state = {
 	hidden_effect = {
+		eafp_hanbatsu_clear_petition_pressure = yes
+		remove_variable = eafp_var_hanbatsu_drafting_edict
 		remove_variable = eafp_var_hanbatsu_constitution
 		remove_variable = eafp_var_hanbatsu_rebellion_ended
 		remove_variable = eafp_var_hanbatsu_law_lost
@@ -1960,6 +2005,7 @@ eafp_hanbatsu_rebellion_suppressed = {
 			value = 10
 		}
 	}
+	eafp_hanbatsu_start_petitions = yes
 }
 
 # 번벌 정치 저널이 시작될 때 불평사족·자유민권 계열 운동을 만든다. 이미 있는 운동은 다시 만들지 않는다.
@@ -1994,5 +2040,104 @@ eafp_hanbatsu_create_movements = {
 	if = {
 		limit = { NOT = { any_political_movement = { is_political_movement_type = movement_radical } } }
 		create_political_movement = { type = movement_radical }
+	}
+}
+
+# 가라후토 개척. 모두 일본 국가 스코프에서 실행한다.
+eafp_karafuto_close = {
+	set_variable = eafp_jap_karafuto_closed
+	remove_variable = eafp_karafuto_stage
+}
+
+# 전쟁 발발, 영유 변경 등으로 진행 중인 교섭이 무효가 되었을 때만 호출한다.
+eafp_karafuto_end_talks = {
+	if = {
+		limit = { has_state_in_state_region = STATE_SAKHALIN }
+		set_variable = { name = eafp_karafuto_stage value = flag:ashore }
+	}
+	else = { remove_variable = eafp_karafuto_stage }
+}
+
+# 양국의 초소가 서로 개척을 서두른다. 회사령을 러시아에 넘기지 않는다.
+eafp_karafuto_dispatch_patrols = {
+	set_variable = { name = eafp_karafuto_stage value = flag:patrol }
+	change_relations = { country = c:RUS value = -15 }
+	create_incident = { country = c:RUS value = 3 }
+	c:RUS = { post_notification = eafp_karafuto_escorts }
+	add_treasury = -50000
+	s:STATE_SAKHALIN = {
+		every_scope_state = {
+			limit = {
+				OR = {
+					owner = c:JAP
+					owner = c:RUS
+					owner = { is_subject_of = c:RUS }
+				}
+			}
+			add_modifier = { name = eafp_karafuto_patrols days = normal_modifier_time }
+		}
+	}
+	custom_tooltip = eafp_karafuto_patrol_tt
+}
+
+# 러시아 측의 조업 혜택은 비준 시, 일본의 혜택은 모항을 갖추어 일지를 마칠 때 적용한다.
+eafp_karafuto_sign_accord = {
+	set_variable = { name = eafp_karafuto_stage value = flag:accord }
+	change_relations = { country = c:RUS value = 15 }
+	s:STATE_SAKHALIN = {
+		every_scope_state = {
+			limit = {
+				OR = {
+					owner = c:RUS
+					owner = { is_subject_of = c:RUS }
+				}
+			}
+			add_modifier = { name = eafp_karafuto_fishing_rights days = long_modifier_time }
+		}
+	}
+	custom_tooltip = eafp_karafuto_sign_tt
+}
+
+# 대만 원정. 선택 창이 열린 채로 전쟁, 영유권 변경 등이 일어나면 다음 교섭을 허용한다.
+eafp_formosa_cancel_talks = {
+	if = {
+		limit = { var:eafp_formosa_stage ?= flag:reopen }
+		set_variable = { name = eafp_formosa_stage value = flag:refused }
+	}
+	else = { set_variable = { name = eafp_formosa_stage value = flag:claimed } }
+}
+
+eafp_formosa_refusal = {
+	set_variable = { name = eafp_formosa_stage value = flag:refused }
+	set_variable = { name = eafp_formosa_wait years = 3 }
+	if = {
+		limit = { is_ai = yes c:CHI ?= { eafp_formosa_qing_in_crisis = yes } }
+		set_variable = eafp_formosa_ai_wait_for_recovery
+	}
+	custom_tooltip = eafp_formosa_refused_tt
+}
+
+eafp_formosa_clear = {
+	if = {
+		limit = { has_modifier = formosa_survey_modifier }
+		remove_modifier = formosa_survey_modifier
+	}
+	remove_variable = eafp_formosa_stage
+	remove_variable = eafp_formosa_wait
+	remove_variable = eafp_formosa_ai_wait_for_recovery
+}
+
+# 청이 처분할 수 없는 외국 거점은 거래 전 조건과 결과에 명시한다.
+eafp_formosa_show_split = {
+	if = {
+		limit = {
+			s:STATE_FORMOSA = {
+				any_scope_state = {
+					NOT = { owner = c:JAP }
+					eafp_formosa_qing_state = no
+				}
+			}
+		}
+		custom_tooltip = eafp_formosa_split_tt
 	}
 }

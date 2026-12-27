@@ -1,69 +1,410 @@
 ﻿namespace = formosa_expedition_events
 
-formosa_expedition_events.1 = { # 완료
+formosa_expedition_events.1 = { # 전역의 영유가 확정된 뒤에만 항만 정책을 정한다.
 	dlc = dlc_eafp
 	type = country_event
 	placement = s:STATE_FORMOSA.region_state:JAP
-
 	title = formosa_expedition_events.1.t
 	desc = formosa_expedition_events.1.d
 	flavor = formosa_expedition_events.1.f
-
-	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
-
+	icon = "gfx/interface/icons/event_icons/event_industry.dds"
+	event_image = { video = "ep2_active_shipyard" }
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-
-	event_image = { 
-		video = "unspecific_military_parade"
-	}
-	
 	duration = 3
 
-	fire_only_once = yes
-	
-	immediate = {
-		
+	trigger = {
+		c:JAP ?= THIS
+		owns_entire_state_region_uncontested = STATE_FORMOSA
 	}
-	
+
 	option = {
-		default_option = yes
 		name = formosa_expedition_events.1.a
+		default_option = yes
+		if = {
+			limit = { owns_entire_state_region_uncontested = STATE_FORMOSA }
+			s:STATE_FORMOSA.region_state:JAP ?= {
+				add_modifier = { name = eafp_formosa_commercial_port days = long_modifier_time }
+				if = {
+					limit = {
+						can_construct_building = building_port
+						NOT = { any_scope_building = { is_building_type = building_port level_after_queued_constructions >= 1 } }
+					}
+					start_building_construction = building_port
+				}
+			}
+		}
+		ai_chance = { base = 60 }
+	}
+
+	option = {
+		name = formosa_expedition_events.1.b
+		if = {
+			limit = { owns_entire_state_region_uncontested = STATE_FORMOSA }
+			add_treasury = -100000
+			s:STATE_FORMOSA.region_state:JAP ?= {
+				add_modifier = { name = eafp_formosa_naval_depot days = long_modifier_time }
+				if = {
+					limit = {
+						can_construct_building = building_shipyard
+						NOT = { any_scope_building = { is_building_type = building_shipyard level_after_queued_constructions >= 1 } }
+					}
+					start_building_construction = building_shipyard
+				}
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = { trigger = { gold_reserves < 100000 } add = -40 }
+		}
 	}
 }
 
-formosa_expedition_events.2 = { # Survey complete
+formosa_expedition_events.2 = { # 일본이 일지에서 교섭 개시를 선택했다.
 	dlc = dlc_eafp
 	type = country_event
-	placement = ROOT
-
+	placement = root
 	title = formosa_expedition_events.2.t
 	desc = formosa_expedition_events.2.d
 	flavor = formosa_expedition_events.2.f
-
-	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
-
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	event_image = { video = "ep2_important_japanese_men_negotiating" }
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-
-	event_image = { 
-		video = "ip3_official_reading_dictate" # TODO
-	}
-	
 	duration = 3
-	
-	immediate = {
-		
+
+	trigger = {
+		eafp_formosa_terms_valid = yes
+		eafp_formosa_pending = no
+		NOT = { has_variable = eafp_formosa_wait }
 	}
-	
+	immediate = {
+		c:CHI = { save_scope_as = formosa_china }
+		if = {
+			limit = { var:eafp_formosa_stage ?= flag:refused }
+			set_variable = { name = eafp_formosa_stage value = flag:reopen }
+		}
+		else = { set_variable = { name = eafp_formosa_stage value = flag:briefing } }
+	}
+
 	option = {
 		name = formosa_expedition_events.2.a
-		default_option = yes
-
-		s:STATE_FORMOSA = {
-			add_claim = ROOT
-		}
+		trigger = { eafp_formosa_can_offer = yes }
 		if = {
-			limit = { has_modifier = formosa_survey_modifier }
-			remove_modifier = formosa_survey_modifier
+			limit = {
+				eafp_formosa_briefing = yes
+				eafp_formosa_terms_valid = yes
+				eafp_formosa_can_offer = yes
+			}
+			custom_tooltip = eafp_formosa_offer_tt
+			eafp_formosa_show_split = yes
+			set_variable = { name = eafp_formosa_stage value = flag:offer }
+			c:CHI = { trigger_event = { id = formosa_expedition_events.4 popup = yes } }
+		}
+		ai_chance = { base = 1 }
+	}
+
+	option = {
+		name = formosa_expedition_events.2.b
+		trigger = { eafp_formosa_can_demand = yes }
+		if = {
+			limit = {
+				eafp_formosa_briefing = yes
+				eafp_formosa_terms_valid = yes
+				eafp_formosa_can_demand = yes
+			}
+			custom_tooltip = eafp_formosa_demand_tt
+			eafp_formosa_show_split = yes
+			change_relations = { country = c:CHI value = -25 }
+			create_incident = { country = c:CHI value = 5 }
+			set_variable = { name = eafp_formosa_stage value = flag:demand }
+			c:CHI = { trigger_event = { id = formosa_expedition_events.4 popup = yes } }
+		}
+		ai_chance = { base = 1 }
+	}
+
+	option = {
+		name = formosa_expedition_events.2.c
+		default_option = yes
+		ai_chance = {
+			base = 0
+			modifier = {
+				trigger = {
+					eafp_formosa_can_offer = no
+					eafp_formosa_can_demand = no
+				}
+				add = 1
+			}
+		}
+	}
+	after = {
+		# 유보한 경우 이미 획득한 반환 요구 기회는 그대로 남는다.
+		if = {
+			limit = { eafp_formosa_briefing = yes }
+			eafp_formosa_cancel_talks = yes
+		}
+	}
+}
+
+formosa_expedition_events.3 = { # 측량 중 해안에서 마주친 관헌. 일시정지를 반복해도 한 차례만 개입한다.
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = formosa_expedition_events.3.t
+	desc = formosa_expedition_events.3.d
+	flavor = formosa_expedition_events.3.f
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+	event_image = { video = "unspecific_steam_ship" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+
+	trigger = {
+		eafp_formosa_can_negotiate = yes
+		has_modifier = formosa_survey_modifier
+		NOT = { has_variable = eafp_formosa_stage }
+	}
+	immediate = {
+		c:CHI = { save_scope_as = formosa_china }
+		set_variable = { name = eafp_formosa_stage value = flag:contact }
+	}
+
+	option = {
+		name = formosa_expedition_events.3.a
+		default_option = yes
+		if = {
+			limit = {
+				var:eafp_formosa_stage ?= flag:contact
+				eafp_formosa_can_negotiate = yes
+			}
+			change_relations = { country = c:CHI value = 15 }
+		}
+		ai_chance = { base = 55 }
+	}
+
+	option = {
+		name = formosa_expedition_events.3.b
+		if = {
+			limit = {
+				var:eafp_formosa_stage ?= flag:contact
+				eafp_formosa_can_negotiate = yes
+			}
+			change_relations = { country = c:CHI value = -15 }
+			custom_tooltip = {
+				text = eafp_formosa_fast_tt
+				je:je_formosa_expedition ?= {
+					add_progress = { name = formosa_survey_progress_bar value = 4 }
+				}
+			}
+		}
+		ai_chance = {
+			base = 30
+			modifier = { trigger = { naval_power_projection > c:CHI.naval_power_projection } add = 30 }
+		}
+	}
+}
+
+formosa_expedition_events.4 = { # 청의 결정. 매각과 무상 할양은 수락 가중치를 달리한다.
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = formosa_expedition_events.4.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = formosa_expedition_events.4.d_demand
+				trigger = { c:JAP ?= { var:eafp_formosa_stage ?= flag:demand } }
+			}
+			desc = formosa_expedition_events.4.d
+		}
+	}
+	flavor = formosa_expedition_events.4.f
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	event_image = { video = "asia_politician_parliament_motion" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+
+	trigger = {
+		c:CHI ?= THIS
+		c:JAP ?= {
+			eafp_formosa_awaiting_china = yes
+			eafp_formosa_terms_valid = yes
+		}
+	}
+
+	option = {
+		name = formosa_expedition_events.4.a
+		trigger = {
+			c:JAP ?= {
+				OR = {
+					var:eafp_formosa_stage ?= flag:demand
+					eafp_formosa_can_pay = { PRICE = 1000000 }
+				}
+			}
+		}
+		c:JAP ?= {
+			if = {
+				limit = {
+					eafp_formosa_awaiting_china = yes
+					eafp_formosa_terms_valid = yes
+				}
+				custom_tooltip = eafp_formosa_transfer_tt
+				eafp_formosa_show_split = yes
+				if = {
+					limit = { var:eafp_formosa_stage ?= flag:demand }
+					eafp_formosa_acquire = { PRICE = 0 }
+				}
+				else_if = {
+					limit = { eafp_formosa_can_pay = { PRICE = 1000000 } }
+					eafp_formosa_acquire = { PRICE = 1000000 }
+				}
+			}
+		}
+		ai_chance = {
+			# 평시 원안 수락은 최대 1 / (1 + 499). 우호 관계는 위기 중에만 매각 가중치를 높인다.
+			base = 0
+			modifier = { trigger = { c:JAP ?= { var:eafp_formosa_stage ?= flag:offer } } add = 1 }
+			modifier = {
+				trigger = {
+					c:JAP ?= { var:eafp_formosa_stage ?= flag:offer }
+					eafp_formosa_fiscal_crisis = yes
+				}
+				add = 119
+			}
+			modifier = {
+				trigger = {
+					c:JAP ?= { var:eafp_formosa_stage ?= flag:offer }
+					eafp_formosa_losing_war = yes
+				}
+				add = 79
+			}
+			modifier = {
+				trigger = {
+					c:JAP ?= { var:eafp_formosa_stage ?= flag:offer relations:root >= 20 }
+					eafp_formosa_qing_in_crisis = yes
+				}
+				add = 40
+			}
+			modifier = {
+				trigger = {
+					c:JAP ?= { var:eafp_formosa_stage ?= flag:demand }
+					naval_power_projection < c:JAP.naval_power_projection
+				}
+				add = 1
+			}
+			modifier = {
+				trigger = {
+					c:JAP ?= { var:eafp_formosa_stage ?= flag:demand }
+					naval_power_projection < c:JAP.naval_power_projection
+					eafp_formosa_losing_war = yes
+				}
+				add = 59
+			}
+		}
+	}
+
+	option = {
+		name = formosa_expedition_events.4.b
+		trigger = { c:JAP ?= { eafp_formosa_can_pay = { PRICE = 2000000 } } }
+		c:JAP ?= {
+			if = {
+				limit = {
+					eafp_formosa_awaiting_china = yes
+					eafp_formosa_terms_valid = yes
+					eafp_formosa_can_pay = { PRICE = 2000000 }
+				}
+				set_variable = { name = eafp_formosa_stage value = flag:counter }
+				trigger_event = { id = formosa_expedition_events.5 popup = yes }
+			}
+		}
+		ai_chance = {
+			# 200만 파운드 역제안도 일본이 동의하면 양도가 성사되므로 위기 중에만 제시한다.
+			base = 0
+			modifier = { trigger = { eafp_formosa_fiscal_crisis = yes } add = 100 }
+			modifier = { trigger = { eafp_formosa_losing_war = yes } add = 60 }
+		}
+	}
+
+	option = {
+		name = formosa_expedition_events.4.c
+		default_option = yes
+		c:JAP ?= {
+			if = {
+				limit = {
+					eafp_formosa_awaiting_china = yes
+					eafp_formosa_terms_valid = yes
+				}
+				change_relations = { country = c:CHI value = -10 }
+				eafp_formosa_refusal = yes
+				post_notification = eafp_formosa_refused
+			}
+		}
+		ai_chance = {
+			base = 499
+			modifier = { trigger = { c:JAP ?= { relations:root <= -20 } } add = 100 }
+			modifier = { trigger = { c:JAP ?= { var:eafp_formosa_stage ?= flag:demand } } add = 100 }
+		}
+	}
+	after = {
+		c:JAP ?= {
+			if = {
+				limit = { eafp_formosa_awaiting_china = yes }
+				eafp_formosa_cancel_talks = yes
+			}
+		}
+	}
+}
+
+formosa_expedition_events.5 = { # 청의 역제안. 양도와 대금은 일본이 동의한 시점에 한 번만 처리한다.
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = formosa_expedition_events.5.t
+	desc = formosa_expedition_events.5.d
+	flavor = formosa_expedition_events.5.f
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+	event_image = { video = "unspecific_signed_contract" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+
+	trigger = {
+		eafp_formosa_terms_valid = yes
+		var:eafp_formosa_stage ?= flag:counter
+	}
+	immediate = { c:CHI = { save_scope_as = formosa_china } }
+
+	option = {
+		name = formosa_expedition_events.5.a
+		trigger = { eafp_formosa_can_pay = { PRICE = 2000000 } }
+		if = {
+			limit = {
+				var:eafp_formosa_stage ?= flag:counter
+				eafp_formosa_terms_valid = yes
+				eafp_formosa_can_pay = { PRICE = 2000000 }
+			}
+			custom_tooltip = eafp_formosa_transfer_tt
+			eafp_formosa_show_split = yes
+			eafp_formosa_acquire = { PRICE = 2000000 }
+		}
+		ai_chance = {
+			base = 40
+			modifier = { trigger = { gold_reserves >= 3000000 } add = 60 }
+		}
+	}
+
+	option = {
+		name = formosa_expedition_events.5.b
+		default_option = yes
+		if = {
+			limit = {
+				var:eafp_formosa_stage ?= flag:counter
+				eafp_formosa_terms_valid = yes
+			}
+			eafp_formosa_refusal = yes
+		}
+		ai_chance = { base = 40 }
+	}
+	after = {
+		if = {
+			limit = { var:eafp_formosa_stage ?= flag:counter }
+			eafp_formosa_cancel_talks = yes
 		}
 	}
 }

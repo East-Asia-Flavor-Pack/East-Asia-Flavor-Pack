@@ -9,10 +9,6 @@ hanbatsu_oligarchy_events.1 = { # 마지막 원로의 죽음: 「원로의 퇴�
 	desc = {
 		first_valid = {
 			triggered_desc = {
-				desc = hanbatsu_oligarchy_events.1.d_timeout
-				trigger = { scope:eafp_hanbatsu_last_genro_reason ?= flag:timeout }
-			}
-			triggered_desc = {
 				desc = hanbatsu_oligarchy_events.1.d_constitution
 				trigger = { scope:eafp_hanbatsu_last_genro_reason ?= flag:constitution }
 			}
@@ -325,7 +321,17 @@ hanbatsu_oligarchy_events.7 = { # 국회 개설 칙유 (메이지 14년 정변)
 
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 
+	cancellation_trigger = {
+		OR = {
+			NOT = { has_journal_entry = je_hanbatsu_oligarchy }
+			NOT = { has_law = law_type:law_hanbatsu_oligarchy }
+			has_variable = eafp_var_hanbatsu_constitution
+		}
+	}
+
 	immediate = {
+		# 헌법 노선을 고르는 동안 칙유 버튼을 다시 누를 수 없게 한다.
+		set_variable = { name = eafp_var_hanbatsu_drafting_edict months = 4 }
 		# 의원내각 헌법을 고르면 하야할 집권 원로를 미리 정해 선택지에 보여 준다. 원로 내각이면 두 사람이 하야한다.
 		random_scope_character = {
 			limit = {
@@ -823,6 +829,7 @@ hanbatsu_oligarchy_events.17 = { # 유신 개혁 완료 보너스 (숨김). 바�
 				value = 15
 			}
 		}
+		eafp_hanbatsu_start_petitions = yes
 	}
 }
 
@@ -1147,5 +1154,145 @@ hanbatsu_oligarchy_events.20 = { # 각료들의 의견서: 흠정 헌법을 약�
 		ai_chance = {
 			base = 10
 		}
+	}
+}
+
+# 국회 개설 칙유를 내리기 전, 최초 청원부터 6개월 간격으로 압력이 커진다.
+hanbatsu_oligarchy_events.21 = { # 접수증 한 장
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = hanbatsu_oligarchy_events.21.t
+	desc = hanbatsu_oligarchy_events.21.d
+	flavor = hanbatsu_oligarchy_events.21.f
+	duration = 3
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	event_image = { video = "ep2_intellectual_writer" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_hanbatsu_awaiting_edict = yes
+		NOT = { has_variable = eafp_var_hanbatsu_petition_pressure }
+		eafp_hanbatsu_bar_value >= 40
+	}
+	cancellation_trigger = { eafp_hanbatsu_awaiting_edict = no }
+	immediate = { eafp_hanbatsu_set_petition_pressure = { SCALE = 1 } }
+
+	option = {
+		name = hanbatsu_oligarchy_events.21.a
+		default_option = yes
+		custom_tooltip = eafp_hanbatsu_petition_schedule_tt
+	}
+}
+
+hanbatsu_oligarchy_events.22 = { # 비워 둔 지면
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = hanbatsu_oligarchy_events.22.t
+	desc = hanbatsu_oligarchy_events.22.d
+	flavor = hanbatsu_oligarchy_events.22.f
+	duration = 3
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	event_image = { video = "ep1_printing_press" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_hanbatsu_awaiting_edict = yes
+		var:eafp_var_hanbatsu_petition_pressure ?= 1
+		has_variable = eafp_var_hanbatsu_petition_months_left
+		var:eafp_var_hanbatsu_petition_months_left <= 0
+	}
+	cancellation_trigger = { eafp_hanbatsu_awaiting_edict = no }
+	immediate = { eafp_hanbatsu_set_petition_pressure = { SCALE = 2 } }
+
+	option = {
+		name = hanbatsu_oligarchy_events.22.a
+		default_option = yes
+		custom_tooltip = eafp_hanbatsu_petition_schedule_tt
+	}
+}
+
+hanbatsu_oligarchy_events.23 = { # 마을마다 한 푼씩
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = hanbatsu_oligarchy_events.23.t
+	desc = hanbatsu_oligarchy_events.23.d
+	flavor = hanbatsu_oligarchy_events.23.f
+	duration = 3
+	icon = "gfx/interface/icons/event_icons/event_protest.dds"
+	event_image = { video = "asia_farmers_market" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_hanbatsu_awaiting_edict = yes
+		var:eafp_var_hanbatsu_petition_pressure ?= 2
+		has_variable = eafp_var_hanbatsu_petition_months_left
+		var:eafp_var_hanbatsu_petition_months_left <= 0
+	}
+	cancellation_trigger = { eafp_hanbatsu_awaiting_edict = no }
+	immediate = { eafp_hanbatsu_set_petition_pressure = { SCALE = 4 } }
+
+	option = {
+		name = hanbatsu_oligarchy_events.23.a
+		default_option = yes
+		custom_tooltip = eafp_hanbatsu_petition_schedule_tt
+	}
+}
+
+hanbatsu_oligarchy_events.24 = { # 우리 손으로 쓴 헌법
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = hanbatsu_oligarchy_events.24.t
+	desc = hanbatsu_oligarchy_events.24.d
+	flavor = hanbatsu_oligarchy_events.24.f
+	duration = 3
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	event_image = { video = "ep1_clandestine_meeting" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_hanbatsu_awaiting_edict = yes
+		var:eafp_var_hanbatsu_petition_pressure ?= 4
+		has_variable = eafp_var_hanbatsu_petition_months_left
+		var:eafp_var_hanbatsu_petition_months_left <= 0
+	}
+	cancellation_trigger = { eafp_hanbatsu_awaiting_edict = no }
+	immediate = { eafp_hanbatsu_set_petition_pressure = { SCALE = 6 } }
+
+	option = {
+		name = hanbatsu_oligarchy_events.24.a
+		default_option = yes
+		custom_tooltip = eafp_hanbatsu_petition_schedule_tt
+	}
+}
+
+hanbatsu_oligarchy_events.25 = { # 대표 없는 납세
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = hanbatsu_oligarchy_events.25.t
+	desc = hanbatsu_oligarchy_events.25.d
+	flavor = hanbatsu_oligarchy_events.25.f
+	duration = 3
+	icon = "gfx/interface/icons/event_icons/event_revolutionary_flag.dds"
+	event_image = { video = "ep2_japanese_cityscape" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_hanbatsu_awaiting_edict = yes
+		var:eafp_var_hanbatsu_petition_pressure ?= 6
+		has_variable = eafp_var_hanbatsu_petition_months_left
+		var:eafp_var_hanbatsu_petition_months_left <= 0
+	}
+	cancellation_trigger = { eafp_hanbatsu_awaiting_edict = no }
+	immediate = { eafp_hanbatsu_set_petition_pressure = { SCALE = 10 } }
+
+	option = {
+		name = hanbatsu_oligarchy_events.25.a
+		default_option = yes
+		custom_tooltip = eafp_hanbatsu_petition_schedule_tt
 	}
 }

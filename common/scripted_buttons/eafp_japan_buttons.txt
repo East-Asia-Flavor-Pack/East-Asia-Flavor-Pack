@@ -67,11 +67,8 @@
 	}
 
 	effect = {
-		# 수정, 조건 없이 툴팁 보여줌.
-		custom_tooltip = meiji_restoration_restore_emperor_1_tt
-		custom_tooltip = meiji_restoration_restore_emperor_2_tt
-
-		if = { # 추가, 이벤트로 값 넘기는 용도.
+		# 설명의 eafp_japan_petition_result와 같은 순서로 탄원 시점의 노선을 확정한다.
+		if = {
 			limit = { eafp_japan_kobu_gattai_petition_ready = yes }
 			save_scope_value_as = { name = eafp_japan_petition_kobu_ready value = 1 }
 		}
@@ -81,9 +78,6 @@
 		}
 		trigger_event = {
 			id = ep2_meiji.5
-		}
-		custom_tooltip = {
-			text = meiji_restoration_restore_emperor_warning_tt
 		}
 		set_variable = je_meiji_restoration_proclaim_imperial_restoration_var
 	}
@@ -287,48 +281,71 @@ shogun_meet_emperor_button = { # 천황 배알
 }
 
 start_formosa_survey_button = {
-	name = "start_formosa_survey_button"
-	desc = "start_formosa_survey_button_desc"
-
+	name = start_formosa_survey_button
+	desc = start_formosa_survey_button_desc
 	visible = {
+		eafp_formosa_can_survey = yes
 		NOT = { has_modifier = formosa_survey_modifier }
-		NOT = { has_claim = s:STATE_FORMOSA }
 	}
-
-	possible = {
-		NOT = { has_modifier = formosa_survey_modifier }
-		NOT = { has_claim = s:STATE_FORMOSA }
-	}
-
+	possible = { NOT = { has_modifier = formosa_survey_modifier } }
 	effect = {
 		add_modifier = formosa_survey_modifier
+		custom_tooltip = eafp_formosa_claim_lost_tt
 	}
-
-	ai_chance = {
-		value = 100
-	}
+	ai_chance = { value = 100 }
 }
 
 pause_formosa_survey_button = {
-	name = "pause_formosa_survey_button"
-	desc = "pause_formosa_survey_button_desc"
+	name = pause_formosa_survey_button
+	desc = pause_formosa_survey_button_desc
+	visible = { has_modifier = formosa_survey_modifier }
+	possible = { has_modifier = formosa_survey_modifier }
+	effect = { remove_modifier = formosa_survey_modifier }
+	ai_chance = { value = 0 }
+}
 
+eafp_formosa_negotiate = {
+	name = eafp_formosa_negotiate
+	desc = eafp_formosa_negotiate_desc
 	visible = {
-		has_modifier = formosa_survey_modifier
-		NOT = { has_claim = s:STATE_FORMOSA }
+		eafp_formosa_active = yes
+		has_claim = s:STATE_FORMOSA
+		eafp_formosa_qing_holds_land = yes
+		eafp_formosa_pending = no
 	}
-
 	possible = {
-		has_modifier = formosa_survey_modifier
-		NOT = { has_claim = s:STATE_FORMOSA }
+		custom_tooltip = {
+			text = eafp_formosa_can_talk_tt
+			eafp_formosa_terms_valid = yes
+		}
+		custom_tooltip = {
+			text = eafp_formosa_means_tt
+			OR = {
+				eafp_formosa_can_offer = yes
+				eafp_formosa_can_demand = yes
+			}
+		}
+		custom_tooltip = {
+			text = eafp_formosa_wait_tt
+			NOT = { has_variable = eafp_formosa_wait }
+		}
 	}
-
 	effect = {
-		remove_modifier = formosa_survey_modifier
+		eafp_formosa_show_split = yes
+		custom_tooltip = eafp_formosa_gold_tt
+		trigger_event = { id = formosa_expedition_events.2 popup = yes }
 	}
-
 	ai_chance = {
 		value = 0
+		if = {
+			limit = {
+				OR = {
+					eafp_formosa_can_offer = yes
+					eafp_formosa_can_demand = yes
+				}
+			}
+			add = 50
+		}
 	}
 }
 
@@ -402,18 +419,12 @@ eafp_hanbatsu_button_kokkai_chokuyu = {
 	name = eafp_hanbatsu_button_kokkai_chokuyu
 	desc = eafp_hanbatsu_button_kokkai_chokuyu_desc
 
-	visible = {
-		has_journal_entry = je_hanbatsu_oligarchy
-		NOT = { has_variable = eafp_var_hanbatsu_constitution }
-	}
-
+	visible = { eafp_hanbatsu_awaiting_edict = yes }
 	possible = {
 		government_legitimacy >= 50
 		custom_tooltip = {
 			text = eafp_hanbatsu_bar_40_tt
-			je:je_hanbatsu_oligarchy ?= {
-				"scripted_bar_progress(eafp_progress_bar_hanbatsu)" >= 40
-			}
+			eafp_hanbatsu_bar_value >= 40
 		}
 	}
 
@@ -469,6 +480,66 @@ eafp_hanbatsu_button_hoan_jorei = {
 		if = {
 			limit = { var:eafp_var_hanbatsu_constitution ?= flag:imperial }
 			add = 50
+		}
+	}
+}
+
+# 섬에 상륙하지 못했다면 홋카이도에서 출어해 러시아와 직접 교섭할 수 있다.
+eafp_karafuto_send_fleet = {
+	name = eafp_karafuto_send_fleet
+	desc = eafp_karafuto_send_fleet_desc
+	visible = {
+		eafp_karafuto_active = yes
+		NOT = { has_state_in_state_region = STATE_SAKHALIN }
+		eafp_karafuto_russian_presence = yes
+		OR = {
+			NOT = { has_variable = eafp_karafuto_stage }
+			var:eafp_karafuto_stage ?= flag:ashore
+		}
+	}
+	possible = {
+		eafp_karafuto_peace = yes
+		s:STATE_HOKKAIDO.region_state:JAP ?= {
+			has_active_building = building_port
+			has_active_building = building_fishing_wharf
+		}
+	}
+	effect = {
+		trigger_event = { id = karafuto_events.2 popup = yes }
+	}
+	ai_chance = { value = 25 }
+}
+
+eafp_karafuto_withdraw = {
+	name = eafp_karafuto_withdraw
+	desc = eafp_karafuto_withdraw_desc
+	visible = {
+		eafp_karafuto_active = yes
+		NOT = { has_state_in_state_region = STATE_SAKHALIN }
+		OR = {
+			NOT = { has_variable = eafp_karafuto_stage }
+			var:eafp_karafuto_stage ?= flag:ashore
+			var:eafp_karafuto_stage ?= flag:patrol
+		}
+	}
+	possible = { eafp_karafuto_peace = yes }
+	effect = {
+		custom_tooltip = eafp_karafuto_withdraw_tt
+		set_variable = { name = eafp_karafuto_stage value = flag:withdraw }
+	}
+	ai_chance = {
+		value = 0
+		if = {
+			limit = {
+				OR = {
+					var:eafp_karafuto_stage ?= flag:patrol
+					eafp_karafuto_russian_presence = no
+				}
+				s:STATE_SAKHALIN = {
+					NOT = { any_scope_state = { owner = { is_country_type = decentralized } } }
+				}
+			}
+			add = 10
 		}
 	}
 }

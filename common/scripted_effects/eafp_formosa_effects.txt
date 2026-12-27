@@ -1,0 +1,23 @@
+﻿# 일본 국가 스코프. 상대국이 답하는 사이 영유권과 금 보유고가 달라질 수 있다.
+eafp_formosa_acquire = {
+	if = {
+		limit = {
+			eafp_formosa_can_negotiate = yes
+			eafp_formosa_can_pay = { PRICE = $PRICE$ }
+		}
+		s:STATE_FORMOSA = {
+			every_scope_state = {
+				limit = { eafp_formosa_qing_state = yes }
+				set_state_owner = c:JAP
+			}
+		}
+		# 분할주의 수와 관계없이 정산은 한 번만 한다.
+		save_temporary_scope_value_as = { name = eafp_formosa_payment value = $PRICE$ }
+		if = {
+			limit = { scope:eafp_formosa_payment > 0 }
+			add_treasury = { value = scope:eafp_formosa_payment multiply = -1 }
+			c:CHI = { add_treasury = scope:eafp_formosa_payment }
+		}
+		post_notification = eafp_formosa_transfer
+	}
+}

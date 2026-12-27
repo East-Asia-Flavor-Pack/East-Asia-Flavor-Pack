@@ -1,0 +1,105 @@
+﻿# 원정의 청구권을 바닐라 주 반환 요구로 행사한다. 전쟁이나 할양을 강제하지 않는다.
+eafp_formosa_press_claim = {
+	name = eafp_formosa_press_claim
+	desc = eafp_formosa_press_claim_desc
+	cooldown = { months = 12 }
+
+	visible = {
+		eafp_formosa_active = yes
+		has_claim = s:STATE_FORMOSA
+		eafp_formosa_qing_holds_land = yes
+		OR = {
+			var:eafp_formosa_stage ?= flag:refused
+			# 수도 또는 마지막 주는 청이 일괄 양도할 수 없으므로 결렬을 기다리지 않는다.
+			AND = {
+				eafp_formosa_pending = no
+				s:STATE_FORMOSA = {
+					any_scope_state = {
+						eafp_formosa_qing_state = yes
+						OR = {
+							is_capital = yes
+							owner = { num_states < 2 }
+						}
+					}
+				}
+			}
+		}
+	}
+
+	possible = {
+		aggressive_diplomatic_plays_permitted = yes
+		is_at_war = no
+		is_active_in_diplomatic_play = no
+		# 군정통치구가 대상인 경우에도 청과의 휴전이나 조약을 우회할 수 없다.
+		c:CHI ?= {
+			is_subject = no
+			is_active_in_diplomatic_play = no
+			relations:root < relations_threshold:cordial
+		}
+		NOR = {
+			is_subject_of = c:CHI
+			has_truce_with = c:CHI
+			owes_obligation_to = c:CHI
+			has_treaty_alliance_with = { TARGET = c:CHI }
+			has_treaty_defensive_pact_with = { TARGET = c:CHI }
+		}
+		custom_tooltip = {
+			text = eafp_formosa_press_claim_tt
+			s:STATE_FORMOSA = {
+				any_scope_state = { eafp_formosa_claim_target = yes }
+			}
+		}
+	}
+
+	effect = {
+		# 분할된 경우 적격 주 중 인구가 가장 많은 한 곳만 그 실제 소유국에 요구한다.
+		s:STATE_FORMOSA = {
+			ordered_scope_state = {
+				limit = { eafp_formosa_claim_target = yes }
+				order_by = state_population
+				position = 0
+				check_range_bounds = no
+				save_temporary_scope_as = eafp_formosa_claim_state
+			}
+		}
+		if = {
+			limit = { exists = scope:eafp_formosa_claim_state }
+			create_diplomatic_play = {
+				type = dp_return_state
+				target_country = scope:eafp_formosa_claim_state.owner
+				target_state = scope:eafp_formosa_claim_state
+			}
+		}
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = {
+				in_default = no
+				infamy < 50
+				naval_power_projection > 0
+				c:CHI ?= { naval_power_projection <= root.naval_power_projection }
+				# 군정통치구의 소규모 병력만 보고 도전하지 않도록 예상 참전국까지 반영한다.
+				s:STATE_FORMOSA = {
+					any_scope_state = {
+						count = all
+						trigger_if = {
+							limit = { eafp_formosa_claim_target = yes }
+							save_temporary_scope_as = eafp_formosa_ai_state
+							root = {
+								potential_diplomatic_play_power_ratio = {
+									type = dp_return_state
+									target = scope:eafp_formosa_ai_state.owner
+									state = scope:eafp_formosa_ai_state
+									value >= 1.25
+								}
+							}
+						}
+					}
+				}
+			}
+			add = 10
+		}
+	}
+}

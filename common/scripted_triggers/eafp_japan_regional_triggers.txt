@@ -66,3 +66,106 @@ eafp_japan_map_state_is_regional = {
         AND = { state_region = s:STATE_KYUSHU c:JAP = { has_variable = eafp_japan_region_active_KYUSHU } }
     }
 }
+
+# 공무합체 이후와 보신전쟁 중에는 평시의 번정 사건을 다루지 않는다.
+eafp_japan_incident_regime = {
+    eafp_japan_regional_active = yes
+    is_not_in_civil_war = yes
+    NOR = {
+        has_variable = kobu_gattai
+        has_variable = kogi_yoron
+        has_global_variable = eafp_boshin_active
+        has_global_variable = japan_daimyo_abolished
+    }
+}
+
+# 막부의 지방 사건은 월간 추첨 한 곳에서만 뽑는다. 첫해에는 덴포 위기와 첫 인사를 먼저 보여 준다.
+eafp_japan_incident_available = {
+    eafp_japan_incident_regime = yes
+    game_date >= 1836.12.1
+    NOT = { has_variable = eafp_japan_incident_pause }
+}
+
+# 주 스코프. 지도에서 관리 중인 일본령 번만 후보로 삼는다.
+eafp_japan_incident_state = {
+    c:JAP ?= owner
+    eafp_japan_map_state_is_regional = yes
+    NOT = { has_variable = eafp_japan_recent_incident }
+}
+
+# 개항하거나 막번체제가 끝난 뒤에는 쇄국 위반을 묻지 않는다.
+eafp_japan_smuggling_available = {
+    eafp_japan_incident_available = yes
+    has_law_or_variant = law_type:law_isolationism
+}
+
+# 사건을 고른 직후 휴지기를 기록하므로 대기 중에는 소유권과 정체만 재검사한다.
+eafp_japan_incident_invalid = {
+    OR = {
+        eafp_japan_incident_regime = no
+        NOT = { exists = scope:scope_state }
+        scope:scope_state ?= { NOT = { owner = ROOT } }
+    }
+}
+
+# 인물 범위. 다이묘의 번이 속한 주를 확인한다.
+eafp_japan_succession_daimyo = {
+    is_character_alive = yes
+    has_role_of_type = magnate
+    is_ruler_of_own_country = no
+    is_heir_of_own_country = no
+    age >= 30
+    NOT = { has_modifier = modifier_daimyo_house_arrest }
+    has_variable = daimyo_han_var
+    has_variable = daimyo_var
+    var:daimyo_var ?= { any_scope_state = { eafp_japan_incident_state = yes } }
+}
+
+eafp_japan_loom_dispute_state = {
+    eafp_japan_incident_state = yes
+    any_scope_building = {
+        is_building_type = building_textile_mill
+        has_active_production_method = pm_traditional_looms
+        occupancy >= 0.5
+    }
+}
+
+eafp_japan_coastal_petition_state = {
+    eafp_japan_incident_state = yes
+    is_coastal = yes
+    NOR = {
+        state_region = s:STATE_HOKUSHINETSU
+        state_region = s:STATE_KYUSHU
+    }
+    any_scope_pop = { is_pop_type = shopkeepers }
+}
+
+eafp_japan_disputed_notes_state = {
+    eafp_japan_incident_state = yes
+    OR = {
+        tax_capacity < tax_capacity_usage
+        eafp_japan_map_state_independency >= 40
+    }
+    any_scope_pop = { is_pop_type = shopkeepers }
+}
+
+eafp_japan_ikki_hunger = {
+    OR = {
+        has_famine = yes
+        any_scope_pop = { is_pop_type = peasants is_in_severe_starvation = yes }
+    }
+}
+
+eafp_japan_ikki_state = {
+    eafp_japan_incident_state = yes
+    OR = {
+        NOT = { state_region = s:STATE_KANSAI }
+        owner = { NOT = { has_journal_entry = je_tenpo_crisis } }
+    }
+    any_scope_pop = { is_pop_type = peasants }
+    OR = {
+        turmoil >= 0.2
+        AND = { turmoil >= 0.1 owner = { tax_level > medium } }
+        eafp_japan_ikki_hunger = yes
+    }
+}

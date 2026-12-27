@@ -2182,541 +2182,647 @@ name = eafp_japan.12.TOHOKU
 
 # 플레이버 이벤트
 
-eafp_japan.1001 = { # 밀무역 적발
+eafp_japan.1001 = { # 하마다의 밀무역 장부
 	dlc = dlc_eafp
 	type = country_event
 	placement = scope:scope_state
+	duration = 3
+	fire_only_once = yes
 
 	title = eafp_japan.1001.t
 	desc = eafp_japan.1001.d
 	flavor = eafp_japan.1001.f
 
-	icon = "gfx/interface/icons/event_icons/tutorial_icon.dds"
-
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	event_image = { video = "votp_prison" }
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 
-	event_image = { 
-		video = "votp_prison"
+	trigger = {
+		eafp_japan_smuggling_available = yes
+		game_date < 1839.1.1
+		exists = s:STATE_CHUGOKU.region_state:JAP
+		s:STATE_CHUGOKU.region_state:JAP ?= { eafp_japan_incident_state = yes }
 	}
-	
-	duration = 3
-	
+
 	immediate = {
-		s:STATE_CHUGOKU.region_state:JAP = {
-			save_scope_as = scope_state
+		s:STATE_CHUGOKU.region_state:JAP = { save_scope_as = scope_state }
+		eafp_japan_record_incident = yes
+	}
+
+	cancellation_trigger = {
+		OR = {
+			eafp_japan_incident_invalid = yes
+			NOT = { has_law_or_variant = law_type:law_isolationism }
 		}
 	}
-	
+
 	option = {
 		name = eafp_japan.1001.a
 		default_option = yes
-
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state
-			VALUE = -5
+		add_bakuhantaisei_state_independency = { TARGET = scope:scope_state VALUE = -5 }
+		scope:scope_state = { add_radicals_in_state = { pop_type = shopkeepers value = large_radicals } }
+		custom_tooltip = {
+			text = eafp_japan.1001.a.tt
+			set_variable = { name = eafp_japan_coast_policy value = flag:hamada_ledger years = 9 }
 		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = -2.5
-		}
-		s:STATE_CHUGOKU.region_state:JAP = {
-			add_radicals_in_state = {
-				value = 0.05
-			}
-		}
-
 		ai_chance = {
-			base = 1
+			base = 50
+			modifier = { trigger = { var:eafp_japan_independency_CHUGOKU > 50 } add = 25 }
 		}
 	}
+
 	option = {
 		name = eafp_japan.1001.b
-
-		add_bakuhantaisei_bakufu_authority = {
-			VALUE = -50
+		add_bakuhantaisei_state_loyalty = { TARGET = scope:scope_state VALUE = 5 }
+		add_bakuhantaisei_state_independency = { TARGET = scope:scope_state VALUE = 5 }
+		custom_tooltip = {
+			text = eafp_japan.1001.b.tt
+			set_variable = { name = eafp_japan_coast_policy value = flag:hamada_informants years = 9 }
 		}
-		add_modifier = {
-			name = smuggling_continues_modifier
-			days = normal_modifier_time
-		}
-
 		ai_chance = {
-			base = 0
+			base = 30
+			modifier = { trigger = { var:eafp_japan_loyalty_CHUGOKU < 40 } add = 30 }
 		}
 	}
+
 	option = {
 		name = eafp_japan.1001.c
-
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state
-			VALUE = -10
-		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = -10
-		}
-		s:STATE_CHUGOKU.region_state:JAP = {
-			add_radicals_in_state = {
-				value = 0.1
+		add_bakuhantaisei_state_loyalty = { TARGET = scope:scope_state VALUE = -2.5 }
+		scope:scope_state = {
+			if = {
+				limit = { eafp_japan_ikki_hunger = yes }
+				add_loyalists_in_state = { pop_type = peasants value = medium_radicals }
+				add_modifier = { name = eafp_japan_ikki_seed_rice months = 6 }
+			}
+			else = {
+				add_loyalists_in_state = { pop_type = peasants value = small_radicals }
 			}
 		}
-
 		ai_chance = {
-			base = 0
+			base = 20
+			modifier = { trigger = { scope:scope_state = { eafp_japan_ikki_hunger = yes } } add = 50 }
 		}
 	}
 }
 
-eafp_japan.1002 = { # 밀무역 적발
+eafp_japan.1002 = { # 니가타의 약봉지
 	dlc = dlc_eafp
 	type = country_event
 	placement = scope:scope_state
+	duration = 3
+	fire_only_once = yes
 
 	title = eafp_japan.1002.t
-	desc = eafp_japan.1002.d
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { var:eafp_japan_coast_policy ?= flag:hamada_ledger }
+				desc = eafp_japan.1002.d_ledger
+			}
+			triggered_desc = {
+				trigger = { var:eafp_japan_coast_policy ?= flag:hamada_informants }
+				desc = eafp_japan.1002.d_informants
+			}
+			triggered_desc = {
+				trigger = { always = yes }
+				desc = eafp_japan.1002.d
+			}
+		}
+	}
 	flavor = eafp_japan.1002.f
 
-	icon = "gfx/interface/icons/event_icons/tutorial_icon.dds"
-
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	event_image = { video = "asia_farmers_market" }
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 
-	event_image = { 
-		video = "votp_prison"
+	trigger = {
+		eafp_japan_smuggling_available = yes
+		game_date >= 1840.11.1
+		game_date < 1845.1.1
+		exists = s:STATE_KYUSHU.region_state:JAP
+		exists = s:STATE_HOKUSHINETSU.region_state:JAP
+		s:STATE_HOKUSHINETSU.region_state:JAP ?= { eafp_japan_incident_state = yes }
 	}
-	
-	duration = 3
-	
+
 	immediate = {
-		s:STATE_HOKUSHINETSU.region_state:JAP = {
-			save_scope_as = scope_state
-		}
-		s:STATE_TOHOKU.region_state:JAP = {
-			save_scope_as = scope_state2
+		s:STATE_HOKUSHINETSU.region_state:JAP = { save_scope_as = scope_state }
+		eafp_japan_record_incident = yes
+	}
+
+	cancellation_trigger = {
+		OR = {
+			eafp_japan_incident_invalid = yes
+			NOT = { has_law_or_variant = law_type:law_isolationism }
 		}
 	}
-	
+
 	option = {
 		name = eafp_japan.1002.a
 		default_option = yes
-
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state
-			VALUE = -5
-		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = -2.5
-		}
-		s:STATE_HOKUSHINETSU.region_state:JAP = {
-			add_radicals_in_state = {
-				value = 0.05
+		add_treasury = money_amount_multiplier_medium
+		scope:scope_state = {
+			add_radicals_in_state = { pop_type = shopkeepers value = medium_radicals }
+			if = {
+				limit = { has_famine = yes }
+				add_radicals_in_state = { strata = lower value = small_radicals }
 			}
 		}
-
+		hidden_effect = { remove_variable = eafp_japan_coast_policy }
 		ai_chance = {
-			base = 1
+			base = 35
+			modifier = { trigger = { gold_reserves <= 0 } add = 25 }
+			modifier = { trigger = { scope:scope_state = { has_famine = yes } } add = -30 }
 		}
 	}
+
 	option = {
 		name = eafp_japan.1002.b
-
-		add_bakuhantaisei_bakufu_authority = {
-			VALUE = -50
+		if = {
+			limit = { var:eafp_japan_coast_policy ?= flag:hamada_ledger }
+			custom_tooltip = eafp_japan.1002.ledger_tt
 		}
-		add_modifier = {
-			name = smuggling_continues_modifier
-			days = normal_modifier_time
+		else = {
+			custom_tooltip = eafp_japan.1002.domain_tt
+			add_bakuhantaisei_state_independency = { TARGET = scope:scope_state VALUE = 5 }
 		}
-
+		scope:scope_state = { add_loyalists_in_state = { pop_type = shopkeepers value = medium_radicals } }
+		custom_tooltip = {
+			text = eafp_japan.1002.petition_tt
+			set_variable = { name = eafp_japan_coast_policy value = flag:niigata_surety years = 10 }
+		}
 		ai_chance = {
-			base = 0
+			base = 30
+			modifier = { trigger = { var:eafp_japan_coast_policy ?= flag:hamada_ledger } add = 35 }
 		}
 	}
+
 	option = {
 		name = eafp_japan.1002.c
-
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state
-			VALUE = -10
+		if = {
+			limit = { var:eafp_japan_coast_policy ?= flag:hamada_informants }
+			custom_tooltip = eafp_japan.1002.informants_tt
 		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = -10
+		else = { add_treasury = { value = money_amount_multiplier_medium multiply = -1 } }
+		scope:scope_state = { add_modifier = { name = eafp_japan_niigata_medicine years = 2 } }
+		custom_tooltip = {
+			text = eafp_japan.1002.petition_tt
+			set_variable = { name = eafp_japan_coast_policy value = flag:niigata_medicine years = 10 }
 		}
-		s:STATE_HOKUSHINETSU.region_state:JAP = {
-			add_radicals_in_state = {
-				value = 0.05
-			}
-		}
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state2
-			VALUE = -10
-		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state2
-			VALUE = -15
-		}
-		s:STATE_TOHOKU.region_state:JAP = {
-			add_radicals_in_state = {
-				value = 0.15
-			}
-		}
-
 		ai_chance = {
-			base = 0
+			base = 20
+			modifier = { trigger = { var:eafp_japan_coast_policy ?= flag:hamada_informants } add = 35 }
+			modifier = { trigger = { scope:scope_state = { has_famine = yes } } add = 40 }
 		}
 	}
 }
 
-eafp_japan.1003 = { # 계승 문제
+eafp_japan.1003 = { # 가독을 이을 자
 	dlc = dlc_eafp
 	type = country_event
-	trigger = {
-		NOT = { has_variable = kobu_gattai }
-		any_scope_state = { is_in_geographic_region = geographic_region_japan eafp_japan_map_state_is_regional = yes }
-	}
 	placement = scope:scope_state
+	duration = 3
+	cooldown = { years = 10 }
 
 	title = eafp_japan.1003.t
 	desc = eafp_japan.1003.d
-	flavor = eafp_japan.1003.f
-
-	icon = "gfx/interface/icons/event_icons/tutorial_icon.dds"
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-
-	event_image = { 
-		video = "votp_prison"
-	}
-	
-	duration = 3
-
-	cooldown = { days = normal_modifier_time }
-	
-	immediate = {
-		random_scope_state = {
-			limit = { is_in_geographic_region = geographic_region_japan eafp_japan_map_state_is_regional = yes }
-			save_scope_as = scope_state
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:guardian_daimyo scope:petitioning_daimyo ?= { loyalty < 50 } }
+				desc = eafp_japan.1003.f.guardian
+			}
+			desc = eafp_japan.1003.f
 		}
 	}
-	
+
+	gui_window = event_window_1char_tabloid
+	left_icon = scope:petitioning_daimyo
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	on_opened_soundeffect = "event:/SFX/Events/misc/1Character_Banner"
+
+	trigger = {
+		eafp_japan_incident_available = yes
+		any_scope_character = { eafp_japan_succession_daimyo = yes }
+	}
+
+	immediate = {
+		random_scope_character = {
+			limit = { eafp_japan_succession_daimyo = yes }
+			save_scope_as = petitioning_daimyo
+			set_temporary_event_immortality = { DURATION = 3 }
+			var:daimyo_var ?= {
+				random_scope_state = {
+					limit = { eafp_japan_incident_state = yes }
+					save_scope_as = scope_state
+				}
+			}
+		}
+		# 다른 지역의 충신 가운데 가장 저명한 번주에게만 후견을 맡길 수 있다.
+		ordered_scope_character = {
+			limit = {
+				eafp_japan_succession_daimyo = yes
+				loyalty >= 65
+				NOT = { var:daimyo_var ?= scope:scope_state.state_region }
+			}
+			order_by = prominence
+			position = 0
+			check_range_bounds = no
+			save_scope_as = guardian_daimyo
+			set_temporary_event_immortality = { DURATION = 3 }
+			var:daimyo_var ?= {
+				random_scope_state = {
+					limit = { eafp_japan_incident_state = yes }
+					save_scope_as = guardian_state
+				}
+			}
+		}
+		eafp_japan_record_incident = yes
+	}
+
+	cancellation_trigger = { eafp_japan_incident_invalid = yes }
+
 	option = {
 		name = eafp_japan.1003.a
 		default_option = yes
-
-		random_list = {
-			1 = {
-				add_hitotsubashiha_influence_var = {
-					VALUE = 5
-				}
-			}
-			1 = {
-			}
-			1 = {
-				add_nankiha_influence_var = {
-					VALUE = 5
-				}
-			}
+		scope:petitioning_daimyo ?= { add_modifier = { name = eafp_japan_adoption_granted years = 5 } }
+		add_bakuhantaisei_state_loyalty = { TARGET = scope:scope_state VALUE = 5 }
+		add_bakuhantaisei_state_independency = { TARGET = scope:scope_state VALUE = 5 }
+		add_hitotsubashiha_influence_var = { VALUE = 5 }
+		ai_chance = {
+			base = 30
+			modifier = { trigger = { scope:petitioning_daimyo = { loyalty < 50 } } add = 30 }
+			modifier = { trigger = { ruler ?= { is_hitotsubashiha = yes } } add = 20 }
 		}
 	}
+
 	option = {
 		name = eafp_japan.1003.b
-
-		add_hitotsubashiha_influence_var = {
-			VALUE = 5
-		}
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state
-			VALUE = -7.5
-		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = -5
+		scope:petitioning_daimyo ?= { add_modifier = { name = eafp_japan_adoption_denied years = 5 } }
+		scope:scope_state = { add_loyalists_in_state = { pop_type = aristocrats value = small_radicals } }
+		add_bakuhantaisei_state_independency = { TARGET = scope:scope_state VALUE = -7.5 }
+		add_nankiha_influence_var = { VALUE = 5 }
+		ai_chance = {
+			base = 30
+			modifier = { trigger = { scope:petitioning_daimyo = { loyalty >= 65 } } add = 25 }
+			modifier = { trigger = { ruler ?= { is_nankiha = yes } } add = 20 }
 		}
 	}
+
 	option = {
 		name = eafp_japan.1003.c
+		highlighted_option = yes
+		trigger = {
+			exists = scope:guardian_daimyo
+			exists = scope:guardian_state
+			scope:guardian_state ?= { owner = ROOT }
+		}
+		scope:guardian_daimyo ?= { add_modifier = { name = eafp_japan_heir_guardian years = 5 } }
+		scope:guardian_state = { set_variable = { name = eafp_japan_recent_incident years = 3 } }
+		add_bakuhantaisei_state_independency = { TARGET = scope:scope_state VALUE = -5 }
+		add_bakuhantaisei_state_independency = { TARGET = scope:guardian_state VALUE = 7.5 }
+		if = {
+			limit = { scope:guardian_daimyo = { is_hitotsubashiha = yes } }
+			add_hitotsubashiha_influence_var = { VALUE = 5 }
+		}
+		else_if = {
+			limit = { scope:guardian_daimyo = { is_nankiha = yes } }
+			add_nankiha_influence_var = { VALUE = 5 }
+		}
+		ai_chance = {
+			base = 15
+			modifier = { trigger = { scope:scope_state = { eafp_japan_map_state_independency >= 60 } } add = 30 }
+		}
+	}
 
-		add_nankiha_influence_var = {
-			VALUE = 5
-		}
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state
-			VALUE = -7.5
-		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = -5
-		}
+	after = {
+		revoke_temporary_event_immortality = { CHARACTER = scope:petitioning_daimyo }
+		revoke_temporary_event_immortality = { CHARACTER = scope:guardian_daimyo }
 	}
 }
 
 eafp_japan.1004 = { # 번정 개혁 논란
 	dlc = dlc_eafp
 	type = country_event
-	trigger = {
-		NOT = { has_variable = kobu_gattai }
-		any_scope_state = { is_in_geographic_region = geographic_region_japan eafp_japan_map_state_is_regional = yes }
-	}
 	placement = scope:scope_state
-
 	title = eafp_japan.1004.t
 	desc = eafp_japan.1004.d
 	flavor = eafp_japan.1004.f
-
-	icon = "gfx/interface/icons/event_icons/tutorial_icon.dds"
-
+	icon = "gfx/interface/icons/event_icons/event_industry.dds"
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-
-	event_image = { 
-		video = "votp_prison"
-	}
-	
+	event_image = { video = "unspecific_gears_pistons" }
 	duration = 3
+	fire_only_once = yes
 
-	cooldown = { days = normal_modifier_time }
-	
+	trigger = {
+		eafp_japan_incident_available = yes
+		NOT = { has_law_or_variant = law_type:law_industry_banned }
+		any_scope_state = { eafp_japan_loom_dispute_state = yes }
+	}
 	immediate = {
 		random_scope_state = {
-			limit = { is_in_geographic_region = geographic_region_japan eafp_japan_map_state_is_regional = yes }
+			limit = { eafp_japan_loom_dispute_state = yes }
 			save_scope_as = scope_state
 		}
+		eafp_japan_record_incident = yes
 	}
-	
+	cancellation_trigger = {
+		OR = {
+			eafp_japan_incident_invalid = yes
+			has_law_or_variant = law_type:law_industry_banned
+			scope:scope_state ?= {
+				NOT = { is_production_method_active = { building_type = building_textile_mill production_method = pm_traditional_looms } }
+			}
+		}
+	}
+
 	option = {
 		name = eafp_japan.1004.a
 		default_option = yes
-
-		random_list = {
-			1 = {
-				add_hitotsubashiha_influence_var = {
-					VALUE = 5
-				}
-			}
-			1 = {
-			}
-			1 = {
-				add_nankiha_influence_var = {
-					VALUE = 5
-				}
-			}
+		add_bakuhantaisei_state_independency = { TARGET = scope:scope_state VALUE = 5 }
+		scope:scope_state = { add_modifier = { name = eafp_japan_domain_cloth_orders months = 24 } }
+		ai_chance = {
+			base = 30
+			modifier = { trigger = { gold_reserves <= 0 } add = 25 }
 		}
 	}
 	option = {
 		name = eafp_japan.1004.b
-
-		add_hitotsubashiha_influence_var = {
-			VALUE = 5
-		}
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state
-			VALUE = -7.5
-		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = -5
+		add_nankiha_influence_var = { VALUE = 4 }
+		add_bakuhantaisei_state_loyalty = { TARGET = scope:scope_state VALUE = -3 }
+		scope:scope_state = { add_loyalists_in_state = { pop_type = laborers value = 0.02 } }
+		ai_chance = {
+			base = 25
+			modifier = { trigger = { scope:scope_state = { turmoil >= 0.15 } } add = 30 }
 		}
 	}
 	option = {
 		name = eafp_japan.1004.c
-
-		add_nankiha_influence_var = {
-			VALUE = 5
+		add_hitotsubashiha_influence_var = { VALUE = 4 }
+		if = {
+			limit = { scope:scope_state = { has_active_building = building_tooling_workshop } }
+			custom_tooltip = eafp_japan.1004.tools_tt
+			add_treasury = { value = money_amount_multiplier_large multiply = -1 }
 		}
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state
-			VALUE = -7.5
+		else = { add_treasury = { value = money_amount_multiplier_more_large multiply = -1 } }
+		scope:scope_state = { add_radicals_in_state = { pop_type = laborers value = 0.02 } }
+		if = {
+			limit = {
+				scope:scope_state = {
+					can_activate_production_method = { building_type = building_textile_mill production_method = pm_mechanized_looms }
+				}
+			}
+			custom_tooltip = eafp_japan.1004.looms_tt
+			scope:scope_state = {
+				activate_production_method = { building_type = building_textile_mill production_method = pm_mechanized_looms }
+			}
 		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = -5
+		else_if = {
+			limit = { can_research = mechanized_workshops }
+			add_technology_progress = { technology = mechanized_workshops progress = 1200 }
+		}
+		else_if = {
+			limit = { can_research = mechanical_tools }
+			add_technology_progress = { technology = mechanical_tools progress = 1000 }
+		}
+		else_if = {
+			limit = { can_research = lathe }
+			add_technology_progress = { technology = lathe progress = 750 }
+		}
+		else_if = {
+			limit = { can_research = cotton_gin }
+			add_technology_progress = { technology = cotton_gin progress = 750 }
+		}
+		else = {
+			scope:scope_state = { add_modifier = { name = eafp_japan_domain_cloth_orders months = 36 } }
+		}
+		ai_chance = {
+			base = 25
+			modifier = { trigger = { gold_reserves > 0 scope:scope_state = { has_active_building = building_tooling_workshop } } add = 25 }
+			modifier = { trigger = { gold_reserves <= 0 } add = -20 }
 		}
 	}
 }
 
-eafp_japan.1005 = { # 밀무역 적발
+eafp_japan.1005 = { # 포구 상인들의 청원
 	dlc = dlc_eafp
 	type = country_event
 	placement = scope:scope_state
-
 	title = eafp_japan.1005.t
 	desc = eafp_japan.1005.d
-	flavor = eafp_japan.1005.f
-
-	icon = "gfx/interface/icons/event_icons/tutorial_icon.dds"
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-
-	event_image = { 
-		video = "votp_prison"
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { var:eafp_japan_coast_policy ?= flag:niigata_surety }
+				desc = eafp_japan.1005.f.surety
+			}
+			triggered_desc = {
+				trigger = { always = yes }
+				desc = eafp_japan.1005.f.medicine
+			}
+		}
 	}
-	
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	event_image = { video = "asia_farmers_market" }
 	duration = 3
+	fire_only_once = yes
 
-	cooldown = { days = normal_modifier_time }
-	
 	trigger = {
-		NOT = { has_variable = kobu_gattai }
-		any_scope_state = { is_in_geographic_region = geographic_region_japan eafp_japan_map_state_is_regional = yes }
-
-		has_law = law_type:law_isolationism
+		eafp_japan_smuggling_available = yes
+		game_date >= 1845.1.1
+		exists = s:STATE_KYUSHU.region_state:JAP
+		OR = {
+			var:eafp_japan_coast_policy ?= flag:niigata_surety
+			var:eafp_japan_coast_policy ?= flag:niigata_medicine
+		}
+		any_scope_state = {
+			eafp_japan_coastal_petition_state = yes
+		}
 	}
 
 	immediate = {
 		random_scope_state = {
-			limit = { is_in_geographic_region = geographic_region_japan eafp_japan_map_state_is_regional = yes }
+			limit = {
+				eafp_japan_coastal_petition_state = yes
+			}
 			save_scope_as = scope_state
 		}
+		eafp_japan_record_incident = yes
 	}
-	
+
+	cancellation_trigger = {
+		OR = {
+			eafp_japan_incident_invalid = yes
+			NOT = { has_law_or_variant = law_type:law_isolationism }
+		}
+	}
+
 	option = {
 		name = eafp_japan.1005.a
 		default_option = yes
-
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state
-			VALUE = -5
-		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = -2.5
+		add_bakuhantaisei_state_independency = { TARGET = scope:scope_state VALUE = -5 }
+		s:STATE_KYUSHU.region_state:JAP ?= {
+			add_loyalists_in_state = { pop_type = shopkeepers value = medium_radicals }
 		}
 		scope:scope_state = {
-			add_radicals_in_state = {
-				value = 0.05
-			}
+			add_radicals_in_state = { pop_type = shopkeepers value = large_radicals }
 		}
-
 		ai_chance = {
-			base = 1
+			base = 35
+			modifier = { trigger = { scope:scope_state = { eafp_japan_map_state_independency > 50 } } add = 30 }
 		}
 	}
+
 	option = {
 		name = eafp_japan.1005.b
-
-		add_bakuhantaisei_bakufu_authority = {
-			VALUE = -50
+		add_bakuhantaisei_state_independency = { TARGET = scope:scope_state VALUE = 5 }
+		add_bakuhantaisei_state_loyalty = { TARGET = scope:scope_state VALUE = 3 }
+		if = {
+			limit = { var:eafp_japan_coast_policy ?= flag:niigata_surety }
+			add_treasury = money_amount_multiplier_medium
 		}
-		add_modifier = {
-			name = smuggling_continues_modifier
-			days = normal_modifier_time
-		}
-
-		ai_chance = {
-			base = 0
-		}
-	}
-	option = {
-		name = eafp_japan.1005.c
-
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state
-			VALUE = -10
-		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = -10
-		}
-		scope:scope_state = {
-			add_radicals_in_state = {
-				value = 0.1
+		else = {
+			scope:scope_state = {
+				add_loyalists_in_state = { strata = lower value = small_radicals }
 			}
 		}
-
 		ai_chance = {
-			base = 0
+			base = 40
+			modifier = {
+				trigger = { var:eafp_japan_coast_policy ?= flag:niigata_surety gold_reserves <= 0 }
+				add = 40
+			}
+			modifier = {
+				trigger = { var:eafp_japan_coast_policy ?= flag:niigata_medicine scope:scope_state = { turmoil >= 0.1 } }
+				add = 40
+			}
 		}
+	}
+
+	option = {
+		name = eafp_japan.1005.c
+		highlighted_option = yes
+		trigger = {
+			has_journal_entry = je_sakoku
+			has_law = law_type:law_sakoku
+			NOT = { has_variable = je_sakoku_maybe_we_should_open_up }
+			custom_tooltip = {
+				text = government_ig_dislikes_sakoku_tt
+				any_interest_group = {
+					is_in_government = yes
+					law_stance = { law = law_type:law_isolationism value < neutral }
+				}
+			}
+		}
+		show_as_unavailable = {
+			has_journal_entry = je_sakoku
+			has_law = law_type:law_sakoku
+			NOT = { has_variable = je_sakoku_maybe_we_should_open_up }
+		}
+		custom_tooltip = {
+			text = end_sakoku_button_now_available
+			set_variable = je_sakoku_maybe_we_should_open_up
+		}
+		add_bakuhantaisei_bakufu_authority = { VALUE = -50 }
+		ai_chance = { base = 15 }
+	}
+
+	after = {
+		hidden_effect = { remove_variable = eafp_japan_coast_policy }
 	}
 }
 
 eafp_japan.1006 = { # 위조화폐 제조
 	dlc = dlc_eafp
 	type = country_event
-	trigger = {
-		NOT = { has_variable = kobu_gattai }
-		any_scope_state = { is_in_geographic_region = geographic_region_japan eafp_japan_map_state_is_regional = yes }
-	}
 	placement = scope:scope_state
-
 	title = eafp_japan.1006.t
 	desc = eafp_japan.1006.d
-	flavor = eafp_japan.1006.f
-
-	icon = "gfx/interface/icons/event_icons/tutorial_icon.dds"
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-
-	event_image = { 
-		video = "votp_prison"
-	}
-	
-	duration = 3
-
-	cooldown = { days = normal_modifier_time }
-	
-	immediate = {
-		random_scope_state = {
-			limit = { is_in_geographic_region = geographic_region_japan eafp_japan_map_state_is_regional = yes }
-			save_scope_as = scope_state
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:scope_state = { tax_capacity < tax_capacity_usage } }
+				desc = eafp_japan.1006.f.delay
+			}
+			desc = eafp_japan.1006.f
 		}
 	}
-	
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	event_image = { video = "asia_farmers_market" }
+	duration = 3
+	cooldown = { days = normal_modifier_time }
+
+	trigger = {
+		eafp_japan_incident_available = yes
+		NOT = { has_variable = eafp_japan_verified_notes }
+		any_scope_state = { eafp_japan_disputed_notes_state = yes }
+	}
+
+	immediate = {
+		random_scope_state = {
+			limit = { eafp_japan_disputed_notes_state = yes }
+			save_scope_as = scope_state
+		}
+		eafp_japan_record_incident = yes
+		# 두 벌의 액면 총액은 주 GDP의 1%를 백 단위로 반올림한다.
+		save_scope_value_as = {
+			name = eafp_japan_note_claims
+			value = { value = scope:scope_state.gdp divide = 10000 round = yes multiply = 100 min = 1000 }
+		}
+	}
+
+	cancellation_trigger = { eafp_japan_incident_invalid = yes }
+
 	option = {
 		name = eafp_japan.1006.a
 		default_option = yes
-
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state
-			VALUE = -5
-		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = -2.5
-		}
+		add_bakuhantaisei_state_independency = { TARGET = scope:scope_state VALUE = -8 }
+		add_bakuhantaisei_state_loyalty = { TARGET = scope:scope_state VALUE = -5 }
 		scope:scope_state = {
-			add_radicals_in_state = {
-				value = 0.05
-			}
+			add_radicals_in_state = { pop_type = shopkeepers value = large_radicals }
 		}
-
 		ai_chance = {
-			base = 1
+			base = 20
+			modifier = { trigger = { gold_reserves < scope:eafp_japan_note_claims } add = 60 }
 		}
 	}
+
 	option = {
 		name = eafp_japan.1006.b
-
-		add_bakuhantaisei_bakufu_authority = {
-			VALUE = -50
+		show_as_unavailable = { always = yes }
+		trigger = { gold_reserves >= scope:eafp_japan_note_claims }
+		add_treasury = { value = scope:eafp_japan_note_claims multiply = -1 }
+		add_bakuhantaisei_state_loyalty = { TARGET = scope:scope_state VALUE = 5 }
+		scope:scope_state = {
+			add_loyalists_in_state = { pop_type = shopkeepers value = large_radicals }
 		}
-		add_modifier = {
-			name = counterfeiting_continues_modifier
-			days = normal_modifier_time
-		}
-
 		ai_chance = {
-			base = 0
+			base = 35
+			modifier = { trigger = { scope:scope_state = { tax_capacity < tax_capacity_usage } } add = 25 }
 		}
 	}
+
 	option = {
 		name = eafp_japan.1006.c
-
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state
-			VALUE = -10
-		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = -10
-		}
+		add_treasury = { value = scope:eafp_japan_note_claims multiply = -0.5 }
+		add_bakuhantaisei_state_independency = { TARGET = scope:scope_state VALUE = -3 }
 		scope:scope_state = {
-			add_radicals_in_state = {
-				value = 0.1
+			if = {
+				limit = { tax_capacity < tax_capacity_usage }
+				custom_tooltip = eafp_japan.1006.delay_tt
+				add_radicals_in_state = { pop_type = shopkeepers value = medium_radicals }
 			}
 		}
-
+		custom_tooltip = {
+			text = eafp_japan.1006.register_tt
+			set_variable = eafp_japan_verified_notes
+		}
 		ai_chance = {
-			base = 0
+			base = 30
+			modifier = { trigger = { gold_reserves >= scope:eafp_japan_note_claims } add = 20 }
+			modifier = { trigger = { scope:scope_state = { tax_capacity >= tax_capacity_usage } } add = 15 }
 		}
 	}
 }
@@ -2920,61 +3026,114 @@ eafp_japan.1015 = { # 대규모 일규
 	dlc = dlc_eafp
 	type = country_event
 	placement = scope:scope_state
+	duration = 3
+	cooldown = { years = 4 }
 
 	title = eafp_japan.1015.t
-	desc = eafp_japan.1015.d
-	flavor = eafp_japan.1015.f
-
-	icon = "gfx/interface/icons/event_icons/tutorial_icon.dds"
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-
-	event_image = { 
-		video = "votp_prison"
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:scope_state = { eafp_japan_ikki_hunger = yes } }
+				desc = eafp_japan.1015.d.hunger
+			}
+			triggered_desc = { trigger = { always = yes } desc = eafp_japan.1015.d }
+		}
 	}
-	
-	duration = 3
-	
-	immediate = {
-		random_scope_state = {
-			limit = { is_in_geographic_region = geographic_region_japan eafp_japan_map_state_is_regional = yes }
-			save_scope_as = scope_state
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { scope:scope_state = { eafp_japan_ikki_hunger = yes } }
+				desc = eafp_japan.1015.f.hunger
+			}
+			triggered_desc = { trigger = { always = yes } desc = eafp_japan.1015.f }
 		}
 	}
 
+	icon = "gfx/interface/icons/event_icons/event_protest.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	event_image = { video = "ep1_donghak_rebellion" }
+
 	trigger = {
-		NOT = { has_variable = kobu_gattai }
-		any_scope_state = { is_in_geographic_region = geographic_region_japan eafp_japan_map_state_is_regional = yes }
+		eafp_japan_incident_available = yes
+		any_scope_state = { eafp_japan_ikki_state = yes }
 	}
-	
+
+	immediate = {
+		random_scope_state = {
+			limit = { eafp_japan_ikki_state = yes }
+			save_scope_as = scope_state
+		}
+		eafp_japan_record_incident = yes
+	}
+
+	cancellation_trigger = { eafp_japan_incident_invalid = yes }
+
 	option = {
 		name = eafp_japan.1015.a
 		default_option = yes
-
-		add_bakuhantaisei_state_independency = {
-			TARGET = scope:scope_state
-			VALUE = -5
+		scope:scope_state = {
+			add_loyalists_in_state = { pop_type = peasants value = medium_radicals }
+			add_modifier = { name = eafp_japan_ikki_remission years = 1 }
+			if = {
+				limit = { eafp_japan_ikki_hunger = yes }
+				add_modifier = { name = eafp_japan_ikki_seed_rice months = 6 }
+			}
+			else = {
+				add_radicals_in_state = { pop_type = aristocrats value = medium_radicals }
+			}
 		}
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = -2.5
-		}
-
+		add_bakuhantaisei_state_loyalty = { TARGET = scope:scope_state VALUE = -3 }
 		ai_chance = {
-			base = 1
+			base = 40
+			modifier = { trigger = { scope:scope_state = { eafp_japan_ikki_hunger = yes } } add = 60 }
 		}
 	}
+
 	option = {
 		name = eafp_japan.1015.b
-
-		add_bakuhantaisei_state_loyalty = {
-			TARGET = scope:scope_state
-			VALUE = 2.5
+		scope:scope_state = {
+			add_radicals_in_state = { pop_type = peasants value = medium_radicals }
+			if = {
+				limit = { eafp_japan_ikki_hunger = yes }
+				add_radicals_in_state = { pop_type = laborers value = small_radicals }
+			}
 		}
-
+		add_bakuhantaisei_state_loyalty = { TARGET = scope:scope_state VALUE = 3 }
+		add_bakuhantaisei_state_independency = { TARGET = scope:scope_state VALUE = 3 }
 		ai_chance = {
-			base = 0
+			base = 40
+			modifier = { trigger = { scope:scope_state = { turmoil >= 0.2 } } add = -30 }
 		}
+	}
+
+	option = {
+		name = eafp_japan.1015.c
+		highlighted_option = yes
+		show_as_unavailable = { always = yes }
+		trigger = {
+			custom_tooltip = {
+				text = eafp_japan.1015.c.tt
+				any_scope_character = {
+					is_character_alive = yes
+					OR = { is_roju = yes is_rojushuza = yes }
+					var:eafp_bakuhantaisei_politician_current_mission_location ?= scope:scope_state
+					OR = {
+						var:eafp_bakuhantaisei_politician_current_mission ?= flag:eafp_oversee_daimyo_domains
+						var:eafp_bakuhantaisei_politician_current_mission ?= flag:eafp_reaffirm_daimyos_loyalty
+					}
+				}
+			}
+		}
+		add_treasury = { value = money_amount_multiplier_medium multiply = -4 }
+		scope:scope_state = {
+			add_loyalists_in_state = { pop_type = peasants value = small_radicals }
+			if = {
+				limit = { eafp_japan_ikki_hunger = yes }
+				add_modifier = { name = eafp_japan_ikki_seed_rice months = 6 }
+			}
+		}
+		add_bakuhantaisei_state_independency = { TARGET = scope:scope_state VALUE = -4 }
+		ai_chance = { base = 120 }
 	}
 }
 

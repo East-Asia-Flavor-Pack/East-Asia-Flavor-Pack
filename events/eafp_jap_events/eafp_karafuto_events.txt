@@ -1,48 +1,311 @@
 ﻿namespace = karafuto_events
 
-karafuto_events.1 = { # 러시아의 개척 시작
+# 개척지가 생기면 첫 월동을 준비한다. 건설 계획이 있으면 항구를 중복 발주하지 않는다.
+karafuto_events.1 = {
 	dlc = dlc_eafp
 	type = country_event
 	placement = root
-
 	title = karafuto_events.1.t
 	desc = karafuto_events.1.d
 	flavor = karafuto_events.1.f
-
-	icon = "gfx/interface/icons/event_icons/event_trade.dds"
-
+	icon = "gfx/interface/icons/event_icons/event_industry.dds"
+	event_image = { video = "asia_farmers_market" }
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-
-	event_image = { 
-		video = "asia_confucianism_shinto"
-	}
-	
 	duration = 3
 
-	fire_only_once = yes
+	trigger = {
+		eafp_karafuto_active = yes
+		has_state_in_state_region = STATE_SAKHALIN
+		NOT = { has_variable = eafp_karafuto_stage }
+	}
+	immediate = {
+		set_variable = { name = eafp_karafuto_stage value = flag:outfitting }
+	}
+
+	option = {
+		name = karafuto_events.1.a
+		if = {
+			limit = {
+				eafp_karafuto_active = yes
+				var:eafp_karafuto_stage ?= flag:outfitting
+				has_state_in_state_region = STATE_SAKHALIN
+			}
+			add_treasury = -50000
+			s:STATE_SAKHALIN.region_state:JAP = {
+				add_modifier = { name = eafp_karafuto_winter_supplies days = normal_modifier_time }
+				if = {
+					limit = {
+						can_construct_building = building_port
+						NOT = { any_scope_building = { is_building_type = building_port level_after_queued_constructions >= 1 } }
+					}
+					start_building_construction = building_port
+				}
+			}
+			set_variable = { name = eafp_karafuto_stage value = flag:ashore }
+		}
+		ai_chance = { base = 55 }
+	}
+	option = {
+		name = karafuto_events.1.b
+		default_option = yes
+		if = {
+			limit = {
+				eafp_karafuto_active = yes
+				var:eafp_karafuto_stage ?= flag:outfitting
+				has_state_in_state_region = STATE_SAKHALIN
+			}
+			s:STATE_SAKHALIN.region_state:JAP = {
+				add_loyalists_in_state = { value = small_radicals }
+				add_modifier = { name = eafp_karafuto_local_fisheries days = normal_modifier_time }
+			}
+			set_variable = { name = eafp_karafuto_stage value = flag:ashore }
+		}
+		ai_chance = { base = 45 }
+	}
+	after = {
+		if = {
+			limit = { var:eafp_karafuto_stage ?= flag:outfitting }
+			remove_variable = eafp_karafuto_stage
+		}
+	}
+}
+
+# 현지 산업이 움직이거나 홋카이도에서 직접 출어한 경우에만 통행증 분쟁이 일어난다.
+karafuto_events.2 = {
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = karafuto_events.2.t
+	desc = karafuto_events.2.d
+	flavor = karafuto_events.2.f
+	icon = "gfx/interface/icons/event_icons/event_trade.dds"
+	event_image = { video = "unspecific_steam_ship" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
 
 	trigger = {
-		c:JAP ?= THIS
-		has_variable = eafp_jap_taming_north_completed
-		NOT = { has_variable = eafp_jap_taming_north_failed }
-		has_state_in_state_region = STATE_HOKKAIDO
-		c:RUS ?= {
-			OR = {
-				AND = {
-					is_ai = yes
-					NOT = { has_law = law_type:law_no_colonial_affairs }
-					has_state_in_state_region = STATE_OUTER_MANCHURIA
+		eafp_karafuto_can_talk = yes
+		OR = {
+			NOT = { has_variable = eafp_karafuto_stage }
+			var:eafp_karafuto_stage ?= flag:ashore
+		}
+	}
+	immediate = {
+		set_variable = { name = eafp_karafuto_stage value = flag:incident }
+	}
+
+	option = {
+		name = karafuto_events.2.a
+		default_option = yes
+		if = {
+			limit = {
+				eafp_karafuto_can_talk = yes
+				var:eafp_karafuto_stage ?= flag:incident
+			}
+			custom_tooltip = eafp_karafuto_talks_tt
+			set_variable = { name = eafp_karafuto_stage value = flag:talks }
+			c:RUS = { trigger_event = { id = karafuto_events.3 popup = yes } }
+		}
+		ai_chance = {
+			base = 70
+			modifier = { trigger = { eafp_karafuto_fleet = yes } add = 40 }
+			modifier = { trigger = { NOT = { has_state_in_state_region = STATE_SAKHALIN } } add = 120 }
+		}
+	}
+	option = {
+		name = karafuto_events.2.b
+		if = {
+			limit = {
+				eafp_karafuto_can_talk = yes
+				var:eafp_karafuto_stage ?= flag:incident
+			}
+			eafp_karafuto_dispatch_patrols = yes
+		}
+		ai_chance = {
+			base = 30
+			modifier = { trigger = { c:RUS ?= { relations:root <= -20 } } add = 40 }
+		}
+	}
+	after = {
+		if = {
+			limit = { var:eafp_karafuto_stage ?= flag:incident }
+			eafp_karafuto_end_talks = yes
+		}
+	}
+}
+
+# 러시아 플레이어도 직접 답한다. 일본의 청구권이 있을 때만 보상안을 제시한다.
+karafuto_events.3 = {
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = karafuto_events.3.t
+	desc = karafuto_events.3.d
+	flavor = karafuto_events.3.f
+	icon = "gfx/interface/icons/event_icons/event_map.dds"
+	event_image = { video = "unspecific_signed_contract" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+
+	trigger = {
+		c:RUS ?= THIS
+		c:JAP ?= {
+			eafp_karafuto_can_talk = yes
+			var:eafp_karafuto_stage ?= flag:talks
+		}
+	}
+
+	option = {
+		name = karafuto_events.3.a
+		default_option = yes
+		c:JAP ?= {
+			if = {
+				limit = {
+					eafp_karafuto_can_talk = yes
+					var:eafp_karafuto_stage ?= flag:talks
 				}
-				has_state_in_state_region = STATE_SAKHALIN
+				eafp_karafuto_sign_accord = yes
+				post_notification = eafp_karafuto_accepted
+			}
+		}
+		ai_chance = {
+			base = 40
+			modifier = { trigger = { c:JAP ?= { relations:root >= 20 } } add = 50 }
+			modifier = { trigger = { c:JAP ?= { relations:root <= -20 } } add = -30 }
+		}
+	}
+	option = {
+		name = karafuto_events.3.b
+		trigger = { c:JAP ?= { has_claim = s:STATE_SAKHALIN } }
+		c:JAP ?= {
+			if = {
+				limit = {
+					eafp_karafuto_can_talk = yes
+					var:eafp_karafuto_stage ?= flag:talks
+					has_claim = s:STATE_SAKHALIN
+				}
+				custom_tooltip = eafp_karafuto_counter_tt
+				set_variable = { name = eafp_karafuto_stage value = flag:counter }
+				trigger_event = { id = karafuto_events.4 popup = yes }
+			}
+		}
+		ai_chance = {
+			base = 35
+			modifier = { trigger = { has_state_in_state_region = STATE_SAKHALIN } add = 25 }
+		}
+	}
+	option = {
+		name = karafuto_events.3.c
+		c:JAP ?= {
+			if = {
+				limit = {
+					eafp_karafuto_can_talk = yes
+					var:eafp_karafuto_stage ?= flag:talks
+				}
+				custom_tooltip = eafp_karafuto_refuse_tt
+				change_relations = { country = c:RUS value = -10 }
+				set_variable = { name = eafp_karafuto_stage value = flag:refused }
+				trigger_event = { id = karafuto_events.4 popup = yes }
+			}
+		}
+		ai_chance = {
+			base = 25
+			modifier = { trigger = { c:JAP ?= { relations:root <= -20 } } add = 50 }
+			modifier = { trigger = { c:JAP ?= { relations:root >= 20 } } add = -20 }
+		}
+	}
+	after = {
+		c:JAP ?= {
+			if = {
+				limit = { var:eafp_karafuto_stage ?= flag:talks }
+				eafp_karafuto_end_talks = yes
 			}
 		}
 	}
-	
-	immediate = { }
-	
+}
+
+# 교섭이 타결된 경우에는 통지만 보낸다. 반대 제안이나 결렬에만 일본의 결정이 필요하다.
+karafuto_events.4 = {
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = karafuto_events.4.t
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				desc = karafuto_events.4.d_counter
+				trigger = { var:eafp_karafuto_stage ?= flag:counter }
+			}
+			desc = karafuto_events.4.d
+		}
+	}
+	flavor = karafuto_events.4.f
+	icon = "gfx/interface/icons/event_icons/event_scales.dds"
+	event_image = { video = "ep2_important_japanese_men_negotiating" }
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	duration = 3
+
+	trigger = {
+		eafp_karafuto_can_talk = yes
+		eafp_karafuto_reply_pending = yes
+	}
 	option = {
+		name = karafuto_events.4.a
+		trigger = {
+			var:eafp_karafuto_stage ?= flag:counter
+			has_claim = s:STATE_SAKHALIN
+		}
+		if = {
+			limit = {
+				eafp_karafuto_can_talk = yes
+				var:eafp_karafuto_stage ?= flag:counter
+				has_claim = s:STATE_SAKHALIN
+			}
+			s:STATE_SAKHALIN = { remove_claim = c:JAP }
+			c:RUS = { add_treasury = -100000 }
+			add_treasury = 100000
+			eafp_karafuto_sign_accord = yes
+			c:RUS = { post_notification = eafp_karafuto_compensated }
+		}
+		ai_chance = {
+			base = 60
+			modifier = { trigger = { NOT = { has_state_in_state_region = STATE_SAKHALIN } } add = 90 }
+		}
+	}
+	option = {
+		name = karafuto_events.4.b
+		if = {
+			limit = {
+				eafp_karafuto_can_talk = yes
+				eafp_karafuto_reply_pending = yes
+			}
+			eafp_karafuto_dispatch_patrols = yes
+		}
+		ai_chance = {
+			base = 35
+			modifier = { trigger = { has_state_in_state_region = STATE_SAKHALIN } add = 40 }
+		}
+	}
+	option = {
+		name = karafuto_events.4.c
 		default_option = yes
-		name = karafuto_events.1.a
-		set_variable = eafp_jap_karafuto_event_resolved
+		if = {
+			limit = {
+				eafp_karafuto_can_talk = yes
+				eafp_karafuto_reply_pending = yes
+			}
+			custom_tooltip = eafp_karafuto_withdraw_tt
+			set_variable = { name = eafp_karafuto_stage value = flag:withdraw }
+		}
+		ai_chance = {
+			base = 5
+			modifier = { trigger = { NOT = { has_state_in_state_region = STATE_SAKHALIN } } add = 40 }
+		}
+	}
+	after = {
+		if = {
+			limit = { eafp_karafuto_reply_pending = yes }
+			eafp_karafuto_end_talks = yes
+		}
 	}
 }
