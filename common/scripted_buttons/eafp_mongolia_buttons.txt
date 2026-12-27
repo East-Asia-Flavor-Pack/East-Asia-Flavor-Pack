@@ -58,7 +58,81 @@ je_eafp_mgl_steppe_emissaries_button = {
 	ai_chance = { value = 5 }
 }
 
-# 초원 제국의 부활: 단계마다 한 번 누르는 군제 개혁. AI에게는 군대 구성 조건을 묻지 않는다.
+# 초원 제국의 부활. 군적과 사관학교는 한 단계 먼저 준비할 수 있다.
+# 보조 개혁은 다음 교리에 편입된 뒤 다시 나타나지 않는다.
+je_eafp_mgl_cavalry_rolls_button = {
+	name = je_eafp_mgl_cavalry_rolls_button
+	desc = je_eafp_mgl_cavalry_rolls_button_desc
+	visible = {
+		NOR = {
+			has_modifier = eafp_mgl_cavalry_rolls
+			has_modifier = eafp_mgl_relay_stations
+		}
+	}
+	possible = { has_technology_researched = army_reserves }
+	effect = { add_modifier = { name = eafp_mgl_cavalry_rolls } }
+	ai_chance = { value = 100 }
+}
+
+je_eafp_mgl_cavalry_academy_button = {
+	name = je_eafp_mgl_cavalry_academy_button
+	desc = je_eafp_mgl_cavalry_academy_button_desc
+	visible = {
+		NOR = {
+			has_modifier = eafp_mgl_cavalry_academy
+			has_modifier = eafp_mgl_wall_breakers
+		}
+	}
+	possible = { has_technology_researched = general_staff }
+	effect = { add_modifier = { name = eafp_mgl_cavalry_academy } }
+	ai_chance = { value = 100 }
+}
+
+# 징모권은 칸의 도시부터 큰 몰이 전까지 한 번만 정한다.
+# AI는 징병 사무소를 갖추면 직할을 택하고, 없으면 마지막 원정에서 부족장에게 맡긴다.
+je_eafp_mgl_tribal_levies_button = {
+	name = je_eafp_mgl_tribal_levies_button
+	desc = je_eafp_mgl_tribal_levies_button_desc
+	visible = {
+		NOR = {
+			has_modifier = eafp_mgl_tribal_levies
+			has_modifier = eafp_mgl_central_recruitment
+			has_modifier = eafp_mgl_great_hunt
+		}
+	}
+	possible = { is_subject = no }
+	effect = { add_modifier = { name = eafp_mgl_tribal_levies } }
+	ai_chance = {
+		value = 0
+		if = {
+			limit = {
+				has_journal_entry = je_eafp_mgl_empire_sunset_steppe
+				NOT = { has_technology_researched = enlistment_offices }
+			}
+			add = 100
+		}
+	}
+}
+
+je_eafp_mgl_central_recruitment_button = {
+	name = je_eafp_mgl_central_recruitment_button
+	desc = je_eafp_mgl_central_recruitment_button_desc
+	visible = {
+		NOR = {
+			has_modifier = eafp_mgl_tribal_levies
+			has_modifier = eafp_mgl_central_recruitment
+			has_modifier = eafp_mgl_great_hunt
+		}
+	}
+	possible = {
+		is_subject = no
+		has_technology_researched = enlistment_offices
+	}
+	effect = { add_modifier = { name = eafp_mgl_central_recruitment } }
+	ai_chance = { value = 100 }
+}
+
+# 교리의 선행 개혁과 기술은 공통이다. AI에게는 군대 구성 조건만 묻지 않는다.
 
 je_eafp_mgl_galloping_batteries_button = {
 	name = je_eafp_mgl_galloping_batteries_button
@@ -68,9 +142,9 @@ je_eafp_mgl_galloping_batteries_button = {
 		has_technology_researched = napoleonic_warfare
 		trigger_if = {
 			limit = { is_player = yes }
-			OR = {
-				country_army_unit_type_fraction = { target = unit_type:combat_unit_type_lancers value >= 0.2 }
-				country_army_unit_type_fraction = { target = unit_type:combat_unit_type_light_tanks value >= 0.2 }
+			custom_tooltip = {
+				text = eafp_mgl_cavalry_20_tt
+				eafp_mgl_cavalry_percent >= 20
 			}
 			OR = {
 				country_army_unit_type_fraction = { target = unit_type:combat_unit_type_mobile_artillery value >= 0.1 }
@@ -88,16 +162,23 @@ je_eafp_mgl_relay_stations_button = {
 	desc = je_eafp_mgl_relay_stations_button_desc
 	visible = { NOT = { has_modifier = eafp_mgl_relay_stations } }
 	possible = {
+		has_modifier = eafp_mgl_galloping_batteries
+		has_modifier = eafp_mgl_cavalry_rolls
 		has_technology_researched = logistics
 		trigger_if = {
 			limit = { is_player = yes }
-			OR = {
-				country_army_unit_type_fraction = { target = unit_type:combat_unit_type_lancers value >= 0.3 }
-				country_army_unit_type_fraction = { target = unit_type:combat_unit_type_light_tanks value >= 0.3 }
+			custom_tooltip = {
+				text = eafp_mgl_cavalry_30_tt
+				eafp_mgl_cavalry_percent >= 30
 			}
 		}
 	}
-	effect = { add_modifier = { name = eafp_mgl_relay_stations } }
+	effect = {
+		remove_modifier = eafp_mgl_galloping_batteries
+		remove_modifier = eafp_mgl_cavalry_rolls
+		add_modifier = { name = eafp_mgl_relay_stations }
+		add_technology_researched = eafp_steppe_cavalry
+	}
 	ai_chance = { value = 100 }
 }
 
@@ -106,16 +187,26 @@ je_eafp_mgl_wall_breakers_button = {
 	desc = je_eafp_mgl_wall_breakers_button_desc
 	visible = { NOT = { has_modifier = eafp_mgl_wall_breakers } }
 	possible = {
+		has_modifier = eafp_mgl_relay_stations
+		has_modifier = eafp_mgl_cavalry_academy
 		has_technology_researched = breech_loading_artillery
 		trigger_if = {
 			limit = { is_player = yes }
+			custom_tooltip = {
+				text = eafp_mgl_cavalry_50_tt
+				eafp_mgl_cavalry_percent >= 50
+			}
 			OR = {
 				country_army_unit_type_fraction = { target = unit_type:combat_unit_type_shrapnel_artillery value >= 0.2 }
 				country_army_unit_type_fraction = { target = unit_type:combat_unit_type_siege_artillery value >= 0.2 }
 			}
 		}
 	}
-	effect = { add_modifier = { name = eafp_mgl_wall_breakers } }
+	effect = {
+		remove_modifier = eafp_mgl_relay_stations
+		remove_modifier = eafp_mgl_cavalry_academy
+		add_modifier = { name = eafp_mgl_wall_breakers }
+	}
 	ai_chance = { value = 100 }
 }
 
@@ -124,12 +215,17 @@ je_eafp_mgl_great_hunt_button = {
 	desc = je_eafp_mgl_great_hunt_button_desc
 	visible = { NOT = { has_modifier = eafp_mgl_great_hunt } }
 	possible = {
+		has_modifier = eafp_mgl_wall_breakers
+		OR = {
+			has_modifier = eafp_mgl_tribal_levies
+			has_modifier = eafp_mgl_central_recruitment
+		}
 		has_technology_researched = military_statistics
 		trigger_if = {
 			limit = { is_player = yes }
-			OR = {
-				country_army_unit_type_fraction = { target = unit_type:combat_unit_type_lancers value >= 0.4 }
-				country_army_unit_type_fraction = { target = unit_type:combat_unit_type_light_tanks value >= 0.4 }
+			custom_tooltip = {
+				text = eafp_mgl_cavalry_70_tt
+				eafp_mgl_cavalry_percent >= 70
 			}
 			OR = {
 				country_army_unit_type_fraction = { target = unit_type:combat_unit_type_shrapnel_artillery value >= 0.2 }
@@ -138,6 +234,9 @@ je_eafp_mgl_great_hunt_button = {
 			}
 		}
 	}
-	effect = { add_modifier = { name = eafp_mgl_great_hunt } }
+	effect = {
+		remove_modifier = eafp_mgl_wall_breakers
+		add_modifier = { name = eafp_mgl_great_hunt }
+	}
 	ai_chance = { value = 100 }
 }

@@ -9,6 +9,7 @@
 	transferable = no
 	can_revolution_inherit = yes
 
+	scripted_button = je_eafp_mgl_cavalry_rolls_button
 	scripted_button = je_eafp_mgl_galloping_batteries_button
 
 	# 단계가 오를수록 군부의 힘과 군사 연구 속도가 커진다. 저널이 끝나면 사라진다.
@@ -22,7 +23,7 @@
 			limit = {
 				is_treaty_port = no
 				is_in_geographic_region = geographic_region_eafp_mgl_empire_hexi
-				owner ?= { OR = { is_eafp_mongolia = yes top_overlord ?= { is_eafp_mongolia = yes } } }
+				owner ?= { OR = { this = scope:journal_entry.owner is_subject_of = scope:journal_entry.owner } }
 			}
 			value = "eafp_map_ready"
 		}
@@ -35,11 +36,11 @@
 		if = {
 			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_hexi }
 			if = {
-				limit = { owner ?= { is_eafp_mongolia = yes } }
+				limit = { owner ?= scope:journal_entry.owner }
 				custom_tooltip_no_bullet = eafp_map_mgl_owned
 			}
 			else_if = {
-				limit = { owner ?= { top_overlord ?= { is_eafp_mongolia = yes } } }
+				limit = { owner ?= { is_subject_of = scope:journal_entry.owner } }
 				custom_tooltip_no_bullet = eafp_map_mgl_subject
 			}
 			else = { custom_tooltip_no_bullet = eafp_map_mgl_foreign }
@@ -91,6 +92,8 @@ je_eafp_mgl_empire_beyond_the_wall = {
 	transferable = no
 	can_revolution_inherit = yes
 
+	scripted_button = je_eafp_mgl_cavalry_rolls_button
+	scripted_button = je_eafp_mgl_cavalry_academy_button
 	scripted_button = je_eafp_mgl_relay_stations_button
 
 	# 단계가 오를수록 군부의 힘과 군사 연구 속도가 커진다. 저널이 끝나면 사라진다.
@@ -104,7 +107,7 @@ je_eafp_mgl_empire_beyond_the_wall = {
 			limit = {
 				is_treaty_port = no
 				is_in_geographic_region = geographic_region_eafp_mgl_empire_north
-				owner ?= { OR = { is_eafp_mongolia = yes top_overlord ?= { is_eafp_mongolia = yes } } }
+				owner ?= { OR = { this = scope:journal_entry.owner is_subject_of = scope:journal_entry.owner } }
 			}
 			value = "eafp_map_ready"
 		}
@@ -117,11 +120,11 @@ je_eafp_mgl_empire_beyond_the_wall = {
 		if = {
 			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_north }
 			if = {
-				limit = { owner ?= { is_eafp_mongolia = yes } }
+				limit = { owner ?= scope:journal_entry.owner }
 				custom_tooltip_no_bullet = eafp_map_mgl_owned
 			}
 			else_if = {
-				limit = { owner ?= { top_overlord ?= { is_eafp_mongolia = yes } } }
+				limit = { owner ?= { is_subject_of = scope:journal_entry.owner } }
 				custom_tooltip_no_bullet = eafp_map_mgl_subject
 			}
 			else = { custom_tooltip_no_bullet = eafp_map_mgl_foreign }
@@ -173,6 +176,9 @@ je_eafp_mgl_empire_city_of_the_khan = {
 	transferable = no
 	can_revolution_inherit = yes
 
+	scripted_button = je_eafp_mgl_cavalry_academy_button
+	scripted_button = je_eafp_mgl_tribal_levies_button
+	scripted_button = je_eafp_mgl_central_recruitment_button
 	scripted_button = je_eafp_mgl_wall_breakers_button
 
 	# 단계가 오를수록 군부의 힘과 군사 연구 속도가 커진다. 저널이 끝나면 사라진다.
@@ -186,7 +192,7 @@ je_eafp_mgl_empire_city_of_the_khan = {
 			limit = {
 				is_treaty_port = no
 				is_in_geographic_region = geographic_region_eafp_mgl_empire_capital
-				owner ?= { OR = { is_eafp_mongolia = yes top_overlord ?= { is_eafp_mongolia = yes } } }
+				owner ?= { OR = { this = scope:journal_entry.owner is_subject_of = scope:journal_entry.owner } }
 			}
 			value = "eafp_map_ready"
 		}
@@ -199,11 +205,11 @@ je_eafp_mgl_empire_city_of_the_khan = {
 		if = {
 			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_capital }
 			if = {
-				limit = { owner ?= { is_eafp_mongolia = yes } }
+				limit = { owner ?= scope:journal_entry.owner }
 				custom_tooltip_no_bullet = eafp_map_mgl_owned
 			}
 			else_if = {
-				limit = { owner ?= { top_overlord ?= { is_eafp_mongolia = yes } } }
+				limit = { owner ?= { is_subject_of = scope:journal_entry.owner } }
 				custom_tooltip_no_bullet = eafp_map_mgl_subject
 			}
 			else = { custom_tooltip_no_bullet = eafp_map_mgl_foreign }
@@ -255,6 +261,8 @@ je_eafp_mgl_empire_sunset_steppe = {
 	transferable = no
 	can_revolution_inherit = yes
 
+	scripted_button = je_eafp_mgl_tribal_levies_button
+	scripted_button = je_eafp_mgl_central_recruitment_button
 	scripted_button = je_eafp_mgl_great_hunt_button
 
 	# 단계가 오를수록 군부의 힘과 군사 연구 속도가 커진다. 저널이 끝나면 사라진다.
@@ -262,13 +270,19 @@ je_eafp_mgl_empire_sunset_steppe = {
 		scope:journal_entry = { add_modifier = { name = eafp_mgl_empire_march multiplier = 4 } }
 	}
 
-	# 서쪽에서는 초원 연맹 회원국의 땅도 인정한다.
+	# 원정국이 초원 연맹에 속해 있으면 서쪽에서는 다른 회원국의 땅도 인정한다.
 	map_color = {
 		if = {
 			limit = {
 				is_treaty_port = no
 				is_in_geographic_region = geographic_region_eafp_mgl_empire_west
-				owner ?= { OR = { is_eafp_mongolia = yes top_overlord ?= { is_eafp_mongolia = yes } has_variable = eafp_mgl_steppe_league_member } }
+				owner ?= {
+					OR = {
+						this = scope:journal_entry.owner
+						is_subject_of = scope:journal_entry.owner
+						eafp_mgl_shares_steppe_league_with = { COUNTRY = scope:journal_entry.owner }
+					}
+				}
 			}
 			value = "eafp_map_ready"
 		}
@@ -281,15 +295,15 @@ je_eafp_mgl_empire_sunset_steppe = {
 		if = {
 			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_west }
 			if = {
-				limit = { owner ?= { is_eafp_mongolia = yes } }
+				limit = { owner ?= scope:journal_entry.owner }
 				custom_tooltip_no_bullet = eafp_map_mgl_owned
 			}
 			else_if = {
-				limit = { owner ?= { top_overlord ?= { is_eafp_mongolia = yes } } }
+				limit = { owner ?= { is_subject_of = scope:journal_entry.owner } }
 				custom_tooltip_no_bullet = eafp_map_mgl_subject
 			}
 			else_if = {
-				limit = { owner ?= { has_variable = eafp_mgl_steppe_league_member } }
+				limit = { owner ?= { eafp_mgl_shares_steppe_league_with = { COUNTRY = scope:journal_entry.owner } } }
 				custom_tooltip_no_bullet = eafp_map_mgl_league
 			}
 			else = { custom_tooltip_no_bullet = eafp_map_mgl_foreign }
@@ -308,7 +322,13 @@ je_eafp_mgl_empire_sunset_steppe = {
 				filter = { is_treaty_port = no }
 				custom_tooltip = {
 					text = eafp_mgl_empire_west_owner_tt
-					owner ?= { OR = { this = ROOT is_subject_of = ROOT has_variable = eafp_mgl_steppe_league_member } }
+					owner ?= {
+						OR = {
+							this = ROOT
+							is_subject_of = ROOT
+							eafp_mgl_shares_steppe_league_with = { COUNTRY = ROOT }
+						}
+					}
 				}
 				percent >= 0.75
 				list_scopes = yes
@@ -316,10 +336,12 @@ je_eafp_mgl_empire_sunset_steppe = {
 			}
 		}
 		effect = {
-			custom_tooltip = {
-				text = eafp_mgl_empire_restored_tt
-				set_variable = eafp_mgl_steppe_empire_restored
+			if = {
+				limit = { c:YMU ?= this }
+				custom_tooltip = eafp_mgl_empire_restored_tt
 			}
+			else = { custom_tooltip = eafp_steppe_empire_restored_tt }
+			set_variable = eafp_mgl_steppe_empire_restored
 			if = {
 				limit = { is_country_type = unrecognized }
 				set_country_type = recognized
