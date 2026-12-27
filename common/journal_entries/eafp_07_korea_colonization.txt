@@ -43,7 +43,11 @@ REPLACE:je_colonize_korea = {
 	}
 
 	immediate = {
-		eafp_ck_initialize = yes
+		eafp_ck_register = { FIELD = admin FIRST = status MIDDLE = retain LAST = dispatch DEFAULT = status }
+		eafp_ck_register = { FIELD = police FIRST = civil MIDDLE = military LAST = council DEFAULT = civil }
+		eafp_ck_register = { FIELD = language FIRST = local MIDDLE = optional LAST = mandatory DEFAULT = optional }
+		eafp_ck_register = { FIELD = partners FIRST = titles MIDDLE = graduates LAST = exclusive DEFAULT = titles }
+		eafp_ck_register = { FIELD = migration FIRST = free MIDDLE = subsidy LAST = public DEFAULT = free }
 		eafp_ck_refresh_states = yes
 
 		cu:korean = {
@@ -82,11 +86,6 @@ REPLACE:je_colonize_korea = {
 
 	on_weekly_pulse = {
 		effect = {
-			# Active saves predating this widget must not repeat vanilla immediate effects.
-			if = {
-				limit = { NOT = { has_variable = eafp_ck_admin } }
-				eafp_ck_initialize = yes
-			}
 			eafp_ck_refresh_states = yes
 		}
 	}
@@ -94,107 +93,104 @@ REPLACE:je_colonize_korea = {
 	on_monthly_pulse = {
 		effect = {
 			if = {
-				limit = { has_variable = eafp_ck_admin }
+				limit = {
+					var:eafp_ck_migration = flag:eafp_ck_migration_public
+					eafp_ck_investment_ready = no
+				}
+				# Mandatory reversion neither starts nor extends a cooldown.
+				set_variable = { name = eafp_ck_migration value = flag:eafp_ck_migration_free }
+				every_state_in_korea = { limit = { owner = root } eafp_ck_sync_state = yes }
+			}
+			else_if = {
+				limit = { is_ai = yes }
+				# At most one policy per month, using the same validity rules as the player.
 				if = {
-					limit = {
-						var:eafp_ck_migration = flag:eafp_ck_migration_public
-						eafp_ck_investment_ready = no
+					limit = { bureaucracy < 0 }
+					if = {
+						limit = {
+							var:eafp_ck_migration = flag:eafp_ck_migration_public
+							eafp_ck_can_change = { FIELD = migration OPTION = subsidy }
+						}
+						eafp_ck_change = { FIELD = migration OPTION = subsidy }
 					}
-					# Mandatory reversion neither starts nor extends a cooldown.
-					set_variable = { name = eafp_ck_migration value = flag:eafp_ck_migration_free }
-					every_state_in_korea = { limit = { owner = root } eafp_ck_sync_state = yes }
+					else_if = {
+						limit = {
+							var:eafp_ck_police = flag:eafp_ck_police_council
+							eafp_ck_can_change = { FIELD = police OPTION = civil }
+						}
+						eafp_ck_change = { FIELD = police OPTION = civil }
+					}
+					else_if = {
+						limit = {
+							var:eafp_ck_admin = flag:eafp_ck_admin_dispatch
+							eafp_ck_can_change = { FIELD = admin OPTION = status }
+						}
+						eafp_ck_change = { FIELD = admin OPTION = status }
+					}
 				}
 				else_if = {
-					limit = { is_ai = yes }
-					# At most one policy per month, using the same validity rules as the player.
+					limit = { any_state_in_korea = { owner = root turmoil >= je_colonize_korea_state_turmoil_max } }
 					if = {
-						limit = { bureaucracy < 0 }
-						if = {
-							limit = {
-								var:eafp_ck_migration = flag:eafp_ck_migration_public
-								eafp_ck_can_change = { FIELD = migration OPTION = subsidy }
-							}
-							eafp_ck_change = { FIELD = migration OPTION = subsidy }
-						}
-						else_if = {
-							limit = {
-								var:eafp_ck_police = flag:eafp_ck_police_council
-								eafp_ck_can_change = { FIELD = police OPTION = civil }
-							}
-							eafp_ck_change = { FIELD = police OPTION = civil }
-						}
-						else_if = {
-							limit = {
-								var:eafp_ck_admin = flag:eafp_ck_admin_dispatch
-								eafp_ck_can_change = { FIELD = admin OPTION = status }
-							}
-							eafp_ck_change = { FIELD = admin OPTION = status }
-						}
-					}
-					else_if = {
-						limit = { any_state_in_korea = { owner = root turmoil >= je_colonize_korea_state_turmoil_max } }
-						if = {
-							limit = { eafp_ck_can_change = { FIELD = language OPTION = local } }
-							eafp_ck_change = { FIELD = language OPTION = local }
-						}
-						else_if = {
-							limit = {
-								eafp_ck_can_change = { FIELD = admin OPTION = retain }
-							}
-							eafp_ck_change = { FIELD = admin OPTION = retain }
-						}
-						else_if = {
-							limit = {
-								approaching_bureaucracy_shortage = no
-								eafp_ck_can_change = { FIELD = police OPTION = council }
-							}
-							eafp_ck_change = { FIELD = police OPTION = council }
-						}
-						else_if = {
-							limit = {
-								var:eafp_ck_partners = flag:eafp_ck_partners_exclusive
-								eafp_ck_can_change = { FIELD = partners OPTION = graduates }
-							}
-							eafp_ck_change = { FIELD = partners OPTION = graduates }
-						}
-						else_if = {
-							limit = {
-								var:eafp_ck_migration = flag:eafp_ck_migration_public
-								eafp_ck_can_change = { FIELD = migration OPTION = subsidy }
-							}
-							eafp_ck_change = { FIELD = migration OPTION = subsidy }
-						}
-					}
-					# Between 15% and 25% turmoil, leave the language policy alone.
-					else_if = {
-						limit = {
-							NOT = { any_state_in_korea = { owner = root turmoil >= 0.15 } }
-							any_state_in_korea = { owner = root has_assimilating_pops = yes }
-							eafp_ck_can_change = { FIELD = language OPTION = mandatory }
-						}
-						eafp_ck_change = { FIELD = language OPTION = mandatory }
+						limit = { eafp_ck_can_change = { FIELD = language OPTION = local } }
+						eafp_ck_change = { FIELD = language OPTION = local }
 					}
 					else_if = {
 						limit = {
-							any_state_in_korea = {
-								owner = root
-								culture_percent_state = { target = cu:japanese value < je_colonize_korea_state_japanese_culture_min }
-							}
+							eafp_ck_can_change = { FIELD = admin OPTION = retain }
 						}
-						if = {
-							limit = {
-								approaching_bureaucracy_shortage = no
-								eafp_ck_can_change = { FIELD = migration OPTION = public }
-							}
-							eafp_ck_change = { FIELD = migration OPTION = public }
+						eafp_ck_change = { FIELD = admin OPTION = retain }
+					}
+					else_if = {
+						limit = {
+							approaching_bureaucracy_shortage = no
+							eafp_ck_can_change = { FIELD = police OPTION = council }
 						}
-						else_if = {
-							limit = {
-								var:eafp_ck_migration = flag:eafp_ck_migration_free
-								eafp_ck_can_change = { FIELD = migration OPTION = subsidy }
-							}
-							eafp_ck_change = { FIELD = migration OPTION = subsidy }
+						eafp_ck_change = { FIELD = police OPTION = council }
+					}
+					else_if = {
+						limit = {
+							var:eafp_ck_partners = flag:eafp_ck_partners_exclusive
+							eafp_ck_can_change = { FIELD = partners OPTION = graduates }
 						}
+						eafp_ck_change = { FIELD = partners OPTION = graduates }
+					}
+					else_if = {
+						limit = {
+							var:eafp_ck_migration = flag:eafp_ck_migration_public
+							eafp_ck_can_change = { FIELD = migration OPTION = subsidy }
+						}
+						eafp_ck_change = { FIELD = migration OPTION = subsidy }
+					}
+				}
+				# Between 15% and 25% turmoil, leave the language policy alone.
+				else_if = {
+					limit = {
+						NOT = { any_state_in_korea = { owner = root turmoil >= 0.15 } }
+						any_state_in_korea = { owner = root has_assimilating_pops = yes }
+						eafp_ck_can_change = { FIELD = language OPTION = mandatory }
+					}
+					eafp_ck_change = { FIELD = language OPTION = mandatory }
+				}
+				else_if = {
+					limit = {
+						any_state_in_korea = {
+							owner = root
+							culture_percent_state = { target = cu:japanese value < je_colonize_korea_state_japanese_culture_min }
+						}
+					}
+					if = {
+						limit = {
+							approaching_bureaucracy_shortage = no
+							eafp_ck_can_change = { FIELD = migration OPTION = public }
+						}
+						eafp_ck_change = { FIELD = migration OPTION = public }
+					}
+					else_if = {
+						limit = {
+							var:eafp_ck_migration = flag:eafp_ck_migration_free
+							eafp_ck_can_change = { FIELD = migration OPTION = subsidy }
+						}
+						eafp_ck_change = { FIELD = migration OPTION = subsidy }
 					}
 				}
 			}

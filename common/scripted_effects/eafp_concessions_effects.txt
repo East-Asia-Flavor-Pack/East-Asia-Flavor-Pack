@@ -895,7 +895,6 @@ eafp_concession_industry_create = {
 #     there when the company lost levels;
 #   - an ended right or a re-founded company clears the holder's entries
 #     (eafp_concession_ledger_clear), since the old company's levels are gone.
-# Saves from before the ledger are filled once by eafp_concession_ledger_migrate.
 
 # State scope. scope:eafp_ledger_value = HOLDER's ledger entry for TYPE here (0 if none).
 eafp_concession_ledger_read = {
@@ -1018,135 +1017,9 @@ eafp_concession_urban_usage_refresh = {
 	}
 }
 
-# State scope; scope:eafp_migrate_holder, scope:eafp_migrate_left (company levels not yet
-# assigned). Fills the holder's empty TYPE entry here from its actual levels in the TYPE
-# building, at most scope:eafp_migrate_left. ANY = no takes only a building the holder
-# owns entirely (concession investment usually does; investors usually own a slice);
-# ANY = yes takes any.
-eafp_concession_ledger_migrate_type = {
-	save_temporary_scope_as = eafp_migrate_state
-	if = {
-		limit = {
-			scope:eafp_migrate_left > 0
-			NOT = { is_key_in_variable_map = { name = eafp_concession_co_$TYPE$ target = scope:eafp_migrate_holder } }
-		}
-		random_scope_building = {
-			limit = {
-				is_building_type = $TYPE$
-				levels_owned_by_country = { target = scope:eafp_migrate_holder value >= 1 }
-			}
-			eafp_concession_measure_country_levels = { COUNTRY = scope:eafp_migrate_holder }
-			save_temporary_scope_value_as = { name = eafp_migrate_level value = level }
-			if = {
-				limit = {
-					OR = {
-						always = $ANY$
-						scope:concession_level_low >= scope:eafp_migrate_level
-					}
-				}
-				save_temporary_scope_value_as = {
-					name = eafp_migrate_take
-					value = { value = scope:concession_level_low max = scope:eafp_migrate_left }
-				}
-				scope:eafp_migrate_state = {
-					eafp_concession_ledger_write = { TYPE = $TYPE$ HOLDER = scope:eafp_migrate_holder VALUE = scope:eafp_migrate_take }
-				}
-				save_temporary_scope_value_as = {
-					name = eafp_migrate_left
-					value = { value = scope:eafp_migrate_left subtract = scope:eafp_migrate_take }
-				}
-			}
-		}
-	}
-}
-
-# Once, for saves from before the ledger. A concession company's headquarters level equals
-# the building levels the company owns (seen in saves), so its urban levels are the
-# headquarters level minus its concession building shares. These are handed to the
-# holder's urban buildings in its concession states, first those it owns entirely, then
-# the rest, never more than its actual levels in a building.
-eafp_concession_ledger_migrate = {
-	every_country = {
-		limit = { has_company = company_type:company_eafp_concession }
-		save_temporary_scope_as = eafp_migrate_holder
-		save_temporary_scope_value_as = { name = eafp_migrate_left value = 0 }
-		random_scope_state = {
-			limit = { has_building = building_company_eafp_concession }
-			random_scope_building = {
-				limit = { is_building_type = building_company_eafp_concession }
-				save_temporary_scope_value_as = { name = eafp_migrate_left value = level }
-			}
-		}
-		every_state = {
-			limit = { is_target_in_variable_list = { name = concession_owner_varlist target = scope:eafp_migrate_holder } }
-			random_scope_building = {
-				limit = {
-					is_building_type = building_eafp_concession
-					levels_owned_by_country = { target = scope:eafp_migrate_holder value >= 1 }
-				}
-				eafp_concession_measure_country_levels = { COUNTRY = scope:eafp_migrate_holder }
-				save_temporary_scope_value_as = {
-					name = eafp_migrate_left
-					value = { value = scope:eafp_migrate_left subtract = scope:concession_level_low }
-				}
-			}
-		}
-		every_state = {
-			limit = { is_target_in_variable_list = { name = concession_owner_varlist target = scope:eafp_migrate_holder } }
-			eafp_concession_ledger_migrate_type = { TYPE = building_food_industry ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_textile_mill ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_furniture_manufactory ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_glassworks ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_tooling_workshop ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_paper_mill ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_chemical_plant ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_explosives_factory ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_synthetics_plant ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_steel_mill ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_motor_industry ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_automotive_industry ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_electrics_industry ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_shipyard ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_arms_industry ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_artillery_foundry ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_munition_plant ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_art_academy ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_port ANY = no }
-			eafp_concession_ledger_migrate_type = { TYPE = building_trade_center ANY = no }
-		}
-		every_state = {
-			limit = { is_target_in_variable_list = { name = concession_owner_varlist target = scope:eafp_migrate_holder } }
-			eafp_concession_ledger_migrate_type = { TYPE = building_food_industry ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_textile_mill ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_furniture_manufactory ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_glassworks ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_tooling_workshop ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_paper_mill ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_chemical_plant ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_explosives_factory ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_synthetics_plant ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_steel_mill ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_motor_industry ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_automotive_industry ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_electrics_industry ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_shipyard ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_arms_industry ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_artillery_foundry ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_munition_plant ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_art_academy ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_port ANY = yes }
-			eafp_concession_ledger_migrate_type = { TYPE = building_trade_center ANY = yes }
-		}
-	}
-}
-
-# State scope; scope:eafp_industry_holder, scope:eafp_industry_country_before. One level of
-# this state's TYPE building for the holder's concession company: the company share is set
-# to the holder's ledger entry + 1 (not its country total + 1, which would also hand the
-# company its investors' levels). Charged only if the holder's levels here really grew;
-# the ledger then holds the new share. If they did not grow although the holder already
-# had at least that many levels here, the company presumably owned them already (an
-# entry left behind, e.g. by the one-time migration), so the entry catches up uncharged.
+# State scope. Increase the company's recorded share by one level. The holder's
+# total also counts private investment, so use it only to verify growth before
+# charging. If the company already held the level, update the ledger at no cost.
 eafp_concession_industry_invest = {
 	eafp_concession_ledger_read = { TYPE = $TYPE$ HOLDER = scope:eafp_industry_holder }
 	if = {
@@ -1529,33 +1402,10 @@ eafp_concession_return_effect = {
 
 # The international journal reconciles changes made outside concession events each week.
 eafp_concession_refresh_effect = {
-	# Saves from before the company urban-level ledger fill it once.
-	if = {
-		limit = { NOT = { has_global_variable = eafp_concession_ledger_v1 } }
-		set_global_variable = eafp_concession_ledger_v1
-		eafp_concession_ledger_migrate = yes
-		clear_global_variable_list = concession_candidate_states_gvarlist
-		every_state = {
-			limit = { OR = { has_variable_list = concession_owner_varlist has_building = building_eafp_concession } }
-			eafp_concession_refresh_state = yes
-		}
-	}
-	else = {
-		# Keep indexed legacy rights outside today's grant area. Refresh can remove an index entry.
-		every_in_global_list = {
-			variable = concession_candidate_states_gvarlist
-			limit = { NOT = { is_in_geographic_region = geographic_region_china_proper } }
-			add_to_temporary_list = eafp_legacy_concession_states
-		}
-		clear_global_variable_list = concession_candidate_states_gvarlist
-		every_in_list = {
-			list = eafp_legacy_concession_states
-			eafp_concession_refresh_state = yes
-		}
-		every_state_in_china_proper = {
-			limit = { eafp_concession_state_needs_refresh = yes }
-			eafp_concession_refresh_state = yes
-		}
+	clear_global_variable_list = concession_candidate_states_gvarlist
+	every_state_in_china_proper = {
+		limit = { eafp_concession_state_needs_refresh = yes }
+		eafp_concession_refresh_state = yes
 	}
 	every_country = {
 		limit = {
@@ -1571,25 +1421,19 @@ eafp_concession_refresh_effect = {
 
 # State scope. Rights may be copied to either surviving split state in this region.
 eafp_concession_refresh_changed_region = {
-	if = {
-		limit = { NOT = { has_global_variable = eafp_concession_ledger_v1 } }
-		eafp_concession_refresh_effect = yes
-	}
-	else = {
-		state_region = {
-			every_scope_state = {
-				limit = { eafp_concession_state_needs_refresh = yes }
-				every_in_list = {
-					variable = concession_owner_varlist
-					add_to_temporary_list = eafp_concession_affected_holders
-				}
-				eafp_concession_refresh_state = yes
+	state_region = {
+		every_scope_state = {
+			limit = { eafp_concession_state_needs_refresh = yes }
+			every_in_list = {
+				variable = concession_owner_varlist
+				add_to_temporary_list = eafp_concession_affected_holders
 			}
+			eafp_concession_refresh_state = yes
 		}
-		every_in_list = {
-			list = eafp_concession_affected_holders
-			eafp_concession_refresh_country = yes
-		}
+	}
+	every_in_list = {
+		list = eafp_concession_affected_holders
+		eafp_concession_refresh_country = yes
 	}
 }
 
