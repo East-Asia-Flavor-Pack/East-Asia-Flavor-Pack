@@ -1,0 +1,51 @@
+﻿# Country scope. Never reopen a former court on restoration or reunification.
+eafp_qing_monarchy = {
+	c:CHI ?= THIS
+	has_variable = eafp_qing_active
+	country_has_monarchy_law = yes
+	government_transfer_of_power = hereditary
+	NOT = { has_global_variable = china_shatters }
+}
+
+eafp_qing_reign = {
+	eafp_qing_monarchy = yes
+	has_variable = eafp_qing_historical
+	ruler ?= { has_template = $TEMPLATE$ }
+}
+
+# An unmarked heir (including one chosen outside this chain) has precedence.
+eafp_qing_has_successor = {
+	heir ?= {
+		eafp_qing_eligible_prince = yes
+		owner ?= c:CHI
+		NOT = { has_variable = eafp_qing_provisional }
+	}
+}
+
+# A nomination can be withdrawn while a proposal is still on screen.
+# Pujun remains a living prince but loses the claim that put him on the list.
+eafp_qing_has_claimant = {
+	eafp_qing_has_candidate = yes
+	OR = {
+		NOT = { scope:qing_candidate ?= { has_template = eafp_chi_pujun_template } }
+		var:eafp_qing_pujun_nominated ?= scope:qing_candidate
+		AND = {
+			eafp_qing_has_successor = yes
+			heir ?= scope:qing_candidate
+		}
+	}
+}
+
+eafp_qing_can_nominate = {
+	eafp_qing_monarchy = yes
+	NOR = {
+		has_variable = eafp_qing_historical
+		has_variable = eafp_qing_cixi
+		has_variable = eafp_qing_regency
+	}
+	ruler ?= {
+		eafp_qing_is_dynast = yes
+		is_adult = yes
+	}
+	eafp_qing_has_successor = no
+}

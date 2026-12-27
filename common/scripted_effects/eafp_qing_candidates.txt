@@ -1,0 +1,207 @@
+﻿# Country scope. The result is valid for this dispatch only. No heir or ruler is changed here.
+# Pujun and Yuyan can be introduced for their nomination events before they have a claim.
+eafp_qing_prepare_prince = {
+	clear_saved_scope = qing_candidate
+	if = {
+		limit = { is_template_used = eafp_chi_$NAME$_template }
+		random_scope_character = {
+			limit = {
+				has_template = eafp_chi_$NAME$_template
+				eafp_qing_eligible_prince = yes
+			}
+			save_scope_as = qing_candidate
+		}
+	}
+	else_if = {
+		limit = { eafp_qing_can_introduce_$NAME$ = yes }
+		create_character = {
+			template = eafp_chi_$NAME$_template
+			save_scope_as = qing_candidate
+		}
+	}
+}
+
+# Only a match from this pass may stop the search. The previous preview can
+# still point to an eligible prince even after a higher priority prince is born.
+eafp_qing_try_prince = {
+	if = {
+		limit = { NOT = { has_local_variable = eafp_qing_picked } }
+		eafp_qing_prepare_prince = { NAME = $NAME$ }
+		if = {
+			limit = {
+				eafp_qing_has_candidate = yes
+				scope:qing_candidate ?= { has_template = eafp_chi_$NAME$_template }
+			}
+			set_local_variable = { name = eafp_qing_picked value = yes }
+		}
+	}
+}
+
+# Country scope. scope:qing_incumbent is captured before abdication or in the death hook.
+# COURT = yes for Cixi's court, no for the post-regency clan council.
+# Explicit nominations take precedence in the caller. Yuyan enters only by Puyi's adoption.
+eafp_qing_pick_candidate = {
+	clear_saved_scope = qing_candidate
+	remove_local_variable = eafp_qing_picked
+
+	if = { # 도광제. 혁저는 시작 시 이미 후계자이므로 템플릿을 다시 생성하지 않는다.
+		limit = { scope:qing_incumbent ?= { has_template = chi_daoguang_template } }
+		random_scope_character = {
+			limit = {
+				has_template = chi_xianfeng_template
+				eafp_qing_eligible_prince = yes
+			}
+			save_scope_as = qing_candidate
+		}
+	}
+	else_if = { # 함풍제
+		limit = { scope:qing_incumbent ?= { has_template = chi_xianfeng_template } }
+		eafp_qing_try_prince = { NAME = tongzhi }
+		eafp_qing_try_prince = { NAME = zaicheng }
+		eafp_qing_try_prince = { NAME = guangxu }
+	}
+	else_if = { # 동치제
+		limit = { scope:qing_incumbent ?= { has_template = eafp_chi_tongzhi_template } }
+		if = {
+			limit = { always = $COURT$ }
+			eafp_qing_try_prince = { NAME = guangxu }
+			eafp_qing_try_prince = { NAME = zaicheng }
+			eafp_qing_try_prince = { NAME = pulun }
+		}
+		else = {
+			eafp_qing_try_prince = { NAME = pulun }
+			eafp_qing_try_prince = { NAME = guangxu }
+			eafp_qing_try_prince = { NAME = zaicheng }
+		}
+	}
+	else_if = { # 광서제. 지명을 거둔 부준은 아래의 종실 회의에도 오르지 않는다.
+		limit = { scope:qing_incumbent ?= { has_template = eafp_chi_guangxu_template } }
+		if = {
+			limit = { has_variable = eafp_qing_pujun_nominated }
+			eafp_qing_try_prince = { NAME = pujun }
+		}
+		eafp_qing_try_prince = { NAME = puyi }
+		eafp_qing_try_prince = { NAME = puwei }
+		eafp_qing_try_prince = { NAME = pulun }
+	}
+	else_if = { # 부준
+		limit = { scope:qing_incumbent ?= { has_template = eafp_chi_pujun_template } }
+		if = {
+			limit = { always = $COURT$ }
+			eafp_qing_try_prince = { NAME = puyi }
+			eafp_qing_try_prince = { NAME = puwei }
+			eafp_qing_try_prince = { NAME = pulun }
+		}
+		else = {
+			eafp_qing_try_prince = { NAME = puwei }
+			eafp_qing_try_prince = { NAME = pulun }
+			eafp_qing_try_prince = { NAME = puyi }
+		}
+	}
+	else_if = { # 선통제·부걸
+		limit = {
+			scope:qing_incumbent ?= {
+				OR = {
+					has_template = eafp_chi_puyi_template
+					has_template = eafp_chi_pujie_template
+				}
+			}
+		}
+		if = {
+			limit = { scope:qing_incumbent = { has_template = eafp_chi_puyi_template } }
+			eafp_qing_try_prince = { NAME = pujie }
+		}
+		eafp_qing_try_prince = { NAME = puren }
+		eafp_qing_try_prince = { NAME = puwei }
+		eafp_qing_try_prince = { NAME = puru }
+	}
+	else_if = { # 부임
+		limit = { scope:qing_incumbent ?= { has_template = eafp_chi_puren_template } }
+		if = {
+			limit = { NOT = { always = $COURT$ } }
+			eafp_qing_try_prince = { NAME = yuzhan }
+		}
+		eafp_qing_try_prince = { NAME = puwei }
+		eafp_qing_try_prince = { NAME = puru }
+		if = {
+			limit = { always = $COURT$ }
+			eafp_qing_try_prince = { NAME = yuzhan }
+		}
+	}
+	else_if = { # 재징. 공친왕가의 양자 입계가 성립한 뒤에만 부위를 먼저 본다.
+		limit = { scope:qing_incumbent ?= { has_template = eafp_chi_zaicheng_template } }
+		if = {
+			limit = { always = $COURT$ }
+			eafp_qing_try_prince = { NAME = guangxu }
+			eafp_qing_try_prince = { NAME = pulun }
+			eafp_qing_try_prince = { NAME = puwei }
+		}
+		else = {
+			if = {
+				limit = { game_date >= 1897.1.1 }
+				eafp_qing_try_prince = { NAME = puwei }
+			}
+			eafp_qing_try_prince = { NAME = pulun }
+			eafp_qing_try_prince = { NAME = guangxu }
+		}
+	}
+	else_if = { # 부륜
+		limit = { scope:qing_incumbent ?= { has_template = eafp_chi_pulun_template } }
+		if = {
+			limit = { always = $COURT$ }
+			eafp_qing_try_prince = { NAME = puyi }
+			eafp_qing_try_prince = { NAME = puwei }
+		}
+		else = {
+			eafp_qing_try_prince = { NAME = puwei }
+			eafp_qing_try_prince = { NAME = puyi }
+		}
+		eafp_qing_try_prince = { NAME = puru }
+	}
+	else_if = { # 부위
+		limit = { scope:qing_incumbent ?= { has_template = eafp_chi_puwei_template } }
+		if = {
+			limit = { always = $COURT$ }
+			eafp_qing_try_prince = { NAME = puyi }
+			eafp_qing_try_prince = { NAME = puru }
+			eafp_qing_try_prince = { NAME = yuzhan }
+		}
+		else = {
+			# 위잔은 실제 친아들이다. 게임에 아직 생성되지 않은 경우도 직계로 본다.
+			eafp_qing_try_prince = { NAME = yuzhan }
+			eafp_qing_try_prince = { NAME = puru }
+			eafp_qing_try_prince = { NAME = puyi }
+			eafp_qing_try_prince = { NAME = pujie }
+		}
+	}
+	else_if = { # 부유
+		limit = { scope:qing_incumbent ?= { has_template = eafp_chi_puru_template } }
+		eafp_qing_try_prince = { NAME = yuzhan }
+		eafp_qing_try_prince = { NAME = puyi }
+		eafp_qing_try_prince = { NAME = pujie }
+	}
+
+	# 종실 회의. 앞선 명단이 모두 비었을 때만 가까운 부·육 항렬을 살핀다.
+	# 육 항렬 이후에는 더 젊은 세대의 템플릿이 없으므로 일반 세습을 맡긴다.
+	if = {
+		limit = {
+			NOT = { has_local_variable = eafp_qing_picked }
+			scope:qing_incumbent ?= {
+				eafp_qing_is_dynast = yes
+				NOR = {
+					has_template = chi_daoguang_template
+					has_template = eafp_chi_yuzhan_template
+					has_template = eafp_chi_yuyan_template
+				}
+			}
+		}
+		eafp_qing_try_prince = { NAME = puyi }
+		eafp_qing_try_prince = { NAME = pujie }
+		eafp_qing_try_prince = { NAME = puren }
+		eafp_qing_try_prince = { NAME = puwei }
+		eafp_qing_try_prince = { NAME = puru }
+		eafp_qing_try_prince = { NAME = pulun }
+		eafp_qing_try_prince = { NAME = yuzhan }
+	}
+	remove_local_variable = eafp_qing_picked
+}

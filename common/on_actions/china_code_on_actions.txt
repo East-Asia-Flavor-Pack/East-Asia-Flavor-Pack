@@ -34,13 +34,27 @@
 
 china_on_monthly_pulse_character = {
 	effect = {
+		# Annexation by a war goal may bypass the Qing abdication event.
+		# Remove only this dynasty's markers on any surviving characters.
+		if = {
+			limit = {
+				NOT = { c:CHI ?= { has_variable = eafp_qing_active } }
+				OR = {
+					has_variable = eafp_qing_protected
+					has_variable = eafp_qing_guardian
+					has_variable = eafp_qing_reigned
+					has_variable = eafp_qing_descendant
+					has_variable = eafp_qing_named
+					has_role = character_role_eafp_qing_prince
+				}
+			}
+			eafp_qing_clear_character = yes
+		}
 		if = {
 			limit = {
 				is_ruler_of_own_country = yes
-				exists = c:CHI
-				owner = c:CHI
-				owner = { has_law_or_variant = law_type:law_monarchy }
-				has_trait = trait_child
+				owner ?= { eafp_qing_monarchy = yes }
+				is_adult = no
 				NOT = { has_variable = chi_child }
 			}
 			set_variable = chi_child
@@ -48,37 +62,112 @@ china_on_monthly_pulse_character = {
 		if = {
 			limit = {
 				is_ruler_of_own_country = yes
-				exists = c:CHI
-				owner = c:CHI
-				owner = { has_law_or_variant = law_type:law_monarchy }
+				owner ?= { eafp_qing_monarchy = yes }
 				has_variable = chi_child
-				NOT = { has_trait = trait_child }
+				is_adult = yes
 			}
 			owner = { trigger_event = { id = chi_flavor.5 } }
 		}
 	}
 }
 
-china_on_character_death = {
+# Only an automatic birth during a managed reign is provisional. An heir
+# born under a sovereign ruling after the dowager is a dynastic descendant.
+china_on_heir_born = {
+	trigger = {
+		is_historical = no
+		is_heir_of_own_country = yes
+		owner ?= {
+			eafp_qing_monarchy = yes
+			ruler ?= { eafp_qing_is_dynast = yes }
+		}
+	}
 	effect = {
+		set_variable = eafp_qing_descendant
+		# Abdication can enthrone this child without calling the death hook.
+		eafp_qing_prepare_regency = yes
 		if = {
 			limit = {
-				is_ruler_of_own_country = yes
-				exists = c:CHI
-				owner = c:CHI
-				owner = { has_law_or_variant = law_type:law_monarchy }
-			}
-			save_scope_as = former_emperor
-			if = {
-				limit = { has_template = chi_xianfeng_template }
 				owner = {
-					trigger_event = {
-						id = dowager_cixi_events.1
-						months = { 1 3 }
+					OR = {
+						has_variable = eafp_qing_historical
+						has_variable = eafp_qing_cixi
 					}
 				}
 			}
+			set_variable = { name = eafp_qing_provisional value = owner.ruler }
+		}
+	}
+}
+
+china_on_royal_law_changed = {
+	trigger = {
+		law_type = { is_same_law_group_as = law_type:law_monarchy }
+		owner ?= {
+			has_variable = eafp_qing_active
+			country_has_monarchy_law = no
+		}
+	}
+	effect = { owner = { eafp_qing_end_dynasty = yes } }
+}
+
+china_on_character_death = {
+	trigger = { owner ?= { has_variable = eafp_qing_active c:CHI ?= THIS } }
+	effect = {
+		if = {
+			limit = { owner.var:eafp_qing_cixi ?= THIS }
 			owner = {
+				remove_variable = eafp_qing_cixi
+				eafp_qing_after_cixi = yes
+			}
+		}
+		else_if = {
+			limit = {
+				has_template = eafp_chi_pujun_template
+				owner = { has_variable = eafp_qing_pujun_nominated }
+			}
+			owner = {
+				remove_variable = eafp_qing_pujun_nominated
+				if = {
+					limit = { ruler ?= { has_template = eafp_chi_guangxu_template } }
+					set_variable = eafp_qing_promise
+				}
+			}
+		}
+		if = {
+			limit = {
+				is_ruler_of_own_country = yes
+				owner = { eafp_qing_monarchy = yes }
+			}
+			save_scope_as = qing_incumbent
+			owner = {
+				set_variable = { name = eafp_qing_previous value = scope:qing_incumbent days = 3 }
+				set_variable = { name = hide_ruler_change_notification days = 3 }
+				if = {
+					limit = { eafp_qing_cixi_in_power = yes }
+					eafp_qing_resolve_candidate = { COURT = yes }
+				}
+				else = { eafp_qing_resolve_candidate = { COURT = no } }
+				# The last resort is the existing ordinary succession, never
+				# a reason to depose a living emperor.
+				if = {
+					limit = {
+						eafp_qing_has_candidate = no
+						heir ?= { eafp_qing_eligible_prince = yes owner ?= c:CHI }
+					}
+					heir = { save_scope_as = qing_candidate }
+				}
+				eafp_qing_confirm_heir = yes
+				if = {
+					limit = {
+						exists = heir
+						NOT = { heir ?= { eafp_qing_eligible_prince = yes owner ?= c:CHI } }
+					}
+					heir = {
+						eafp_qing_release_regency = yes
+						disinherit_character = yes
+					}
+				}
 				if = {
 					limit = { NOT = { exists = heir } }
 					create_character = {
@@ -86,43 +175,125 @@ china_on_character_death = {
 						last_name = "Aisin_Gioro"
 						age = { 5 16 }
 						culture = cu:manchu
+						on_created = {
+							set_variable = eafp_qing_descendant
+							eafp_qing_prepare_regency = yes
+						}
 					}
 				}
-				trigger_event = { id = chi_flavor.1 }
 			}
 		}
+	}
+}
 
-		#if = {
-		#	limit = {
-		#		is_ruler_of_own_country = yes
-		#		OR = {
-		#			AND = { exists = c:MGL owner = c:MGL }
-		#			AND = { exists = c:MCH owner = c:MCH }
-		#			AND = { exists = c:XIN owner = c:XIN }
-		#		}
-		#		owner = {
-		#			OR = {
-		#				has_journal_entry = je_chinese_rule
-		#				has_journal_entry = je_home_of_the_manchus
-		#			}
-		#		}
-		#	}
-		#	owner = {
-		#		create_character = {
-		#			culture = cu:manchu
-		#			ruler = yes
-		#			age = { 45 60 }
-		#			interest_group = ig_armed_forces
-		#			ig_leader = yes
-		#			on_created = {
-		#				trigger_event = {
-		#					id = chi_military_headquarters.1
-		#					months = { 12 60 }
-		#				}
-		#			}
-		#		}
-		#	}
-		#}
+# Root is the person actually enthroned. Do not infer the new ruler from the
+# outgoing emperor's heir slot or from the choice shown in an old event.
+china_on_new_ruler = {
+	trigger = {
+		owner ?= { has_variable = eafp_qing_active }
+		is_ruler_of_own_country = yes
+	}
+	effect = {
+		save_scope_as = new_emperor
+		owner = {
+			if = {
+				limit = {
+					OR = {
+						eafp_qing_monarchy = no
+						scope:new_emperor = { eafp_qing_is_dynast = no }
+					}
+				}
+				eafp_qing_end_dynasty = yes
+			}
+			else = {
+				if = {
+					limit = { NOT = { var:eafp_qing_expected ?= scope:new_emperor } }
+					eafp_qing_leave_history = yes
+				}
+				remove_variable = eafp_qing_expected
+				var:eafp_qing_previous ?= { save_scope_as = former_emperor }
+				remove_variable = eafp_qing_previous
+				eafp_qing_reset_court = yes
+				eafp_qing_assign_government = yes
+				remove_variable = eafp_qing_council_cooldown
+				scope:new_emperor = {
+					set_variable = eafp_qing_reigned
+					remove_variable = eafp_qing_provisional
+					remove_variable = eafp_qing_named
+					if = {
+						limit = { has_role = character_role_eafp_qing_prince }
+						remove_character_role = character_role_eafp_qing_prince
+					}
+					if = {
+						limit = {
+							owner = { has_variable = eafp_qing_historical }
+							OR = {
+								has_template = chi_xianfeng_template
+								has_template = eafp_chi_tongzhi_template
+								has_template = eafp_chi_guangxu_template
+							}
+						}
+						eafp_qing_protect = yes
+					}
+					else = { eafp_qing_release = yes }
+				}
+				if = {
+					limit = {
+						OR = {
+							has_variable = eafp_qing_historical
+							scope:former_emperor ?= {
+								has_template = eafp_chi_tongzhi_template
+								NOT = { has_variable = eafp_qing_deposed }
+							}
+						}
+						ruler = { has_template = eafp_chi_guangxu_template }
+					}
+					set_variable = eafp_qing_promise
+				}
+				if = {
+					limit = { eafp_qing_reign = { TEMPLATE = chi_xianfeng_template } }
+					trigger_event = { id = eafp_qing.2 }
+				}
+				else_if = {
+					limit = {
+						eafp_qing_reign = { TEMPLATE = eafp_chi_guangxu_template }
+						eafp_qing_cixi_in_power = yes
+						has_variable = eafp_qing_promise
+					}
+					trigger_event = { id = eafp_qing.7 }
+				}
+				else_if = {
+					limit = {
+						eafp_qing_reign = { TEMPLATE = eafp_chi_puyi_template }
+						eafp_qing_cixi_in_power = yes
+						has_variable = eafp_qing_promise
+					}
+					set_variable = eafp_qing_ceremony
+					trigger_event = { id = eafp_qing.16 }
+				}
+				else_if = {
+					limit = {
+						exists = scope:former_emperor
+						scope:former_emperor ?= { NOT = { has_variable = eafp_qing_deposed } }
+					}
+					trigger_event = { id = chi_flavor.1 }
+				}
+				else = { trigger_event = { id = eafp_qing.22 } }
+
+				if = {
+					limit = {
+						ruler = {
+							OR = {
+								has_template = eafp_chi_pujun_template
+								has_template = eafp_chi_puyi_template
+							}
+						}
+					}
+					remove_variable = eafp_qing_promise
+					remove_variable = eafp_qing_pujun_nominated
+				}
+			}
+		}
 	}
 }
 

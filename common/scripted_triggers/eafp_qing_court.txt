@@ -1,0 +1,59 @@
+﻿# Character scope. An exile can retain a country of origin.
+eafp_qing_at_court = {
+	is_character_alive = yes
+	is_in_void = no
+	is_in_exile_pool = no
+	is_in_regional_exile_pool = no
+	owner ?= c:CHI
+}
+
+# All triggers below are evaluated on the imperial court's country.
+eafp_qing_cixi_in_power = {
+	eafp_qing_monarchy = yes
+	exists = var:eafp_qing_cixi
+	var:eafp_qing_cixi ?= { eafp_qing_at_court = yes }
+}
+
+eafp_qing_personal_rule = {
+	eafp_qing_cixi_in_power = yes
+	NOT = { has_variable = eafp_qing_regency }
+	ruler ?= { is_adult = yes }
+}
+
+# Only evaluate in the twelve-week je_remove_cixi campaign.
+eafp_qing_challenge_active = {
+	eafp_qing_personal_rule = yes
+	has_journal_entry = je_dowager_cixi
+	has_variable = remove_cixi_progress
+	scope:qing_challenger ?= ruler
+	scope:Xingzhen_Yehe_Nara_scope ?= var:eafp_qing_cixi
+}
+
+# Both the journal and the event must check the current situation. A decree
+# opened for one emperor must not be executable after the next accession.
+eafp_qing_court_rules = {
+	eafp_qing_cixi_in_power = yes
+	exists = ruler
+	OR = {
+		var:eafp_qing_regency ?= flag:both
+		var:eafp_qing_regency ?= flag:cixi
+		var:eafp_qing_regency ?= flag:guidance
+		var:eafp_qing_regency ?= flag:confined
+	}
+}
+
+eafp_qing_can_return_rule = {
+	eafp_qing_court_rules = yes
+	ruler ?= { is_adult = yes }
+	# In the historical succession, the scheduled transfers govern the two reigns.
+	NOT = { has_variable = eafp_qing_historical }
+}
+
+eafp_qing_can_depose = {
+	eafp_qing_court_rules = yes
+	is_ai = no
+	custom_tooltip = {
+		text = eafp_qing_deposition_cooldown_tt
+		NOT = { has_variable = eafp_qing_deposition_cooldown }
+	}
+}

@@ -1,0 +1,973 @@
+﻿namespace = eafp_qing
+
+# Character roles are populated after global history. Start only once,
+# two days into the campaign, and only for the original imperial family.
+eafp_qing.101 = {
+	dlc = dlc_eafp
+	type = country_event
+	hidden = yes
+	immediate = {
+		# trigger_event can test a trigger at the time it is queued.
+		# Inspect the dynasty here only when this delayed event executes.
+		if = {
+			limit = {
+				c:CHI ?= THIS
+				game_date < 1836.1.8
+				country_has_monarchy_law = yes
+				government_transfer_of_power = hereditary
+				NOT = { has_variable = eafp_qing_active }
+				ruler ?= { has_template = chi_daoguang_template }
+				heir ?= { has_template = chi_xianfeng_template }
+			}
+			set_variable = eafp_qing_active
+			set_variable = eafp_qing_historical
+			ruler = {
+				set_variable = eafp_qing_reigned
+				eafp_qing_protect = yes
+			}
+			eafp_qing_protect_heir = yes
+			add_journal_entry = { type = je_eafp_qing_succession }
+			# 1836.1.3 to the eve of 1846.8.7.
+			set_variable = { name = eafp_qing_next value = flag:edict }
+			trigger_event = { id = eafp_qing.100 days = 3865 }
+		}
+	}
+}
+
+# The first wake-up is installed in 1836. Each jump lands just before
+# the next milestone (365-day year), then advances by single days.
+# A save taken before the day's event pulse can resume a day late.
+# Store the pending step so an overdue event fires once, in order.
+# No monthly pulse, player response or event-option
+# delay separates the orders of 13, 14 and 15 November 1908.
+# Queue the next date before saving any character scopes. A delayed event
+# otherwise inherits the previous reign’s candidate and incumbent.
+eafp_qing.100 = {
+	dlc = dlc_eafp
+	type = country_event
+	hidden = yes
+	trigger = { eafp_qing_monarchy = yes }
+
+	immediate = {
+		if = { # 밀지 봉함
+			limit = { var:eafp_qing_next ?= flag:edict game_date >= 1846.8.7 }
+			set_variable = { name = eafp_qing_next value = flag:daoguang }
+			trigger_event = { id = eafp_qing.100 days = 1296 }
+			trigger_event = { id = eafp_qing.1 }
+		}
+		else_if = { # 도광제 승하
+			limit = { var:eafp_qing_next ?= flag:daoguang game_date >= 1850.2.25 }
+			set_variable = { name = eafp_qing_next value = flag:zaichun }
+			trigger_event = { id = eafp_qing.100 days = 2250 }
+			if = {
+				limit = { eafp_qing_reign = { TEMPLATE = chi_daoguang_template } }
+				eafp_qing_scheduled_succession = { SUCCESSOR = chi_xianfeng_template }
+			}
+		}
+		else_if = { # 재순 탄생
+			limit = { var:eafp_qing_next ?= flag:zaichun game_date >= 1856.4.27 }
+			set_variable = { name = eafp_qing_next value = flag:testament }
+			trigger_event = { id = eafp_qing.100 days = 1940 }
+			if = {
+				limit = { eafp_qing_reign = { TEMPLATE = chi_xianfeng_template } }
+				ruler = { save_scope_as = qing_incumbent }
+				eafp_qing_resolve_candidate = { COURT = yes }
+				if = {
+					limit = { scope:qing_candidate ?= { has_template = eafp_chi_tongzhi_template } }
+					eafp_qing_confirm_heir = yes
+				}
+				if = {
+					limit = { heir ?= { has_template = eafp_chi_tongzhi_template } }
+					eafp_qing_protect_heir = yes
+					trigger_event = { id = eafp_qing.3 }
+				}
+				else = { eafp_qing_leave_history = yes }
+			}
+		}
+		else_if = { # 황태자와 여덟 대신
+			limit = { var:eafp_qing_next ?= flag:testament game_date >= 1861.8.21 }
+			set_variable = { name = eafp_qing_next value = flag:xianfeng }
+			trigger_event = { id = eafp_qing.100 days = 1 }
+			trigger_event = { id = eafp_qing.4 }
+		}
+		else_if = { # 함풍제 승하
+			limit = { var:eafp_qing_next ?= flag:xianfeng game_date >= 1861.8.22 }
+			set_variable = { name = eafp_qing_next value = flag:xinyou }
+			trigger_event = { id = eafp_qing.100 days = 71 }
+			if = {
+				limit = { eafp_qing_reign = { TEMPLATE = chi_xianfeng_template } }
+				eafp_qing_scheduled_succession = { SUCCESSOR = eafp_chi_tongzhi_template }
+			}
+		}
+		else_if = { # 신유정변
+			limit = { var:eafp_qing_next ?= flag:xinyou game_date >= 1861.11.2 }
+			set_variable = { name = eafp_qing_next value = flag:tongzhi_rule }
+			trigger_event = { id = eafp_qing.100 days = 4127 }
+			if = {
+				limit = {
+					eafp_qing_reign = { TEMPLATE = eafp_chi_tongzhi_template }
+					var:eafp_qing_regency ?= flag:council
+				}
+				trigger_event = { id = dowager_cixi_events.1 }
+			}
+		}
+		else_if = { # 동치제 친정
+			limit = { var:eafp_qing_next ?= flag:tongzhi_rule game_date >= 1873.2.23 }
+			set_variable = { name = eafp_qing_next value = flag:recall }
+			trigger_event = { id = eafp_qing.100 days = 662 }
+			trigger_event = { id = eafp_qing.5 }
+		}
+		else_if = { # 양궁의 정무 재개
+			limit = { var:eafp_qing_next ?= flag:recall game_date >= 1874.12.18 }
+			set_variable = { name = eafp_qing_next value = flag:tongzhi }
+			trigger_event = { id = eafp_qing.100 days = 24 }
+			trigger_event = { id = eafp_qing.6 }
+		}
+		else_if = { # 동치제 승하
+			limit = { var:eafp_qing_next ?= flag:tongzhi game_date >= 1875.1.12 }
+			set_variable = { name = eafp_qing_next value = flag:wu }
+			trigger_event = { id = eafp_qing.100 days = 1568 }
+			if = {
+				limit = {
+					eafp_qing_reign = { TEMPLATE = eafp_chi_tongzhi_template }
+					eafp_qing_cixi_in_power = yes
+				}
+				eafp_qing_scheduled_succession = { SUCCESSOR = eafp_chi_guangxu_template }
+			}
+			else = { eafp_qing_leave_history = yes }
+		}
+		else_if = { # 오가독의 유소
+			limit = { var:eafp_qing_next ?= flag:wu game_date >= 1879.5.1 }
+			set_variable = { name = eafp_qing_next value = flag:cian }
+			trigger_event = { id = eafp_qing.100 days = 706 }
+			trigger_event = { id = eafp_qing.8 }
+		}
+		else_if = { # 동태후 사망
+			limit = { var:eafp_qing_next ?= flag:cian game_date >= 1881.4.8 }
+			set_variable = { name = eafp_qing_next value = flag:jiashen }
+			trigger_event = { id = eafp_qing.100 days = 1094 }
+			if = {
+				limit = { eafp_qing_cixi_in_power = yes }
+				trigger_event = { id = dowager_cixi_events.2 }
+			}
+			else_if = {
+				limit = { var:eafp_qing_regency ?= flag:cian }
+				set_variable = { name = eafp_qing_regency value = flag:council }
+			}
+		}
+		else_if = { # 갑신역추
+			limit = { var:eafp_qing_next ?= flag:jiashen game_date >= 1884.4.8 }
+			set_variable = { name = eafp_qing_next value = flag:guangxu_rule }
+			trigger_event = { id = eafp_qing.100 days = 1034 }
+			if = {
+				limit = { eafp_qing_cixi_in_power = yes }
+				trigger_event = { id = dowager_cixi_events.7 }
+			}
+		}
+		else_if = { # 광서제 친정례
+			limit = { var:eafp_qing_next ?= flag:guangxu_rule game_date >= 1887.2.7 }
+			set_variable = { name = eafp_qing_next value = flag:retirement }
+			trigger_event = { id = eafp_qing.100 days = 754 }
+			trigger_event = { id = eafp_qing.9 }
+		}
+		else_if = { # 귀정
+			limit = { var:eafp_qing_next ?= flag:retirement game_date >= 1889.3.4 }
+			set_variable = { name = eafp_qing_next value = flag:gong }
+			trigger_event = { id = eafp_qing.100 days = 2033 }
+			trigger_event = { id = eafp_qing.10 }
+		}
+		else_if = { # 공친왕 복귀
+			limit = { var:eafp_qing_next ?= flag:gong game_date >= 1894.9.29 }
+			set_variable = { name = eafp_qing_next value = flag:wuxu }
+			trigger_event = { id = eafp_qing.100 days = 1451 }
+			trigger_event = { id = eafp_qing.11 }
+		}
+		else_if = { # 무술정변
+			limit = { var:eafp_qing_next ?= flag:wuxu game_date >= 1898.9.21 }
+			set_variable = { name = eafp_qing_next value = flag:pujun }
+			trigger_event = { id = eafp_qing.100 days = 489 }
+			if = {
+				limit = {
+					eafp_qing_reign = { TEMPLATE = eafp_chi_guangxu_template }
+					eafp_qing_personal_rule = yes
+				}
+				trigger_event = { id = dowager_cixi_events.5 }
+			}
+		}
+		else_if = { # 대아가
+			limit = { var:eafp_qing_next ?= flag:pujun game_date >= 1900.1.24 }
+			set_variable = { name = eafp_qing_next value = flag:review }
+			trigger_event = { id = eafp_qing.100 days = 674 }
+			trigger_event = { id = eafp_qing.13 }
+		}
+		else_if = { # 부준 지명 재심
+			limit = { var:eafp_qing_next ?= flag:review game_date >= 1901.11.30 }
+			set_variable = { name = eafp_qing_next value = flag:summon }
+			trigger_event = { id = eafp_qing.100 days = 2537 }
+			trigger_event = { id = eafp_qing.14 }
+		}
+		else_if = { # 입궁 명령
+			limit = { var:eafp_qing_next ?= flag:summon game_date >= 1908.11.13 }
+			set_variable = { name = eafp_qing_next value = flag:guangxu }
+			trigger_event = { id = eafp_qing.100 days = 1 }
+			if = {
+				limit = {
+					eafp_qing_reign = { TEMPLATE = eafp_chi_guangxu_template }
+					eafp_qing_cixi_in_power = yes
+				}
+				ruler = { save_scope_as = qing_incumbent }
+				eafp_qing_resolve_candidate = { COURT = yes }
+				if = {
+					limit = { scope:qing_candidate ?= { has_template = eafp_chi_puyi_template } }
+					eafp_qing_confirm_heir = yes
+					if = {
+						limit = { heir ?= scope:qing_candidate }
+						eafp_qing_protect_heir = yes
+						trigger_event = { id = eafp_qing.15 }
+					}
+				}
+			}
+		}
+		else_if = { # 광서제 승하
+			limit = { var:eafp_qing_next ?= flag:guangxu game_date >= 1908.11.14 }
+			set_variable = { name = eafp_qing_next value = flag:cixi }
+			trigger_event = { id = eafp_qing.100 days = 1 }
+			if = {
+				limit = {
+					eafp_qing_reign = { TEMPLATE = eafp_chi_guangxu_template }
+					eafp_qing_cixi_in_power = yes
+				}
+				if = {
+					limit = {
+						has_variable = eafp_qing_pujun_nominated
+						heir ?= { has_template = eafp_chi_pujun_template }
+					}
+					eafp_qing_scheduled_succession = { SUCCESSOR = eafp_chi_pujun_template }
+				}
+				else_if = {
+					limit = { heir ?= { has_template = eafp_chi_puyi_template } }
+					eafp_qing_scheduled_succession = { SUCCESSOR = eafp_chi_puyi_template }
+				}
+				else = { eafp_qing_leave_history = yes }
+			}
+			else = { eafp_qing_leave_history = yes }
+		}
+		else_if = { # 서태후 사망
+			limit = { var:eafp_qing_next ?= flag:cixi game_date >= 1908.11.15 }
+			set_variable = { name = eafp_qing_next value = flag:ceremony }
+			trigger_event = { id = eafp_qing.100 days = 16 }
+			if = {
+				limit = {
+					has_variable = eafp_qing_historical
+					eafp_qing_cixi_in_power = yes
+				}
+				trigger_event = { id = dowager_cixi_events.3 }
+			}
+		}
+		else_if = { # 태화전 즉위식
+			limit = { var:eafp_qing_next ?= flag:ceremony game_date >= 1908.12.2 }
+			remove_variable = eafp_qing_next
+			if = {
+				limit = {
+					has_variable = eafp_qing_ceremony
+					ruler ?= { has_template = eafp_chi_puyi_template }
+				}
+				trigger_event = { id = eafp_qing.17 }
+			}
+			remove_variable = eafp_qing_ceremony
+			eafp_qing_leave_history = yes
+		}
+		else_if = {
+			limit = { has_variable = eafp_qing_next }
+			trigger_event = { id = eafp_qing.100 days = 1 }
+		}
+	}
+}
+
+eafp_qing.1 = { # 밀지 봉함
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.1.t
+	desc = eafp_qing.1.d
+	flavor = eafp_qing.1.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_reign = { TEMPLATE = chi_daoguang_template }
+		heir ?= { has_template = chi_xianfeng_template }
+	}
+
+	option = {
+		name = eafp_qing.1.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.2 = { # 밀지 개봉
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.2.t
+	desc = eafp_qing.2.d
+	flavor = eafp_qing.2.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_reign = { TEMPLATE = chi_xianfeng_template }
+	}
+
+	option = {
+		name = eafp_qing.2.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.3 = { # 황자 재순
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.3.t
+	desc = eafp_qing.3.d
+	flavor = eafp_qing.3.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_reign = { TEMPLATE = chi_xianfeng_template }
+		heir ?= { has_template = eafp_chi_tongzhi_template }
+	}
+
+	option = {
+		name = eafp_qing.3.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.4 = { # 여덟 대신에게 내린 유조
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.4.t
+	desc = eafp_qing.4.d
+	flavor = eafp_qing.4.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_reign = { TEMPLATE = chi_xianfeng_template }
+		heir ?= { has_template = eafp_chi_tongzhi_template }
+	}
+
+	option = {
+		name = eafp_qing.4.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.5 = { # 친정
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.5.t
+	desc = eafp_qing.5.d
+	flavor = eafp_qing.5.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_reign = { TEMPLATE = eafp_chi_tongzhi_template }
+		eafp_qing_cixi_in_power = yes
+		var:eafp_qing_regency ?= flag:both
+	}
+
+	immediate = {
+		remove_variable = eafp_qing_regency
+		eafp_qing_reset_court = yes
+	}
+
+	option = {
+		name = eafp_qing.5.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.6 = { # 두 태후의 재수렴
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.6.t
+	desc = eafp_qing.6.d
+	flavor = eafp_qing.6.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_reign = { TEMPLATE = eafp_chi_tongzhi_template }
+		eafp_qing_cixi_in_power = yes
+		eafp_qing_personal_rule = yes
+	}
+
+	immediate = {
+		eafp_qing_reset_court = yes
+		set_variable = { name = eafp_qing_regency value = flag:both }
+	}
+
+	option = {
+		name = eafp_qing.6.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.7 = { # 재첨의 입계와 수렴 청원
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.7.t
+	desc = eafp_qing.7.d
+	flavor = eafp_qing.7.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_reign = { TEMPLATE = eafp_chi_guangxu_template }
+		eafp_qing_cixi_in_power = yes
+		has_variable = eafp_qing_promise
+	}
+
+	cancellation_trigger = {
+		OR = {
+			eafp_qing_cixi_in_power = no
+			NOT = { eafp_qing_reign = { TEMPLATE = eafp_chi_guangxu_template } }
+			NOT = { var:eafp_qing_regency ?= flag:both }
+			game_date >= 1881.4.8
+		}
+	}
+
+	option = {
+		name = eafp_qing.7.a
+		default_option = yes
+		set_variable = { name = eafp_qing_regency value = flag:both }
+		ai_chance = { base = 100 }
+	}
+
+	option = {
+		name = eafp_qing.7.b
+		hidden_effect = {
+			eafp_qing_dismiss_cixi = yes
+			set_variable = { name = eafp_qing_regency value = flag:council }
+		}
+		add_modifier = eafp_qing_princes_council
+		ai_chance = { base = 0 }
+	}
+}
+
+eafp_qing.8 = { # 오가독의 유소
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.8.t
+	desc = eafp_qing.8.d
+	flavor = eafp_qing.8.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_monarchy = yes
+		ruler ?= { has_template = eafp_chi_guangxu_template }
+		has_variable = eafp_qing_promise
+	}
+
+	option = {
+		name = eafp_qing.8.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.9 = { # 친정례와 훈정
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.9.t
+	desc = eafp_qing.9.d
+	flavor = eafp_qing.9.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_reign = { TEMPLATE = eafp_chi_guangxu_template }
+		eafp_qing_cixi_in_power = yes
+		var:eafp_qing_regency ?= flag:cixi
+	}
+
+	immediate = {
+		set_variable = { name = eafp_qing_regency value = flag:guidance }
+	}
+
+	option = {
+		name = eafp_qing.9.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.10 = { # 귀정
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.10.t
+	desc = eafp_qing.10.d
+	flavor = eafp_qing.10.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_reign = { TEMPLATE = eafp_chi_guangxu_template }
+		eafp_qing_cixi_in_power = yes
+		var:eafp_qing_regency ?= flag:guidance
+	}
+
+	immediate = {
+		remove_variable = eafp_qing_regency
+		eafp_qing_reset_court = yes
+	}
+
+	option = {
+		name = eafp_qing.10.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.11 = { # 공친왕 복귀
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.11.t
+	desc = eafp_qing.11.d
+	flavor = eafp_qing.11.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_monarchy = yes
+		var:eafp_qing_gong_dismissed ?= {
+			has_template = chi_gong_character_template
+			eafp_qing_at_court = yes
+		}
+	}
+
+	immediate = {
+		var:eafp_qing_gong_dismissed = {
+			if = {
+				limit = { has_role = character_role_eafp_qing_prince }
+				remove_character_role = character_role_eafp_qing_prince
+			}
+			if = {
+				limit = { is_interest_group_leader = no }
+				set_as_interest_group_leader = yes
+			}
+		}
+		remove_variable = eafp_qing_gong_dismissed
+	}
+
+	option = {
+		name = eafp_qing.11.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+# 1898 uses dowager_cixi_events.5. No second choice or ruler change here.
+
+eafp_qing.13 = { # 동치제의 후사와 대아가
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.13.t
+	desc = eafp_qing.13.d
+	flavor = eafp_qing.13.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_court_rules = yes
+		ruler ?= { has_template = eafp_chi_guangxu_template }
+		has_variable = eafp_qing_promise
+		NOT = { has_variable = eafp_qing_pujun_nominated }
+		eafp_qing_has_successor = no
+		eafp_qing_prince_available = { NAME = pujun }
+	}
+
+	immediate = {
+		ruler = { save_scope_as = qing_incumbent }
+		eafp_qing_prepare_prince = { NAME = pujun }
+		if = {
+			limit = {
+				eafp_qing_has_candidate = yes
+				scope:qing_candidate ?= { has_template = eafp_chi_pujun_template }
+			}
+			set_variable = { name = eafp_qing_pujun_nominated value = scope:qing_candidate }
+		}
+	}
+
+	option = {
+		name = eafp_qing.13.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.14 = { # 대아가의 거취
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.14.t
+	desc = eafp_qing.14.d
+	flavor = eafp_qing.14.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_monarchy = yes
+		ruler ?= { has_template = eafp_chi_guangxu_template }
+		var:eafp_qing_pujun_nominated ?= {
+			owner ?= c:CHI
+			eafp_qing_eligible_prince = yes
+		}
+		NOT = {
+			eafp_qing_has_successor = yes
+			heir ?= var:eafp_qing_pujun_nominated
+		}
+	}
+
+	immediate = {
+		ruler = { save_scope_as = qing_incumbent }
+		var:eafp_qing_pujun_nominated = { save_scope_as = qing_candidate }
+	}
+
+	cancellation_trigger = {
+		OR = {
+			eafp_qing_monarchy = no
+			NOT = { ruler ?= scope:qing_incumbent }
+			NOT = { var:eafp_qing_pujun_nominated ?= scope:qing_candidate }
+			AND = {
+				eafp_qing_has_successor = yes
+				heir ?= scope:qing_candidate
+			}
+			NOT = { scope:qing_candidate ?= { owner ?= c:CHI eafp_qing_eligible_prince = yes } }
+		}
+	}
+
+	option = {
+		name = eafp_qing.14.a
+		default_option = yes
+		remove_variable = eafp_qing_pujun_nominated
+		ai_chance = { base = 100 }
+	}
+
+	option = {
+		name = eafp_qing.14.b
+		trigger = { eafp_qing_has_successor = no }
+		eafp_qing_nominate = yes
+		ai_chance = { base = 0 }
+	}
+}
+
+eafp_qing.15 = { # 부의 입궁과 재풍의 임명
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.15.t
+	desc = eafp_qing.15.d
+	flavor = eafp_qing.15.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_reign = { TEMPLATE = eafp_chi_guangxu_template }
+		eafp_qing_cixi_in_power = yes
+		heir ?= { has_template = eafp_chi_puyi_template }
+	}
+
+	option = {
+		name = eafp_qing.15.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.16 = { # 두 황제의 제사
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.16.t
+	desc = eafp_qing.16.d
+	flavor = eafp_qing.16.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_monarchy = yes
+		ruler ?= { has_template = eafp_chi_puyi_template }
+		has_variable = eafp_qing_promise
+		has_variable = eafp_qing_ceremony
+	}
+
+	option = {
+		name = eafp_qing.16.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.17 = { # 태화전 즉위식
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.17.t
+	desc = eafp_qing.17.d
+	flavor = eafp_qing.17.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_monarchy = yes
+		ruler ?= { has_template = eafp_chi_puyi_template }
+	}
+
+	option = {
+		name = eafp_qing.17.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.18 = { # 재풍의 섭정 사임
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.18.t
+	desc = eafp_qing.18.d
+	flavor = eafp_qing.18.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_monarchy = yes
+		var:eafp_qing_regency ?= flag:zaifeng
+		ruler ?= { has_template = eafp_chi_puyi_template is_adult = no }
+	}
+
+	immediate = {
+		set_variable = eafp_qing_zaifeng_retired
+		set_variable = { name = eafp_qing_regency value = flag:council }
+	}
+
+	option = {
+		name = eafp_qing.18.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.19 = { # 융유태후가 재가한 퇴위 조서
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.19.t
+	desc = eafp_qing.19.d
+	flavor = eafp_qing.19.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		c:ROC ?= THIS
+		has_variable = xinhai_qing_abdication_var
+	}
+
+	option = {
+		name = eafp_qing.19.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.20 = { # 육암의 입계
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.20.t
+	desc = eafp_qing.20.d
+	flavor = eafp_qing.20.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_can_nominate = yes
+		ruler ?= { has_template = eafp_chi_puyi_template }
+		game_date >= 1934.1.1
+		eafp_qing_prince_available = { NAME = yuyan }
+	}
+
+	immediate = {
+		ruler = { save_scope_as = qing_incumbent }
+		eafp_qing_prepare_prince = { NAME = yuyan }
+		set_variable = { name = eafp_qing_council_cooldown months = 12 }
+	}
+
+	cancellation_trigger = {
+		OR = {
+			eafp_qing_can_nominate = no
+			NOT = { ruler ?= scope:qing_incumbent }
+		}
+	}
+
+	option = {
+		name = eafp_qing.20.a
+		trigger = {
+			eafp_qing_has_candidate = yes
+			scope:qing_candidate ?= { has_template = eafp_chi_yuyan_template }
+		}
+		eafp_qing_nominate = yes
+		ai_chance = { base = 0 }
+	}
+
+	option = {
+		name = eafp_qing.20.b
+		default_option = yes
+		# Leave the order of succession open.
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.21 = { # 종실 회의
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.21.t
+	desc = eafp_qing.21.d
+	flavor = eafp_qing.21.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_can_nominate = yes
+	}
+
+	immediate = {
+		ruler = { save_scope_as = qing_incumbent }
+		eafp_qing_resolve_candidate = { COURT = no }
+		set_variable = { name = eafp_qing_council_cooldown months = 12 }
+	}
+
+	cancellation_trigger = {
+		OR = {
+			eafp_qing_can_nominate = no
+			NOT = { ruler ?= scope:qing_incumbent }
+		}
+	}
+
+	option = {
+		name = eafp_qing.21.a
+		trigger = { eafp_qing_has_claimant = yes }
+		eafp_qing_nominate = yes
+		ai_chance = { base = 0 }
+	}
+
+	option = {
+		name = eafp_qing.21.c
+		trigger = {
+			heir ?= {
+				eafp_qing_eligible_prince = yes
+				var:eafp_qing_provisional ?= scope:qing_incumbent
+			}
+		}
+		heir = { save_scope_as = qing_candidate }
+		eafp_qing_confirm_heir = yes
+		ai_chance = { base = 0 }
+	}
+
+	option = {
+		name = eafp_qing.21.b
+		default_option = yes
+		if = {
+			limit = { eafp_qing_has_claimant = no }
+			custom_tooltip = eafp_qing_awaiting_heir
+		}
+		ai_chance = { base = 100 }
+	}
+}
+
+eafp_qing.22 = { # 생전 교체 또는 전임자 기록이 없는 즉위
+	dlc = dlc_eafp
+	type = country_event
+	placement = root
+	title = eafp_qing.22.t
+	desc = eafp_qing.22.d
+	flavor = eafp_qing.22.f
+	duration = 3
+	event_image = { texture = "gfx/event_pictures/china/coronation.png" }
+	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+
+	trigger = {
+		eafp_qing_monarchy = yes
+		ruler ?= scope:new_emperor
+	}
+
+	option = {
+		name = eafp_qing.22.a
+		default_option = yes
+		ai_chance = { base = 100 }
+	}
+}

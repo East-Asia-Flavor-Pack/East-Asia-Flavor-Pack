@@ -1,0 +1,56 @@
+﻿# Country scope. On a change of sovereign or loss of personal rule, the
+# interrupted campaign must not be continued in the next emperor's name.
+eafp_qing_reset_court = {
+	if = {
+		limit = { has_variable = cixi_coup }
+		set_variable = { name = cixi_coup value = 0 }
+	}
+	remove_variable = remove_cixi_progress
+}
+
+# Character scope. Stripping the appointment alone can leave the IG's
+# leader pointer unchanged. Install a successor while retaining the former
+# official as a member of the imperial family.
+eafp_qing_retire_from_court = {
+	if = {
+		limit = { NOT = { has_role = character_role_eafp_qing_prince } }
+		add_character_role = character_role_eafp_qing_prince
+	}
+	if = {
+		limit = { owner.ig:$GROUP$.leader ?= THIS }
+		owner = {
+			create_character = {
+				interest_group = $GROUP$
+				ig_leader = yes
+			}
+		}
+	}
+}
+
+# Political dismissal (a successful campaign, a decision by the princes,
+# or the reformers prevailing in 1898) does not kill the dowager.
+eafp_qing_dismiss_cixi = {
+	if = {
+		limit = { has_variable = eafp_qing_historical }
+		var:eafp_qing_cixi ?= { eafp_qing_release = yes }
+	}
+	# An exile may already belong to another country. Do not change that
+	# country's leadership or attach a Qing court role to an absent dowager.
+	if = {
+		limit = { eafp_qing_cixi_in_power = yes }
+		var:eafp_qing_cixi = {
+			eafp_qing_retire_from_court = { GROUP = ig_landowners }
+		}
+	}
+	remove_variable = eafp_qing_cixi
+	eafp_qing_after_cixi = yes
+}
+
+# The historical coup and an early palace intervention transfer control of
+# government only. The emperor retains his title, heir, and character identity.
+eafp_qing_confine_ruler = {
+	eafp_qing_reset_court = yes
+	set_variable = { name = eafp_qing_regency value = flag:confined }
+	ig:ig_landowners = { add_modifier = { name = eafp_qing_court_favor years = 2 } }
+	ig:ig_intelligentsia = { add_modifier = { name = eafp_qing_court_disfavor years = 2 } }
+}

@@ -1,0 +1,50 @@
+﻿eafp_qing_council_button = {
+	name = "eafp_qing_council_button"
+	desc = "eafp_qing_council_button_desc"
+	visible = { eafp_qing_can_nominate = yes }
+	possible = { NOT = { has_variable = eafp_qing_council_cooldown } }
+	effect = { trigger_event = { id = eafp_qing.21 popup = yes } }
+	ai_chance = { value = 0 }
+}
+
+eafp_qing_yuyan_button = {
+	name = "eafp_qing_yuyan_button"
+	desc = "eafp_qing_yuyan_button_desc"
+	visible = {
+		eafp_qing_can_nominate = yes
+		ruler ?= { has_template = eafp_chi_puyi_template }
+		game_date >= 1934.1.1
+	}
+	possible = {
+		eafp_qing_prince_available = { NAME = yuyan }
+		NOT = { has_variable = eafp_qing_council_cooldown }
+	}
+	effect = { trigger_event = { id = eafp_qing.20 popup = yes } }
+	ai_chance = { value = 0 }
+}
+
+# Only a political nomination made through these events can be rescinded.
+eafp_qing_revoke_button = {
+	name = "eafp_qing_revoke_button"
+	desc = "eafp_qing_revoke_button_desc"
+	visible = {
+		eafp_qing_monarchy = yes
+		ruler ?= { is_adult = yes }
+		NOT = { has_variable = eafp_qing_cixi }
+		heir ?= { has_variable = eafp_qing_named }
+	}
+	possible = { NOT = { has_variable = eafp_qing_council_cooldown } }
+	effect = {
+		if = {
+			limit = { heir ?= var:eafp_qing_pujun_nominated }
+			remove_variable = eafp_qing_pujun_nominated
+			set_variable = eafp_qing_promise
+		}
+		heir = {
+			remove_variable = eafp_qing_named
+			eafp_qing_release_regency = yes
+			disinherit_character = yes
+		}
+	}
+	ai_chance = { value = 0 }
+}

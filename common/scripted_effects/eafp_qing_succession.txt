@@ -1,0 +1,248 @@
+﻿# Character scope. Only lift immortality granted by this calendar.
+eafp_qing_protect = {
+	if = {
+		limit = { is_immortal = no }
+		set_variable = eafp_qing_protected
+		set_character_immortal = yes
+	}
+}
+
+# Keep a reference even if the prepared heir leaves the country.
+eafp_qing_protect_heir = {
+	set_variable = { name = eafp_qing_protected_heir value = heir }
+	heir = { eafp_qing_protect = yes }
+}
+
+eafp_qing_release = {
+	if = {
+		limit = { has_variable = eafp_qing_protected }
+		remove_variable = eafp_qing_protected
+		set_character_immortal = no
+	}
+}
+
+# Country scope. A political departure and a change of dynasty are different exits.
+eafp_qing_leave_history = {
+	if = {
+		limit = { has_variable = eafp_qing_historical }
+		remove_variable = eafp_qing_historical
+		var:eafp_qing_cixi ?= { eafp_qing_release = yes }
+		var:eafp_qing_protected_heir ?= { eafp_qing_release = yes }
+		remove_variable = eafp_qing_protected_heir
+		every_scope_character = {
+			limit = { has_variable = eafp_qing_protected }
+			eafp_qing_release = yes
+		}
+	}
+	remove_variable = eafp_qing_expected
+}
+
+eafp_qing_end_dynasty = {
+	if = {
+		limit = { has_variable = eafp_qing_active }
+		eafp_qing_leave_history = yes
+		eafp_qing_reset_court = yes
+		remove_variable = eafp_qing_active
+		remove_variable = eafp_qing_next
+		remove_variable = eafp_qing_regency
+		remove_variable = eafp_qing_cixi
+		remove_variable = eafp_qing_promise
+		remove_variable = eafp_qing_pujun_nominated
+		remove_variable = eafp_qing_gong_dismissed
+		remove_variable = eafp_qing_two_seals
+		remove_variable = eafp_qing_deposition_cooldown
+		remove_variable = eafp_qing_previous
+		remove_variable = eafp_qing_council_cooldown
+		remove_variable = eafp_qing_zaifeng_retired
+		remove_variable = eafp_qing_ceremony
+		remove_variable = cixi_coup
+		if = {
+			limit = { has_modifier = eafp_qing_princes_council }
+			remove_modifier = eafp_qing_princes_council
+		}
+		every_scope_character = { eafp_qing_clear_character = yes }
+	}
+}
+
+eafp_qing_clear_character = {
+	eafp_qing_release = yes
+	eafp_qing_release_regency = yes
+	remove_variable = eafp_qing_named
+	if = {
+		limit = { has_role = character_role_eafp_qing_prince }
+		remove_character_role = character_role_eafp_qing_prince
+	}
+	remove_variable = eafp_qing_provisional
+	remove_variable = eafp_qing_descendant
+	remove_variable = eafp_qing_deposed
+	remove_variable = eafp_qing_reigned
+	remove_variable = chi_child
+}
+
+# Select a guardian without replacing the sovereign. The Council of Eight
+# precedes the coup. Cian governs alone only if she had entered the regency.
+eafp_qing_assign_government = {
+	remove_variable = eafp_qing_regency
+	if = {
+		limit = { has_modifier = eafp_qing_princes_council }
+		remove_modifier = eafp_qing_princes_council
+	}
+	if = {
+		limit = { ruler ?= { is_adult = no } }
+		ruler = { set_variable = chi_child }
+		if = {
+			limit = {
+				ruler = {
+					OR = {
+						has_template = eafp_chi_puyi_template
+						has_template = eafp_chi_pujie_template
+						has_template = eafp_chi_puren_template
+					}
+				}
+				NOT = { has_variable = eafp_qing_zaifeng_retired }
+				OR = {
+					eafp_qing_cixi_in_power = no
+					eafp_qing_reign = { TEMPLATE = eafp_chi_puyi_template }
+				}
+			}
+			set_variable = { name = eafp_qing_regency value = flag:zaifeng }
+		}
+		else_if = {
+			limit = { eafp_qing_cixi_in_power = yes }
+			if = {
+				limit = { game_date < 1881.4.8 }
+				set_variable = { name = eafp_qing_regency value = flag:both }
+			}
+			else = { set_variable = { name = eafp_qing_regency value = flag:cixi } }
+		}
+		else_if = {
+			limit = {
+				game_date < 1881.4.8
+				has_variable = eafp_qing_two_seals
+				ruler = {
+					OR = {
+						has_template = eafp_chi_tongzhi_template
+						has_template = eafp_chi_guangxu_template
+					}
+				}
+			}
+			set_variable = { name = eafp_qing_regency value = flag:cian }
+		}
+		else = { set_variable = { name = eafp_qing_regency value = flag:council } }
+	}
+	else_if = {
+		limit = { eafp_qing_cixi_in_power = yes }
+		set_variable = { name = eafp_qing_regency value = flag:guidance }
+	}
+}
+
+eafp_qing_after_cixi = {
+	eafp_qing_reset_court = yes
+	eafp_qing_leave_history = yes
+	if = {
+		limit = { eafp_qing_monarchy = yes }
+		eafp_qing_assign_government = yes
+	}
+}
+
+# Caller saves the current emperor as scope:qing_incumbent. No title changes
+# here: the same resolution can be used for a preview or for a vacancy.
+eafp_qing_resolve_candidate = {
+	clear_saved_scope = qing_candidate
+	if = {
+		limit = { eafp_qing_has_successor = yes }
+		heir = { save_scope_as = qing_candidate }
+	}
+	else = { eafp_qing_pick_candidate = { COURT = $COURT$ } }
+}
+
+# Character scope. Preserve regency flags owned by another system.
+eafp_qing_prepare_regency = {
+	if = {
+		limit = {
+			is_adult = no
+			NOT = { has_variable = regency_complete }
+		}
+		set_variable = regency_complete
+		set_variable = eafp_qing_guardian
+	}
+}
+
+eafp_qing_release_regency = {
+	if = {
+		limit = { has_variable = eafp_qing_guardian }
+		remove_variable = regency_complete
+		remove_variable = eafp_qing_guardian
+	}
+}
+
+# Assigning a successor never kills the provisional heir. Do not dismiss
+# anyone until the replacement has been checked against the current court.
+eafp_qing_confirm_heir = {
+	if = {
+		limit = {
+			eafp_qing_has_candidate = yes
+			OR = {
+				eafp_qing_has_successor = no
+				heir ?= scope:qing_candidate
+			}
+		}
+		if = {
+			limit = { NOT = { heir ?= scope:qing_candidate } }
+			heir ?= {
+				remove_variable = eafp_qing_provisional
+				eafp_qing_release_regency = yes
+				disinherit_character = yes
+			}
+			set_heir = scope:qing_candidate
+		}
+		if = {
+			limit = { heir ?= scope:qing_candidate }
+			heir = {
+				remove_variable = eafp_qing_provisional
+				if = {
+					limit = { eafp_qing_is_dynast = yes }
+					eafp_qing_prepare_regency = yes
+				}
+			}
+		}
+	}
+}
+
+eafp_qing_nominate = {
+	eafp_qing_confirm_heir = yes
+	if = {
+		limit = { heir ?= scope:qing_candidate }
+		heir = { set_variable = eafp_qing_named }
+		if = {
+			limit = { heir ?= var:eafp_qing_pujun_nominated }
+			remove_variable = eafp_qing_promise
+		}
+	}
+}
+
+# Do not force a death when a different heir has been designated, a prince
+# has left the country, or the engine did not accept the prepared heir.
+eafp_qing_scheduled_succession = {
+	ruler = { save_scope_as = qing_incumbent }
+	eafp_qing_resolve_candidate = { COURT = yes }
+	if = {
+		limit = { scope:qing_candidate ?= { has_template = $SUCCESSOR$ } }
+		eafp_qing_confirm_heir = yes
+	}
+	if = {
+		limit = {
+			eafp_qing_has_candidate = yes
+			scope:qing_candidate ?= { has_template = $SUCCESSOR$ }
+			heir ?= scope:qing_candidate
+			ruler ?= scope:qing_incumbent
+		}
+		set_variable = { name = eafp_qing_expected value = scope:qing_candidate days = 3 }
+		set_variable = { name = hide_ruler_change_notification days = 3 }
+		scope:qing_incumbent = {
+			eafp_qing_release = yes
+			kill_character = yes
+		}
+	}
+	else = { eafp_qing_leave_history = yes }
+}

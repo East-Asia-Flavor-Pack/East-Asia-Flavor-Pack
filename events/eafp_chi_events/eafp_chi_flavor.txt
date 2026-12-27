@@ -20,7 +20,7 @@ chi_flavor.1 = { # 황위의 계승 - 시스템 상 자연사
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
 	immediate = {
-		heir = { save_scope_as = new_emperor }
+		ruler = { save_scope_as = new_emperor }
 	}
 
 	option = {
@@ -33,54 +33,6 @@ chi_flavor.1 = { # 황위의 계승 - 시스템 상 자연사
 	}
 }
 
-chi_flavor.2 = { # 황위의 계승 - 도광제 사망
-	dlc = dlc_eafp
-	type = country_event
-	hidden = yes
-	
-	immediate = {
-		if = {
-			limit = {
-				any_scope_character = {
-					has_template = chi_daoguang_template
-					is_character_alive = yes
-				}
-			}
-			random_scope_character = {
-				limit = {
-					has_template = chi_daoguang_template
-					is_character_alive = yes
-				}
-				kill_character = yes
-			}
-		}
-	}
-}
-
-chi_flavor.2001 = { # 황위의 계승 - 함풍제 사망
-	dlc = dlc_eafp
-	type = country_event
-	hidden = yes
-
-	immediate = {
-		if = {
-			limit = {
-				any_scope_character = {
-					has_template = chi_xianfeng_template
-					is_character_alive = yes
-				}
-			}
-			random_scope_character = {
-				limit = {
-					has_template = chi_xianfeng_template
-					is_character_alive = yes
-				}
-				kill_character = yes
-			}
-		}
-	}
-}
-
 chi_flavor.3 = { # 황위의 계승 - 원명원 방화에 충격 받고 사망
 	dlc = dlc_eafp
 	type = character_event
@@ -88,7 +40,15 @@ chi_flavor.3 = { # 황위의 계승 - 원명원 방화에 충격 받고 사망
 	
 	immediate = {
 		if = {
-			limit = { is_character_alive = yes has_modifier = old_summer_palace_destroyed_ruler_modifier }
+			limit = {
+				is_character_alive = yes
+				is_ruler_of_own_country = yes
+				owner ?= {
+					eafp_qing_monarchy = yes
+					NOT = { has_variable = eafp_qing_historical }
+				}
+				has_modifier = old_summer_palace_destroyed_ruler_modifier
+			}
 			kill_character = yes
 		}
 	}
@@ -115,24 +75,27 @@ chi_flavor.4 = { # 원명원 파괴
 
 	immediate = {
 		s:STATE_BEIJING.region_state:CHI.controller = { save_scope_as = occupying_country }
+		# The shock belongs to the sovereign present at the destruction.
+		ruler ?= { save_scope_as = qing_palace_ruler }
+		if = {
+			limit = {
+				eafp_qing_monarchy = yes
+				NOT = { has_variable = eafp_qing_historical }
+			}
+			scope:qing_palace_ruler ?= { trigger_event = { id = chi_flavor.3 years = { 3 5 } } }
+		}
 	}
 
 	option = {
 		name = chi_flavor.4.a
 		default_option = yes
 		
-		ruler = {
+		scope:qing_palace_ruler ?= {
 			add_modifier = {
 				name = old_summer_palace_destroyed_ruler_modifier
 			}
 		}
 		hidden_effect = {
-			ruler = {
-				trigger_event = {
-					id = chi_flavor.3
-					years = { 3 5 }
-				}
-			}
 			scope:war_scope = {
 				add_war_war_support = {
 					target = c:CHI
@@ -177,6 +140,13 @@ chi_flavor.5 = { # 황제가 성년이 됨
 
 	immediate = {
 		ruler = { remove_variable = chi_child }
+		if = {
+			limit = {
+				eafp_qing_monarchy = yes
+				NOT = { has_variable = eafp_qing_historical }
+			}
+			eafp_qing_assign_government = yes
+		}
 	}
 
 	option = {
