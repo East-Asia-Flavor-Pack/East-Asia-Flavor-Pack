@@ -2,7 +2,7 @@
 
 **Victoria 3 동아시아 풍미 팩 · 베트남 콘텐츠 상세 설계서**
 
-Victoria 3 1.15.3 · `vietnam-content` 작업본 · 신규 저널 4개와 기존 크메르 저널 · 신규 사건 31편 · 선택지 78개
+Victoria 3 1.15.3 · `vietnam-content` 작업본 · 신규 저널 4개와 기존 크메르 저널 · 신규 사건 28편 · 선택지 72개
 
 1836년 1월, 후에 조정은 남부의 두 봉기를 진압한 뒤 남은 일을 처리한다. 판랑의 사원에는 참파 왕들의 예복을 가져온 이들을 마중할 사람이 없고, 번안성 밖에서는 장에 가는 사람들이 새로 생긴 봉분을 피해 먼 길로 돌아간다. 같은 해 무고의 장인들은 세묘 앞에 놓일 아홉 솥을 완성한다. 조정은 이제 장인들을 돌려보낼지, 한곳에 붙잡아 둘지 정해야 한다. 공방에 남은 장인이 만든 기계배가 어하교를 지나면 대남의 다음 선택은 그 배를 어디에 쓸 것인가다.
 
@@ -18,7 +18,7 @@ Victoria 3 1.15.3 · `vietnam-content` 작업본 · 신규 저널 4개와 기존
 |---|---|---|---|
 | [크메르 문제](#end-khmer) · 기존 저널 | 진서성 합병·편입, 충성파·문화 요건 충족, 관련 외교전 없음 | 독립·분리 독립 개시 또는 직속 종속 관계 이탈 | 7,300일에 [강제 외교전](#khmer-siam) · 봉기할 주가 없으면 무효 |
 | [무고의 증기](#end-industry) | [9개 중 아무 7개 이상](#industry-goals) → [대장간에서 만든 소총](#event-industry-13) | 없음 | 기한 없음 · 6개 이하면 계속 진행 |
-| [동남아의 패자](#end-hegemony) | 8개 지역 장악과 위신 1위 → [패권 획득](#event-expansion-19) | 청·한족 주류국 이외의 국가에 종속 | 기한 없음 |
+| [동남아의 패자](#end-hegemony) | 독립국으로서 인도차이나 전역 장악과 위신 1위 → [패권 획득](#event-expansion-19) | 청·한족 주류국 이외의 국가에 종속 | 기한 없음 |
 | [양광 수복](#end-liangguang) | 남월 형성 시 푸젠 확보 여부에 따라 [백월의 제국 또는 남월](#event-expansion-29) | 형성 전 종속 | 기한 없음 |
 | [서양 축출](#end-expel-west) | 남방 질서 선포 시 군도의 서양 소유 여부에 따라 [대륙 또는 남해](#event-expansion-39) | 선포 전 종속 | 기한 없음 |
 
@@ -94,7 +94,7 @@ flowchart TD
 |---|---|
 | 남부 | [개막 사건](#opening-events) · [크메르 문제](#end-khmer) · [네 가지 통치 조치](#khmer-buttons) · [독립 외교전과 시암의 개입](#khmer-siam) |
 | 산업 | [무고의 증기](#industry) · [9개 목표와 7개 조합 예시](#industry-goals) · [네 고리](#industry-buttons) · [사건 연결](#industry-events) · [회사](#company) |
-| 확장 | [남월의 길](#expansion) · [패권](#hegemony) · [조공 단절](#tribute) · [양광 수복](#liangguang) · [서양 축출](#expel-west) · [조약항](#ports) |
+| 확장 | [남월의 길](#expansion) · [패권](#hegemony) · [독립](#independence) · [양광 수복](#liangguang) · [서양 축출](#expel-west) · [조약항](#ports) |
 | 구현과 확인 | [사건 색인](#events) · [공용 정의](#common) · [파일](#files) · [시험](#tests) · [주의점](#risks) |
 | 부록 | [A. 사료](#sources) · [B. 용어](#terms) · [C. 화면 문안](#loc) · [D. 진행 예시](#paths) · [E. 산업 스크립트](#scripts) |
 
@@ -128,7 +128,6 @@ flowchart TD
 | [동남아의 패자](#end-hegemony) | [.10 진서 통치 문제](#event-expansion-10) · [.11 메콩강의 맞수](#event-expansion-11) · [.12 폐허가 된 비엔티안](#event-expansion-12) · [.13 물의 왕과 불의 왕](#event-expansion-13) · [.19 동남아시아의 패자](#event-expansion-19) |
 | [양광 수복](#end-liangguang) | [.20 남월과 월남](#event-expansion-20) · [.22 떠이선의 유산](#event-expansion-22) · [.23 남월왕의 금인](#event-expansion-23) · [.24 누구의 연호를 쓸 것인가?](#event-expansion-24) · [.25 계림의 소금 배](#event-expansion-25) · [.29 남월의 도읍](#event-expansion-29) |
 | [서양 축출](#end-expel-west) | [.30 다낭 앞바다의 깃발](#event-expansion-30) · [.31 주강 하구의 조약항](#event-expansion-31) · [.41 항구 반환 교섭](#event-expansion-41) · [.32 남양에서 온 편지](#event-expansion-32) · [.39 해안에서 물러난 열강 / 남해의 주인](#event-expansion-39) |
-| [조공국 회맹과 조공 단절](#tribute) | [.15 후에의 상석](#event-expansion-15) · [.21 조공 사절단](#event-expansion-21) · [.40 오지 않은 사신](#event-expansion-40) |
 | [대남 국가 월간 판정](#national-event) | [.14 국서에 적을 이름](#event-expansion-14) |
 | [확장 저널 공통 실패](#shared-failure) | [.18 꺾인 야망](#event-expansion-18) |
 
@@ -1061,7 +1060,7 @@ flowchart LR
 
 [무고의 증기](#end-industry) · [사건 색인](#events)
 
-[`eafp_dai_industry.1`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L3) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L40) · 재발 대기 50년
+[`eafp_dai_industry.1`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L3) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L36) · 재발 대기 50년
 
 1836년 7월 1일부터 1838년 1월 1일 전까지 월간 고정 판정.
 
@@ -1110,7 +1109,7 @@ flowchart TD
 
 [무고의 증기](#end-industry) · [사건 색인](#events)
 
-[`eafp_dai_industry.2`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L47) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L46) · 재발 대기 50년
+[`eafp_dai_industry.2`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L47) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L42) · 재발 대기 50년
 
 1848년 1월 1일 전까지 화매 선대를 유지할 때 월간 추첨에 들어간다. 1836년부터 시작하는 판에서는 한 번만 볼 수 있다.
 
@@ -1162,7 +1161,7 @@ flowchart LR
 
 [무고의 증기](#end-industry) · [사건 색인](#events) · 관련 사건 [.5 어하의 증기선](#event-industry-5) · [.8 기선 한 척의 값어치](#event-industry-8)
 
-[`eafp_dai_industry.4`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L95) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L53) · 재발 대기 50년
+[`eafp_dai_industry.4`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L95) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L49) · 재발 대기 50년
 
 1839년 4월 1일부터 1841년 1월 1일 전까지 월간 고정 판정.
 
@@ -1225,7 +1224,7 @@ flowchart TD
 
 [무고의 증기](#end-industry) · [사건 색인](#events) · 관련 사건 [.4 깨진 물통](#event-industry-4)
 
-[`eafp_dai_industry.5`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L175) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L60) · 재발 대기 50년
+[`eafp_dai_industry.5`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L175) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L56) · 재발 대기 50년
 
 .4에서 국내 제작을 택했을 때 저널이 진행 중이면 열린다.
 
@@ -1277,7 +1276,7 @@ flowchart LR
 
 [무고의 증기](#end-industry) · [사건 색인](#events)
 
-[`eafp_dai_industry.6`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L253) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L67) · 재발 대기 50년
+[`eafp_dai_industry.6`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L253) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L63) · 재발 대기 50년
 
 1840년 2월 1일부터 1850년 1월 1일 전까지 통킹에 주가 있으면 월간 고정 판정. 선택 전에 통킹의 보유분을 모두 잃으면 취소된다.
 
@@ -1329,7 +1328,7 @@ flowchart LR
 
 [무고의 증기](#end-industry) · [사건 색인](#events) · 관련 사건 [.4 깨진 물통](#event-industry-4)
 
-[`eafp_dai_industry.8`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L346) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L74) · 재발 대기 50년
+[`eafp_dai_industry.8`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L346) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L70) · 재발 대기 50년
 
 .4의 수입 선택 직후 또는 월간 추첨으로 판정한다. 1839년 3월 1일부터 1860년 1월 1일 전까지 외양 공무나 외국 기사 계약이 있어야 한다. 해금 중에는 열리지 않으며, 선택을 미룬 사이 해금이 내려지면 취소된다.
 
@@ -1386,7 +1385,7 @@ flowchart TD
 
 [무고의 증기](#end-industry) · [사건 색인](#events)
 
-[`eafp_dai_industry.10`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L471) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L81) · 재발 대기 50년
+[`eafp_dai_industry.10`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L471) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L77) · 재발 대기 50년
 
 1848년 1월 1일부터 1862년 1월 1일 전까지 외양 공무가 있으면 월간 고정 판정.
 
@@ -1438,7 +1437,7 @@ flowchart LR
 
 [무고의 증기](#end-industry) · [사건 색인](#events)
 
-[`eafp_dai_industry.13`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L547) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L88) · 재발 대기 50년
+[`eafp_dai_industry.13`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L547) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_industry_l_korean.yml#L84) · 재발 대기 50년
 
 [9개 목표](#end-industry) 중 7개 이상을 동시에 충족하면 열린다. 선택 전에 완료 변수를 설정한다.
 
@@ -1566,7 +1565,7 @@ flowchart TD
 
 ## 3부. 남월의 길
 
-[확장 저널 3개](../common/journal_entries/eafp_vietnam_expansion_journal.txt) · [결단 3개](../common/decisions/eafp_vietnam_decisions.txt) · [남월 형성](../common/country_formation/eafp_vietnam_formations.txt) · [사건](../events/eafp_dai_events/eafp_dai_expansion_events.txt)
+[확장 저널 3개](../common/journal_entries/eafp_vietnam_expansion_journal.txt) · [결단 1개](../common/decisions/eafp_vietnam_decisions.txt) · [남월 형성](../common/country_formation/eafp_vietnam_formations.txt) · [사건](../events/eafp_dai_events/eafp_dai_expansion_events.txt)
 
 **패권을 얻은 뒤, 남월 형성과 남방 질서 선포 시점을 따로 정한다**
 
@@ -1579,14 +1578,11 @@ flowchart TD
         N("국서에 적을 이름")
     end
     subgraph je_eafp_dai_hegemony["저널 · 동남아의 패자 · 3.5"]
-        H(["시암과의 경쟁 · 3.11<br/>직할·종속으로 영토 확보"])
+        H(["시암·버마·영국과의 경쟁 · 3.11<br/>직할·종속으로 영토 확보"])
         S1[["성공 · 패권 획득"]]
         F1[["실패"]]
-        H -->|"8개 지역 장악<br/>역내 위신 1위 또는 동률"| S1
+        H -->|"독립 · 인도차이나 전역 장악<br/>역내 위신 1위 또는 동률"| S1
         H -->|"청·한족 주류국 외의<br/>국가에 종속"| F1
-    end
-    subgraph plan_tribute["결단 · 3.6"]
-        D["조공 단절과 조공국 회맹"]
     end
     subgraph je_eafp_dai_liangguang["저널 · 양광 수복 · 3.7"]
         L(["광시·광둥·사오저우 확보<br/>형성 비율과 공통 조건 확인"])
@@ -1623,8 +1619,6 @@ flowchart TD
     end
     A -->|"1838년 4∼12월 중 한 번<br/>패권 저널과 별도"| N
     A -->|"참족 분쟁 없음<br/>종주 관계 조건 충족"| H
-    A -.->|"종주 관계에 맞춰 검토"| D
-    D -.->|"패권 획득 후 독립해야<br/>양광 수복 진입"| L
     S1 -->|"독립한 대남<br/>AI는 광둥 전력도 확인"| L
     S2 -->|"형성 직후"| C
     S3 -->|"형성 직후"| C
@@ -1639,7 +1633,6 @@ flowchart TD
     style plan_start fill:transparent,stroke:#8892A4
     style ev_expansion14 fill:transparent,stroke:#BE8532
     style je_eafp_dai_hegemony fill:transparent,stroke:#5B80B3
-    style plan_tribute fill:transparent,stroke:#8892A4
     style je_eafp_dai_liangguang fill:transparent,stroke:#5B80B3
     style ev_expansion29 fill:transparent,stroke:#BE8532
     style je_eafp_dai_expel_west fill:transparent,stroke:#5B80B3
@@ -1656,7 +1649,7 @@ flowchart TD
     style F3 fill:#FDE3DE,stroke:#B55246,color:#812C28
 ```
 
-[3.1 전체 결말](#expansion-path) · [3.2∼3.3 전제와 대상 주](#expansion-map) · [3.4 명분](#expansion-claims) · [3.5 패권](#hegemony) · [3.6 조공 결단](#tribute)<br>
+[3.1 전체 결말](#expansion-path) · [3.2∼3.3 전제와 대상 주](#expansion-map) · [3.4 명분](#expansion-claims) · [3.5 패권](#hegemony) · [3.6 독립](#independence)<br>
 [3.7 양광](#liangguang) · [3.8 도읍과 국호](#names) · [3.9 서양 축출](#expel-west) · [3.10 반환 교섭](#ports) · [3.11 상대별 난이도](#expansion-balance)<br>
 [3.12 별도로 열리는 국호 사건](#national-event) · [3.13 공통 실패](#shared-failure) · [3.14 보정](#expansion-bonuses) · [3.15 사료와 창작](#expansion-sources)
 
@@ -1664,7 +1657,7 @@ flowchart TD
 
 ### 3.1 남부에서 남중국까지
 
-[동남아의 패자](#hegemony) · [양광 수복](#liangguang) · [서양 축출](#expel-west) · [조공 결단](#tribute) · [국가 월간 사건](#national-event) · [공통 실패](#shared-failure)
+[동남아의 패자](#hegemony) · [양광 수복](#liangguang) · [서양 축출](#expel-west) · [종주국에서 독립하기](#independence) · [국가 월간 사건](#national-event) · [공통 실패](#shared-failure)
 
 ```mermaid
 flowchart TD
@@ -1672,7 +1665,7 @@ flowchart TD
         J1(["저널 진행 중"])
         JS1[["성공"]]
         JF1[["실패"]]
-        J1 -->|"허용 종주 관계에서 8개 지역 장악<br/>역내 위신 1위 또는 동률"| JS1
+        J1 -->|"독립 · 인도차이나 전역 장악<br/>역내 위신 1위 또는 동률"| JS1
         J1 -->|"청·한족 주류국 외의<br/>국가에 종속"| JF1
     end
     subgraph je_eafp_dai_liangguang["저널 · 양광 수복"]
@@ -1703,7 +1696,7 @@ flowchart TD
         end
         E2 -->|"후일 도모"| X2
     end
-    JS1 -->|"패권 획득 후 독립<br/>AI는 광둥 전력도 확인"| J2
+    JS1 -->|"독립 유지<br/>AI는 광둥 전력도 확인"| J2
     JS2 -->|"독립 유지 · 최종 보정 없음"| J3
     JS3 -->|"군도 소유에 따라 제목 결정"| E1
     JF1 -->|"패권 경쟁 중단"| E2
@@ -1735,13 +1728,13 @@ flowchart TD
 
 | # | 확인한 사실 | 근거 | 설계에 미친 영향 |
 |---|---|---|---|
-| 1 | 대남은 청의 **조공국**이다. 조공국은 스스로 외교전을 걸고, 종속국을 두며, 지배국 전쟁에 끌려가지 않는다 | `subject_type_tributary`: `can_start_own_diplomatic_plays = yes`, `can_have_subjects = yes`, `join_overlord_wars = no` | 1단계는 조공국인 채로 진행한다. 안에서는 황제, 밖에서는 번왕이던 응우옌 왕조의 처지와 맞는다 |
+| 1 | 대남은 청의 **조공국**이다. 조공국은 스스로 외교전을 걸고, 종속국을 두며, 지배국 전쟁에 끌려가지 않는다 | `subject_type_tributary`: `can_start_own_diplomatic_plays = yes`, `can_have_subjects = yes`, `join_overlord_wars = no` | 1단계는 조공국인 채로 진행할 수 있지만 완료하려면 독립해야 한다. 안에서는 황제, 밖에서는 번왕이던 응우옌 왕조의 처지와 맞는다 |
 | 2 | 대남은 처음부터 **자기 시장**을 가진다 | 모드 `common/history/diplomacy/chi_relation.txt:24~35`. 청이 대남과 `tributary`와 `grant_own_market`(공식 명칭 ‘시장 운영 허용’)을 함께 맺는다 | 독립해도 시장을 새로 떼어 낼 필요가 없다 |
-| 3 | 종속국은 지배국의 땅을 정복할 수 없다 | `dp_conquer_state`: `NOT = { is_subject_of = scope:target_country }` | 2단계는 독립이 전제다 |
-| 4 | 독립 열망의 기본 초깃값은 50이고 독립 전쟁 목표에는 **90** 이상이 필요하다. 대남과 청의 시작 관계는 −20이다 | `WAR_GOAL_INDEPENDENCE_MIN_LIBERTY_DESIRE`, `INITIAL_LIBERTY_DESIRE`, 모드 `chi_relation.txt:49` | 독립 외교전만 믿으면 사슬이 멈춘다. 결단이 필요하다 |
-| 5 | `leave_power_bloc`은 핵심 회원만 쓸 수 있고, 종속국은 지배국을 따라간다 | effects.log | `make_independent`를 먼저 쓰고, 그래도 같은 세력 블록이면 떠나게 한다 |
+| 3 | 종속국은 지배국의 땅을 정복할 수 없다 | `dp_conquer_state`: `NOT = { is_subject_of = scope:target_country }` | 1단계 완료와 2단계 모두 독립이 전제다 |
+| 4 | 독립 열망의 기본 초깃값은 50이고 독립 전쟁 목표에는 **90** 이상이 필요하다. 대남과 청의 시작 관계는 −20이다 | `WAR_GOAL_INDEPENDENCE_MIN_LIBERTY_DESIRE`, `INITIAL_LIBERTY_DESIRE`, 모드 `chi_relation.txt:49` | 이 모드는 독립 수단을 따로 주지 않는다. 독립 열망을 90까지 올려 외교전을 걸거나 청이 무너져 종속 관계가 끝나야 1단계를 완료한다. [3.6 독립](#independence)에 정리했다 |
+| 5 | `leave_power_bloc`은 핵심 회원만 쓸 수 있고, 종속국은 지배국을 따라간다 | effects.log | 독립한 뒤에도 같은 세력 블록에 남아 있는지 확인한다 |
 | 6 | 1836년 시암의 종속국은 참파삭(CHP, 속국), 치앙마이(CMI, 속국), 루앙프라방(LUA, 조공국)이다 | `00_subject_relationships.txt` | 시암을 조공국으로 삼으면 셋이 함께 우리 아래로 들어온다. `is_subject_of`는 종속국의 종속국까지 인정한다 |
-| 7 | 캄보디아의 KLO, 라오스와 통킹의 SCT, 메콩의 DGR은 분권형 국가다 | 국가 정의 | 바닐라의 `country_or_subject_owns_entire_state_region`을 쓰면 식민화 전에는 완료할 수 없다. 분권형을 뺀 판정을 쓴다 |
+| 7 | 캄보디아의 KLO, 라오스와 통킹의 SCT, 메콩의 DGR, 아라칸과 만달레이의 KKI는 분권형 국가다 | 국가 정의 | 분권형 국가의 땅도 외부 소유로 센다. 1단계를 완료하려면 이 땅까지 식민화하거나 합병해야 한다 |
 | 8 | 마카오 조약을 유지하려면 서부 광동에 현 제공국(처음에는 청)의 일반 주가 있어야 한다. 제공국과 외교전에서 맞선 혁명국·분리국·특수 내전 국가의 일반 주도 인정한다. 항구 쪽의 통제 조건은 따로 본다 | `00_historical_treaties.txt:616-641`, `14_treaty_port.txt:50-117`, `treaty_port_inheritance_events.1` | 정복국이 승계한 조약을 인정하면 조약항이 남을 수 있다. 파기해도 포르투갈령인 동안에는 **서양 소유지**로 센다 |
 | 9 | 바닐라 아편전쟁의 홍콩은 **동부 광동**에 생긴다 | `14_treaty_port.txt`의 AI 가중치 `s:STATE_SHAOZHOU` | 마카오는 서부 광동, 홍콩은 동부 광동 |
 | 10 | 명분이 있으면 악명이 75% 줄고 정복 급진화도 준다 | `WAR_GOAL_INFAMY_CLAIM_FACTOR = -0.75`, `STATE_CONQUEST_HOMELAND_OR_CLAIM_RADICALIZATION = 0.3` | 단계마다 이벤트로 명분을 준다 |
@@ -1762,23 +1755,25 @@ flowchart TD
 
 | 주 지역 | 1836년 소유국(인구) | 1단계에서 | 본토 문화 | 지하자원 | 확보 방법과 명분 |
 |---|---|---|---|---|---|
-| 메콩 | 대남 175.7 / 고원 DGR 5.5 | **필요** | 베트남·크메르·참족 | 고무 | 우리 땅. 참파 봉기에서 지면 되찾아야 한다 |
+| 메콩 | 대남 175.7 / 고원 DGR 5.5 | **필요** | 베트남·크메르·참족 | 고무 | 우리 땅. 참파 봉기에서 지면 되찾아야 한다. DGR의 몫은 식민화하거나 합병한다 |
 | 안남 | 대남 240.7 | **필요** | 베트남 | 석탄 24·철 27·고무 | 우리 땅 |
-| 통킹 | 대남 231.5 / 산지 SCT 2.9 | **필요** | 베트남·장족 | 석탄 38·고무 | 우리 땅 |
-| 캄보디아 | 캄보디아 71.4(우리 속국) / 시암 20.1 / KLO 4.5 | **필요** | 크메르·참족 | 철 30·고무 | 명분: `.10` 가. 고르지 않았다면 `.11` 나 |
-| 라오스 | 루앙프라방 31.5 / 시암 15.1 / 참파삭 14.2 / 대남 9.3 / SCT 1.1 | **필요** | 라오·크무 | 석탄 32·철 36 | 명분: `.12` 나 |
+| 통킹 | 대남 231.5 / 산지 SCT 2.9 | **필요** | 베트남·장족 | 석탄 38·고무 | 우리 땅. SCT의 몫은 식민화하거나 합병한다 |
+| 캄보디아 | 캄보디아 71.4(우리 속국) / 시암 20.1 / KLO 4.5 | **필요** | 크메르·참족 | 철 30·고무 | 명분: `.10` 가. 고르지 않았다면 `.11` 나. KLO의 몫은 식민화하거나 합병한다 |
+| 라오스 | 루앙프라방 31.5 / 시암 15.1 / 참파삭 14.2 / 대남 9.3 / SCT 1.1 | **필요** | 라오·크무 | 석탄 32·철 36 | 명분: `.12` 나. SCT의 몫은 식민화하거나 합병한다 |
 | 치앙 마이 | 치앙마이 92.4(시암 속국) | **필요** | 타이·샨 | 석탄 32·납 36·고무 | 시암과 함께 굴복시킨다 |
 | 나콘 랏차시마 | 시암 118.2 | **필요** | 타이·라오 | 고무 | 명분: `.11` 나 |
 | 방콕 | 시암 171.8 | **필요** | 타이 | 고무 | 시암을 조공국으로 삼거나 정복 |
-| 테나시림 | 영국 동인도 회사 35.8 / 시암 34.9 | 제외 | 버마·카렌·타이·말레이 | 철 5·고무 | 3단계 |
-| 말라야 | 조호르 43.8 / 시암 26.5 / 세랑고르 23.8 / 페라크 14.7 / 영국 12.4 | 제외 | 말레이 | 석탄 32·납 24·고무 40 | 3단계 |
-| 페구 | 버마 131.9 / 덴마크 0.9(니코바르) / 동인도 회사 0.2 | 제외 | 카렌·몬·버마 | 고무·석유 | 3단계 |
-| 아라칸 | 동인도 회사 18.8 / KKI 2.6 | 제외 | 버마·루샤이 | 석유 | 3단계 |
-| 만달레이 | 버마 104.8 / KKI 3.7 | 제외 | 버마·카친 | 석유 26·고무·철·금 | 영국령이 되면 3단계 |
-| 샨 | 샨 62.8(버마 속국) / 버마 46.9 | 제외 | 카친·샨 | 납 34·철 8·석탄 5·고무 2(미발견) | 영국령이 되면 3단계 |
-| 사가잉 (`STATE_KACHIN`) | 버마 63.8 | 제외 | 버마·카친·샨 | 철·구리·금 | 영국령이 되면 3단계 |
+| 테나시림 | 영국 동인도 회사 35.8 / 시암 34.9 | **필요** | 버마·카렌·타이·말레이 | 철 5·고무 | 명분 없음. 영국 동인도 회사와 시암의 몫을 확보한다 |
+| 말라야 | 조호르 43.8 / 시암 26.5 / 세랑고르 23.8 / 페라크 14.7 / 영국 12.4 | **필요** | 말레이 | 석탄 32·납 24·고무 40 | 명분 없음. 영국의 해협 식민지와 시암, 조호르·세랑고르·페라크의 몫을 확보한다 |
+| 페구 | 버마 131.9 / 덴마크 0.9(니코바르) / 동인도 회사 0.2 | **필요** | 카렌·몬·버마 | 고무·석유 | 명분 없음. 버마와 동인도 회사, 덴마크령 니코바르의 몫을 확보한다 |
+| 아라칸 | 동인도 회사 18.8 / KKI 2.6 | **필요** | 버마·루샤이 | 석유 | 명분 없음. 동인도 회사의 몫을 확보하고 KKI의 몫은 식민화하거나 합병한다 |
+| 만달레이 | 버마 104.8 / KKI 3.7 | **필요** | 버마·카친 | 석유 26·고무·철·금 | 명분 없음. 버마를 종속국으로 삼거나 정복하고 KKI의 몫은 식민화하거나 합병한다 |
+| 샨 | 샨 62.8(버마 속국) / 버마 46.9 | **필요** | 카친·샨 | 납 34·철 8·석탄 5·고무 2(미발견) | 명분 없음. 버마와 그 속국 샨을 함께 굴복시킨다 |
+| 사가잉 (`STATE_KACHIN`) | 버마 63.8 | **필요** | 버마·카친·샨 | 철·구리·금 | 명분 없음. 버마를 종속국으로 삼거나 정복한다 |
 
-영국이 쥔 말라야와 버마를 1단계에 넣지 않는 까닭: 이 단계의 상대는 시암이다. 영국과 전면전을 치러야 1단계가 끝난다면 순서가 뒤집힌다. 버마는 독립국으로 남아도 되지만, 위신이 우리보다 높으면 "역내 위신 1위" 조건에 걸린다.
+1단계를 완료하려면 인도차이나 15개 주 지역의 모든 주를 대남이나 그 종속국이 소유해야 한다. 간접 종속국도 인정한다. 버마 전역과 말라야는 물론 분권형 국가의 땅까지 확보해야 한다. 버마와 말라야 쪽 일곱 주 지역에는 명분을 주는 사건이 없다.
+
+영국 동인도 회사의 땅과 해협 식민지, 덴마크령 니코바르도 들어 있어 1단계에서 이미 서양 열강과 싸우게 된다. 모든 주를 대남과 종속국이 소유하면 인도차이나에 다른 독립국의 수도가 남지 않으므로 "역내 위신 1위" 조건은 저절로 충족된다.
 
 #### 2단계 · 남중국
 
@@ -1810,7 +1805,7 @@ flowchart TD
 | | 루손·비사야·민다나오 | 필리핀 143.4 / 103.4 / 9.8 (스페인의 식민지) | 선택 |
 | | 동인도의 괴뢰국 (YOG, SRK, JMB, SMB, PON, BNJ, TID) | 해당 주의 나머지 | 선택 |
 
-플레이 중에 늘어날 곳: 홍콩(동부 광동), 영국이 합병한 버마 전역과 말레이 술탄국, 프랑스가 들어온 인도차이나, 복건·대만의 조약항, 네덜란드령 아체. 이들도 조건이 스스로 따라잡는다.
+플레이 중에 늘어날 곳: 홍콩(동부 광동), 영국이 합병한 버마 전역과 말레이 술탄국, 프랑스가 들어온 인도차이나, 복건·대만의 조약항, 네덜란드령 아체. 이들도 조건이 스스로 따라잡는다. 인도차이나 몫은 1단계에서 이미 정리하지만, 그 뒤에 잃거나 서양 세력이 다시 들어오면 서양 축출 조건에 걸린다.
 
 </details>
 
@@ -1829,6 +1824,7 @@ flowchart TD
 | 나콘 랏차시마 | `.11` 나 | - |
 | 라오스 | `.12` 나 | - |
 | 치앙 마이, 방콕 | 없음 | 시암을 종속국으로 삼거나 명분 없이 정복한다 |
+| 테나시림, 말라야, 페구, 아라칸, 만달레이, 샨, 사가잉 | 없음 | 소유국을 종속국으로 삼거나 명분 없이 정복한다 |
 | 광서 | `.20` 가·나·다 | - |
 | 서부 광동, 동부 광동 | `.20` 가·다, 조건을 갖추면 `.25` | 광서 전역을 소유하면 매월 두 광동을 검사한다. 전역을 소유하지 않았고 명분도 없는 지역이 있으면 `.25`가 한 번만 뜬다 |
 | 복건 | `.20` 다 | - |
@@ -1844,7 +1840,7 @@ flowchart TD
 
 #### 동남아의 패자 · 결말
 
-대남은 독립국이거나 청 또는 한족 주류 국가의 종속국이어야 한다. 위신은 인도차이나에 수도를 둔 다른 독립국과 비교하며 동률을 허용한다.
+대남은 청 또는 한족 주류 국가의 종속국인 채로도 저널을 진행할 수 있지만, 완료하려면 독립국이어야 한다. 위신은 인도차이나에 수도를 둔 다른 독립국과 비교하며 동률을 허용한다.
 
 ```mermaid
 flowchart LR
@@ -1852,7 +1848,7 @@ flowchart LR
         J(["저널 진행 중"])
         JS[["성공"]]
         JF[["실패"]]
-        J -->|"독립 또는 청·한족국에 종속<br/>8개 지역 장악<br/>역내 위신 1위·동률 포함"| JS
+        J -->|"독립<br/>인도차이나 전역 장악<br/>역내 위신 1위·동률 포함"| JS
         J -->|"청·한족 주류국 외의<br/>국가에 종속"| JF
     end
     subgraph ev_eafp_dai_expansion_10["이벤트 · 확장 .10"]
@@ -1925,13 +1921,14 @@ flowchart TD
 flowchart TD
     subgraph je_eafp_dai_hegemony["저널 · 동남아의 패자"]
         J(["저널 진행 중"])
-        J1(["8개 지역 영토 조건 확인"])
+        J1(["인도차이나 영토 조건 확인"])
         J2(["역내 독립국 위신 비교"])
         JW(["진행 중"])
         JS[["성공"]]
-        J -->|"독립 또는 청·한족 주류국에 종속"| J1
-        J1 -->|"8개 지역에 외부 중앙집권국의<br/>소유분이 하나라도 남음"| JW
-        J1 -->|"대남·종속국·분권국만 소유"| J2
+        J -->|"청·한족 주류국에 종속"| JW
+        J -->|"독립"| J1
+        J1 -->|"외부 국가(분권형 포함)의<br/>소유분이 하나라도 남음"| JW
+        J1 -->|"대남·종속국만 소유"| J2
         J2 -->|"역내에 위신이 더 높은 독립국 존재"| JW
         J2 -->|"인도차이나에 수도를 둔<br/>다른 독립국보다 높거나 동률"| JS
     end
@@ -1949,13 +1946,13 @@ flowchart TD
     style JS fill:#DCF5E8,stroke:#277456,color:#134B38
 ```
 
-대남과 그 종속국의 몫은 인정하고 분권국은 제외한다. 영토 목표 지도는 자국과 종속국을 청록색, 분권국을 중립색, 나머지를 자주색으로 표시한다.
+대남과 그 종속국의 몫만 인정한다. 간접 종속국의 몫도 인정하며, 분권형 국가의 땅은 외부 소유로 센다. 영토 조건을 채우면 인도차이나에 다른 독립국의 수도가 남지 않아 위신 조건도 저절로 충족된다. 영토 목표 지도는 인도차이나 15개 주 지역에서 자국과 종속국을 청록색, 분권형 국가를 포함한 나머지를 자주색으로 표시한다.
 
 <a id="hegemony-events"></a>
 
 #### 동남아의 패자 · 시작, 월간 사건과 성공 결말
 
-[패권의 성공과 실패](#end-hegemony) · [조공국 회맹 조건](#tribute) · [공통 실패 사건](#event-expansion-18)
+[패권의 성공과 실패](#end-hegemony) · [공통 실패 사건](#event-expansion-18)
 
 ```mermaid
 flowchart LR
@@ -1998,7 +1995,7 @@ flowchart LR
 
 [동남아의 패자](#end-hegemony) · [사건 색인](#events)
 
-[`eafp_dai_expansion.10`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L3) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L81) · 한 번만 발생
+[`eafp_dai_expansion.10`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L3) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L71) · 한 번만 발생
 
 동남아의 패자가 처음 시작되면 열린다. 캄보디아가 자국 종속국인지에 따라 본문이 달라진다.
 
@@ -2052,7 +2049,7 @@ flowchart LR
 
 [동남아의 패자](#end-hegemony) · [사건 색인](#events)
 
-[`eafp_dai_expansion.11`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L59) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L88) · 한 번만 발생
+[`eafp_dai_expansion.11`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L59) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L78) · 한 번만 발생
 
 시암이 독립국이며 대남이 평시이고 크메르 독립·분리 독립 외교전도 없을 때 패권 저널에서 월간 추첨한다. 선택 전에 시암이 사라지면 취소된다.
 
@@ -2104,7 +2101,7 @@ flowchart LR
 
 [동남아의 패자](#end-hegemony) · [사건 색인](#events)
 
-[`eafp_dai_expansion.12`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L123) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L95) · 한 번만 발생
+[`eafp_dai_expansion.12`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L123) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L85) · 한 번만 발생
 
 라오스 전역을 직접 소유하지 않고 루앙프라방이나 참파삭이 존재할 때 패권 저널 월간 추첨.
 
@@ -2156,7 +2153,7 @@ flowchart LR
 
 [동남아의 패자](#end-hegemony) · [사건 색인](#events)
 
-[`eafp_dai_expansion.13`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L189) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L102) · 한 번만 발생
+[`eafp_dai_expansion.13`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L189) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L92) · 한 번만 발생
 
 `DGR`이 존재할 때 패권 저널 월간 추첨. 선택 전에 `DGR`이 사라지면 취소된다.
 
@@ -2205,7 +2202,7 @@ flowchart LR
 
 [동남아의 패자](#end-hegemony) · [사건 색인](#events)
 
-[`eafp_dai_expansion.19`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L331) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L126)
+[`eafp_dai_expansion.19`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L298) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L110)
 
 동남아의 패자 완료와 함께 패권 보정을 얻고 통치 방식을 선택한다.
 
@@ -2214,7 +2211,7 @@ flowchart TD
     subgraph je_eafp_dai_hegemony["저널 · 동남아의 패자"]
         J(["저널 진행 중"])
         JS[["성공"]]
-        J -->|"허용 종주 관계 유지<br/>8개 지역 장악<br/>역내 위신 공동 1위 이상"| JS
+        J -->|"독립<br/>인도차이나 전역 장악<br/>역내 위신 공동 1위 이상"| JS
     end
     subgraph ev_eafp_dai_expansion_19["이벤트 · 확장 .19"]
         E("동남아시아의 패자")
@@ -2241,7 +2238,7 @@ flowchart TD
 <summary>사건 본문과 장면의 근거 펼치기</summary>
 
 **본문**<br>
-메콩강과 차오프라야강 일대에서 `ROOT`(와)과 패권을 다툴 나라는 없다. 새로 얻은 땅을 누구에게 맡길지를 두고 조정의 의견이 갈렸다.
+버마에서 말라야까지 `ROOT`(와)과 패권을 다툴 나라는 없다. 새로 얻은 땅을 누구에게 맡길지를 두고 조정의 의견이 갈렸다.
 
 **장면**<br>
 조회가 파한 뒤 통역관 셋이 서로의 말을 옮겨 주다 한꺼번에 웃음을 터뜨렸다. `vn_khmer`말로 건넨 인사 한마디가 `vn_lao`말과 시암말을 거쳐 돌아오니 처음 한 말과는 영 딴판이었다.
@@ -2251,215 +2248,19 @@ flowchart TD
 
 </details>
 
-<a id="tribute"></a>
+<a id="independence"></a>
 
-### 3.6 조공 단절과 조공국 회맹
+### 3.6 종주국에서 독립하기
 
-[회맹](#event-expansion-15) · [조공 단절](#event-expansion-21) · [종주국의 회답](#event-expansion-40)
+[패권 저널의 결말](#end-hegemony) · [외교 규칙 전제](#expansion-map)
 
-```mermaid
-flowchart TD
-    subgraph decision_d["결단"]
-        D{{"조공 단절"}}
-    end
-    subgraph decision_d2["결단"]
-        D2{{"조공국 회맹"}}
-    end
-    subgraph ev_eafp_dai_expansion_21["이벤트 · 확장 .21"]
-        E1("조공 사절단")
-        subgraph fx_ev_eafp_dai_expansion_21["일반 효과"]
-            X1["군비 준비 5년<br/>종주국과 관계 +15"]
-            X2["독립으로 생긴 휴전 종료<br/>필요시 세력 블록 이탈"]
-            X3["이전 종주국에 효과 없음"]
-        end
-        E1 -->|"나 · 같은 직속 종주국에 예물 발송"| X1
-        E1 -->|"가 · 조공 중단<br/>직속 종주국이 같음"| X2
-        E1 -->|"가·나 · 조공국 유지<br/>직속 종주국만 변경"| X3
-        E1 -->|"군비 보정 획득·전쟁 돌입<br/>또는 조공국 지위 상실"| C21["사건 취소"]
-    end
-    subgraph ev_eafp_dai_expansion_15["이벤트 · 확장 .15"]
-        E2("후에의 상석")
-        subgraph fx_ev_eafp_dai_expansion_15["일반 효과"]
-            X4["서열 또는 답례 선택<br/>재개최 10년 제한"]
-        end
-        E2 -->|"회맹 개최"| X4
-    end
-    subgraph ev_eafp_dai_expansion_40["후속 이벤트 · 확장 .40"]
-        F("오지 않은 사신")
-    end
-    D -->|"청·한족 주류국의 조공국<br/>평시 · 종주국과 휴전 없음<br/>군비 준비 없음"| E1
-    D2 -->|"평시 · 채무 불이행 없음<br/>종속국 3개 이상 · 회맹 보정 없음"| E2
-    X2 -->|"독립 직후 옛 종주국이 수신"| F
-    style decision_d fill:transparent,stroke:#8D77AC
-    style decision_d2 fill:transparent,stroke:#8D77AC
-    style fx_ev_eafp_dai_expansion_21 fill:transparent,stroke:#408879
-    style ev_eafp_dai_expansion_21 fill:transparent,stroke:#BE8532
-    style fx_ev_eafp_dai_expansion_15 fill:transparent,stroke:#408879
-    style ev_eafp_dai_expansion_15 fill:transparent,stroke:#BE8532
-    style ev_eafp_dai_expansion_40 fill:transparent,stroke:#BE8532
-```
+대남은 청의 조공국으로 시작한다. 독립을 돕는 전용 결단은 없으며 바닐라 외교로 독립한다. 독립해야 동남아의 패자를 완료하고 양광 수복으로 넘어갈 수 있다.
 
-옛 종주국은 독립한 상대의 수도 권역에 이해관계가 있어야 한다. 양국 전쟁·휴전, 공격적 외교전 허용, 조공국을 둘 자격을 검사한다. 조공 단절을 선택하는 AI의 결단 가중치는 종주국이 전쟁 중일 때만 1이다.
-
-<a id="tribute-events"></a>
-
-#### 조공국 회맹과 조공 단절 · 결단 사건
-
-[조공 단절 흐름도](#tribute) · [사건 색인으로](#events)
-
-<a id="event-expansion-15"></a>
-
-#### 확장 .15 후에의 상석
-
-[조공 결단](#tribute) · [사건 색인](#events)
-
-[`eafp_dai_expansion.15`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L278) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L114)
-
-패권을 얻은 대남 또는 남월이 평화 상태이고 채무 불이행 상태가 아니며 직간접 종속국이 3개 이상일 때 조공국 회맹 결단으로 연다. 회합 보정은 10년간 남는다.
-
-```mermaid
-flowchart LR
-    subgraph decision_d["결단"]
-        D{{"조공국 회맹"}}
-    end
-    subgraph ev_eafp_dai_expansion_15["이벤트 · 확장 .15"]
-        E("후에의 상석")
-        subgraph fx_ev_eafp_dai_expansion_15["일반 효과"]
-            X1["독립 열망 −10<br/>관계 −10"]
-            X2["독립 열망 −5<br/>관계 +20"]
-        end
-        E -->|"가 · 서열 강조"| X1
-        E -->|"나 · 후한 답례"| X2
-    end
-    D -->|"평시 · 채무 불이행 없음<br/>직간접 종속국 3개 이상<br/>회맹 보정 만료"| E
-    style decision_d fill:transparent,stroke:#8D77AC
-    style fx_ev_eafp_dai_expansion_15 fill:transparent,stroke:#408879
-    style ev_eafp_dai_expansion_15 fill:transparent,stroke:#BE8532
-```
-
-| 선택 | 결과와 조건 | AI 가중치 |
-|---|---|---:|
-| 가 · 예법에 따라 서열을 엄히 정하라. | 종속국 독립 열망 −10, 관계 −10. | 40 |
-| 나 **기본** · 모든 사절에게 고루 후한 상을 내리라. | 종속국 독립 열망 −5, 관계 +20, 중간 기준액만큼 국고 지출. | 60 |
-
-<details>
-<summary>사건 본문과 장면의 근거 펼치기</summary>
-
-**본문**<br>
-`ROOT` 조정에 조공을 바치러 온 번국의 사절들이 후에에 모였다. 이번 회맹에서 누가 상석에 앉고 무슨 하사품을 받느냐에 따라 남방의 서열이 새로 정해진다.
-
-**장면**<br>
-두 나라 사신의 행렬이 성문 앞 다리에 한꺼번에 닿았다. 서로 먼저 들어가겠다고 버티는 바람에 사람과 짐수레가 해 질 녘까지 다리 위에 늘어서 있었다. 그사이 다리 밑으로 내려간 코끼리들은 해자의 연잎을 절반이나 뜯어 먹었다.
-
-- **근거** 응우옌 조정은 캄보디아와 루앙프라방, 수사와 화사에 3년마다 조공하게 하고 길과 품목까지 정했다(‘흠정대남회전사례’).
-- **창작** 여러 번국을 한자리에 모은 회맹과 다리 위에서 앞다투는 사신들, 해자의 연잎을 뜯어 먹는 코끼리들.
-
-</details>
-
-<a id="event-expansion-21"></a>
-
-#### 확장 .21 조공 사절단
-
-[조공 결단](#tribute) · [사건 색인](#events) · 관련 사건 [.40 오지 않은 사신](#event-expansion-40)
-
-[`eafp_dai_expansion.21`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L412) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L140)
-
-패권을 얻은 대남이나 남월이 청 또는 한족을 주류 문화로 둔 종주국의 조공국일 때 결단으로 연다. 평시이고 직속 종주국과 휴전이 없으며 ‘은밀한 군비 확충’ 보정이 없어야 한다. 선택을 미룬 사이 이 보정이 붙거나 전쟁에 들어가거나 조공국 지위를 잃으면 사건이 취소된다. 두 선택 모두 처음 저장한 조정의 직속 조공국인지 다시 확인한다.
-
-```mermaid
-flowchart TD
-    subgraph decision_d["결단"]
-        D{{"조공 단절"}}
-    end
-    subgraph ev_eafp_dai_expansion_21["이벤트 · 확장 .21"]
-        E("조공 사절단")
-        subgraph fx_ev_eafp_dai_expansion_21["일반 효과"]
-            X1["독립으로 생긴 휴전 종료<br/>필요시 세력 블록 이탈<br/>옛 종주국과 관계 −50"]
-            X2["종주국과 관계 +15<br/>재결단 5년 제한"]
-        end
-        E -->|"가 · 같은 직속 종주국에<br/>조공 중단"| X1
-        E -->|"나 · 같은 직속 종주국에 예물 발송"| X2
-        E -->|"군비 보정 획득·전쟁 돌입<br/>또는 조공국 지위 상실"| C21["사건 취소"]
-    end
-    subgraph ev_eafp_dai_expansion_40["후속 이벤트 · 확장 .40"]
-        F("오지 않은 사신")
-    end
-    D -->|"평시 · 청 또는 한족 종주국<br/>조공국 · 종주국과 휴전 없음<br/>군비 준비 없음"| E
-    X1 -->|"독립 직후 옛 종주국 수신"| F
-    style decision_d fill:transparent,stroke:#8D77AC
-    style fx_ev_eafp_dai_expansion_21 fill:transparent,stroke:#408879
-    style ev_eafp_dai_expansion_21 fill:transparent,stroke:#BE8532
-    style ev_eafp_dai_expansion_40 fill:transparent,stroke:#BE8532
-```
-
-| 선택 | 결과와 조건 | AI 가중치 |
-|---|---|---:|
-| 가 **기본** · 사절단을 해산하라. 이제 조공은 없다. | 독립하고 조공 단절로 새로 생긴 휴전만 끝낸다. 여전히 같은 세력 블록이면 이탈한다. 10년 보정과 관계 −50이 적용되고 옛 종주국이 응답한다. | 60 |
-| 나 · 예물은 보내되 군비를 갖춰라. | 종주국과 관계 +15, 5년간 다시 결단할 수 없다. | 40 |
-
-<details>
-<summary>사건 본문과 장면의 근거 펼치기</summary>
-
-**본문**<br>
-조공 사절이 `eafp_dai_northern_court`에 갈 날이 다가오자 조정에 상소가 잇따랐다. 남방을 평정한 `ROOT`(이)가 어찌 아직도 북녘에 조공을 바쳐야 하느냐는 것이다.
-
-**장면**<br>
-사절로 뽑힌 이들의 집마다 하직 잔치가 열렸다. 북쪽 도성까지 다녀오려면 해를 넘겨야 한다. 부사의 아내는 눈을 본 적이 없어 솜옷을 얼마나 넣어야 할지 몰랐고, 결국 두 벌을 더 챙겼다.
-
-- **근거** 1839년부터 4년마다 가던 사절이 가져가는 공물을 두 차례분에서 한 차례분으로 줄였다(‘대남식록’ 권207). 1840년 명명제는 청이 자기 사절을 조선·루앙프라방·시암·유구보다 뒤에 세운 일을 두고 자리를 물러나는 편이 낫다고 할 만큼 불쾌해했다(‘대남식록’ 2기 220권, 유인선 2009). 태평천국으로 길이 막힌 1850년대 초부터 1868년까지는 사절이 아예 가지 못했다.
-- **창작** 사절의 하직 잔치와 부사의 아내가 솜옷을 더 챙기는 장면. 조공을 스스로 끊는 것은 대체 역사다.
-
-</details>
-
-<a id="event-expansion-40"></a>
-
-#### 확장 .40 오지 않은 사신
-
-[조공 결단](#tribute) · [사건 색인](#events) · 관련 사건 [.21 조공 사절단](#event-expansion-21)
-
-[`eafp_dai_expansion.40`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L1101) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L212)
-
-조공 중단 직후 옛 종주국이 받는다. 조공 단절로 생긴 휴전은 이미 끝났으므로 다른 조건을 갖추면 조공국 복귀 외교전을 열 수 있다.
-
-```mermaid
-flowchart LR
-    subgraph ev_eafp_dai_expansion_21["이벤트 · 확장 .21"]
-        E0("조공 사절단")
-    end
-    subgraph ev_eafp_dai_expansion_40["이벤트 · 확장 .40"]
-        E("오지 않은 사신")
-        subgraph fx_ev_eafp_dai_expansion_40["일반 효과"]
-            X1["조공 상실 5년"]
-            X2["조공국화 외교전 개시"]
-            X3["조공 상실 5년"]
-        end
-        E -->|"가 · 독립 수용"| X1
-        E -->|"나 · 복속 자격 유지"| X2
-        E -->|"나 · 응답 시 자격 상실"| X3
-    end
-    E0 -->|"조공을 끊고 독립한 직후<br/>옛 종주국이 수신"| E
-    style ev_eafp_dai_expansion_21 fill:transparent,stroke:#BE8532
-    style fx_ev_eafp_dai_expansion_40 fill:transparent,stroke:#408879
-    style ev_eafp_dai_expansion_40 fill:transparent,stroke:#BE8532
-```
-
-| 선택 | 결과와 조건 | AI 가중치 |
-|---|---|---:|
-| 가 **기본** · 번국 하나에 군사를 낼 여유는 없다. | 조공 상실 보정 5년. | 50† |
-| 나 · 무력을 앞세워 다시 조공을 요구하라. | 이해관계·휴전·전쟁 및 외교전 가능 여부를 확인한다. 실행할 수 없으면 조공 상실 보정 5년으로 끝난다. | 25† |
-
-<details>
-<summary>사건 본문과 장면 펼치기</summary>
-
-**본문**<br>
-`eafp_dai_defiant_south`에서 조공 사절을 보내지 않았다. 변경 관리들의 보고에 따르면 그곳 조정에서는 광동과 `vn_guangxi` 일대의 옛 지도를 펼쳐 놓고 논의가 한창이라고 한다.
-
-**장면**<br>
-변경 관문에서는 사신 행렬을 맞으려고 길을 쓸고 깃발도 새로 달았다. 약속한 날이 지나도록 고개를 넘어오는 사람은 보따리장수들뿐이었다. 그들 중에도 `eafp_dai_defiant_south`에서 사절단이 길을 나섰다는 소식을 들은 이는 없었다.
-
-- **창작** 사절단을 맞을 채비를 마친 관문에 보따리장수들만 넘어오는 장면.
-
-</details>
+| 경로 | 조건 | 결과 |
+|---|---|---|
+| 독립 외교전 | 독립 열망 90 이상. 조공국은 자치도가 가장 높은 종속국이라 자치권 확대를 거치지 않고 `dp_independence`를 바로 걸 수 있다 | 이기면 독립한다. 지면 종속 관계가 이어진다 |
+| 청의 붕괴 | 청의 탈주 사건 `.4`, 항복 대체 처리, 중국 분열, 태평천국 승리 | 대남이 독립하고 그 아래 종속국은 대남에 남는다. [중국 콘텐츠 연동](#common) |
+| 종주국의 해방 | 종주국이 종속 관계를 스스로 끝냄 | 독립한다 |
 
 <a id="liangguang"></a>
 
@@ -2595,7 +2396,7 @@ flowchart LR
 
 [양광 수복](#end-liangguang) · [사건 색인](#events)
 
-[`eafp_dai_expansion.20`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L362) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L132) · 한 번만 발생
+[`eafp_dai_expansion.20`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L329) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L116) · 한 번만 발생
 
 양광 수복을 처음 시작하면 열린다. 이후 남월 형성에 필요한 세 지역은 어느 선택에서도 같다.
 
@@ -2647,7 +2448,7 @@ flowchart LR
 
 [양광 수복](#end-liangguang) · [사건 색인](#events)
 
-[`eafp_dai_expansion.22`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L502) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L148) · 한 번만 발생
+[`eafp_dai_expansion.22`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L379) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L124) · 한 번만 발생
 
 해안 주를 가진 경우 양광 저널 월간 추첨.
 
@@ -2698,7 +2499,7 @@ flowchart LR
 
 [양광 수복](#end-liangguang) · [사건 색인](#events)
 
-[`eafp_dai_expansion.23`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L545) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L155) · 한 번만 발생
+[`eafp_dai_expansion.23`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L422) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L131) · 한 번만 발생
 
 광둥에 주가 있으면 양광 저널 월간 추첨.
 
@@ -2747,7 +2548,7 @@ flowchart LR
 
 [양광 수복](#end-liangguang) · [사건 색인](#events)
 
-[`eafp_dai_expansion.24`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L578) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L161) · 한 번만 발생
+[`eafp_dai_expansion.24`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L455) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L137) · 한 번만 발생
 
 남중국에 보유한 월인 또는 장족 본토 가운데 월인과 장족이 모두 사는 주가 있으면 양광 저널에서 매월 추첨한다. 그중 한 주를 무작위로 고르고, 선택 전에 그 주를 잃으면 취소된다.
 
@@ -2799,7 +2600,7 @@ flowchart LR
 
 [양광 수복](#end-liangguang) · [사건 색인](#events)
 
-[`eafp_dai_expansion.25`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L658) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L168) · 한 번만 발생
+[`eafp_dai_expansion.25`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L535) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L144) · 한 번만 발생
 
 광시 전역을 소유하고 광둥·사오저우 중 직접 완전히 소유하지도, 명분을 갖지도 않은 지역이 있으면 양광 저널 월간 고정 판정으로 연다. 선택 전에 남은 지역까지 전부 소유하거나 명분을 얻어 대상이 사라지면 취소된다.
 
@@ -2896,7 +2697,7 @@ flowchart TD
 
 [양광 수복](#end-liangguang) · [사건 색인](#events)
 
-[`eafp_dai_expansion.29`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L718) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L173)
+[`eafp_dai_expansion.29`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L595) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L149)
 
 남월 형성 후 양광 저널이 끝나면 열린다. 백월 제국 보정에 따라 본문이 달라진다.
 
@@ -3106,7 +2907,7 @@ flowchart TD
 
 [서양 축출](#end-expel-west) · [사건 색인](#events)
 
-[`eafp_dai_expansion.30`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L782) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L181) · 한 번만 발생
+[`eafp_dai_expansion.30`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L659) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L157) · 한 번만 발생
 
 서양 축출을 처음 시작하면 열린다.
 
@@ -3160,7 +2961,7 @@ flowchart LR
 
 [서양 축출](#end-expel-west) · [사건 색인](#events)
 
-[`eafp_dai_expansion.32`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L916) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L197) · 한 번만 발생
+[`eafp_dai_expansion.32`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L793) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L173) · 한 번만 발생
 
 아체·조호르·브루나이·페라크·셀랑고르·술루·필리핀 중 한 나라라도 있으면 축출 저널 월간 추첨.
 
@@ -3196,13 +2997,13 @@ flowchart LR
 <summary>사건 본문과 장면의 근거 펼치기</summary>
 
 **본문**<br>
-싱가포르로 보냈던 `ROOT` 관선이 남양에서 온 서신을 싣고 돌아왔다. 서양 세력에 맞서려는 이들이 우리 조정에 원군을 청해 왔다.
+바타비아로 보냈던 `ROOT` 관선이 남양에서 온 서신을 싣고 돌아왔다. 서양 세력에 맞서려는 이들이 우리 조정에 원군을 청해 왔다.
 
 **장면**<br>
-"서양 배가 포구를 막은 지 석 달입니다. 쌀은 아직 좀 남았으나 화약이 바닥났습니다. 싱가포르의 영사들에게도 글을 보냈지만 답이 없었습니다. 마침 귀국의 관선이 그곳에 든다기에 선장에게 이 편지를 맡깁니다."
+"서양 배가 포구를 막은 지 석 달입니다. 쌀은 아직 좀 남았으나 화약이 바닥났습니다. 바타비아의 영사들에게도 글을 보냈지만 답이 없었습니다. 마침 귀국의 관선이 그곳에 든다기에 선장에게 이 편지를 맡깁니다."
 
 - **근거** 조정의 관선은 싱가포르와 바타비아, 루손을 오갔고, 판후이쭈(Phan Huy Chú)는 1833년 싱가포르와 바타비아를 다녀와 ‘해정지략’을 남겼다(위키백과 Phan Huy Chú; UKM 논문의 '강류파·신가파·여송' 목록). 1873년 아체 사절은 싱가포르의 외국 영사관들을 찾아 네덜란드에 맞설 도움을 구했다(위키백과 Aceh War). 필리핀 현지인 재속 사제들의 본당 운동은 18세기부터 이어졌고, 1872년 세 사제의 처형으로 크게 번졌다(위키백과 Gomburza).
-- **창작** 서양 배에 포구가 막혔다며 원군을 청하는 편지의 내용과 관선 선장이 이를 후에로 가져온 경위.
+- **창작** 서양 배에 포구가 막혔다며 원군을 청하는 편지의 내용과 관선 선장이 이를 후에로 가져온 경위. 이 사건이 열릴 때는 싱가포르가 이미 우리 세력권이므로 편지를 전한 항구를 바타비아로 바꿨다.
 
 </details>
 
@@ -3212,7 +3013,7 @@ flowchart LR
 
 [서양 축출](#end-expel-west) · [사건 색인](#events)
 
-[`eafp_dai_expansion.39`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L1045) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L205)
+[`eafp_dai_expansion.39`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L922) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L181)
 
 선포 결단으로 얻은 보정이 축출 저널의 결말과 사건 제목을 정한다. 이후 선택은 외교 방침을 정한다.
 
@@ -3313,7 +3114,7 @@ flowchart TD
 
 [서양 축출](#end-expel-west) · [사건 색인](#events) · 관련 사건 [.41 항구 반환 교섭](#event-expansion-41)
 
-[`eafp_dai_expansion.31`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L835) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L188) · 재발 대기 5년
+[`eafp_dai_expansion.31`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L712) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L164) · 재발 대기 5년
 
 광둥에 조약항이 아닌 자국 주가 있고 광둥 또는 사오저우에 서양 소유 조약항이 있으면 축출 저널 월간 추첨.
 
@@ -3371,7 +3172,7 @@ flowchart TD
 
 [서양 축출](#end-expel-west) · [사건 색인](#events) · 관련 사건 [.31 주강 하구의 조약항](#event-expansion-31)
 
-[`eafp_dai_expansion.41`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L1199) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L218)
+[`eafp_dai_expansion.41`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L978) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L188)
 
 .31에서 요구 또는 구매 제안을 받은 조약항 소유국이 답한다. 매입이면 본문에 제안가(`eafp_dai_price`)가 표시된다. 저장한 주의 조약항 지위와 서양 소유국, 요구국의 독립·저널·지불 능력을 재확인한다. 응답 전에 제안이 무효가 되면 사건은 취소된다. 수락과 거절 모두 실행 직전에 유효성을 다시 확인한다.
 
@@ -3432,7 +3233,7 @@ flowchart LR
 |---|---|---|
 | 1836∼1850 | 청(CHI) | 병력 약 486개 대대. 정면 전쟁은 사실상 어렵다. 1839∼1842년 아편전쟁이 첫 기회다 |
 | 1850∼1864 | 청 또는 태평천국(TPG) | 광서가 태평천국에 넘어가면 상대는 태평천국이다. 명분은 주 지역에 붙으므로 그대로 쓴다 |
-| 1856∼1860 | 청 | 제2차 아편전쟁. ‘조공 단절’을 하기에도 좋은 때다 |
+| 1856∼1860 | 청 | 제2차 아편전쟁. 독립 외교전을 걸기에도 좋은 때다 |
 | 붕괴 뒤 군벌 | 광서 GNG(광서 군벌), 광동 YUE(광동 군벌), 광서 분할 때 북부 14개 프로빈스는 HNA(호남)가 있으면 HNA, 없으면 `ROOT`에 귀속 | 광서 북부의 실제 소유국을 확인한다. 지도에 남은 땅이 보라색(`eafp_map_foreign`)으로 보인다. 군벌국은 중화민국 세력 블록에 속해 참전 요청을 받을 수 있다 |
 | 붕괴 뒤 군주제 분열국 | GNG(대성국)가 광서와 광동 일부를 함께 가질 수 있다. YUE는 국호가 "남월" | 세력 블록 밖이라 상대하기 쉽다. NVT는 이때 "대남월"로 보인다 |
 | 중화민국이 통째로 | ROC | 통일 저널이 양광을 되찾으려 할 것이다 |
@@ -3449,29 +3250,16 @@ flowchart TD
     subgraph je_eafp_dai_hegemony["저널 · 동남아의 패자"]
         J(["저널 진행 중"])
         JS[["성공"]]
-        J -->|"종주 관계 허용<br/>8개 지역 장악 · 위신 공동 1위 이상"| JS
-    end
-    subgraph decision_d["결단"]
-        D{{"조공 단절"}}
-    end
-    subgraph ev_eafp_dai_expansion_21["이벤트 · 확장 .21"]
-        E("조공 사절단")
-        subgraph fx_ev_eafp_dai_expansion_21["일반 효과"]
-            X["독립 처리"]
-        end
-        E -->|"가 · 같은 직속 종주국에 조공 중단"| X
-        E -->|"군비 보정 획득·전쟁 돌입<br/>또는 조공국 지위 상실"| C21["사건 취소"]
+        JW(["독립할 때까지 진행 중"])
+        J -->|"청·한족 주류국의 종속국"| JW
+        JW -->|"독립"| J
+        J -->|"독립 · 인도차이나 전역 장악<br/>위신 공동 1위 이상"| JS
     end
     subgraph je_eafp_dai_liangguang["저널 · 양광 수복"]
         K(["저널 활성화"])
     end
-    JS -->|"청·한족 주류국의 조공국"| D
-    D -->|"대남은 평시 · 종주국은 전시<br/>종주국과 휴전 없음 · 군비 준비 없음"| E
-    X -->|"광둥의 비서양 소유국 중<br/>육군 전력 투사가 더 높은 나라 없음"| K
+    JS -->|"독립 유지 · 광둥의 비서양 소유국 중<br/>육군 전력 투사가 더 높은 나라 없음"| K
     style je_eafp_dai_hegemony fill:transparent,stroke:#5B80B3
-    style decision_d fill:transparent,stroke:#8D77AC
-    style fx_ev_eafp_dai_expansion_21 fill:transparent,stroke:#408879
-    style ev_eafp_dai_expansion_21 fill:transparent,stroke:#BE8532
     style je_eafp_dai_liangguang fill:transparent,stroke:#5B80B3
     style JS fill:#DCF5E8,stroke:#277456,color:#134B38
 ```
@@ -3480,12 +3268,12 @@ flowchart TD
 
 | 단계 | 상대의 시작 병력 | 플레이어의 준비 | 예상 시기 |
 |---|---|---|---|
-| 1 | 시암 45, 치앙마이 10, 루앙프라방 8, 참파삭 3개 대대. 우리 55, 캄보디아 15 | 병력은 비등하다. 시암보다 높은 국가 등급이 있으면 시암을 조공국으로 삼는 것이 유리하다 | 1846∼1860 |
-| 조공 단절 | 청이 군사를 내면 약 486개 대대 | 청이 다른 전쟁을 치를 때를 고른다 | 1850∼1865 |
+| 1 | 시암 45, 치앙마이 10, 루앙프라방 8, 참파삭 3개 대대. 우리 55, 캄보디아 15. 버마, 영국, 덴마크도 상대하며 이들의 병력은 아직 조사하지 않았다 | 시암과는 병력이 비등하다. 시암보다 높은 국가 등급이 있으면 시암을 조공국으로 삼는 것이 유리하다. 버마 전역과 영국·덴마크의 땅도 확보해야 한다 | 다시 잡아야 한다. 영국전을 뺀 예전 추정은 1846∼1860 |
+| 독립 | 청이 물러서지 않으면 약 486개 대대 | 독립 열망을 90까지 올리고 청이 다른 전쟁을 치를 때를 고른다. 1단계를 완료하려면 필요하다 | 1850∼1865 |
 | 2 | 청, 태평천국 또는 군벌 | 전열 보병과 포병, 그리고 보급. 산업화 축의 성과가 직접 필요해진다 | 1855∼1885 |
 | 3 | 영국, 네덜란드, 스페인, 포르투갈, 덴마크 | 해군이 필요하다. 남월은 인구 4,300만 안팎이라 열강급 동원이 된다 | 1880∼1920 |
 
-위 시기는 준비 수준에 따른 진행 예시다. 외교 조건을 충족하면 개막 때부터 패권 경쟁에 나설 수 있다.
+위 시기는 준비 수준에 따른 진행 예시다. 외교 조건을 충족하면 개막 때부터 패권 경쟁에 나설 수 있다. 1단계에 영국전이 들어오면서 2·3단계의 시기도 영향을 받는다. 두 단계의 예상 시기도 1단계와 함께 다시 잡아야 한다.
 
 <a id="national-event"></a>
 
@@ -3499,7 +3287,7 @@ flowchart TD
 
 [국가 월간 판정](#common) · [사건 색인](#events)
 
-[`eafp_dai_expansion.14`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L242) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L108) · 한 번만 발생
+[`eafp_dai_expansion.14`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L242) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L98) · 한 번만 발생
 
 1838년 4월 1일부터 1839년 1월 1일 전까지 대남의 국가 월간 판정에서 열린다. 패권 저널이 없어도 된다.
 
@@ -3564,7 +3352,7 @@ flowchart LR
 
 [확장 저널 공통](#expansion) · [사건 색인](#events)
 
-[`eafp_dai_expansion.18`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L311) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L120)
+[`eafp_dai_expansion.18`](../events/eafp_dai_events/eafp_dai_expansion_events.txt#L278) · [한국어 본문과 선택지](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L104)
 
 패권·양광·축출 저널에서 각 단계의 종속 실패 조건을 충족하면 열린다.
 
@@ -3627,28 +3415,24 @@ flowchart LR
 ### 3.14 확장 보정
 
 <details>
-<summary>28개 보정 펼치기</summary>
+<summary>24개 보정 펼치기</summary>
 
 [보정값 원문](../common/static_modifiers/eafp_dai_expansion_modifiers.txt)
 
 | 표시 이름 | 내부 키 | 1배 적용값 |
 |---|---|---|
 | 동남아시아의 패자 | `eafp_dai_southeast_hegemon` | `country_prestige_mult = 0.05`<br>`country_influence_mult = 0.1`<br>`country_liberty_desire_of_subjects_add = -0.03`<br>`country_subject_income_transfer_mult = 0.1` |
-| 조공국 회맹 | `eafp_dai_tribute_assembly` | `country_prestige_mult = 0.05`<br>`country_authority_mult = 0.05`<br>`country_liberty_desire_of_subjects_add = -0.03` |
 | 남월의 재흥 | `eafp_dai_nanyue_restored` | `country_prestige_mult = 0.1`<br>`country_radicals_from_conquest_mult = -0.25`<br>`country_bureaucracy_mult = 0.05` |
 | 백월의 제국 | `eafp_dai_baiyue_empire` | `country_prestige_mult = 0.15`<br>`country_radicals_from_conquest_mult = -0.5`<br>`country_bureaucracy_mult = 0.1`<br>`state_incorporation_speed_mult = 0.25` |
 | 축출의 기치 | `eafp_dai_banner_of_expulsion` | `country_infamy_generation_mult = -0.15`<br>`country_influence_mult = -0.1` |
 | 남방의 질서 | `eafp_dai_southern_order` | `country_prestige_mult = 0.1`<br>`country_influence_mult = 0.1`<br>`unit_army_defense_mult = 0.1`<br>`country_infamy_decay_mult = 0.2` |
 | 남해의 주인 | `eafp_dai_lord_of_southern_seas` | `country_prestige_mult = 0.15`<br>`country_influence_mult = 0.15`<br>`unit_army_defense_mult = 0.1`<br>`unit_army_offense_mult = 0.05`<br>`country_infamy_decay_mult = 0.25` |
-| 끊긴 조공 | `eafp_dai_lost_tributary` | `country_prestige_mult = -0.05` |
 | 진서성 직할 통치 준비 | `eafp_dai_tran_tay_direct_rule` | `country_prestige_mult = 0.05`<br>`country_bureaucracy_mult = -0.05` |
 | 메콩강 방어선 | `eafp_dai_mekong_line` | `unit_defense_mult = 0.1`<br>`country_military_goods_cost_mult = 0.05` |
 | 고원에서 온 조공 | `eafp_dai_highland_tribute` | `country_influence_mult = 0.05` |
 | 대남 국호 반포 | `eafp_dai_great_south_name` | `country_prestige_mult = 0.05`<br>`country_legitimacy_base_add = 5` |
 | 남방의 책봉 질서 | `eafp_dai_tributary_order` | `country_influence_mult = 0.1`<br>`country_authority_per_subject_add = 10`<br>`country_liberty_desire_of_subjects_add = -0.05` |
 | 남방의 도부현 | `eafp_dai_southern_prefectures` | `state_incorporation_speed_mult = 0.2`<br>`country_radicals_from_conquest_mult = -0.25`<br>`country_infamy_generation_mult = 0.05` |
-| 조공 중단 | `eafp_dai_end_of_tribute` | `country_prestige_mult = 0.1`<br>`country_legitimacy_base_add = 5` |
-| 은밀한 군비 확충 | `eafp_dai_quiet_arming` | `state_conscription_rate_mult = 0.1`<br>`country_military_goods_cost_mult = -0.05` |
 | 떠이선의 깃발 | `eafp_dai_tay_son_legacy` | `state_conscription_rate_mult = 0.1`<br>`interest_group_ig_armed_forces_approval_add = 2`<br>`interest_group_ig_landowners_approval_add = -2` |
 | 관인을 받은 해적 | `eafp_dai_sea_commissions` | `country_navy_goods_cost_mult = -0.1` |
 | 응우옌 왕조의 정통성 | `eafp_dai_nguyen_orthodoxy` | `country_legitimacy_base_add = 5`<br>`interest_group_ig_landowners_approval_add = 1` |
@@ -3670,7 +3454,7 @@ flowchart LR
 
 - **사실로 써도 되는 것** 진서성의 행정 단위와 인구, 1802년 국호 요청과 1803년 월남 사여와 1804년 반포, 1834년 화사 사절의 후에 방문, 1830년에 확인되는 진녕부, 다낭 단일 항구 교역, 1847년 다낭 교전, 1873년 아체의 영사관 교섭, 1872년 필리핀 세 사제의 처형, 1983년 조말의 무덤과 금인.
 - **전승 또는 논쟁이 있는 것** 1831년 사절의 명칭(수사·화사), 광중제의 양광 요구, '남월' 요청이 영토 주장이었는지, 조타의 정통 여부, 불의 왕의 칼, 1847년 다낭의 침몰 척수, 짜오 노이의 처형 연도.
-- **창작** 장면에 나오는 이름 없는 인물과 그들의 말, 진서의 조목과 다낭의 항구 규정, 골동상의 인장, 향시를 묻는 편지와 남양에서 온 편지, 항구 신문 기사, 조공을 스스로 끊는 전개와 양광 정복 이후의 전부. 실존 인물의 말은 인용하지 않았다.
+- **창작** 장면에 나오는 이름 없는 인물과 그들의 말, 진서의 조목과 다낭의 항구 규정, 골동상의 인장, 향시를 묻는 편지와 남양에서 온 편지, 항구 신문 기사, 양광 정복 이후의 전부. 실존 인물의 말은 인용하지 않았다.
 - **확인하지 못해 쓰지 않은 것** 리반푹의 루손·벵골 항해 연도, 탕롱의 한자 변경(昇隆), 손권이 남월 왕릉을 찾았다는 ‘교광춘추’ 전승의 원문.
 
 ---
@@ -3923,15 +3707,15 @@ flowchart TD
 <details>
 <summary>4.7 사건 그림·아이콘·소리 대응표</summary>
 
-개막은 `dai_opening`, 산업은 `eafp_dai_industry`, 확장은 `eafp_dai_expansion`이다. 사건 31편을 같은 그림끼리 묶었다. 영상은 `event_image = { video = "키" }`로 연결하고, 정지화는 표의 `texture`를 그 자리에 넣는다. 아이콘은 `gfx/interface/icons/event_icons/` 아래 파일이다.
+개막은 `dai_opening`, 산업은 `eafp_dai_industry`, 확장은 `eafp_dai_expansion`이다. 사건 28편을 같은 그림끼리 묶었다. 영상은 `event_image = { video = "키" }`로 연결하고, 정지화는 표의 `texture`를 그 자리에 넣는다. 아이콘은 `gfx/interface/icons/event_icons/` 아래 파일이다.
 
 | 영상 키 또는 정지화 | 사건별 아이콘 |
 |---|---|
 | `texture = "gfx/event_pictures/vietnam.dds"` | 개막 `.1`, 확장 `.14` → `event_newspaper.dds` |
 | `unspecific_devastation` | 개막 `.2` → `event_skull.dds` |
-| `asia_politician_parliament_motion` | 산업 `.10`, 확장 `.18` → `event_newspaper.dds`<br>확장 `.10`·`.21`·`.40` → `event_scales.dds` |
+| `asia_politician_parliament_motion` | 산업 `.10`, 확장 `.18` → `event_newspaper.dds`<br>확장 `.10` → `event_scales.dds` |
 | `unspecific_military_parade` | 확장 `.11` → `event_military.dds`<br>확장 `.29` → `waving_flag.dds` |
-| `unspecific_signed_contract` | 확장 `.15` → `event_scales.dds`<br>확장 `.20` → `event_map.dds` |
+| `unspecific_signed_contract` | 확장 `.20` → `event_map.dds` |
 | `middleeast_islam` | 확장 `.32` → `event_newspaper.dds` |
 | `asia_poor_people_moving` | 확장 `.12` → `event_map.dds` |
 | `middleeast_jungle_expedition` | 확장 `.25` → `event_map.dds`<br>확장 `.13` → `event_trade.dds` |
@@ -3951,7 +3735,7 @@ flowchart TD
 - **소리**는 `events/1848.txt:18`의 `on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"`를 공통으로 쓴다. 영상에 딸린 소리는 `gfx/media_aliases/media_aliases.txt`의 `audio`를 따른다.
 - **설치 파일 대조**에서 영상 19종과 모드 정지화 1종의 연결을 확인했다. 실제 재생과 잘림은 게임 화면에서 확인한다.
 
-[기존 크메르 사건](../events/eafp_dai_events/eafp_viet_event.txt)은 .1에서 `asia_politician_parliament_motion`, .2에서 `unspecific_signed_contract`을 사용한다. 이 두 사건은 신규 31편에 포함하지 않는다.
+[기존 크메르 사건](../events/eafp_dai_events/eafp_viet_event.txt)은 .1에서 `asia_politician_parliament_motion`, .2에서 `unspecific_signed_contract`을 사용한다. 이 두 사건은 신규 28편에 포함하지 않는다.
 
 </details>
 
@@ -3979,7 +3763,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     subgraph test_prepare["5.1∼5.2 · 시험 준비"]
-        A["스크립트·세 언어 대조<br/>신규 31편 · 크메르 2편"]
+        A["스크립트·세 언어 대조<br/>신규 28편 · 크메르 2편"]
         B["1836년 새 게임 시작"]
         A -->|"정의·호출·문구 일치"| B
     end
@@ -4058,7 +3842,7 @@ flowchart LR
 ### 5.2 정적 검사와 실행 기록
 
 1. 대상 `.txt`와 `.yml`의 UTF-8 BOM과 CRLF, 탭 들여쓰기, 최상위 정의 중복을 확인한다. 기존 파일은 4부의 목록과 실제 경로를 먼저 대조한다.
-2. 신규 31개와 기존 크메르 사건 2개의 정의·호출·문구를 네임스페이스별로 연결한다. `.t`·`.d`·`.f`와 실제 선택지, `first_valid`의 변형, 버튼 설명과 상태 키를 세 언어에서 대조한다. 사건당 시간 초과 기본 선택지는 하나만 둔다. 비활성 선택지뿐인 창을 만들지 않는다.
+2. 신규 28개와 기존 크메르 사건 2개의 정의·호출·문구를 네임스페이스별로 연결한다. `.t`·`.d`·`.f`와 실제 선택지, `first_valid`의 변형, 버튼 설명과 상태 키를 세 언어에서 대조한다. 사건당 시간 초과 기본 선택지는 하나만 둔다. 비활성 선택지뿐인 창을 만들지 않는다.
 3. `documentation/triggers.log`, `effects.log`, `modifiers.log`, `on_actions.log`와 같은 버전의 설치본에서 스코프를 점검한다. 특히 주와 주 지역, 국가와 저널, 외교전과 참가국을 구별한다. `ROOT`가 바뀌는 지도의 도구 설명은 소유국을 따로 찾는다.
 4. 지도에서 완료·선택·예외·분할·외국 지배의 색과 툴팁을 같은 주에서 대조한다. `GetName` 등 동적 구문, 색상 닫기 `#!`, `$TOOLTIP_DELIMITER$`, `@information!`, 줄바꿈과 표의 이스케이프를 실제 문구로 풀어 점검한다.
 5. 구현 후 테스트 전용 새 게임에서만 날짜를 조절하거나 사건을 직접 호출한다. 직접 호출은 문안과 효과 확인용이다. 실제 시작·월간 갱신·국가 형성·분리 독립 경로를 별도로 통과시킨다. 기존 모드의 `common/decisions/eafp_debug_decision.txt`와 `events/eafp_debug.txt`는 해당 버전에서 필요한 도구가 있는지 확인하고 사용한다.
@@ -4132,21 +3916,19 @@ flowchart LR
 
 ### 5.5 패권에서 남월까지
 
-#### 동남아 패권과 조공 단절
+#### 동남아 패권과 독립
 
-참족 분리 독립 외교전과 참파와의 전쟁이 없는 저장본을 쓴다. 패권 목표는 8개 주 지역을 한 번에 검사하는 영토 조건과 위신 조건, 두 가지다. 전쟁 중 점령과 평화 조약에 따른 소유권 변경을 별도로 기록한다.
+참족 분리 독립 외교전과 참파와의 전쟁이 없는 저장본을 쓴다. 패권 목표는 독립, 인도차이나의 모든 주를 한 번에 검사하는 영토 조건, 위신 조건, 세 가지다. 전쟁 중 점령과 평화 조약에 따른 소유권 변경을 별도로 기록한다.
 
 | 번호 | 준비와 조작 | 기대 결과와 실패 시 확인할 곳 |
 |---|---|---|
 | H1 | 청의 조공국인 대남으로 패권 저널을 연다. 마지막 영토를 얻는 날에 지배국을 유럽 국가로 바꾼 판과 비교한다 | 청 아래에서는 진행할 수 있다. 새 지배국이 중국 정권이 아니면 실패 `.18`만 뜨고 패자 보상이 없어야 한다. 시작 조건을 다시 갖추면 다음 월간 판정에서 패권 저널이 돌아오고 `.10`은 반복되지 않는다 |
-| H2 | 캄보디아를 대남의 속국으로 유지한다. 시암의 캄보디아 몫만 전쟁 중 점령한 뒤, 평화로 양도받는다. KLO·SCT·DGR은 그대로 둔다 | 점령만으로는 그 몫이 충족되지 않는다. 양도 뒤에는 충족되고, 분권국 몫은 지도에서 중립으로 남는다. 다른 중앙집권국의 조약항 한 곳이 남으면 막힌다 |
+| H2 | 캄보디아를 대남의 속국으로 유지한다. 시암의 캄보디아 몫만 전쟁 중 점령한 뒤, 평화로 양도받는다. KLO·SCT·DGR·KKI의 땅을 그대로 둔 판과 모두 식민화하거나 합병한 판을 비교한다 | 점령만으로는 그 몫이 충족되지 않고 양도 뒤에 충족된다. 분권형 국가의 땅이 하나라도 남으면 영토 조건이 미달이며 지도에는 자주색으로 나온다. 다른 나라의 조약항 한 곳이 남아도 막힌다 |
 | H3 | 시암을 조공국으로 삼아 참파삭·치앙마이·루앙프라방을 시암 아래에 남긴다. 루앙프라방만 독립시켜 다시 본다 | 시암의 종속국도 대남의 간접 종속국으로 센다. 독립한 루앙프라방이 라오스의 일부를 계속 소유하면 그 몫 때문에 영토 조건이 미달이다. 지도와 저널이 다르면 양쪽의 `is_subject_of`를 비교한다 |
-| H4 | 영토 조건을 채운다. 인도차이나에 수도가 있는 독립국 버마의 위신을 대남보다 1점 높게, 같게, 1점 낮게 설정한 저장본을 비교한다 | 버마가 높을 때만 미달이다. 위신이 높은 역외국과 역내 종속국은 순위에서 제외한다. 동률이면 패자 수정자와 `.19`를 한 번만 받고, 다시 불러와도 보상은 늘지 않는다 |
-| H5 | 패자가 된 대남으로 평시·전시, 청과 휴전 유무, 청의 조공국·속국에서 각각 결단을 확인한다. .21을 열어 두고 참전·조공국 지위 상실·직속 종주국 교체를 따로 시험한다. 평시 조공국에서 `.21.b`를 선택하고 5년 뒤 재확인한다 | 평시에 청과 휴전이 없는 조공국에서만 실행된다. 연기하면 종주국과 관계가 15 오르고 독립·보복 사건이 없으며, 수정자 만료 후 다시 실행할 수 있다. ‘은밀한 군비 확충’이 붙거나 전쟁에 들어가거나 조공국 지위를 잃으면 열려 있던 .21이 취소된다. 조공국인 채 직속 종주국만 바뀌면 옛 종주국이 상위에 남아도 두 선택 모두 효과가 없다 |
-| H6 | .21에서 조공을 끊고 종주국 쪽 화면과 대남 시장을 동시에 확인 | 단절로 새로 생긴 휴전만 끝난다. 독립과 관계 −50 직후 옛 종주국만 .40을 받는다. 시장과 하위 종속 관계, 기존 세력 블록 이탈 여부를 확인한다 |
-| H7 | .40에서 휴전·전쟁·이해관계·재종속을 바꿔 본다 | 복속 자격이 있을 때만 군사 선택이 가능하다. 응답 시점에 자격을 잃었다면 조공 상실 보정만 적용한다 |
-| H8 | .11과 .13을 열어 둔 채 각각 시암과 `DGR`을 없앤다. 시암 소멸 후 .12 다도 확인한다 | .11과 .13은 취소된다. 시암이 없을 때 .12 다는 선택할 수 있으나 관계 효과는 없다 |
-| H9 | 1838년의 .14에서 나를 고르고 청의 존속 여부를 바꿔 본다 | ‘대남 국호 반포’가 10년간 0.5배로 적용된다. 청이 있을 때만 관계가 10 오른다 |
+| H4 | 버마만 남긴 판, 말라야만 남긴 판, 인도차이나의 모든 주를 대남과 종속국이 소유한 판을 비교한다. 마지막 판에는 대남보다 위신이 높은 역외국과 역내 종속국을 둔다 | 버마나 말라야가 남으면 위신과 관계없이 영토 조건이 미달이다. 모두 확보하면 인도차이나에 수도를 둔 다른 독립국이 없어 위신 조건도 함께 충족된다. 위신이 높은 역외국과 역내 종속국은 순위에서 제외한다. 완료하면 패자 수정자와 `.19`를 한 번만 받고, 다시 불러와도 보상은 늘지 않는다 |
+| H5 | 청의 조공국인 대남으로 영토와 위신 조건을 모두 채운다. 그 상태로 한 달을 보낸 뒤 독립한다 | 조공국인 동안에는 독립 조건만 미달로 표시되고 완료되지 않는다. 독립하면 패자 수정자와 `.19`를 한 번 받고, 다음 월간 판정에서 양광 수복이 열린다 |
+| H6 | .11과 .13을 열어 둔 채 각각 시암과 `DGR`을 없앤다. 시암 소멸 후 .12 다도 확인한다 | .11과 .13은 취소된다. 시암이 없을 때 .12 다는 선택할 수 있으나 관계 효과는 없다 |
+| H7 | 1838년의 .14에서 나를 고르고 청의 존속 여부를 바꿔 본다 | ‘대남 국호 반포’가 10년간 0.5배로 적용된다. 청이 있을 때만 관계가 10 오른다 |
 
 간접 종속은 `triggers.log`의 `is_subject_of`와 `is_direct_subject_of` 설명에 따라 구분한다. 조공국 적격성은 `common/subject_types/00_subject_types.txt`, `common/treaty_articles/38_establish_tributary.txt`의 `can_have_as_subject`, `common/war_goal_types/17_make_tributary.txt`의 이해관계와 종속 관계 검증을 함께 대조한다.
 
@@ -4175,7 +3957,7 @@ flowchart LR
 
 | 시험 | 재현 절차 | 기대 결과 |
 |---|---|---|
-| 서양 1 · 해협 | 말라야의 싱가포르·페낭·믈라카가 속한 영국령만 남긴 뒤 영국의 마지막 소유분을 돌려준다 | 보라색, 빗금 없음. 인도차이나 조건이 막힌다. 반환 뒤 통상권이나 투자만 남으면 선포할 수 있다 |
+| 서양 1 · 해협 | 패권을 얻은 뒤 말라야의 싱가포르·페낭·믈라카가 속한 주를 다시 영국령으로 둔다. 다른 서양 소유지를 모두 없앤 상태에서 영국의 소유분을 돌려받는다 | 보라색, 빗금 없음. 인도차이나 조건이 막힌다. 반환 뒤 통상권이나 투자만 남으면 선포할 수 있다 |
 | 서양 2 · 마카오 | 청의 내전 상대가 서부 광동의 일반 주를 가진 판과 정복국이 승계한 조약을 인정하거나 파기하는 판을 비교한다 | 청과 외교전에서 맞선 혁명국·분리국·특수 내전 국가의 일반 주도 유지 조건에 든다. 승계 인정 후 조약항이면 .31 후보가 된다. 파기 뒤 포르투갈 일반 영토로 남으면 교섭에서는 빠지지만 선포는 막힌다. 임차료는 별도로 기록한다 |
 | 서양 3 · 제안 유효성 | .31의 무상 요구 직전과 .41의 응답 전에 소유권·서양 세력 여부·조약항 지위·요구국 독립·저널을 각각 바꾼다. 매입 제안 뒤 요구국의 보유금도 표시액 미만으로 낮춘다 | 무상 요구가 무효이면 관계가 10 떨어지지 않고 .41도 열리지 않는다. 응답 전에 제안이 무효가 되면 .41이 취소되어 관계·영토·대금·명분에 추가 변화가 없다. 유효한 매입 수락 때만 표시한 대금이 한 번 오간다 |
 | 서양 4 · 필리핀 | 루손·비사야·민다나오의 필리핀을 에스파냐 식민지, 독립국, 남월의 종속국으로 바꾼다. 시작 때의 스페인 주류 문화가 남은 판과 현지 문화만 남은 판을 비교한다 | 스페인 문화가 주류에 남으면 식민지·독립국 모두 보라색 빗금이다. 현지 문화만 주류면 에스파냐 아래에서 황토색 빗금, 독립하면 회색이다. 빗금이 있으면 최대 결말이 막힌다. 남월 아래에서는 두 판 모두 청록색이다 |
@@ -4440,7 +4222,6 @@ flowchart TD
 |---|---|---|
 | `.20` 남월과 월남 | 1802년 가륭제가 남월(南越)을 청했다. 청은 옛 남월의 강역이 광동과 광서에 걸쳤음을 들어 거절했다. 청이 월남(越南)을 내린 때는 1803년, 가륭제가 나라 안에 반포한 때는 1804년이다. | [‘청사고’ 권527 ‘월남’](https://zh.wikisource.org/wiki/清史稿/卷527)과 [Trần Thị Xuân(2024), 9∼10·18∼20쪽](https://science.thanglong.edu.vn/index.php/volb/article/download/210/137/967)을 대조했다. 교섭의 순서는 확실하다. 가륭제가 처음부터 양광을 차지하려 했다는 해석에는 이견이 있다. |
 | `.14` 국서에 적을 이름 | 명명 19년(1838) 음력 3월 2일 대남(大南)을 국호로 정했다. 이미 나눠 준 그해 역서는 표지만 다시 찍도록 하고 1839년부터 본문에 새 국호를 썼다. 청에 보내는 문서에는 월남을 유지했다. | [베트남 국가기록기관이 대조한 조서와 흠천감 보고](https://archives.org.vn/gioi-thieu-tai-lieu-nghiep-vu/quoc-hieu-dai-nam-co-tu-khi-nao.htm)와 [Trần Thị Xuân, 20쪽](https://science.thanglong.edu.vn/index.php/volb/article/download/210/137/967#page=20)에 근거한다. 시점과 용례 모두 근거가 뚜렷하다. 대청 국서까지 바꾸는 선택은 창작이다. |
-| `.21` 조공 사절단 | 종전에도 사신은 4년에 한 번씩 갔다. 2년마다 책정한 공물 두 차례분을 함께 바치던 관행이 1839년에 4년마다 한 차례분만 내는 규정으로 바뀌었다. | [‘대남식록’ 정편 제2기 권207 베트남어 번역](https://wiki.nguoianphu.com/dainamthucluc/2025/04/12/chinh-bien-de-nhi-ky-thuc-luc-ve-thanh-to-nhan-hoang-de-minh-mang-quyen-177-220/)에서 광서순무에게 다시 물은 내역까지 확인된다. 공물 규정과 사행 간격을 구별한다. |
 | `.22` 떠이선의 유산 | 광중제의 청혼과 양광 요구를 함께 전하는 이야기가 있다. 공주와의 혼인을 타진하는 일, 양광을 넘보는 일, 영토를 요구한 국서가 청 황제에게 전달되는 일은 구별한다. | [Phí Ngọc Hùng이 대조한 ‘황려일통지’와 ‘대남정편열전’ 등](https://daihocsuphamsaigon.org/index.php/bien-kh-o/29-phingochung/1830-vua-quang-trung-c-u-hon-cong-chua-nha-man-chau)은 서로 다른 이야기를 전한다. 국서의 전달이나 청의 승낙은 확인되지 않아 전승으로만 쓴다. |
 | `.23` 남월왕의 금인 | ‘대월사기전서’는 조타를 한에 맞선 군주로 높였다. 18세기 응오티시는 조타의 지배를 외세에 예속된 시대로 보았다. 인장을 사당에 모시거나 조타를 옛 임금으로 받들기를 거부하는 두 선택에 이 차이를 반영한다. | [‘대월사기전서’ 외기 권2 ‘조기’](https://sites.google.com/hawaii.edu/viettexts/đvsktt-nk/đvsktt-nk-2)와 [‘대월사기전편’ 논평을 인용한 Trần Thị Xuân, 13쪽](https://science.thanglong.edu.vn/index.php/volb/article/download/210/137/967#page=13)에서 평가의 차이가 확인된다. 조타의 정통성은 플레이어가 판단한다. |
 | `.23`·`.29` 금인과 도읍 | 남월의 수도 번우(番禺)는 오늘날 광저우에 있었다. 실제 금인 ‘문제행새’는 1983년 남월 제2대 왕의 무덤에서 출토됐다. 19세기 골동상의 도장은 진위를 알 수 없는 별개의 물건으로 남긴다. | [국사편찬위원회의 번우 주석](https://db.history.go.kr/ancient/level.do?levelId=ko_020r_0560_0010)과 [광저우시의 유적 조사 보고서](https://wglj.gz.gov.cn/attachment/7/7588/7588691/9601293.pdf#page=8)에 근거한다. 지명과 발굴 연도는 확실하며 골동상은 창작 인물이다. |
@@ -4833,31 +4614,27 @@ flowchart TD
 ### C.2 무고의 증기
 
 <details>
-<summary>저널·목표·버튼 등 한국어 문안 21개 펼치기</summary>
+<summary>저널·목표·버튼 등 한국어 문안 17개 펼치기</summary>
 
 | 키 | 한국어 문안 원문 |
 |---|---|
 | [`je_eafp_dai_industry`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L3) | `무고의 증기` |
 | [`je_eafp_dai_industry_reason`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L4) | `세묘 앞에 세울 아홉 솥을 다 붓고 나면 무고(武庫)의 장인들은 흩어질 처지다. 조정이 사들인 설탕을 관선에 실어 내다 팔면 기계를 들여올 수 있고, 그 기계를 고치고 본떠 만드는 일을 장인들에게 맡길 수 있다. [SCOPE.sStateRegion('eafp_dai_tonkin').GetName]의 석탄을 공방까지 실어 나를 길도 마련해야 한다.\n$TOOLTIP_DELIMITER$\n@information! 아홉 목표 중 #v 7#!개 이상을 동시에 달성하면 이 [concept_journal_entry]이 완료됩니다. 기한이나 실패 조건은 없습니다.\n\n버튼으로 시작한 #bold 고리#!는 기본 #v 5#!년간 유지됩니다. 사건으로 고리가 끊기거나 기간이 바뀔 수 있습니다. 사건에서 내린 결정에 따라 장인 녹용이나 외양 공무가 #v 10#!년간 이어질 수도 있습니다. 보정이 끝나고 사용 조건을 갖추면 버튼을 다시 누를 수 있습니다. #bold $eafp_dai_closed_circuit_modifier$#!의 효과는 첫 고리부터 나타나며, 고리가 하나씩 늘어날 때마다 커집니다.\n\n승인국, 식민 국가, 기업국 중 한 나라가 우리 [concept_gdp]의 #v 5%#!를 넘게 소유하거나 #bold $eafp_dai_foreign_contract_modifier$#!(이)가 남아 있으면 순환 보정만 멈춥니다. 각 조치의 효과와 비용은 유지되며 목표를 채우면 일지를 완료할 수 있습니다.` |
-| [`je_eafp_dai_industry_status_net`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L5) | `물건값을 미리 치르면 업호는 그 돈을 밑천 삼아 다음 물건을 만들 수 있습니다.` |
-| [`je_eafp_dai_industry_status_engine`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L6) | `무고의 기관이 돌기 시작했습니다.` |
-| [`je_eafp_dai_industry_status_circuit`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L7) | `네 고리가 모두 이어져 순환 보정이 최대치에 이르렀습니다.` |
-| [`je_eafp_dai_industry_status_foreign`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L8) | `#N 외국 자본이나 외국 기사 계약으로 순환이 멈췄습니다.#!` |
-| [`je_eafp_dai_industry_completed_desc`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L9) | `무고에서 쓰던 기술이 지방의 대장간에까지 퍼졌다.` |
-| [`je_eafp_dai_industry_hoa_mai_button`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L10) | `화매 선대` |
-| [`je_eafp_dai_industry_hoa_mai_button_desc`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L11) | `업호에게 물건값을 돈이나 쌀로 미리 치르고 이듬해에 물건을 받습니다. 선대금은 업호가 다음 물건을 만들 밑천이 됩니다.` |
-| [`je_eafp_dai_industry_artisan_button`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L12) | `장인 녹용` |
-| [`je_eafp_dai_industry_artisan_button_desc`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L13) | `장인을 징발하는 대신 삯을 주고 품계를 내립니다. 사대부는 붓을 잡아 보지도 못한 자가 벼슬에 오른다며 반발합니다.` |
-| [`je_eafp_dai_industry_mission_button`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L14) | `외양 공무` |
-| [`je_eafp_dai_industry_mission_button_desc`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L15) | `설탕을 실은 관선에 장인들을 함께 태워 보냅니다. 외국에서 설탕을 판 돈으로 기계를 사 오고, 장인들은 그곳에서 서양 기술을 익힙니다.` |
-| [`je_eafp_dai_industry_hired_works_button`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L16) | `품삯 역사` |
-| [`je_eafp_dai_industry_hired_works_button_desc`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L17) | `부역에 동원하던 이들에게 품삯을 주어 석탄을 캐고 물길을 넓히게 합니다. 지주는 거저 쓰던 일손을 잃습니다.` |
-| [`company_eafp_vu_kho`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L32) | `무고 제조사` |
-| [`eafp_dai_vu_kho_unlocked_tt`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L33) | `#b $je_eafp_dai_industry$#! [concept_journal_entry](을)를 완료함` |
-| [`eafp_dai_industry_vu_kho_company_tt`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L34) | `#b $company_eafp_vu_kho$#! [concept_company]의 [concept_journal_entry] 요건을 충족합니다. 설립하려면 $STATE_ANNAM$(을)를 편입하고 그곳에 [GetBuildingType('building_motor_industry').GetName](을)를 #v 3#!단계 이상 갖춰야 합니다.` |
-| [`eafp_map_dai_industry_tonkin`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L36) | `[GetScriptedGui('eafp_dai_industry_map_tonkin').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.GetOwner.MakeScope).End)]` |
-| [`eafp_map_dai_industry_annam`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L37) | `[GetScriptedGui('eafp_dai_industry_map_annam').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.GetOwner.MakeScope).End)]` |
-| [`eafp_map_dai_industry_mekong`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L38) | `[GetScriptedGui('eafp_dai_industry_map_mekong').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.GetOwner.MakeScope).End)]` |
+| [`je_eafp_dai_industry_completed_desc`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L5) | `무고에서 쓰던 기술이 지방의 대장간에까지 퍼졌다.` |
+| [`je_eafp_dai_industry_hoa_mai_button`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L6) | `화매 선대` |
+| [`je_eafp_dai_industry_hoa_mai_button_desc`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L7) | `업호에게 물건값을 돈이나 쌀로 미리 치르고 이듬해에 물건을 받습니다. 선대금은 업호가 다음 물건을 만들 밑천이 됩니다.` |
+| [`je_eafp_dai_industry_artisan_button`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L8) | `장인 녹용` |
+| [`je_eafp_dai_industry_artisan_button_desc`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L9) | `장인을 징발하는 대신 삯을 주고 품계를 내립니다. 사대부는 붓을 잡아 보지도 못한 자가 벼슬에 오른다며 반발합니다.` |
+| [`je_eafp_dai_industry_mission_button`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L10) | `외양 공무` |
+| [`je_eafp_dai_industry_mission_button_desc`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L11) | `설탕을 실은 관선에 장인들을 함께 태워 보냅니다. 외국에서 설탕을 판 돈으로 기계를 사 오고, 장인들은 그곳에서 서양 기술을 익힙니다.` |
+| [`je_eafp_dai_industry_hired_works_button`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L12) | `품삯 역사` |
+| [`je_eafp_dai_industry_hired_works_button_desc`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L13) | `부역에 동원하던 이들에게 품삯을 주어 석탄을 캐고 물길을 넓히게 합니다. 지주는 거저 쓰던 일손을 잃습니다.` |
+| [`company_eafp_vu_kho`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L28) | `무고 제조사` |
+| [`eafp_dai_vu_kho_unlocked_tt`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L29) | `#b $je_eafp_dai_industry$#! [concept_journal_entry](을)를 완료함` |
+| [`eafp_dai_industry_vu_kho_company_tt`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L30) | `#b $company_eafp_vu_kho$#! [concept_company]의 [concept_journal_entry] 요건을 충족합니다. 설립하려면 $STATE_ANNAM$(을)를 편입하고 그곳에 [GetBuildingType('building_motor_industry').GetName](을)를 #v 3#!단계 이상 갖춰야 합니다.` |
+| [`eafp_map_dai_industry_tonkin`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L32) | `[GetScriptedGui('eafp_dai_industry_map_tonkin').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.GetOwner.MakeScope).End)]` |
+| [`eafp_map_dai_industry_annam`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L33) | `[GetScriptedGui('eafp_dai_industry_map_annam').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.GetOwner.MakeScope).End)]` |
+| [`eafp_map_dai_industry_mekong`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L34) | `[GetScriptedGui('eafp_dai_industry_map_mekong').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.GetOwner.MakeScope).End)]` |
 
 </details>
 
@@ -4880,44 +4657,38 @@ flowchart TD
 ### C.3 패권·양광·축출
 
 <details>
-<summary>저널·목표·버튼 등 한국어 문안 34개 펼치기</summary>
+<summary>저널·목표·버튼 등 한국어 문안 28개 펼치기</summary>
 
 | 키 | 한국어 문안 원문 |
 |---|---|
 | [`je_eafp_dai_hegemony`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L3) | `동남아의 패자` |
-| [`je_eafp_dai_hegemony_status`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L4) | `메콩 유역과 $SIA$의 요지를 장악하고 $geographic_region_indochina$에서 [concept_prestige] 1위에 오르십시오. 공동 1위도 인정됩니다.` |
-| [`je_eafp_dai_hegemony_reason`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L5) | `메콩강 상류의 왕들은 [SCOPE.sStateRegion('eafp_dai_bangkok').GetName]에 금나무를 바치면서 후에로도 사신을 보낸다. 이들이 두 도성을 저울질하는 한 변경은 조용할 날이 없다. [SCOPE.sStateRegion('eafp_dai_laos').GetName]에서 [SCOPE.sStateRegion('eafp_dai_cambodia').GetName]까지 강을 따라 늘어선 나라들이 우리 조정만을 섬기게 하고, [SCOPE.sStateRegion('eafp_dai_bangkok').GetName](이)가 다시는 그들을 부르지 못하게 해야 한다.\n$TOOLTIP_DELIMITER$\n@information! 베트남 본토와 [SCOPE.sStateRegion('eafp_dai_cambodia').GetName], [SCOPE.sStateRegion('eafp_dai_laos').GetName], [SCOPE.sStateRegion('eafp_dai_chiang_mai').GetName], [SCOPE.sStateRegion('eafp_dai_nakhon_ratchasima').GetName], [SCOPE.sStateRegion('eafp_dai_bangkok').GetName]의 모든 [concept_state](을)를 우리나라 또는 우리 [concept_subject](이)가 소유해야 합니다. [concept_decentralized_nation]의 영토와 영국령 버마 및 말라야는 제외됩니다. 또한 $geographic_region_indochina$에 수도를 둔 독립국 가운데 우리보다 [concept_prestige](이)가 높은 나라가 없어야 합니다.\n\n직속 [concept_overlord](이)가 $CHI$이거나 $han$을 [concept_primary_cultures]로 둔 나라라면 [concept_subject]인 채로도 이 일지 항목을 완료할 수 있습니다. 완료하면 \"$eafp_dai_tribute_assembly_decision$\" [concept_decision](이)가 해금됩니다. 위 조건에 맞는 나라의 [concept_tributary]이라면 평시에 \"$eafp_dai_sever_tribute_decision$\" [concept_decision]도 내릴 수 있습니다.` |
-| [`eafp_dai_first_in_indochina_tt`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L6) | `$geographic_region_indochina$에 수도를 둔 독립국 중 우리보다 [concept_prestige](이)가 높은 나라가 없음` |
-| [`je_eafp_dai_liangguang`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L10) | `양광 수복` |
-| [`je_eafp_dai_liangguang_desc`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L11) | `가륭제는 남월을 국호로 삼으려다 청의 반대에 부딪혔다. 광동과 광서를 수복하면 우리 뜻대로 그 이름을 쓸 수 있다.` |
-| [`je_eafp_dai_liangguang_status`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L12) | `양광을 수복하고 \"$NVT$\"을 형성하십시오. 백월의 제국을 세우려면 먼저 $STATE_FUJIAN$까지 확보해야 합니다.` |
-| [`je_eafp_dai_liangguang_reason`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L13) | `진나라 장수 조타는 번우에 도읍을 정하고 남월의 황제를 칭했다. 훗날 가륭제가 남월을 국호로 삼으려 하자 북경에서는 두 글자의 순서를 뒤집어 월남이라 하였다. 옛 남월의 땅에 광동과 광서까지 들어 있었던 까닭이다.\n$TOOLTIP_DELIMITER$\n@information! \"$COUNTRY_FORMATION_HEADER$\" 화면에서 \"$NVT$\"을 형성하면 이 일지 항목이 완료됩니다. [SCOPE.sStateRegion('eafp_dai_guangdong').GetName], [SCOPE.sStateRegion('eafp_dai_shaozhou').GetName], [SCOPE.sStateRegion('eafp_dai_guangxi').GetName]에 각각 [concept_treaty_port] 이외의 직할지가 있어야 하며, 세 지역에 다른 비서양 국가의 영토가 남아 있어서는 안 됩니다. 서양 세력이 소유한 땅은 이 조건에서 제외되지만, 세 [concept_state_region] 중 적어도 한 곳은 전부 소유해야 합니다.\n\n\"$NVT$\"을 형성하기 전에 [SCOPE.sStateRegion('eafp_dai_fujian').GetName]에서도 직할지와 영토 조건을 충족하면 \"백월의 제국\" 결말을 맞아 $zhuang$(와)과 $min$ 문화도 [concept_primary_cultures](이)가 됩니다. 건국 후에는 이 결말을 볼 수 없습니다.` |
-| [`je_eafp_dai_expel_west`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L19) | `서양 축출` |
-| [`je_eafp_dai_expel_west_desc`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L20) | `남월의 옛 강역을 되찾고도 우리 배는 남해로 나갈 때마다 서양의 포대 앞을 지나야 한다.` |
-| [`je_eafp_dai_expel_west_status`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L21) | `$geographic_region_indochina$(와)과 $geographic_region_south_china$에서 서양 세력의 지배를 끝내고 \"$eafp_dai_proclaim_southern_order_decision$\" [concept_decision](을)를 내리십시오.` |
-| [`je_eafp_dai_expel_west_reason`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L22) | `서양인들은 장사를 하러 왔다면서 배를 댄 곳마다 성벽을 쌓았다. 마카오와 싱가포르에는 포대가 섰고 이라와디강에는 포함이 드나든다. 남쪽 바다에서 우리 배가 그들의 눈치를 보지 않으려면 이 거점들을 모두 걷어 내야 한다.\n$TOOLTIP_DELIMITER$\n@information! $geographic_region_indochina$(와)과 $geographic_region_south_china$에 서양 세력이 소유한 [concept_state](이)가 하나도 남지 않아야 합니다. [concept_treaty_port]도 포함됩니다. 해당 영토를 직접 차지하거나 그곳의 나라를 해방해도 됩니다.\n\n주의 소유국이나 그 최상위 [concept_overlord]의 [concept_primary_cultures] 가운데 하나라도 유럽계라면 서양 세력으로 간주합니다. 우리 [concept_subject](은)는 제외됩니다.\n\n독립국으로서 평시에 \"$eafp_dai_proclaim_southern_order_decision$\" [concept_decision](을)를 내리면 이 일지 항목이 완료됩니다. 선포하기 전에 $geographic_region_indonesia$에서도 서양 세력을 몰아내면 \"남해의 주인\" 결말을 맞이합니다.` |
-| [`eafp_dai_sever_tribute_decision`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L28) | `조공 단절` |
-| [`eafp_dai_sever_tribute_decision_desc`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L29) | `조공 사절을 계속 보낼지를 두고 조정의 의견이 갈린다.` |
-| [`eafp_dai_tribute_assembly_decision`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L30) | `조공국 회맹` |
-| [`eafp_dai_tribute_assembly_decision_desc`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L31) | `각 번국의 사절을 후에로 불러 모아 서열을 재확인한다.` |
-| [`eafp_dai_proclaim_southern_order_decision`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L32) | `남방 질서 선포` |
-| [`eafp_dai_proclaim_southern_order_decision_desc`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L33) | `인도차이나와 중국 남부에서 서양의 지배가 끝났음을 남해 여러 나라에 선포한다.\n\n$eafp_dai_proclaim_southern_order_decision_tooltip$` |
-| [`eafp_dai_proclaim_southern_order_decision_tooltip`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L34) | `$geographic_region_indonesia$에서도 서양 세력을 모두 몰아냈다면 \"남해의 주인\" 결말을, 그렇지 않다면 \"$je_eafp_dai_expel_west$\" 결말을 맞이합니다.` |
-| [`eafp_map_dai_hegemony`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L65) | `[GetScriptedGui('eafp_map_dai_hegemony_requirements').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.MakeScope).End)]` |
-| [`eafp_map_dai_liangguang`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L66) | `[GetScriptedGui('eafp_map_dai_liangguang_requirements').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.MakeScope).End)]` |
-| [`eafp_map_dai_decentralized`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L67) | `[concept_decentralized_nation]의 영토는 [concept_journal_entry]의 완료 조건에 포함되지 #b 않음#!` |
-| [`eafp_map_dai_port`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L68) | `이 [concept_state_region]의 수복 조건에서 서양 세력의 영토는 제외됨\n@information! 양광의 세 지역에 각각 [concept_treaty_port] 이외의 직할지가 있어야 하며, 그중 한 곳 이상을 전부 소유해야 함` |
-| [`eafp_map_dai_optional`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L69) | `@information! 이 [concept_state_region]은 #b $eafp_dai_baiyue_empire$#! 결말에만 필요함` |
-| [`eafp_map_dai_western`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L70) | `[THIS.GetState.GetOwner.GetName]의 [concept_primary_culture] 중 하나가 $heritage_group_european$계임` |
-| [`eafp_map_dai_western_subject`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L71) | `최상위 [concept_overlord]인 [THIS.GetState.GetOwner.GetTopOverlord.GetName]의 [concept_primary_culture] 중 하나가 $heritage_group_european$계임` |
-| [`eafp_map_dai_not_western`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L72) | `해당 [concept_state]는 서양 세력의 소유가 #b 아님#!` |
-| [`eafp_map_dai_indonesia_note`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L73) | `@information! 이 지역의 서양 세력은 #b $eafp_dai_lord_of_southern_seas$#! 결말에만 영향을 미침` |
-| [`NVT`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L74) | `남월` |
-| [`NVT_ADJ`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L75) | `남월` |
-| [`dyn_c_eafp_great_nanyue`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L76) | `대남월` |
-| [`dyn_c_eafp_great_nanyue_adj`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L77) | `대남월` |
-| [`dyn_c_eafp_dai_nam_empire`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L78) | `대남제국` |
-| [`dyn_c_eafp_dai_nam_empire_adj`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L79) | `대남` |
+| [`je_eafp_dai_hegemony_reason`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L4) | `메콩강 상류의 왕들은 [SCOPE.sStateRegion('eafp_dai_bangkok').GetName]에 금나무를 바치면서 후에로도 사신을 보낸다. 이들이 두 도성을 저울질하는 한 변경은 조용할 날이 없다. [SCOPE.sStateRegion('eafp_dai_laos').GetName]에서 [SCOPE.sStateRegion('eafp_dai_cambodia').GetName]까지 강을 따라 늘어선 나라들이 우리 조정만을 섬기게 하고, [SCOPE.sStateRegion('eafp_dai_bangkok').GetName](이)가 다시는 그들을 부르지 못하게 해야 한다.\n$TOOLTIP_DELIMITER$\n@information! $geographic_region_indochina$의 모든 [concept_state](을)를 우리나라 또는 우리 [concept_subject](이)가 소유해야 합니다. 버마와 말라야는 물론 [concept_decentralized_nation]의 영토도 포함됩니다. 또한 $geographic_region_indochina$에 수도를 둔 독립국 가운데 우리보다 [concept_prestige](이)가 높은 나라가 없어야 합니다.\n\n이 일지 항목을 완료하려면 독립국이어야 합니다. 직속 [concept_overlord](이)가 $CHI$이거나 $han$을 [concept_primary_cultures]로 둔 나라라면 [concept_subject]인 채로도 일지를 진행할 수 있습니다.` |
+| [`eafp_dai_first_in_indochina_tt`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L5) | `$geographic_region_indochina$에 수도를 둔 독립국 중 우리보다 [concept_prestige](이)가 높은 나라가 없음` |
+| [`je_eafp_dai_liangguang`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L9) | `양광 수복` |
+| [`je_eafp_dai_liangguang_desc`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L10) | `가륭제는 남월을 국호로 삼으려다 청의 반대에 부딪혔다. 광동과 광서를 수복하면 우리 뜻대로 그 이름을 쓸 수 있다.` |
+| [`je_eafp_dai_liangguang_status`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L11) | `양광을 수복하고 \"$NVT$\"을 형성하십시오. 백월의 제국을 세우려면 먼저 $STATE_FUJIAN$까지 확보해야 합니다.` |
+| [`je_eafp_dai_liangguang_reason`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L12) | `진나라 장수 조타는 번우에 도읍을 정하고 남월의 황제를 칭했다. 훗날 가륭제가 남월을 국호로 삼으려 하자 북경에서는 두 글자의 순서를 뒤집어 월남이라 하였다. 옛 남월의 땅에 광동과 광서까지 들어 있었던 까닭이다.\n$TOOLTIP_DELIMITER$\n@information! \"$COUNTRY_FORMATION_HEADER$\" 화면에서 \"$NVT$\"을 형성하면 이 일지 항목이 완료됩니다. [SCOPE.sStateRegion('eafp_dai_guangdong').GetName], [SCOPE.sStateRegion('eafp_dai_shaozhou').GetName], [SCOPE.sStateRegion('eafp_dai_guangxi').GetName]에 각각 [concept_treaty_port] 이외의 직할지가 있어야 하며, 세 지역에 다른 비서양 국가의 영토가 남아 있어서는 안 됩니다. 서양 세력이 소유한 땅은 이 조건에서 제외되지만, 세 [concept_state_region] 중 적어도 한 곳은 전부 소유해야 합니다.\n\n\"$NVT$\"을 형성하기 전에 [SCOPE.sStateRegion('eafp_dai_fujian').GetName]에서도 직할지와 영토 조건을 충족하면 \"백월의 제국\" 결말을 맞아 $zhuang$(와)과 $min$ 문화도 [concept_primary_cultures](이)가 됩니다. 건국 후에는 이 결말을 볼 수 없습니다.` |
+| [`je_eafp_dai_expel_west`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L18) | `서양 축출` |
+| [`je_eafp_dai_expel_west_desc`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L19) | `남월의 옛 강역을 되찾고도 우리 배는 남해로 나갈 때마다 서양의 포대 앞을 지나야 한다.` |
+| [`je_eafp_dai_expel_west_status`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L20) | `$geographic_region_indochina$(와)과 $geographic_region_south_china$에서 서양 세력의 지배를 끝내고 \"$eafp_dai_proclaim_southern_order_decision$\" [concept_decision](을)를 내리십시오.` |
+| [`je_eafp_dai_expel_west_reason`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L21) | `서양인들은 장사를 하러 왔다면서 배를 댄 곳마다 성벽을 쌓았다. 마카오에는 포대가 섰고 주강 어귀에는 포함이 드나든다. 남쪽 바다에서 우리 배가 그들의 눈치를 보지 않으려면 이 거점들을 모두 걷어 내야 한다.\n$TOOLTIP_DELIMITER$\n@information! $geographic_region_indochina$(와)과 $geographic_region_south_china$에 서양 세력이 소유한 [concept_state](이)가 하나도 남지 않아야 합니다. [concept_treaty_port]도 포함됩니다. 해당 영토를 직접 차지하거나 그곳의 나라를 해방해도 됩니다.\n\n주의 소유국이나 그 최상위 [concept_overlord]의 [concept_primary_cultures] 가운데 하나라도 유럽계라면 서양 세력으로 간주합니다. 우리 [concept_subject](은)는 제외됩니다.\n\n독립국으로서 평시에 \"$eafp_dai_proclaim_southern_order_decision$\" [concept_decision](을)를 내리면 이 일지 항목이 완료됩니다. 선포하기 전에 $geographic_region_indonesia$에서도 서양 세력을 몰아내면 \"남해의 주인\" 결말을 맞이합니다.` |
+| [`eafp_dai_proclaim_southern_order_decision`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L27) | `남방 질서 선포` |
+| [`eafp_dai_proclaim_southern_order_decision_desc`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L28) | `인도차이나와 중국 남부에서 서양의 지배가 끝났음을 남해 여러 나라에 선포한다.\n\n$eafp_dai_proclaim_southern_order_decision_tooltip$` |
+| [`eafp_dai_proclaim_southern_order_decision_tooltip`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L29) | `$geographic_region_indonesia$에서도 서양 세력을 모두 몰아냈다면 \"남해의 주인\" 결말을, 그렇지 않다면 \"$je_eafp_dai_expel_west$\" 결말을 맞이합니다.` |
+| [`eafp_map_dai_hegemony`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L56) | `[GetScriptedGui('eafp_map_dai_hegemony_requirements').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.MakeScope).End)]` |
+| [`eafp_map_dai_liangguang`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L57) | `[GetScriptedGui('eafp_map_dai_liangguang_requirements').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.MakeScope).End)]` |
+| [`eafp_map_dai_port`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L58) | `이 [concept_state_region]의 수복 조건에서 서양 세력의 영토는 제외됨\n@information! 양광의 세 지역에 각각 [concept_treaty_port] 이외의 직할지가 있어야 하며, 그중 한 곳 이상을 전부 소유해야 함` |
+| [`eafp_map_dai_optional`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L59) | `@information! 이 [concept_state_region]은 #b $eafp_dai_baiyue_empire$#! 결말에만 필요함` |
+| [`eafp_map_dai_western`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L60) | `[THIS.GetState.GetOwner.GetName]의 [concept_primary_culture] 중 하나가 $heritage_group_european$계임` |
+| [`eafp_map_dai_western_subject`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L61) | `최상위 [concept_overlord]인 [THIS.GetState.GetOwner.GetTopOverlord.GetName]의 [concept_primary_culture] 중 하나가 $heritage_group_european$계임` |
+| [`eafp_map_dai_not_western`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L62) | `해당 [concept_state]는 서양 세력의 소유가 #b 아님#!` |
+| [`eafp_map_dai_indonesia_note`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L63) | `@information! 이 지역의 서양 세력은 #b $eafp_dai_lord_of_southern_seas$#! 결말에만 영향을 미침` |
+| [`NVT`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L64) | `남월` |
+| [`NVT_ADJ`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L65) | `남월` |
+| [`dyn_c_eafp_great_nanyue`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L66) | `대남월` |
+| [`dyn_c_eafp_great_nanyue_adj`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L67) | `대남월` |
+| [`dyn_c_eafp_dai_nam_empire`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L68) | `대남제국` |
+| [`dyn_c_eafp_dai_nam_empire_adj`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L69) | `대남` |
 
 </details>
 
@@ -5011,7 +4782,7 @@ flowchart TD
 
 ### D.3 양광과 두 바다의 결말을 기다린 판
 
-청이 전쟁 중일 때 조공을 끊으면 옛 종주국은 즉시 대응한다. 독립을 지킨 뒤에는 남월 형성 시점과 남방 질서 선포 시점을 각각 선택할 수 있다.
+동남아의 패자를 완료하려면 먼저 청에서 독립해야 한다. 그 뒤에는 남월 형성 시점과 남방 질서 선포 시점을 각각 선택할 수 있다.
 
 ```mermaid
 flowchart TD
@@ -5118,13 +4889,13 @@ flowchart LR
 
 | 사건 | 호출과 효과 원문 | 현지화 |
 |---|---|---|
-| [.1 세묘의 아홉 솥](#event-industry-1) | [`eafp_dai_industry.1`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L3) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L40) |
-| [.2 설탕 할당량](#event-industry-2) | [`eafp_dai_industry.2`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L47) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L46) |
-| [.4 깨진 물통](#event-industry-4) | [`eafp_dai_industry.4`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L95) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L53) |
-| [.5 어하의 증기선](#event-industry-5) | [`eafp_dai_industry.5`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L175) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L60) |
-| [.6 동찌에우의 품삯](#event-industry-6) | [`eafp_dai_industry.6`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L253) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L67) |
-| [.8 기선 한 척의 값어치](#event-industry-8) | [`eafp_dai_industry.8`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L346) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L74) |
-| [.10 관선 운항 중단 상소](#event-industry-10) | [`eafp_dai_industry.10`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L471) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L81) |
-| [.13 대장간에서 만든 소총](#event-industry-13) | [`eafp_dai_industry.13`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L547) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L88) |
+| [.1 세묘의 아홉 솥](#event-industry-1) | [`eafp_dai_industry.1`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L3) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L36) |
+| [.2 설탕 할당량](#event-industry-2) | [`eafp_dai_industry.2`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L47) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L42) |
+| [.4 깨진 물통](#event-industry-4) | [`eafp_dai_industry.4`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L95) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L49) |
+| [.5 어하의 증기선](#event-industry-5) | [`eafp_dai_industry.5`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L175) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L56) |
+| [.6 동찌에우의 품삯](#event-industry-6) | [`eafp_dai_industry.6`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L253) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L63) |
+| [.8 기선 한 척의 값어치](#event-industry-8) | [`eafp_dai_industry.8`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L346) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L70) |
+| [.10 관선 운항 중단 상소](#event-industry-10) | [`eafp_dai_industry.10`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L471) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L77) |
+| [.13 대장간에서 만든 소총](#event-industry-13) | [`eafp_dai_industry.13`](../events/eafp_dai_events/eafp_dai_industry_events.txt#L547) | [한국어](../localization/korean/eafp_vietnam_industry_l_korean.yml#L84) |
 
 [사건 색인으로 돌아가기](#events) · [개막 두 편](#opening-events) · [무고의 증기](#industry) · [남월의 길](#expansion)

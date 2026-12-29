@@ -37,11 +37,8 @@
 	}
 
 	immediate = {
-		s:STATE_TONKIN = { save_scope_as = eafp_dai_tonkin }
 		s:STATE_CAMBODIA = { save_scope_as = eafp_dai_cambodia }
 		s:STATE_LAOS = { save_scope_as = eafp_dai_laos }
-		s:STATE_CHIANG_MAI = { save_scope_as = eafp_dai_chiang_mai }
-		s:STATE_NAKHON_RATCHASIMA = { save_scope_as = eafp_dai_nakhon_ratchasima }
 		s:STATE_BANGKOK = { save_scope_as = eafp_dai_bangkok }
 		trigger_event = { id = eafp_dai_expansion.10 popup = yes }
 	}
@@ -52,26 +49,8 @@
 		color = "gold_positive"
 		conclusion_desc = eafp_dai_hegemony_concluded_desc
 		trigger = {
-			hidden_trigger = {
-				OR = {
-					is_subject = no
-					overlord ?= { OR = { c:CHI ?= this country_has_primary_culture = cu:han } }
-				}
-			}
+			is_subject = no
 			any_state_in_indochina = {
-				filter = {
-					OR = {
-						state_region = s:STATE_TONKIN
-						state_region = s:STATE_ANNAM
-						state_region = s:STATE_MEKONG
-						state_region = s:STATE_CAMBODIA
-						state_region = s:STATE_LAOS
-						state_region = s:STATE_CHIANG_MAI
-						state_region = s:STATE_NAKHON_RATCHASIMA
-						state_region = s:STATE_BANGKOK
-					}
-					owner ?= { NOT = { is_country_type = decentralized } }
-				}
 				custom_tooltip = {
 					text = owned_by_this_country_or_subjects_scopeless_tt
 					owner ?= { OR = { this = ROOT is_subject_of = ROOT } }
@@ -126,54 +105,21 @@
 	# 지도의 ROOT는 주이므로 저널 소유국은 태그로 부른다
 	map_color = {
 		if = {
-			limit = {
-				OR = {
-					state_region = s:STATE_TONKIN
-					state_region = s:STATE_ANNAM
-					state_region = s:STATE_MEKONG
-					state_region = s:STATE_CAMBODIA
-					state_region = s:STATE_LAOS
-					state_region = s:STATE_CHIANG_MAI
-					state_region = s:STATE_NAKHON_RATCHASIMA
-					state_region = s:STATE_BANGKOK
-				}
-			}
+			limit = { is_in_geographic_region = geographic_region_indochina }
 			if = {
 				limit = { exists = c:DAI owner ?= { OR = { c:DAI = this is_subject_of = c:DAI } } }
 				value = "eafp_map_ready"
-			}
-			else_if = {
-				limit = { owner ?= { is_country_type = decentralized } }
-				value = "eafp_map_neutral"
 			}
 			else = { value = "eafp_map_foreign" }
 		}
 	}
 	map_tooltip = {
 		if = {
-			limit = {
-				OR = {
-					state_region = s:STATE_TONKIN
-					state_region = s:STATE_ANNAM
-					state_region = s:STATE_MEKONG
-					state_region = s:STATE_CAMBODIA
-					state_region = s:STATE_LAOS
-					state_region = s:STATE_CHIANG_MAI
-					state_region = s:STATE_NAKHON_RATCHASIMA
-					state_region = s:STATE_BANGKOK
-				}
-			}
+			limit = { is_in_geographic_region = geographic_region_indochina }
 			custom_tooltip_no_bullet = eafp_map_state_owner
 			if = {
-				limit = {
-					exists = c:DAI
-					owner ?= { OR = { c:DAI = this is_subject_of = c:DAI NOT = { is_country_type = decentralized } } }
-				}
+				limit = { exists = c:DAI }
 				custom_tooltip_no_bullet = eafp_map_dai_hegemony
-			}
-			else_if = {
-				limit = { owner ?= { is_country_type = decentralized } }
-				custom_tooltip_no_bullet = eafp_map_dai_decentralized
 			}
 		}
 	}
