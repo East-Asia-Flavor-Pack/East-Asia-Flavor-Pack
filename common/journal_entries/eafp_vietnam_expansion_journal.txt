@@ -235,15 +235,18 @@
 					state_region = s:STATE_BANGKOK
 				}
 			}
+			custom_tooltip_no_bullet = eafp_map_state_owner
 			if = {
-				limit = { exists = c:DAI owner ?= { OR = { c:DAI = this is_subject_of = c:DAI } } }
-				custom_tooltip_no_bullet = eafp_map_dai_ours
+				limit = {
+					exists = c:DAI
+					owner ?= { OR = { c:DAI = this is_subject_of = c:DAI NOT = { is_country_type = decentralized } } }
+				}
+				custom_tooltip_no_bullet = eafp_map_dai_hegemony
 			}
 			else_if = {
 				limit = { owner ?= { is_country_type = decentralized } }
 				custom_tooltip_no_bullet = eafp_map_dai_decentralized
 			}
-			else = { custom_tooltip_no_bullet = eafp_map_dai_foreign }
 		}
 	}
 }
@@ -394,19 +397,27 @@ je_eafp_dai_liangguang = {
 					state_region = s:STATE_FUJIAN
 				}
 			}
+			custom_tooltip_no_bullet = eafp_map_state_owner
 			if = {
 				limit = { owner ?= { OR = { c:DAI ?= this c:NVT ?= this } } }
-				custom_tooltip_no_bullet = eafp_map_dai_ours
+				if = {
+					limit = { is_treaty_port = yes }
+					custom_tooltip_no_bullet = TRIGGER_IS_TREATY_PORT
+				}
+				else = { custom_tooltip_no_bullet = TRIGGER_IS_TREATY_PORT_NOT }
 			}
 			else_if = {
 				limit = { owner ?= { eafp_dai_is_western_power = yes } }
 				custom_tooltip_no_bullet = eafp_map_dai_port
 			}
 			else_if = {
+				limit = { OR = { exists = c:DAI exists = c:NVT } }
+				custom_tooltip_no_bullet = eafp_map_dai_liangguang
+			}
+			if = {
 				limit = { state_region = s:STATE_FUJIAN }
 				custom_tooltip_no_bullet = eafp_map_dai_optional
 			}
-			else = { custom_tooltip_no_bullet = eafp_map_dai_foreign }
 		}
 	}
 }
@@ -531,9 +542,10 @@ je_eafp_dai_expel_west = {
 					is_in_geographic_region = geographic_region_indonesia
 				}
 			}
+			custom_tooltip_no_bullet = eafp_map_state_owner
 			if = {
 				limit = { exists = c:NVT owner ?= { OR = { c:NVT = this is_subject_of = c:NVT } } }
-				custom_tooltip_no_bullet = eafp_map_dai_ours
+				custom_tooltip_no_bullet = eafp_map_dai_not_western
 			}
 			else_if = {
 				limit = { owner ?= { any_primary_culture = { has_discrimination_trait_group = heritage_group_european } } }
@@ -543,7 +555,7 @@ je_eafp_dai_expel_west = {
 				limit = { owner ?= { eafp_dai_is_western_power = yes } }
 				custom_tooltip_no_bullet = eafp_map_dai_western_subject
 			}
-			else = { custom_tooltip_no_bullet = eafp_map_dai_bystander }
+			else = { custom_tooltip_no_bullet = eafp_map_dai_not_western }
 			if = {
 				limit = { is_in_geographic_region = geographic_region_indonesia }
 				custom_tooltip_no_bullet = eafp_map_dai_indonesia_note
