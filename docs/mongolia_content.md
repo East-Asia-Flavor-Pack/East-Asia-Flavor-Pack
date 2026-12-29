@@ -106,15 +106,15 @@ flowchart TD
     A["몽골이 청의 직속 장군부로 존속"] --> B{"청에 ‘만주와 한’이 없고<br/>전통주의도 폐지했나?"}:::ask
     B -->|"아니요"| C["흡수 불가 · 장군부 유지"]
     B -->|"예"| D["청이 ‘외몽골 흡수’ 결단을 실행"]:::step
-    D --> E["청의 사건 · chi_military_headquarters.103<br/>직속 장군부인지 다시 확인"]
-    E -->|"사건이 열리는 즉시"| F(["청이 몽골을 합병"]):::stop
+    D --> E["청의 사건 · chi_military_headquarters.103<br/>발동 시 직속 장군부인지 확인"]
+    E -->|"청이 선택지를 누르면"| F(["청이 몽골을 합병"]):::stop
     F -. "이후 중국 분열 시" .-> G["1-3 · 몽골 재건"]
     classDef step fill:#e0efff,stroke:#3871aa,color:#123759
     classDef ask fill:#fff1ce,stroke:#b37612,color:#563203
     classDef stop fill:#ffe5e6,stroke:#c55559,color:#701f2b
 ```
 
-몽골이 청의 직속 장군부로 남아 있어야 청에 ‘외몽골 흡수’ 결단이 보인다. 청이 결단을 내리면 사건이 열리는 즉시 몽골을 합병한다. 유일한 선택지는 결과 확인이다. 청 AI의 결단 가중치는 100이다. 몽골에는 저항·거절·연기 절차가 없다.
+몽골이 청의 직속 장군부로 남아 있어야 청에 ‘외몽골 흡수’ 결단이 보인다. 청이 결단을 내리면 사건이 열리고, 청이 ‘장군부를 폐지하고 외몽골을 직할지로 삼으라.’를 선택할 때 몽골을 합병한다. 사건이 열린 뒤에는 종속 관계를 다시 확인하지 않는다. 청 AI의 결단 가중치는 100이다. 몽골에는 저항·거절·연기 절차가 없다.
 
 [↑ 1부 통합도](#1부-국가의-복원)　·　[↑ 전체도](#전체-흐름도)　·　[다음 · 청의 붕괴와 몽골 재건 →](#1-3-청의-붕괴와-몽골-재건)
 
@@ -1400,7 +1400,7 @@ flowchart TD
 
 **알아 둘 함정**
 
-1. **지역 이름이 붙은 반복자는 스크립트 값 안에서 0이 된다.** `every_state_in_<지역>`은 오류도 내지 않고 0을 돌려준다(`common/script_values/eafp_colonize_korea_values.txt:2`). 트리거와 효과에서는 쓸 수 있고, 이 모드의 만주 저널이 이미 그렇게 쓴다(`common/journal_entries/eafp_kor_manchuria_management.txt:117`).
+1. **지역 이름이 붙은 반복자는 스크립트 값 안에서 0이 된다.** `every_state_in_<지역>`은 오류도 내지 않고 0을 돌려준다(`common/script_values/eafp_colonize_korea_values.txt:2`). 트리거와 효과에서는 쓸 수 있고, 이 모드의 만주 저널이 이미 그렇게 쓴다(`events/eafp_kor_events/eafp_kor_manchuria_events.txt:47`).
 2. **전열 기병의 분류와 개혁 조건은 별개다.** `combat_unit_type_eafp_steppe_cavalry`는 자체 병종 집단의 `default_group = yes`로 기본 부대가 된다. 기존 기병과 포병의 분류 및 전역 조직력 규칙은 유지한다. `eafp_steppe_cavalry`는 `can_research = no`이므로 ‘새 역참’에서 직접 해금한다.
 3. **지형 공격력 수정치 `unit_offense_developed_mult`는 쓰지 않는다.** 바닐라에서 지형 이름표에만 나온다.
 4. **조약항은 대상 주 수에서 뺀다.** 외국 조약항까지 세면 모든 주를 확보해야 하는 1·3단계는 조약항 하나 때문에 막힐 수 있다. 75%가 필요한 2·4단계에서는 확보해야 할 주 수가 늘 수 있다. 가령 2단계의 네 주에 외국 조약항 하나를 더 세면 필요한 주가 세 곳에서 네 곳으로 늘어난다(4/5).

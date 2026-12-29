@@ -431,18 +431,21 @@ eafp_formosa_pending = {
 }
 
 eafp_formosa_terms_valid = {
-	has_claim = s:STATE_FORMOSA
+	# 버튼 표시 조건에서 이미 확인한 영유권은 교섭 중에도 계속 검사한다.
+	hidden_trigger = { has_claim = s:STATE_FORMOSA }
 	eafp_formosa_can_negotiate = yes
 }
 
 # 일본 AI는 청의 위기 중에만 매입을 제안하고, 한 위기에서 두 번 교섭하지 않는다.
 eafp_formosa_can_offer = {
-	eafp_formosa_can_pay = { PRICE = 1000000 }
-	OR = {
-		is_ai = no
-		AND = {
-			NOT = { has_variable = eafp_formosa_ai_wait_for_recovery }
-			c:CHI ?= { eafp_formosa_qing_in_crisis = yes }
+	eafp_formosa_purchase_funded = { PRICE = 1000000 }
+	hidden_trigger = {
+		OR = {
+			is_ai = no
+			AND = {
+				NOT = { has_variable = eafp_formosa_ai_wait_for_recovery }
+				c:CHI ?= { eafp_formosa_qing_in_crisis = yes }
+			}
 		}
 	}
 }
@@ -450,21 +453,21 @@ eafp_formosa_can_offer = {
 # 무상 할양 압박은 함대를 동원할 수 있고 상대와 휴전 또는 동맹 중이 아닐 때만 가능하다.
 eafp_formosa_can_demand = {
 	# 매입할 여력이 있는 AI는 매입을 우선한다. 함대 시위는 청의 전황이 불리할 때만 고려한다.
-	OR = {
-		is_ai = no
-		AND = {
-			NOT = { has_variable = eafp_formosa_ai_wait_for_recovery }
-			c:CHI ?= { eafp_formosa_losing_war = yes }
-			naval_power_projection > c:CHI.naval_power_projection
-			NOT = { eafp_formosa_can_pay = { PRICE = 1000000 } }
+	hidden_trigger = {
+		OR = {
+			is_ai = no
+			AND = {
+				NOT = { has_variable = eafp_formosa_ai_wait_for_recovery }
+				c:CHI ?= { eafp_formosa_losing_war = yes }
+				naval_power_projection > c:CHI.naval_power_projection
+				NOT = { eafp_formosa_purchase_funded = { PRICE = 1000000 } }
+			}
 		}
 	}
 	naval_power_projection > 0
 	aggressive_diplomatic_plays_permitted = yes
-	NOR = {
-		has_truce_with = c:CHI
-		owes_obligation_to = c:CHI
-		has_treaty_alliance_with = { TARGET = c:CHI }
-		has_treaty_defensive_pact_with = { TARGET = c:CHI }
-	}
+	NOT = { has_truce_with = c:CHI }
+	NOT = { owes_obligation_to = c:CHI }
+	NOT = { has_treaty_alliance_with = { TARGET = c:CHI } }
+	NOT = { has_treaty_defensive_pact_with = { TARGET = c:CHI } }
 }

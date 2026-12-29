@@ -16,20 +16,24 @@ eafp_formosa_qing_state = {
 
 # 주 스코프. 외교전 버튼의 ROOT는 일본이다.
 eafp_formosa_claim_target = {
-	eafp_formosa_qing_state = yes
+	custom_tooltip = {
+		text = eafp_formosa_press_claim_tt
+		eafp_formosa_qing_state = yes
+	}
 	is_treaty_port = no
 	has_claim_by = c:JAP
 	owner = {
 		has_state_in_state_region_uncontested = STATE_FORMOSA
-		is_active_in_diplomatic_play = no
-		relations:root < relations_threshold:cordial
-		NOR = {
-			has_war_with = c:JAP
-			has_truce_with = c:JAP
-			is_owed_obligation_by = c:JAP
-			is_subject_of = c:JAP
-			is_country_type = decentralized
+		custom_tooltip = {
+			text = eafp_formosa_owner_not_in_play_tt
+			is_active_in_diplomatic_play = no
 		}
+		relations:root < relations_threshold:cordial
+		NOT = { has_war_with = c:JAP }
+		NOT = { has_truce_with = c:JAP }
+		NOT = { is_owed_obligation_by = c:JAP }
+		NOT = { is_subject_of = c:JAP }
+		NOT = { is_country_type = decentralized }
 	}
 }
 
@@ -41,14 +45,15 @@ eafp_formosa_qing_holds_land = {
 }
 
 eafp_formosa_can_negotiate = {
-	eafp_formosa_active = yes
-	eafp_formosa_qing_holds_land = yes
-	NOR = {
-		is_subject_of = c:CHI
-		c:CHI ?= { is_subject_of = c:JAP }
-		has_war_with = c:CHI
-		is_diplomatic_play_enemy_of = c:CHI
+	# 교섭 버튼의 표시 조건은 툴팁에 중복해서 나열하지 않는다.
+	hidden_trigger = {
+		eafp_formosa_active = yes
+		eafp_formosa_qing_holds_land = yes
 	}
+	NOT = { is_subject_of = c:CHI }
+	NOT = { c:CHI ?= { is_subject_of = c:JAP } }
+	NOT = { has_war_with = c:CHI }
+	NOT = { is_diplomatic_play_enemy_of = c:CHI }
 	trigger_if = {
 		limit = { has_state_in_state_region = STATE_FORMOSA }
 		has_state_in_state_region_uncontested = STATE_FORMOSA
@@ -56,43 +61,48 @@ eafp_formosa_can_negotiate = {
 	# 정액으로 일괄 양도하므로 청 측 지분 중 한 곳이라도 이전할 수 없으면 거래를 보류한다.
 	s:STATE_FORMOSA = {
 		any_scope_state = {
-			percent = 1
-			OR = {
-				eafp_formosa_qing_state = no
-				AND = {
-					owner = controller
-					# 해당 전략 지역의 외교전이 진행 중이면 당사국의 영토 이전을 보류한다.
-					NOT = {
-						AND = {
-							region = { has_diplomatic_play = yes }
-							owner = { is_active_in_diplomatic_play = yes }
-						}
-					}
-					is_capital = no
-					is_under_colonization = no
-					owner = {
-						num_states >= 2
-						has_state_in_state_region_uncontested = STATE_FORMOSA
-						NOR = {
-							has_war_with = c:JAP
-							is_diplomatic_play_enemy_of = c:JAP
-						}
-					}
+			filter = { eafp_formosa_qing_state = yes }
+			count = all
+			custom_tooltip = {
+				text = eafp_formosa_owner_controls_tt
+				owner = controller
+			}
+			is_capital = no
+			is_under_colonization = no
+			trigger_if = {
+				limit = { region = { has_diplomatic_play = yes } }
+				custom_tooltip = {
+					text = eafp_formosa_owner_not_in_play_tt
+					owner = { is_active_in_diplomatic_play = no }
 				}
+			}
+			owner = {
+				custom_tooltip = {
+					text = eafp_formosa_owner_states_tt
+					num_states >= 2
+				}
+				has_state_in_state_region_uncontested = STATE_FORMOSA
+				NOT = { has_war_with = c:JAP }
+				NOT = { is_diplomatic_play_enemy_of = c:JAP }
 			}
 		}
 	}
 }
 
-# 무상 양도는 금 보유고와 무관하다. 유상 매입은 제안 때와 최종 수락 때 같은 조건을 쓴다.
+# 유상 매입의 제안과 지급에 공통으로 적용한다. 버튼에는 두 조건을 그대로 표시한다.
+eafp_formosa_purchase_funded = {
+	in_default = no
+	gold_reserves >= $PRICE$
+}
+
+# 무상 양도는 금 보유고와 무관하다.
 eafp_formosa_can_pay = {
 	save_temporary_scope_value_as = { name = eafp_formosa_quoted_price value = $PRICE$ }
 	OR = {
 		scope:eafp_formosa_quoted_price = 0
 		AND = {
 			scope:eafp_formosa_quoted_price > 0
-			in_default = no
-			gold_reserves >= $PRICE$
+			eafp_formosa_purchase_funded = { PRICE = $PRICE$ }
 		}
 	}
 }
