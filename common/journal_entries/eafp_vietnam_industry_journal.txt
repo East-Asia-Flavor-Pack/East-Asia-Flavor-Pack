@@ -209,13 +209,7 @@
 	# 분할된 주 지역에서 우리 소유의 주만 건물 단계로 판정한다.
 	map_color = {
 		if = {
-			limit = {
-				OR = {
-					state_region = s:STATE_TONKIN
-					state_region = s:STATE_ANNAM
-					state_region = s:STATE_MEKONG
-				}
-			}
+			limit = { eafp_dai_industry_map_region = yes }
 			if = {
 				limit = { NOT = { owner ?= { has_journal_entry = je_eafp_dai_industry } } }
 				value = "eafp_map_foreign"
@@ -225,23 +219,15 @@
 					OR = {
 						AND = {
 							state_region = s:STATE_TONKIN
-							owner = {
-								has_building_levels_in_state_region = { region = STATE_TONKIN building = building_coal_mine levels >= 10 }
-								has_building_levels_in_state_region = { region = STATE_TONKIN building = building_port levels >= 3 }
-							}
+							owner = { eafp_dai_industry_tonkin_buildings = yes }
 						}
 						AND = {
 							state_region = s:STATE_ANNAM
-							owner = {
-								has_building_levels_in_state_region = { region = STATE_ANNAM building = building_motor_industry levels >= 3 }
-								has_building_levels_in_state_region = { region = STATE_ANNAM building = building_port levels >= 3 }
-							}
+							owner = { eafp_dai_industry_annam_buildings = yes }
 						}
 						AND = {
 							state_region = s:STATE_MEKONG
-							owner = {
-								has_building_levels_in_state_region = { region = STATE_MEKONG building = building_port levels >= 3 }
-							}
+							owner = { eafp_dai_industry_mekong_buildings = yes }
 						}
 					}
 				}
@@ -255,6 +241,13 @@
 
 	map_tooltip = {
 		if = {
+			limit = {
+				eafp_dai_industry_map_region = yes
+				NOT = { owner ?= { has_journal_entry = je_eafp_dai_industry } }
+			}
+			custom_tooltip_no_bullet = eafp_map_state_owner
+		}
+		else_if = {
 			limit = { state_region = s:STATE_TONKIN }
 			custom_tooltip_no_bullet = eafp_map_dai_industry_tonkin
 		}

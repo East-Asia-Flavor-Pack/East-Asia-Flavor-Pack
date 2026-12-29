@@ -1499,7 +1499,7 @@ flowchart TD
 | 안남 | 원동기 공장 3, 항구 3 |
 | 메콩 | 항구 3 |
 
-청록(`eafp_map_ready`)은 몫을 다한 주, 황토(`eafp_map_ochre`)는 아직인 주, 자주(`eafp_map_foreign`)는 남의 땅이다.
+청록(`eafp_map_ready`)은 몫을 다한 주, 황토(`eafp_map_ochre`)는 아직인 주, 자주(`eafp_map_foreign`)는 남의 땅이다. 우리 몫의 툴팁에는 건물별 목표 단계와 현재 단계가, 남의 땅에는 소유국만 나온다.
 
 <a id="company"></a>
 
@@ -4864,9 +4864,9 @@ flowchart TD
 | [`company_eafp_vu_kho`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L41) | `무고 제조사` |
 | [`eafp_dai_vu_kho_unlocked_tt`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L42) | `#b $je_eafp_dai_industry$#! [concept_journal_entry](을)를 완료함` |
 | [`eafp_dai_industry_vu_kho_company_tt`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L43) | `#b $company_eafp_vu_kho$#! [concept_company]의 [concept_journal_entry] 요건을 충족합니다. 설립하려면 $STATE_ANNAM$(을)를 편입하고 그곳에 [GetBuildingType('building_motor_industry').GetName](을)를 #v 3#!단계 이상 갖춰야 합니다.` |
-| [`eafp_map_dai_industry_tonkin`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L45) | `#b 검은 돌의 땅#!\n[GetBuildingType('building_coal_mine').GetName] #v 10#!단계, [GetBuildingType('building_port').GetName] #v 3#!단계` |
-| [`eafp_map_dai_industry_annam`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L46) | `#b 무고의 땅#!\n[GetBuildingType('building_motor_industry').GetName] #v 3#!단계, [GetBuildingType('building_port').GetName] #v 3#!단계` |
-| [`eafp_map_dai_industry_mekong`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L47) | `#b 물길의 땅#!\n[GetBuildingType('building_port').GetName] #v 3#!단계` |
+| [`eafp_map_dai_industry_tonkin`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L45) | `[GetScriptedGui('eafp_dai_industry_map_tonkin').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.GetOwner.MakeScope).End)]` |
+| [`eafp_map_dai_industry_annam`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L46) | `[GetScriptedGui('eafp_dai_industry_map_annam').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.GetOwner.MakeScope).End)]` |
+| [`eafp_map_dai_industry_mekong`](../localization/korean/eafp_vietnam_industry_l_korean.yml#L47) | `[GetScriptedGui('eafp_dai_industry_map_mekong').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.GetOwner.MakeScope).End)]` |
 
 </details>
 
@@ -4936,15 +4936,15 @@ flowchart TD
 | [`eafp_dai_proclaim_southern_order_decision`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L56) | `남방 질서 선포` |
 | [`eafp_dai_proclaim_southern_order_decision_desc`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L57) | `인도차이나와 중국 남부에서 서양의 지배가 끝났음을 남해 여러 나라에 선포한다.\n\n$eafp_dai_proclaim_southern_order_decision_tooltip$` |
 | [`eafp_dai_proclaim_southern_order_decision_tooltip`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L58) | `\"$je_eafp_dai_expel_west$\" 일지 항목을 완료합니다. $geographic_region_indonesia$에서도 서양 세력을 모두 몰아냈다면 \"남해의 주인\" 결말을, 그렇지 않다면 \"$je_eafp_dai_expel_west$\" 결말을 맞이합니다.` |
-| [`eafp_map_dai_ours`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L89) | `#b [THIS.GetState.GetName]#!: #P 우리 세력#!` |
-| [`eafp_map_dai_foreign`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L90) | `#b [THIS.GetState.GetName]#!: #v [THIS.GetState.GetOwner.GetName]#! 영토` |
-| [`eafp_map_dai_decentralized`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L91) | `#b [THIS.GetState.GetName]#!: 분권형 국가의 영토 (조건에서 제외)` |
-| [`eafp_map_dai_port`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L92) | `#b [THIS.GetState.GetName]#!: 서양 세력의 영토\n이 땅에 서양 세력이 남아 있어도 됩니다. 다만 양광 세 지역에 각각 조약항이 아닌 직할지가 있어야 하며, 적어도 한 지역은 전부 장악해야 합니다.` |
-| [`eafp_map_dai_optional`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L93) | `#b [THIS.GetState.GetName]#!: #v [THIS.GetState.GetOwner.GetName]#! 영토\n\"백월의 제국\" 결말에만 필요합니다.` |
-| [`eafp_map_dai_western`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L94) | `#b [THIS.GetState.GetName]#!: #N 서양 세력#! ([THIS.GetState.GetOwner.GetName])` |
-| [`eafp_map_dai_western_subject`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L95) | `#b [THIS.GetState.GetName]#!: #N 서양 세력의 종속국#! ([THIS.GetState.GetOwner.GetName])` |
-| [`eafp_map_dai_bystander`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L96) | `#b [THIS.GetState.GetName]#!: [THIS.GetState.GetOwner.GetName] (조건과 무관)` |
-| [`eafp_map_dai_indonesia_note`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L97) | `이 지역은 \"남해의 주인\" 결말에만 필요합니다.` |
+| [`eafp_map_dai_hegemony`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L89) | `[GetScriptedGui('eafp_map_dai_hegemony_requirements').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.MakeScope).End)]` |
+| [`eafp_map_dai_liangguang`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L90) | `[GetScriptedGui('eafp_map_dai_liangguang_requirements').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.MakeScope).End)]` |
+| [`eafp_map_dai_decentralized`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L91) | `[concept_decentralized_nation]의 영토는 [concept_journal_entry]의 완료 조건에 포함되지 #b 않음#!` |
+| [`eafp_map_dai_port`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L92) | `이 [concept_state_region]의 수복 조건에서 서양 세력의 영토는 제외됨\n@information! 양광의 세 지역에 각각 [concept_treaty_port] 이외의 직할지가 있어야 하며, 그중 한 곳 이상을 전부 소유해야 함` |
+| [`eafp_map_dai_optional`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L93) | `@information! 이 [concept_state_region]은 #b $eafp_dai_baiyue_empire$#! 결말에만 필요함` |
+| [`eafp_map_dai_western`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L94) | `[THIS.GetState.GetOwner.GetName]의 [concept_primary_culture] 중 하나가 $heritage_group_european$계임` |
+| [`eafp_map_dai_western_subject`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L95) | `최상위 [concept_overlord]인 [THIS.GetState.GetOwner.GetTopOverlord.GetName]의 [concept_primary_culture] 중 하나가 $heritage_group_european$계임` |
+| [`eafp_map_dai_not_western`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L96) | `해당 [concept_state]는 서양 세력의 소유가 #b 아님#!` |
+| [`eafp_map_dai_indonesia_note`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L97) | `@information! 이 지역의 서양 세력은 #b $eafp_dai_lord_of_southern_seas$#! 결말에만 영향을 미침` |
 | [`NVT`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L98) | `남월` |
 | [`NVT_ADJ`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L99) | `남월` |
 | [`dyn_c_eafp_great_nanyue`](../localization/korean/eafp_vietnam_expansion_l_korean.yml#L100) | `대남월` |

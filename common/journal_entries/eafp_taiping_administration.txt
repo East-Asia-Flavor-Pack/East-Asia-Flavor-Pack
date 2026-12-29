@@ -58,20 +58,6 @@
 	}
 
 	outcome = {
-		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = {
-			NOT = { has_journal_entry = je_taiping_revolution }
-		}
-		effect = {
-			hidden_effect = {
-				set_variable = taiping_house_on_sand_ended
-				eafp_taiping_cleanup_administration = yes
-			}
-		}
-	}
-
-	outcome = {
 		header = je_standard_failure_header
 		effect_header = je_standard_on_failure_header
 		color = "blue_negative"
@@ -111,6 +97,32 @@
 				eafp_taiping_cleanup_administration = yes
 			}
 			trigger_event = { id = heavenly.1004 popup = yes }
+		}
+	}
+
+	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		trigger = {
+			NOT = { has_journal_entry = je_taiping_revolution }
+			hidden_trigger = {
+				NOR = {
+					OR = {
+						NOT = { exists = c:CHI }
+						has_global_variable = china_shatters
+					}
+					scope:journal_entry = { "scripted_bar_progress(taiping_revolutionary_fervor_progress_bar)" <= 0 }
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = eafp_je_taiping_admin_ends_tt
+			hidden_effect = {
+				set_variable = taiping_house_on_sand_ended
+				eafp_taiping_cleanup_administration = yes
+			}
 		}
 	}
 
@@ -165,34 +177,12 @@ je_taiping_internal_conflict = {
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
 			custom_tooltip = {
-				text = taiping_internal_conflict_complete
-				hidden_trigger = {
-					has_variable = taiping_house_on_sand_succeeded
-				}
+				text = eafp_je_taiping_house_succeeded_tt
+				has_variable = taiping_house_on_sand_succeeded
 			}
 		}
 		effect = {
 			remove_modifier = internal_conflict_in_tpg
-			remove_modifier = taiping_coup_aftermath_modifier
-			remove_variable = taiping_internal_conflict
-			remove_variable = taiping_house_on_sand_succeeded
-			remove_variable = taiping_house_on_sand_ended
-		}
-	}
-
-	outcome = {
-		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = {
-			OR = {
-				has_variable = taiping_house_on_sand_ended
-				NOR = {
-					has_law_or_variant = law_type:law_monarchy
-					has_law_or_variant = law_type:law_theocracy
-				}
-			}
-		}
-		effect = {
 			remove_modifier = taiping_coup_aftermath_modifier
 			remove_variable = taiping_internal_conflict
 			remove_variable = taiping_house_on_sand_succeeded
@@ -231,6 +221,39 @@ je_taiping_internal_conflict = {
 				value = 100
 			}
 			trigger_event = { id = heavenly.1008 popup = yes }
+		}
+	}
+
+	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		trigger = {
+			OR = {
+				custom_tooltip = {
+					text = eafp_je_taiping_house_ended_tt
+					has_variable = taiping_house_on_sand_ended
+				}
+				NOR = {
+					has_law_or_variant = law_type:law_monarchy
+					has_law_or_variant = law_type:law_theocracy
+				}
+			}
+			hidden_trigger = {
+				NOR = {
+					has_variable = taiping_house_on_sand_succeeded
+					scope:journal_entry = { "scripted_bar_progress(taiping_internal_conflict_progress_bar)" >= 100 }
+				}
+			}
+		}
+		effect = {
+			remove_modifier = taiping_coup_aftermath_modifier
+			hidden_effect = {
+				remove_variable = taiping_internal_conflict
+				remove_variable = taiping_house_on_sand_succeeded
+				remove_variable = taiping_house_on_sand_ended
+			}
 		}
 	}
 

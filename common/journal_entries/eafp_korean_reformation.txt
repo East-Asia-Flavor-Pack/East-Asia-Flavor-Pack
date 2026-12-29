@@ -853,12 +853,24 @@ je_gunmin_dongchi = {
 	}
 
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
 			NOT = { has_law_or_variant = law_type:law_monarchy }
+			hidden_trigger = {
+				NOR = {
+					je:je_gunmin_dongchi ?= { "scripted_bar_progress(eafp_progress_bar_gunmin_dongchi_enlightenment)" >= 100 }
+					je:je_gunmin_dongchi ?= { "scripted_bar_progress(eafp_progress_bar_gunmin_dongchi_antiwestern)" >= 100 }
+				}
+			}
 		}
 		effect = {
+			show_as_tooltip = {
+				remove_modifier = modifier_suffrage_support_socdem_party
+			}
+			custom_tooltip = eafp_je_gunmin_dongchi_end_tt
 			hidden_effect = {
 				gunmin_dongchi_clean_effect = yes
 			}
@@ -1113,15 +1125,45 @@ je_gunmin_dongchi_enlightenment_coup = {
 	}
 
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
 			NOT = { has_law_or_variant = law_type:law_monarchy }
+			hidden_trigger = {
+				NOR = {
+					AND = {
+						has_law_or_variant = law_type:law_dedicated_police
+						has_law_or_variant = law_type:law_professional_army
+						NOT = { has_law_or_variant = law_type:law_outlawed_dissent }
+						NOT = { has_law_or_variant = law_type:law_censorship }
+						NOT = { has_law_or_variant = law_type:law_no_womens_rights }
+						NOT = { has_law_or_variant = law_type:law_state_religion }
+						NOT = { has_law_or_variant = law_type:law_guild_system }
+						country_has_voting_franchise = yes
+						OR = {
+							ig:ig_intelligentsia ?= { is_in_government = yes }
+							ig:ig_industrialists ?= { is_in_government = yes }
+						}
+					}
+					OR = {
+						has_law_or_variant = law_type:law_serfdom
+						has_law_or_variant = law_type:law_traditionalism
+						has_law_or_variant = law_type:law_isolationism
+						has_law_or_variant = law_type:law_land_based_taxation
+						je:je_gunmin_dongchi_enlightenment_coup ?= {
+							"scripted_bar_progress(eafp_progress_bar_gunmin_dongchi_enlightenment_coup_anticoup)" >= 100
+						}
+					}
+				}
+			}
 		}
 		effect = {
 			hidden_effect = {
 				gunmin_dongchi_clean_effect = yes
 			}
+			custom_tooltip = NO_EFFECTS
 		}
 	}
 
@@ -1352,15 +1394,38 @@ je_gunmin_dongchi_antiwestern_coup = {
 	}
 
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
 			NOT = { has_law_or_variant = law_type:law_monarchy }
+			hidden_trigger = {
+				NOR = {
+					AND = {
+						has_law_or_variant = law_type:law_no_womens_rights
+						OR = {
+							ig:ig_landowners ?= { is_in_government = yes }
+							ig:ig_devout ?= { is_in_government = yes }
+						}
+					}
+					OR = {
+						NOT = { has_law_or_variant = law_type:law_autocracy }
+						NOT = { has_law_or_variant = law_type:law_state_religion }
+						NOT = { has_law_or_variant = law_type:law_isolationism }
+						NOT = { has_law_or_variant = law_type:law_censorship }
+						je:je_gunmin_dongchi_antiwestern_coup ?= {
+							"scripted_bar_progress(eafp_progress_bar_gunmin_dongchi_antiwestern_coup_anticoup)" >= 100
+						}
+					}
+				}
+			}
 		}
 		effect = {
 			hidden_effect = {
 				gunmin_dongchi_clean_effect = yes
 			}
+			custom_tooltip = NO_EFFECTS
 		}
 	}
 

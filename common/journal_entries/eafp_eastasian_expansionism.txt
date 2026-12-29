@@ -77,52 +77,83 @@
 		modifier_mass_paranoia
 	}
 
+	# 수도 전략 지역 밖의 복합 자원 주는 소유 관계와 무관하게 석유색 바탕을 쓴다.
+	map_color = {
+		if = {
+			limit = { eafp_expansionism_map_target = yes }
+			if = {
+				limit = { eafp_expansionism_map_dual_resource = yes }
+				value = "oil"
+			}
+			else_if = {
+				limit = { owner = { is_local_player = yes } }
+				value = "eafp_expansionism_direct_green"
+			}
+			else_if = {
+				limit = { eafp_expansionism_map_subject = yes }
+				value = "eafp_expansionism_subject_blue"
+			}
+			else_if = {
+				limit = {
+					eafp_expansionism_map_capital = no
+					eafp_expansionism_map_resource = yes
+				}
+				value = "eafp_map_neutral"
+			}
+			else = { value = "eafp_expansionism_target_red" }
+		}
+	}
+	# 석유색 바탕에는 고무색 줄무늬를 얹는다. 수도 전략 지역은 기존 소유 색과 석유 우선순위를 유지한다.
+	map_color_second = {
+		if = {
+			limit = { eafp_expansionism_regular_state = yes }
+			if = {
+				limit = { eafp_expansionism_map_dual_resource = yes }
+				value = "rubber"
+			}
+			else_if = {
+				limit = { eafp_expansionism_map_oil = yes }
+				value = "oil"
+			}
+			else_if = {
+				limit = { eafp_expansionism_map_rubber = yes }
+				value = "rubber"
+			}
+		}
+	}
+	map_tooltip = {
+		if = {
+			limit = { eafp_expansionism_map_target = yes }
+			if = {
+				limit = { owner ?= { is_local_player = yes } }
+				custom_tooltip_no_bullet = eafp_map_expansionism_direct
+			}
+			else_if = {
+				limit = { eafp_expansionism_map_subject = yes }
+				custom_tooltip_no_bullet = eafp_map_expansionism_subject
+			}
+			else = { custom_tooltip_no_bullet = eafp_map_state_owner }
+			if = {
+				limit = { eafp_expansionism_map_capital = yes }
+				custom_tooltip_no_bullet = eafp_map_expansionism_capital
+			}
+			if = {
+				limit = { eafp_expansionism_map_oil = yes }
+				custom_tooltip_no_bullet = eafp_map_expansionism_oil
+			}
+			if = {
+				limit = { eafp_expansionism_map_rubber = yes }
+				custom_tooltip_no_bullet = eafp_map_expansionism_rubber
+			}
+		}
+	}
+
 	outcome = {
 		header = je_standard_completion_header
 		effect_header = je_standard_on_completion_header
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
-		trigger = {
-			custom_tooltip = {
-				text = has_states_least_two_strategic_region_tt
-				any_scope_state = {
-					NOT = {
-						region = ROOT.capital.region
-					}
-				}
-			}
-
-			any_scope_state = {
-				count = all
-				region = {
-					custom_description = {
-						text = country_owns_entire_strategic_region
-						object = ROOT
-						any_scope_state = {
-							count = all
-							owner = ROOT
-						}
-					}
-				}
-			}
-
-			any_neighbouring_state = {
-				count = all
-				region = {
-					custom_description = {
-						text = country_or_subject_owns_entire_strategic_region
-						object = ROOT
-						any_scope_state = {
-							count = all
-							OR = {
-								owner = ROOT
-								owner = { is_subject_of = ROOT }
-							}
-						}
-					}
-				}
-			}
-		}
+		trigger = { eafp_expansionism_complete = yes }
 		effect = {
 			if = {
 				limit = { has_modifier = modifier_extremists_complain }
@@ -147,53 +178,7 @@
 				aggressive_diplomatic_plays_permitted = no
 				is_country_type = unrecognized
 			}
-			# A fulfilled objective wins if both ending conditions are met.
-			hidden_trigger = {
-				NOT = {
-					AND = {
-						custom_tooltip = {
-							text = has_states_least_two_strategic_region_tt
-							any_scope_state = {
-								NOT = {
-									region = ROOT.capital.region
-								}
-							}
-						}
-
-						any_scope_state = {
-							count = all
-							region = {
-								custom_description = {
-									text = country_owns_entire_strategic_region
-									object = ROOT
-									any_scope_state = {
-										count = all
-										owner = ROOT
-									}
-								}
-							}
-						}
-
-						any_neighbouring_state = {
-							count = all
-							region = {
-								custom_description = {
-									text = country_or_subject_owns_entire_strategic_region
-									object = ROOT
-									any_scope_state = {
-										count = all
-										OR = {
-											owner = ROOT
-											owner = { is_subject_of = ROOT }
-										}
-									}
-								}
-							}
-						}
-
-					}
-				}
-			}
+			hidden_trigger = { NOT = { eafp_expansionism_complete = yes } }
 		}
 		effect = {
 			if = {
@@ -205,20 +190,39 @@
 	}
 
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
-			any_country = {
-				NOT = { THIS = ROOT }
-				any_primary_culture = {
-					has_discrimination_trait_group = heritage_group_east_asian
+			custom_tooltip = {
+				text = eafp_expansionism_invalidation_tt
+				any_country = {
+					NOT = { THIS = ROOT }
+					any_primary_culture = {
+						has_discrimination_trait_group = heritage_group_east_asian
+					}
+					is_country_type = recognized
+					aggressive_diplomatic_plays_permitted = yes
+					is_subject = no
 				}
-				is_country_type = recognized
-				aggressive_diplomatic_plays_permitted = yes
-				is_subject = no
+			}
+			hidden_trigger = {
+				NOR = {
+					eafp_expansionism_complete = yes
+					OR = {
+						je:je_eastasian_expansionism ?= { "scripted_bar_progress(eastasian_expansionism_paranoia_progress_bar)" >= 100 }
+						is_subject = yes
+						aggressive_diplomatic_plays_permitted = no
+						is_country_type = unrecognized
+					}
+				}
 			}
 		}
 		effect = {
+			show_as_tooltip = {
+				remove_modifier = modifier_mass_paranoia
+			}
 			if = {
 				limit = { has_modifier = modifier_extremists_complain }
 				remove_modifier = modifier_extremists_complain

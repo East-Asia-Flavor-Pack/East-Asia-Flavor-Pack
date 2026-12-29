@@ -68,7 +68,14 @@ eafp_mgl_empire.1 = {
 			}
 		}
 		every_state_region_in_eafp_mgl_empire_hexi = {
-			limit = { NOT = { ROOT = { has_claim = PREV } } }
+			limit = {
+				NOT = { ROOT = { has_claim = PREV } }
+				any_scope_state = {
+					is_treaty_port = no
+					exists = owner
+					owner = { NOR = { this = ROOT is_subject_of = ROOT } }
+				}
+			}
 			add_claim = ROOT
 		}
 		add_journal_entry = { type = je_eafp_mgl_empire_hexi }
@@ -110,13 +117,29 @@ eafp_mgl_empire.2 = {
 			base = 80
 		}
 		every_state_region_in_eafp_mgl_empire_north = {
-			limit = { NOT = { ROOT = { has_claim = PREV } } }
+			limit = {
+				NOT = { ROOT = { has_claim = PREV } }
+				any_scope_state = {
+					is_treaty_port = no
+					exists = owner
+					owner = { NOR = { this = ROOT is_subject_of = ROOT } }
+				}
+			}
 			add_claim = ROOT
 		}
 		add_journal_entry = { type = je_eafp_mgl_empire_beyond_the_wall }
 		hidden_effect = {
 			if = {
-				limit = { is_player = no }
+				limit = {
+					is_player = no
+					NOT = {
+						any_state_in_eafp_mgl_empire_north = {
+							filter = { is_treaty_port = no }
+							owner ?= { OR = { this = ROOT is_subject_of = ROOT } }
+							percent >= 0.75
+						}
+					}
+				}
 				every_country = {
 					limit = {
 						NOT = { this = ROOT }
@@ -160,7 +183,14 @@ eafp_mgl_empire.3 = {
 			base = 80
 		}
 		every_state_region_in_eafp_mgl_empire_capital = {
-			limit = { NOT = { ROOT = { has_claim = PREV } } }
+			limit = {
+				NOT = { ROOT = { has_claim = PREV } }
+				any_scope_state = {
+					is_treaty_port = no
+					exists = owner
+					owner = { NOR = { this = ROOT is_subject_of = ROOT } }
+				}
+			}
 			add_claim = ROOT
 		}
 		add_journal_entry = { type = je_eafp_mgl_empire_city_of_the_khan }
@@ -210,13 +240,41 @@ eafp_mgl_empire.4 = {
 			base = 80
 		}
 		every_state_region_in_eafp_mgl_empire_west = {
-			limit = { NOT = { ROOT = { has_claim = PREV } } }
+			limit = {
+				NOT = { ROOT = { has_claim = PREV } }
+				any_scope_state = {
+					is_treaty_port = no
+					exists = owner
+					owner = {
+						NOR = {
+							this = ROOT
+							is_subject_of = ROOT
+							eafp_mgl_shares_steppe_league_with = { COUNTRY = ROOT }
+						}
+					}
+				}
+			}
 			add_claim = ROOT
 		}
 		add_journal_entry = { type = je_eafp_mgl_empire_sunset_steppe }
 		hidden_effect = {
 			if = {
-				limit = { is_player = no }
+				limit = {
+					is_player = no
+					NOT = {
+						any_state_in_eafp_mgl_empire_west = {
+							filter = { is_treaty_port = no }
+							owner ?= {
+								OR = {
+									this = ROOT
+									is_subject_of = ROOT
+									eafp_mgl_shares_steppe_league_with = { COUNTRY = ROOT }
+								}
+							}
+							percent >= 0.75
+						}
+					}
+				}
 				every_country = {
 					limit = {
 						NOT = { this = ROOT }

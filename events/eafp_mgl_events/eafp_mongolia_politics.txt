@@ -169,7 +169,7 @@ eafp_mgl.108 = {
 	}
 }
 
-############ 독립과 첫 내각 ############
+############ 독립과 복드 칸의 즉위 ############
 
 eafp_mgl.103 = {
 	dlc = dlc_eafp
@@ -284,6 +284,12 @@ eafp_mgl.400 = {
 	event_image = { video = "southamerica_aristocrats" }
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 	icon = "gfx/interface/icons/event_icons/event_default.dds"
+	cancellation_trigger = {
+		NAND = {
+			has_journal_entry = je_eafp_mgl_echoes_of_chinggis
+			has_variable = eafp_mgl_steppe_league_member
+		}
+	}
 	option = {
 		name = eafp_mgl.400.a
 		default_option = yes
@@ -307,7 +313,12 @@ eafp_mgl.407 = {
 		name = eafp_mgl.407.a
 		default_option = yes
 		every_country = {
-			limit = { is_eafp_mongolia = no has_variable = eafp_mgl_steppe_league_member }
+			limit = {
+				is_eafp_mongolia = no
+				has_variable = eafp_mgl_steppe_league_member
+				is_country_alive = yes
+				OR = { is_subject = no top_overlord ?= ROOT }
+			}
 			change_relations = { country = root value = 10 }
 		}
 		trigger_event = { id = eafp_mgl.409 days = 1 popup = yes }
@@ -328,15 +339,25 @@ eafp_mgl.408 = {
 	icon = "gfx/interface/icons/event_icons/event_default.dds"
 	trigger = {
 		has_variable = eafp_mgl_invited_to_steppe_league
+		has_journal_entry = je_eafp_mgl_echoes_of_chinggis
+		exists = scope:eafp_mgl_host
+		scope:eafp_mgl_host ?= {
+			is_country_alive = yes
+			has_variable = eafp_mgl_steppe_league_member
+			has_journal_entry = je_eafp_mgl_echoes_of_chinggis
+		}
 		is_eafp_mgl_steppe_league_candidate = yes
 	}
 	cancellation_trigger = {
-		OR = { NOR = { exists = c:MGL exists = c:YMU } NOT = { has_journal_entry = je_eafp_mgl_echoes_of_chinggis } }
-	}
-	# 초원 칸국을 형성하면 태그가 바뀌므로, 초청한 나라를 먼저 찾아 둔다.
-	immediate = {
-		c:MGL ?= { save_scope_as = eafp_mgl_host }
-		c:YMU ?= { save_scope_as = eafp_mgl_host }
+		NAND = {
+			has_journal_entry = je_eafp_mgl_echoes_of_chinggis
+			exists = scope:eafp_mgl_host
+			scope:eafp_mgl_host ?= {
+				is_country_alive = yes
+				has_variable = eafp_mgl_steppe_league_member
+				has_journal_entry = je_eafp_mgl_echoes_of_chinggis
+			}
+		}
 	}
 	option = {
 		name = eafp_mgl.408.a
@@ -346,7 +367,6 @@ eafp_mgl.408 = {
 			modifier = { trigger = { "relations(scope:eafp_mgl_host)" >= relations_threshold:cordial } add = 30 }
 			modifier = { trigger = { has_treaty_alliance_with = { TARGET = scope:eafp_mgl_host } } add = 50 }
 			modifier = { trigger = { has_treaty_defensive_pact_with = { TARGET = scope:eafp_mgl_host } } add = 30 }
-			modifier = { trigger = { has_treaty_support_independence_with = { TARGET = scope:eafp_mgl_host } } add = 40 }
 			modifier = { trigger = { is_subject = yes liberty_desire >= 50 } add = 20 }
 			modifier = { trigger = { is_subject = yes liberty_desire < 15 } add = -30 }
 			modifier = { trigger = { scope:eafp_mgl_host = { infamy >= infamy_threshold:infamous } } add = -30 }
@@ -355,10 +375,18 @@ eafp_mgl.408 = {
 		}
 		set_variable = eafp_mgl_steppe_league_acceptor
 		set_variable = eafp_mgl_steppe_league_member
+		scope:eafp_mgl_host ?= { change_relations = { country = root value = 20 } }
 		if = {
 			limit = {
 				is_subject = no
 				NOR = { has_treaty_alliance_with = { TARGET = scope:eafp_mgl_host } has_treaty_defensive_pact_with = { TARGET = scope:eafp_mgl_host } }
+				can_create_treaty = {
+					first_country = root
+					second_country = scope:eafp_mgl_host
+					is_draft = no
+					binding_period = { years = 5 }
+					articles_to_create = { { article = defensive_pact } }
+				}
 			}
 			create_treaty = {
 				first_country = root
@@ -368,7 +396,6 @@ eafp_mgl.408 = {
 				articles_to_create = { { article = defensive_pact } }
 			}
 		}
-		scope:eafp_mgl_host ?= { change_relations = { country = root value = 20 } }
 	}
 	option = {
 		name = eafp_mgl.408.b
@@ -398,15 +425,33 @@ eafp_mgl.409 = {
 			base = 30
 		}
 		add_modifier = { name = eafp_mgl_steppe_imperial_charter days = very_long_modifier_time }
-		custom_tooltip = {
-			text = eafp_mgl_claims_on_rejectors_tt
-			every_country = {
-				limit = { has_variable = eafp_mgl_steppe_league_immediate_rejector is_country_alive = yes }
-				capital ?= { state_region = { add_claim = root } }
+		if = {
+			limit = {
+				any_country = {
+					has_variable = eafp_mgl_steppe_league_immediate_rejector
+					is_country_alive = yes
+					capital ?= { NOT = { has_claim_by = root } }
+				}
+			}
+			custom_tooltip = {
+				text = eafp_mgl_claims_on_rejectors_tt
+				every_country = {
+					limit = {
+						has_variable = eafp_mgl_steppe_league_immediate_rejector
+						is_country_alive = yes
+						capital ?= { NOT = { has_claim_by = root } }
+					}
+					capital ?= { state_region = { add_claim = root } }
+				}
 			}
 		}
 		every_country = {
-			limit = { is_eafp_mongolia = no has_variable = eafp_mgl_steppe_league_member }
+			limit = {
+				is_eafp_mongolia = no
+				has_variable = eafp_mgl_steppe_league_member
+				is_country_alive = yes
+				OR = { is_subject = no top_overlord ?= ROOT }
+			}
 			change_relations = { country = root value = -20 }
 		}
 	}
@@ -420,7 +465,9 @@ eafp_mgl.409 = {
 		if = {
 			limit = {
 				is_in_power_bloc = no
-				country_rank >= rank_value:unrecognized_major_power
+				country_can_form_power_bloc = yes
+				has_dlc_feature = power_bloc_features
+				NOT = { has_law_or_variant = law_type:law_national_militia }
 			}
 			create_power_bloc = {
 				name = eafp_mgl_steppe_covenant
@@ -428,14 +475,18 @@ eafp_mgl.409 = {
 				identity = identity_military_treaty_organization
 				principle = principle_defensive_cooperation_1
 			}
-			every_country = {
-				limit = {
-					is_eafp_mongolia = no
-					has_variable = eafp_mgl_steppe_league_member
-					is_subject = no
-					is_in_power_bloc = no
+			if = {
+				limit = { is_power_bloc_leader = yes }
+				every_country = {
+					limit = {
+						is_eafp_mongolia = no
+						has_variable = eafp_mgl_steppe_league_member
+						is_country_alive = yes
+						is_subject = no
+						is_in_power_bloc = no
+					}
+					join_power_bloc = root
 				}
-				join_power_bloc = root
 			}
 		}
 	}
