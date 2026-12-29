@@ -1,0 +1,146 @@
+﻿# 일부 조약항은 세이브를 불러온 뒤에도 조약이 유효하지만 주 자체의 판정에서 빠진다.
+# 바닐라 14_treaty_port의 조약항 프로빈스와 조약 수혜국을 함께 확인한다.
+eafp_expansionism_regular_state = {
+	is_treaty_port = no
+	trigger_if = {
+		limit = { controls_treaty_port_province = yes }
+		save_temporary_scope_as = eafp_expansionism_port
+		NOT = {
+			owner = {
+				any_scope_treaty = {
+					any_scope_article = {
+						has_type = treaty_port
+						target_country = scope:eafp_expansionism_port.owner
+						input_state.state_region ?= scope:eafp_expansionism_port.state_region
+					}
+				}
+			}
+		}
+	}
+}
+
+# 직접 소유한 주와 간접 종속국까지 포함한 종속국 소유 주를 합산한다.
+eafp_expansionism_controlled_by = {
+	owner = {
+		OR = {
+			THIS = $COUNTRY$
+			is_subject_of = $COUNTRY$
+		}
+	}
+}
+
+# 주 지역 기준. 조약항을 제외한 영토를 자국과 종속국이 함께 소유해도 한 번만 센다.
+eafp_expansionism_holds_state_region = {
+	any_scope_state = { eafp_expansionism_regular_state = yes }
+	any_scope_state = {
+		filter = { eafp_expansionism_regular_state = yes }
+		count = all
+		eafp_expansionism_controlled_by = { COUNTRY = $COUNTRY$ }
+	}
+}
+
+# 자원 발견이나 건물 건설에 앞서 매장지와 재배 적지를 판정한다.
+eafp_expansionism_resource = {
+	any_scope_state = {
+		eafp_expansionism_regular_state = yes
+		has_potential_resource = $RESOURCE$
+	}
+}
+
+# 성공과 실패가 같은 날에 겹치면 성공을 우선한다.
+eafp_expansionism_complete = {
+	custom_tooltip = {
+		text = eafp_expansionism_capital_tt
+		capital.region = {
+			any_scope_state = {
+				filter = { eafp_expansionism_regular_state = yes }
+				count = all
+				eafp_expansionism_controlled_by = { COUNTRY = ROOT }
+			}
+		}
+	}
+	custom_tooltip = {
+		text = eafp_expansionism_other_regions_tt
+		any_strategic_region = {
+			count >= 2
+			# 진출한 전략 지역에 한해 주 지역 단위로 계산한다.
+			NOT = { THIS = ROOT.capital.region }
+			any_scope_state = {
+				eafp_expansionism_regular_state = yes
+				eafp_expansionism_controlled_by = { COUNTRY = ROOT }
+			}
+			any_state_region = {
+				filter = {
+					is_state_region_land = yes
+					region = prev
+				}
+				percent >= 0.5
+				eafp_expansionism_holds_state_region = { COUNTRY = ROOT }
+			}
+		}
+	}
+	custom_tooltip = {
+		text = eafp_expansionism_oil_tt
+		eafp_expansionism_oil_count >= eafp_expansionism_resource_goal
+	}
+	custom_tooltip = {
+		text = eafp_expansionism_rubber_tt
+		eafp_expansionism_rubber_count >= eafp_expansionism_resource_goal
+	}
+}
+
+# 지도 바탕색은 분할된 주의 실제 소유국을 따른다. 완료 여부는 주 지역 전체로 판정한다.
+eafp_expansionism_map_subject = {
+	owner = { any_overlord_or_above = { is_local_player = yes } }
+}
+
+eafp_expansionism_map_owner = {
+	OR = {
+		owner = { is_local_player = yes }
+		eafp_expansionism_map_subject = yes
+	}
+}
+
+eafp_expansionism_map_capital = {
+	region = {
+		any_scope_state = {
+			is_capital = yes
+			owner = { is_local_player = yes }
+		}
+	}
+}
+
+eafp_expansionism_map_oil = {
+	state_region = { eafp_expansionism_resource = { RESOURCE = building_oil_rig } }
+}
+
+eafp_expansionism_map_rubber = {
+	state_region = { eafp_expansionism_resource = { RESOURCE = building_rubber_plantation } }
+}
+
+eafp_expansionism_map_resource = {
+	OR = {
+		eafp_expansionism_map_oil = yes
+		eafp_expansionism_map_rubber = yes
+	}
+}
+
+# 수도 전략 지역 밖에서 두 자원이 겹치면 바탕색과 줄무늬에 하나씩 표시한다.
+eafp_expansionism_map_dual_resource = {
+	eafp_expansionism_map_oil = yes
+	eafp_expansionism_map_rubber = yes
+	eafp_expansionism_map_capital = no
+}
+
+eafp_expansionism_map_target = {
+	eafp_expansionism_regular_state = yes
+	OR = {
+		eafp_expansionism_map_resource = yes
+		region = {
+			any_scope_state = {
+				eafp_expansionism_regular_state = yes
+				eafp_expansionism_map_owner = yes
+			}
+		}
+	}
+}
