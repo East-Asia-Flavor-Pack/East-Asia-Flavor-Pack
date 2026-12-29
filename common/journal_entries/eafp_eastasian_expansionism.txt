@@ -190,8 +190,10 @@
 	}
 
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
 			custom_tooltip = {
 				text = eafp_expansionism_invalidation_tt
@@ -205,21 +207,28 @@
 					is_subject = no
 				}
 			}
+			hidden_trigger = {
+				NOR = {
+					eafp_expansionism_complete = yes
+					OR = {
+						je:je_eastasian_expansionism ?= { "scripted_bar_progress(eastasian_expansionism_paranoia_progress_bar)" >= 100 }
+						is_subject = yes
+						aggressive_diplomatic_plays_permitted = no
+						is_country_type = unrecognized
+					}
+				}
+			}
 		}
 		effect = {
+			show_as_tooltip = {
+				remove_modifier = modifier_mass_paranoia
+			}
 			if = {
 				limit = { has_modifier = modifier_extremists_complain }
 				remove_modifier = modifier_extremists_complain
 			}
 			trigger_event = { id = eastasian_expansionism_events.3 popup = yes }
 		}
-	}
-
-	# invalid_outcome은 숨김을 유지하고, 판정 툴팁만 완료·실패 조건 아래에 표시한다.
-	widget = {
-		gui = "gui/journal_entry_widgets/eafp_je_eastasian_expansionism.gui"
-		name = "widget_je_eafp_expansionism_invalidation"
-		container = "custom_widget_container_7"
 	}
 
 	on_monthly_pulse = {

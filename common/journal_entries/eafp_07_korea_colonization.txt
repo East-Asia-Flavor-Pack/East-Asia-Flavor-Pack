@@ -268,8 +268,14 @@ REPLACE:je_colonize_korea = {
 			bureaucracy >= 0
 			approaching_bureaucracy_shortage = no
 			OR = {
-				eafp_ck_company_path = yes
-				eafp_ck_development_path = yes
+				custom_tooltip = {
+					text = eafp_ck_company_trigger_tt
+					eafp_ck_company_path = yes
+				}
+				custom_tooltip = {
+					text = eafp_ck_development_trigger_tt
+					eafp_ck_development_path = yes
+				}
 			}
 			owns_entire_state_region = STATE_SEOUL
 			owns_entire_state_region = STATE_BUSAN
@@ -372,30 +378,42 @@ REPLACE:je_colonize_korea = {
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
 			custom_tooltip = {
-				text = je_colonize_korea_fail_tt
+				text = eafp_ck_no_war_tt
 				NOT = { any_state_in_korea = { owner = { has_war_with = root } } }
-				OR = {
-					AND = {
+			}
+			OR = {
+				AND = {
+					custom_tooltip = {
+						text = eafp_ck_fewer_states_tt
 						NOT = {
 							any_scope_state = {
 								is_in_geographic_region = geographic_region_korea
 								count >= 5
 							}
 						}
+					}
+					custom_tooltip = {
+						text = eafp_ck_korea_freed_tt
 						c:KOR ?= {
 							NOT = {
 								is_subject_of_and_not_being_freed = root
 							}
 						}
 					}
-					AND = {
-						exists = c:KOR
+				}
+				AND = {
+					exists = c:KOR
+					custom_tooltip = {
+						text = eafp_ck_korea_freed_tt
 						c:KOR ?= {
 							NOT = {
 								is_subject_of_and_not_being_freed = root
 							}
 						}
 					}
+				}
+				custom_tooltip = {
+					text = eafp_ck_owns_no_states_tt
 					any_state_in_korea = {
 						count = all
 						NOT = {
@@ -436,14 +454,19 @@ REPLACE:je_colonize_korea = {
 	}
 
 	outcome = {
-		flags = { hidden invalid_outcome }
-		conclusion_desc = je_standard_failure_conclusion_desc
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
 		trigger = {
 			has_law = law_type:law_no_colonial_affairs
 		}
 		effect = {
-			hidden_effect = { eafp_ck_cleanup = yes }
-			je_colonize_korea_cleanup = yes
+			custom_tooltip = eafp_ck_policies_end_tt
+			hidden_effect = {
+				eafp_ck_cleanup = yes
+				je_colonize_korea_cleanup = yes
+			}
 		}
 	}
 

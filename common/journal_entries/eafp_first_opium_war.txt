@@ -23,16 +23,22 @@
 		effect = {}
 	}
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
 			OR = {
-				NOT = { exists = c:CHI }
-				NOT = { THIS = c:CHI }
+				hidden_trigger = { NOT = { exists = c:CHI } }
+				hidden_trigger = { NOT = { THIS = c:CHI } }
 				NOT = { exists = c:GBR }
 			}
 		}
-		effect = {}
+		effect = {
+			show_as_tooltip = {
+				remove_modifier = opium_wars_addiction_modifier
+			}
+		}
 	}
 	weight = 10000
 	should_be_pinned_by_default_uninvolved_or_context = yes
@@ -51,6 +57,7 @@ je_first_opium_war = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			hidden_trigger = { exists = scope:target }
 			NOT = { has_war_with = scope:target }
 			OR = {
 				scope:target ?= {
@@ -89,6 +96,7 @@ je_first_opium_war = {
 		color = "blue_negative"
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
+			hidden_trigger = { exists = scope:target }
 			NOT = { has_war_with = scope:target }
 			NOT = {
 				OR = {
@@ -130,13 +138,16 @@ je_first_opium_war = {
 		}
 	}
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
 			NOT = { exists = scope:target }
 		}
 		effect = {
-			remove_variable = opium_wars_aggressor
+			hidden_effect = { remove_variable = opium_wars_aggressor }
+			custom_tooltip = NO_EFFECTS
 		}
 	}
 
@@ -157,6 +168,11 @@ je_qing_first_opium_war = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			hidden_trigger = {
+				exists = c:CHI
+				THIS = c:CHI
+				exists = c:GBR
+			}
 			NOT = { has_war_with = c:GBR }
 			NOT = {
 				OR = {
@@ -203,6 +219,11 @@ je_qing_first_opium_war = {
 		color = "blue_negative"
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
+			hidden_trigger = {
+				exists = c:CHI
+				THIS = c:CHI
+				exists = c:GBR
+			}
 			NOT = { has_war_with = c:GBR }
 			OR = {
 				c:CHI = {
@@ -235,16 +256,18 @@ je_qing_first_opium_war = {
 	}
 
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
 			OR = {
-				NOT = { exists = c:CHI }
-				NOT = { THIS = c:CHI }
+				hidden_trigger = { NOT = { exists = c:CHI } }
+				hidden_trigger = { NOT = { THIS = c:CHI } }
 				NOT = { exists = c:GBR }
 			}
 		}
-		effect = {}
+		effect = { custom_tooltip = NO_EFFECTS }
 	}
 	weight = 10000
 	should_be_pinned_by_default_uninvolved_or_context = yes
@@ -264,26 +287,40 @@ je_first_opium_war_prohibition = {
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
 			OR = {
-				has_variable = opium_wars_won
-				has_variable = opium_wars_gave_in
-				has_variable = opium_wars_target
-				has_variable = lost_opium_wars
+				custom_tooltip = {
+					text = eafp_opium_wars_won_tt
+					has_variable = opium_wars_won
+				}
+				custom_tooltip = {
+					text = eafp_opium_wars_gave_in_tt
+					has_variable = opium_wars_gave_in
+				}
+				custom_tooltip = {
+					text = eafp_opium_wars_target_tt
+					has_variable = opium_wars_target
+				}
+				custom_tooltip = {
+					text = eafp_opium_wars_lost_tt
+					has_variable = lost_opium_wars
+				}
 				has_modifier = opium_wars_lost
 			}
 		}
 		effect = {}
 	}
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
 			OR = {
-				NOT = { exists = c:CHI }
-				NOT = { THIS = c:CHI }
+				hidden_trigger = { NOT = { exists = c:CHI } }
+				hidden_trigger = { NOT = { THIS = c:CHI } }
 				NOT = { exists = c:GBR }
 			}
 		}
-		effect = {}
+		effect = { custom_tooltip = NO_EFFECTS }
 	}
 	weight = 10000
 	should_be_pinned_by_default_uninvolved_or_context = yes
@@ -312,53 +349,6 @@ je_first_opium_war_legalization = {
 	}
 
 	outcome = {
-		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = {
-			OR = {
-				NOT = { exists = c:CHI }
-				NOT = { THIS = c:CHI }
-				has_variable = opium_wars_target
-				has_variable = opium_wars_gave_in
-				AND = {
-					OR = {
-						has_law = law_type:law_canton_system
-						has_law = law_type:law_isolationism
-					}
-					active_law:lawgroup_trade_policy ?= {
-						NOT = {
-							has_amendment = amendment_type:amendment_first_opium_war_legalization
-						}
-					}
-				}
-			}
-		}
-		effect = {
-			if = {
-				limit = {
-					NOT = { has_variable = opium_wars_target }
-					NOT = { has_variable = opium_wars_gave_in }
-					OR = {
-						has_law = law_type:law_canton_system
-						has_law = law_type:law_isolationism
-					}
-					active_law:lawgroup_trade_policy ?= {
-						NOT = {
-							has_amendment = amendment_type:amendment_first_opium_war_legalization
-						}
-					}
-				}
-				add_modifier = {
-					name = eafp_first_opium_war_legalization_repealed_decay
-					days = normal_modifier_time
-					is_decaying = yes
-				}
-				trigger_event = { id = first_opium_war.201 popup = yes }
-			}
-		}
-	}
-
-	outcome = {
 		header = JOURNAL_ENTRY_TIMEOUT
 		effect_header = JOURNAL_ENTRY_ON_TIMEOUT
 		color = "blue_negative"
@@ -366,6 +356,75 @@ je_first_opium_war_legalization = {
 		flags = { timeout }
 		effect = {
 			trigger_event = { id = first_opium_war.201 popup = yes }
+		}
+	}
+
+	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		trigger = {
+			OR = {
+				hidden_trigger = { NOT = { exists = c:CHI } }
+				hidden_trigger = { NOT = { THIS = c:CHI } }
+				custom_tooltip = {
+					text = eafp_opium_wars_target_tt
+					has_variable = opium_wars_target
+				}
+				custom_tooltip = {
+					text = eafp_opium_wars_gave_in_tt
+					has_variable = opium_wars_gave_in
+				}
+				custom_tooltip = {
+					text = eafp_je_opium_amendment_lost_tt
+					AND = {
+						OR = {
+							has_law = law_type:law_canton_system
+							has_law = law_type:law_isolationism
+						}
+						active_law:lawgroup_trade_policy ?= {
+							NOT = {
+								has_amendment = amendment_type:amendment_first_opium_war_legalization
+							}
+						}
+					}
+				}
+			}
+			hidden_trigger = {
+				NOT = {
+					AND = {
+						market = { mg:opium = { market_goods_pricier <= 0 } }
+						scaled_gold_reserves >= 0.2
+					}
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = eafp_je_opium_repeal_effect_tt
+			hidden_effect = {
+				if = {
+					limit = {
+						NOT = { has_variable = opium_wars_target }
+						NOT = { has_variable = opium_wars_gave_in }
+						OR = {
+							has_law = law_type:law_canton_system
+							has_law = law_type:law_isolationism
+						}
+						active_law:lawgroup_trade_policy ?= {
+							NOT = {
+								has_amendment = amendment_type:amendment_first_opium_war_legalization
+							}
+						}
+					}
+					add_modifier = {
+						name = eafp_first_opium_war_legalization_repealed_decay
+						days = normal_modifier_time
+						is_decaying = yes
+					}
+					trigger_event = { id = first_opium_war.201 popup = yes }
+				}
+			}
 		}
 	}
 	timeout = 3600

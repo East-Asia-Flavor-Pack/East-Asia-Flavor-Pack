@@ -28,34 +28,13 @@ je_korean_kings_health = {
 	}
 
 	outcome = {
-		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = {
-			OR = {
-				country_has_monarchy_law = no
-				has_variable = eafp_kor_dynasty_ended
-			}
-		}
-		effect = {
-			remove_variable = no_heirs
-			var:eafp_kor_revolt_country ?= { remove_variable = no_heirs }
-			# 시작 군주와 이후 책봉·즉위한 왕족의 보호를 해제한다.
-			every_scope_character = {
-				limit = { has_variable = eafp_kor_royal_generation }
-				set_character_busy_and_immortal = no
-				remove_variable = regency_complete
-			}
-		}
-	}
-
-	outcome = {
 		header = je_standard_completion_header
 		effect_header = je_standard_on_completion_header
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
 			country_has_monarchy_law = yes
-			NOT = { has_variable = eafp_kor_dynasty_ended }
+			hidden_trigger = { NOT = { has_variable = eafp_kor_dynasty_ended } }
 			has_technology_researched = quinine
 		}
 		effect = {
@@ -98,6 +77,35 @@ je_korean_kings_health = {
 		}
 		effect = {
 
+		}
+	}
+
+	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		trigger = {
+			OR = {
+				country_has_monarchy_law = no
+				custom_tooltip = {
+					text = eafp_kor_dynasty_ended_tt
+					has_variable = eafp_kor_dynasty_ended
+				}
+			}
+		}
+		effect = {
+			hidden_effect = {
+				remove_variable = no_heirs
+				var:eafp_kor_revolt_country ?= { remove_variable = no_heirs }
+				# 시작 군주와 이후 책봉·즉위한 왕족의 보호를 해제한다.
+				every_scope_character = {
+					limit = { has_variable = eafp_kor_royal_generation }
+					set_character_busy_and_immortal = no
+					remove_variable = regency_complete
+				}
+			}
+			custom_tooltip = NO_EFFECTS
 		}
 	}
 
@@ -440,11 +448,18 @@ je_yangjeon = {
 
 	# A commission victory supersedes a survey still in progress.
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = { has_variable = eafp_var_sam_all_clear }
+		trigger = {
+			custom_tooltip = {
+				text = je_korean_land_problem_complete_cond_tt
+				has_variable = eafp_var_sam_all_clear
+			}
+		}
 		effect = {
-			remove_variable = eafp_var_yangjeon_weekly
+			hidden_effect = { remove_variable = eafp_var_yangjeon_weekly }
 			remove_modifier = eafp_modi_yangjeon_cost
 		}
 	}
@@ -933,16 +948,33 @@ je_samjeong_ijeongcheong = {
 	}
 
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
 			scope:ruler_scope = {
 				is_character_alive = no
 			}
+			hidden_trigger = {
+				NOR = {
+					samjeong_ijeongcheong_goals_completed >= 9
+					scope:journal_entry = { "scripted_bar_progress(eafp_progress_bar_samjeong_ijeongcheong_timer)" <= 0 }
+				}
+			}
 		}
 		effect = {
+			show_as_tooltip = {
+				remove_modifier = eafp_modi_samjeong_ijeongcheong
+			}
 			trigger_event = { id = eafp_kor_mainline.230 popup = yes }
-			remove_variable = eafp_var_samjeong_ijeongcheong_start_gdp
+			hidden_effect = { remove_variable = eafp_var_samjeong_ijeongcheong_start_gdp }
+		}
+		event_outcome_effect_desc = {
+			header = eafp_kor_mainline.230.oa
+			effect = {
+				add_radicals = { value = 0.01 strata = lower }
+			}
 		}
 	}
 
@@ -1099,33 +1131,15 @@ je_korean_regent = {
 	}
 
 	outcome = {
-		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = {
-			OR = {
-				has_variable = eafp_kor_dynasty_ended
-				country_je_sedo_politics_is_invalid = yes
-				NOT = { has_variable = eafp_var_je_regent_regnal_year }
-			}
-		}
-		effect = {
-			var:eafp_var_je_regent_character ?= {
-				post_notification = eafp_message_end_regent
-				set_character_busy_and_immortal = no
-			}
-			remove_variable = eafp_var_je_regent_regnal_year
-			remove_variable = eafp_var_je_regent_character
-		}
-	}
-
-	outcome = {
 		header = je_standard_completion_header
 		effect_header = je_standard_on_completion_header
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
-			country_je_sedo_politics_is_invalid = no
-			NOT = { has_variable = eafp_kor_dynasty_ended }
+			hidden_trigger = {
+				country_je_sedo_politics_is_invalid = no
+				NOT = { has_variable = eafp_kor_dynasty_ended }
+			}
 			ruler ?= {
 				is_adult = yes
 			}
@@ -1143,25 +1157,60 @@ je_korean_regent = {
 				}
 				remove_variable = eafp_var_je_regent_regnal_year
 				remove_variable = eafp_var_je_regent_character
+			}
+			if = {
+				limit = {
+					ruler = { has_template = eafp_kor_yi_hwan_character_template }
+				}
+				trigger_event = { id = eafp_kor_mainline.105 }
+			}
+			else_if = {
+				limit = {
+					ruler = { has_template = eafp_kor_yi_byeon_character_template }
+				}
+				trigger_event = { id = eafp_kor_mainline.106 }
+			}
+			else_if = {
+				limit = {
+					ruler = { has_template = eafp_kor_yi_hyeong_character_template }
+				}
+				trigger_event = { id = eafp_kor_mainline.107 }
+			}
+		}
+	}
 
-				if = {
-					limit = {
-						ruler = { has_template = eafp_kor_yi_hwan_character_template }
-					}
-					trigger_event = { id = eafp_kor_mainline.105 }
+	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		trigger = {
+			OR = {
+				custom_tooltip = {
+					text = eafp_kor_dynasty_ended_tt
+					has_variable = eafp_kor_dynasty_ended
 				}
-				else_if = {
-					limit = {
-						ruler = { has_template = eafp_kor_yi_byeon_character_template }
-					}
-					trigger_event = { id = eafp_kor_mainline.106 }
+				custom_tooltip = {
+					text = eafp_je_sedo_law_change_tt
+					country_je_sedo_politics_is_invalid = yes
 				}
-				else_if = {
-					limit = {
-						ruler = { has_template = eafp_kor_yi_hyeong_character_template }
-					}
-					trigger_event = { id = eafp_kor_mainline.107 }
+				custom_tooltip = {
+					text = eafp_je_regent_adult_successor_tt
+					NOT = { has_variable = eafp_var_je_regent_regnal_year }
 				}
+			}
+		}
+		effect = {
+			show_as_tooltip = {
+				remove_modifier = modifier_regency_korea
+			}
+			hidden_effect = {
+				var:eafp_var_je_regent_character ?= {
+					post_notification = eafp_message_end_regent
+					set_character_busy_and_immortal = no
+				}
+				remove_variable = eafp_var_je_regent_regnal_year
+				remove_variable = eafp_var_je_regent_character
 			}
 		}
 	}
@@ -1221,15 +1270,6 @@ je_korean_regent_inactive = {
 	}
 
 	outcome = {
-		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = {
-			country_je_sedo_politics_is_invalid = yes
-		}
-		effect = {}
-	}
-
-	outcome = {
 		header = je_standard_completion_header
 		effect_header = je_standard_on_completion_header
 		color = "gold_positive"
@@ -1244,6 +1284,24 @@ je_korean_regent_inactive = {
 			}
 		}
 		effect = {}
+	}
+
+	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		trigger = {
+			custom_tooltip = {
+				text = eafp_je_sedo_law_change_tt
+				country_je_sedo_politics_is_invalid = yes
+			}
+		}
+		effect = {
+			show_as_tooltip = {
+				remove_modifier = modifier_regency_landowners
+			}
+		}
 	}
 
 	weight = 1000
@@ -1304,49 +1362,22 @@ je_sedo_politics = {
 	}
 
 	outcome = {
-		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = {
-			OR = {
-				country_je_sedo_politics_is_invalid = yes
-				has_variable = eafp_kor_dynasty_ended
-			}
-		}
-		effect = {
-			hidden_effect = {
-				remove_variable = eafp_var_je_sedo_politics_balance
-				remove_variable = eafp_var_je_sedo_politics_account
-				remove_variable = eafp_scripted_button_sedo_politics_balance_authority
-				remove_variable = eafp_scripted_button_sedo_politics_balance_bureaucracy
-				remove_variable = eafp_scripted_button_sedo_politics_balance_money
-				remove_variable = eafp_var_button_regent_balance_cooltime
-				remove_modifier = eafp_modi_sedo_they_are_angry
-				remove_modifier = eafp_modi_sedo_politics_power_balance_5_country
-				ig:ig_landowners.leader ?= { remove_modifier = eafp_modi_sedo_politics_power_balance_5_character }
-				# 지주 지도자가 바뀌어도 세도 가문에 붙인 보호만 해제한다. 새 정권 인물은 처분하지 않는다.
-				every_scope_character = {
-					limit = { has_trait = special_character_sedo_family_leader }
-					set_character_busy_and_immortal = no
-					remove_modifier = eafp_modi_sedo_politics_power_balance_5_character
-				}
-			}
-		}
-	}
-
-	outcome = {
 		header = je_standard_completion_header
 		effect_header = je_standard_on_completion_header
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
-			country_je_sedo_politics_is_invalid = no
-			NOT = { has_variable = eafp_kor_dynasty_ended }
+			hidden_trigger = {
+				country_je_sedo_politics_is_invalid = no
+				NOT = { has_variable = eafp_kor_dynasty_ended }
+			}
 			custom_tooltip = {
 				text = je_sedo_politics_complete_tt
 				var:eafp_var_je_sedo_politics_balance <= 0
 			}
 		}
 		effect = {
+			custom_tooltip = eafp_sedo_politics_end_tt
 			hidden_effect = {
 				remove_variable = eafp_var_je_sedo_politics_balance
 				remove_variable = eafp_var_je_sedo_politics_account
@@ -1367,6 +1398,48 @@ je_sedo_politics = {
 						set_character_busy_and_immortal = no
 						kill_character = { hidden = yes }
 					}
+				}
+			}
+		}
+	}
+
+	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		trigger = {
+			OR = {
+				custom_tooltip = {
+					text = eafp_je_sedo_law_change_tt
+					country_je_sedo_politics_is_invalid = yes
+				}
+				custom_tooltip = {
+					text = eafp_kor_dynasty_ended_tt
+					has_variable = eafp_kor_dynasty_ended
+				}
+			}
+		}
+		effect = {
+			show_as_tooltip = {
+				remove_modifier = eafp_modi_monarchy_power
+			}
+			custom_tooltip = eafp_sedo_politics_end_tt
+			hidden_effect = {
+				remove_variable = eafp_var_je_sedo_politics_balance
+				remove_variable = eafp_var_je_sedo_politics_account
+				remove_variable = eafp_scripted_button_sedo_politics_balance_authority
+				remove_variable = eafp_scripted_button_sedo_politics_balance_bureaucracy
+				remove_variable = eafp_scripted_button_sedo_politics_balance_money
+				remove_variable = eafp_var_button_regent_balance_cooltime
+				remove_modifier = eafp_modi_sedo_they_are_angry
+				remove_modifier = eafp_modi_sedo_politics_power_balance_5_country
+				ig:ig_landowners.leader ?= { remove_modifier = eafp_modi_sedo_politics_power_balance_5_character }
+				# 지주 지도자가 바뀌어도 세도 가문에 붙인 보호만 해제한다. 새 정권 인물은 처분하지 않는다.
+				every_scope_character = {
+					limit = { has_trait = special_character_sedo_family_leader }
+					set_character_busy_and_immortal = no
+					remove_modifier = eafp_modi_sedo_politics_power_balance_5_character
 				}
 			}
 		}
@@ -1604,7 +1677,8 @@ je_korean_confu = {
 			}
 		}
 		effect = {
-			eafp_effect_confu_cleanup = yes
+			custom_tooltip = eafp_kor_confu_ends_tt
+			hidden_effect = { eafp_effect_confu_cleanup = yes }
 			trigger_event = { id = eafp_kor_mainline.172 popup = yes }
 		}
 		event_outcome_effect_desc = {	# 결말 이벤트 ‘예악이 바로 서다’의 선택지 효과
@@ -1630,13 +1704,28 @@ je_korean_confu = {
 	}
 
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
 			NOT = { country_has_state_religion = rel:confucian }
+			hidden_trigger = {
+				NOR = {
+					scope:journal_entry = { "scripted_bar_progress(eafp_progress_bar_confu)" >= 1000 }
+					AND = {
+						has_variable = eafp_var_yechi_months
+						var:eafp_var_yechi_months >= 60
+					}
+				}
+			}
 		}
 		effect = {
-			eafp_effect_confu_cleanup = yes
+			show_as_tooltip = {
+				remove_modifier = eafp_modi_confucian_state
+			}
+			custom_tooltip = eafp_kor_confu_ends_tt
+			hidden_effect = { eafp_effect_confu_cleanup = yes }
 		}
 	}
 
@@ -1802,10 +1891,12 @@ je_korean_fading_power = {
 	}
 
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = { NOT = { country_has_monarchy_law = yes } }
-		effect = {}
+		effect = { custom_tooltip = NO_EFFECTS }
 	}
 
 	weight = 100

@@ -327,7 +327,10 @@
 		conclusion_desc = eafp_je_meiji_restoration_fail_conclusion_desc
 		trigger = {
 			# 따로 트리거 만들어서 거기로 옮김
-			eafp_japan_shogunate_victory_completed = yes
+			custom_tooltip = {
+				text = eafp_je_meiji_shogunate_tt
+				eafp_japan_shogunate_victory_completed = yes
+			}
 			# A fulfilled objective wins if both ending conditions are met.
 			hidden_trigger = {
 				NOT = {
@@ -345,20 +348,31 @@
 	}
 
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
 			NOT = {
 				country_has_monarchy_law = yes
 			}
+			hidden_trigger = {
+				NOR = {
+					eafp_japan_imperial_victory = yes
+					eafp_japan_shogunate_victory_completed = yes
+				}
+			}
 		}
 		effect = {
-			set_variable = japan_restoration_complete
-			if = {
-				limit = {
-					has_variable = emperor_var
+			custom_tooltip = eafp_je_meiji_end_tt
+			hidden_effect = {
+				set_variable = japan_restoration_complete
+				if = {
+					limit = {
+						has_variable = emperor_var
+					}
+					remove_variable = emperor_var
 				}
-				remove_variable = emperor_var
 			}
 			if = {
 				limit = {
@@ -373,7 +387,7 @@
 				}
 				annex = c:EZO
 			}
-			remove_variable = restoration_timer_var
+			hidden_effect = { remove_variable = restoration_timer_var }
 		}
 	}
 
@@ -437,7 +451,10 @@ REPLACE:je_meiji_imperial_marriage = {
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
 			has_journal_entry = je_bakufu_kaikaku
-			ruler = { has_variable = japan_imperial_marriage }
+			custom_tooltip = {
+				text = eafp_je_marriage_ruler_tt
+				ruler = { has_variable = japan_imperial_marriage }
+			}
 			trigger_if = {
 				limit = {
 					scope:journal_entry ?= {
@@ -492,7 +509,7 @@ REPLACE:je_meiji_imperial_marriage = {
 		trigger = {
 			OR = {
 				custom_tooltip = {
-					text = ruler_does_not_have_imperial_marriage_tt
+					text = eafp_je_marriage_ruler_changed_tt
 					ruler = {
 						NOT = {
 							has_variable = japan_imperial_marriage
@@ -508,7 +525,7 @@ REPLACE:je_meiji_imperial_marriage = {
 			}
 		}
 		effect = {
-			eafp_japan_clear_imperial_marriage = yes
+			hidden_effect = { eafp_japan_clear_imperial_marriage = yes }
 			custom_tooltip = eafp_japan_marriage_ended_tt
 		}
 	}
@@ -520,22 +537,27 @@ REPLACE:je_meiji_imperial_marriage = {
 		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
 		flags = { timeout }
 		effect = {
-			eafp_japan_clear_imperial_marriage = yes
+			hidden_effect = { eafp_japan_clear_imperial_marriage = yes }
 			custom_tooltip = eafp_japan_marriage_ended_tt
 		}
 	}
 
 	#수정: 상위 정치 일지 종료는 혼인 과제만 정리한다.
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
 			OR = {
 				NOT = { has_journal_entry = je_bakufu_kaikaku }
 				NOT = { country_has_monarchy_law = yes }
 			}
 		}
-		effect = { eafp_japan_clear_imperial_marriage = yes }
+		effect = {
+			hidden_effect = { eafp_japan_clear_imperial_marriage = yes }
+			custom_tooltip = eafp_je_marriage_ends_tt
+		}
 	}
 
 	timeout = 1825
