@@ -1059,7 +1059,7 @@ character_role_eafp_missionary = {
 
 #### 6.4 버튼 설명
 
-`eafp_scripted_button_educating_desc`에 "숨어 있는 선교사를 찾아낼 수 있으나, 모두 잡힌다는 보장은 없다"를 더한다. 쿨타임 툴팁은 “마지막 집중 교화에서 1년이 지나야 합니다.”로 고친다.
+`eafp_scripted_button_educating_desc`에는 집중단속기간을 선포한다는 내용만 적고 효과는 설명하지 않는다. 쿨타임 툴팁은 “마지막 집중 교화에서 1년이 지나야 합니다.”로 고친다.
 
 #### 6.5 ‘불길한 배’ 항의문
 

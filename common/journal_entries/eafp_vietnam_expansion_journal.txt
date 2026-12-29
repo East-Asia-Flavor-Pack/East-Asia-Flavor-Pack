@@ -1,16 +1,13 @@
 ﻿je_eafp_dai_hegemony = {
 	activation_description = {
-		custom_tooltip = {
-			text = eafp_dai_south_at_peace_tt
-			NOT = { AND = { exists = c:CPA has_war_with = c:CPA } }
-			NOT = { eafp_dai_champa_seceding = yes }
+		trigger_if = {
+			limit = { exists = c:CPA }
+			NOT = { has_war_with = c:CPA }
 		}
-		custom_tooltip = {
-			text = eafp_dai_no_foreign_overlord_tt
-			OR = {
-				is_subject = no
-				overlord ?= { OR = { c:CHI ?= this country_has_primary_culture = cu:han } }
-			}
+		eafp_dai_champa_seceding = no
+		OR = {
+			is_subject = no
+			overlord ?= { OR = { c:CHI ?= this country_has_primary_culture = cu:han } }
 		}
 	}
 	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
@@ -28,30 +25,24 @@
 	possible = {
 		c:DAI ?= this
 		NOT = { has_modifier = eafp_dai_southeast_hegemon }
-		custom_tooltip = {
-			text = eafp_dai_south_at_peace_tt
-			NOT = { AND = { exists = c:CPA has_war_with = c:CPA } }
-			NOT = { eafp_dai_champa_seceding = yes }
+		trigger_if = {
+			limit = { exists = c:CPA }
+			NOT = { has_war_with = c:CPA }
 		}
-		custom_tooltip = {
-			text = eafp_dai_no_foreign_overlord_tt
-			OR = {
-				is_subject = no
-				overlord ?= { OR = { c:CHI ?= this country_has_primary_culture = cu:han } }
-			}
+		eafp_dai_champa_seceding = no
+		OR = {
+			is_subject = no
+			overlord ?= { OR = { c:CHI ?= this country_has_primary_culture = cu:han } }
 		}
 	}
 
 	immediate = {
 		s:STATE_TONKIN = { save_scope_as = eafp_dai_tonkin }
-		s:STATE_ANNAM = { save_scope_as = eafp_dai_annam }
-		s:STATE_MEKONG = { save_scope_as = eafp_dai_mekong }
 		s:STATE_CAMBODIA = { save_scope_as = eafp_dai_cambodia }
 		s:STATE_LAOS = { save_scope_as = eafp_dai_laos }
 		s:STATE_CHIANG_MAI = { save_scope_as = eafp_dai_chiang_mai }
 		s:STATE_NAKHON_RATCHASIMA = { save_scope_as = eafp_dai_nakhon_ratchasima }
 		s:STATE_BANGKOK = { save_scope_as = eafp_dai_bangkok }
-		c:SIA ?= { save_scope_as = eafp_dai_siam }
 		trigger_event = { id = eafp_dai_expansion.10 popup = yes }
 	}
 
@@ -67,87 +58,27 @@
 					overlord ?= { OR = { c:CHI ?= this country_has_primary_culture = cu:han } }
 				}
 			}
-			custom_tooltip = {
-				text = eafp_dai_hold_vietnam_tt
-				NOT = {
-					any_state_in_indochina = {
-						OR = {
-							state_region = s:STATE_TONKIN
-							state_region = s:STATE_ANNAM
-							state_region = s:STATE_MEKONG
-						}
-						owner = {
-							NOT = { this = ROOT }
-							NOT = { is_subject_of = ROOT }
-							NOT = { is_country_type = decentralized }
-						}
-					}
-				}
-			}
-			custom_tooltip = {
-				text = eafp_dai_hold_cambodia_tt
-				NOT = {
-					any_state_in_indochina = {
+			any_state_in_indochina = {
+				filter = {
+					OR = {
+						state_region = s:STATE_TONKIN
+						state_region = s:STATE_ANNAM
+						state_region = s:STATE_MEKONG
 						state_region = s:STATE_CAMBODIA
-						owner = {
-							NOT = { this = ROOT }
-							NOT = { is_subject_of = ROOT }
-							NOT = { is_country_type = decentralized }
-						}
-					}
-				}
-			}
-			custom_tooltip = {
-				text = eafp_dai_hold_laos_tt
-				NOT = {
-					any_state_in_indochina = {
 						state_region = s:STATE_LAOS
-						owner = {
-							NOT = { this = ROOT }
-							NOT = { is_subject_of = ROOT }
-							NOT = { is_country_type = decentralized }
-						}
-					}
-				}
-			}
-			custom_tooltip = {
-				text = eafp_dai_hold_chiang_mai_tt
-				NOT = {
-					any_state_in_indochina = {
 						state_region = s:STATE_CHIANG_MAI
-						owner = {
-							NOT = { this = ROOT }
-							NOT = { is_subject_of = ROOT }
-							NOT = { is_country_type = decentralized }
-						}
-					}
-				}
-			}
-			custom_tooltip = {
-				text = eafp_dai_hold_nakhon_ratchasima_tt
-				NOT = {
-					any_state_in_indochina = {
 						state_region = s:STATE_NAKHON_RATCHASIMA
-						owner = {
-							NOT = { this = ROOT }
-							NOT = { is_subject_of = ROOT }
-							NOT = { is_country_type = decentralized }
-						}
-					}
-				}
-			}
-			custom_tooltip = {
-				text = eafp_dai_hold_bangkok_tt
-				NOT = {
-					any_state_in_indochina = {
 						state_region = s:STATE_BANGKOK
-						owner = {
-							NOT = { this = ROOT }
-							NOT = { is_subject_of = ROOT }
-							NOT = { is_country_type = decentralized }
-						}
 					}
+					owner ?= { NOT = { is_country_type = decentralized } }
 				}
+				custom_tooltip = {
+					text = owned_by_this_country_or_subjects_scopeless_tt
+					owner ?= { OR = { this = ROOT is_subject_of = ROOT } }
+				}
+				percent = 1
+				list_scopes = yes
+				show_trigger_per_scope = yes
 			}
 
 			custom_tooltip = {
@@ -174,13 +105,10 @@
 		color = "blue_negative"
 		conclusion_desc = eafp_dai_expansion_subjugated_desc
 		trigger = {
-			custom_tooltip = {
-				text = eafp_dai_foreign_overlord_tt
-				is_subject = yes
-				overlord ?= {
-					NOT = { c:CHI ?= this }
-					NOT = { country_has_primary_culture = cu:han }
-				}
+			is_subject = yes
+			overlord ?= {
+				NOT = { c:CHI ?= this }
+				NOT = { country_has_primary_culture = cu:han }
 			}
 		}
 		effect = { trigger_event = { id = eafp_dai_expansion.18 popup = yes } }
@@ -295,16 +223,20 @@ je_eafp_dai_liangguang = {
 		color = "gold_positive"
 		conclusion_desc = eafp_dai_outcome_baiyue_desc
 		trigger = {
-			custom_tooltip = { text = eafp_dai_formed_nanyue_tt c:NVT ?= this }
-			custom_tooltip = {
-				text = eafp_dai_hold_fujian_tt
-				any_scope_state = { state_region = s:STATE_FUJIAN is_treaty_port = no }
-				NOT = {
-					any_state_in_south_china = {
-						state_region = s:STATE_FUJIAN
-						owner = { NOT = { this = ROOT } NOT = { eafp_dai_is_western_power = yes } }
+			country_definition = cd:NVT
+			any_scope_state = { state_region = s:STATE_FUJIAN is_treaty_port = no }
+			any_state_in_south_china = {
+				filter = {
+					state_region = s:STATE_FUJIAN
+					OR = {
+						owner = ROOT
+						NOT = { owner = { eafp_dai_is_western_power = yes } }
 					}
 				}
+				owner = ROOT
+				percent = 1
+				list_scopes = yes
+				show_trigger_per_scope = yes
 			}
 		}
 		effect = {
@@ -320,9 +252,8 @@ je_eafp_dai_liangguang = {
 		color = "gold_positive"
 		conclusion_desc = eafp_dai_outcome_nanyue_desc
 		trigger = {
-			custom_tooltip = { text = eafp_dai_formed_nanyue_tt c:NVT ?= this }
-			custom_tooltip = {
-				text = eafp_dai_without_fujian_tt
+			country_definition = cd:NVT
+			hidden_trigger = {
 				NOT = {
 					AND = {
 						any_scope_state = { state_region = s:STATE_FUJIAN is_treaty_port = no }
@@ -450,16 +381,7 @@ je_eafp_dai_expel_west = {
 		effect_header = je_standard_on_completion_header
 		color = "gold_positive"
 		conclusion_desc = eafp_dai_outcome_southern_seas_desc
-		trigger = {
-			custom_tooltip = {
-				text = eafp_dai_southern_order_proclaimed_tt
-				OR = { has_modifier = eafp_dai_southern_order has_modifier = eafp_dai_lord_of_southern_seas }
-			}
-			custom_tooltip = {
-				text = eafp_dai_with_islands_tt
-				has_modifier = eafp_dai_lord_of_southern_seas
-			}
-		}
+		trigger = { has_modifier = eafp_dai_lord_of_southern_seas }
 		effect = { trigger_event = { id = eafp_dai_expansion.39 popup = yes } }
 	}
 	outcome = {
@@ -467,16 +389,7 @@ je_eafp_dai_expel_west = {
 		effect_header = je_standard_on_completion_header
 		color = "gold_positive"
 		conclusion_desc = eafp_dai_outcome_expelled_desc
-		trigger = {
-			custom_tooltip = {
-				text = eafp_dai_southern_order_proclaimed_tt
-				OR = { has_modifier = eafp_dai_southern_order has_modifier = eafp_dai_lord_of_southern_seas }
-			}
-			custom_tooltip = {
-				text = eafp_dai_mainland_only_tt
-				has_modifier = eafp_dai_southern_order
-			}
-		}
+		trigger = { has_modifier = eafp_dai_southern_order }
 		effect = { trigger_event = { id = eafp_dai_expansion.39 popup = yes } }
 	}
 	outcome = {

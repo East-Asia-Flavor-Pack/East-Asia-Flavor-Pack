@@ -4,13 +4,16 @@ je_eafp_mgl_invite_steppe_league_candidates_button = {
 	desc = je_eafp_mgl_invite_steppe_league_candidates_button_desc
 	visible = { is_eafp_mongolia = yes has_journal_entry = je_eafp_mgl_echoes_of_chinggis }
 	possible = {
-		NOT = { has_variable = eafp_mgl_steppe_invitation_cooldown }
-		any_country = { is_eafp_mgl_steppe_league_candidate = yes NOT = { has_variable = eafp_mgl_invited_to_steppe_league } }
+		# any_country 안의 c:태그 비교와 변수 조건은 바닐라 문구로 제대로 나오지 않는다.
+		custom_tooltip = {
+			text = eafp_mgl_steppe_invitation_candidate_tt
+			any_country = { is_eafp_mgl_steppe_league_candidate = yes NOT = { has_variable = eafp_mgl_invited_to_steppe_league } }
+		}
 	}
 	effect = {
-		set_variable = { name = eafp_mgl_steppe_invitation_cooldown days = 90 }
 		eafp_mgl_invite_steppe_league_candidates = yes
 	}
+	cooldown = { days = 90 }
 	ai_chance = { value = 10 }
 }
 
@@ -46,10 +49,11 @@ je_eafp_mgl_steppe_emissaries_button = {
 				culture_percent_country = { target = cu:kazak value > 0 }
 				culture_percent_country = { target = cu:kirgiz value > 0 }
 			}
-		}
-		custom_tooltip = {
-			text = eafp_mgl_russia_shaken_tt
-			c:RUS ?= { OR = { has_revolution = yes has_any_secessionists_broken_out = yes is_at_war = yes } }
+			OR = {
+				has_revolution = yes
+				has_any_secessionists_broken_out = yes
+				is_at_war = yes
+			}
 		}
 	}
 	effect = {
@@ -119,7 +123,11 @@ je_eafp_mgl_tribal_levies_button = {
 			has_modifier = eafp_mgl_great_hunt
 		}
 	}
-	possible = { is_subject = no }
+	possible = {
+		is_subject = no
+		# visible과 겹치지만, 두 방식 중 하나만 고를 수 있음을 버튼에 보여 준다.
+		NOT = { has_modifier = eafp_mgl_central_recruitment }
+	}
 	effect = { add_modifier = { name = eafp_mgl_tribal_levies } }
 	ai_chance = {
 		value = 0
@@ -146,6 +154,7 @@ je_eafp_mgl_central_recruitment_button = {
 	possible = {
 		is_subject = no
 		has_technology_researched = enlistment_offices
+		NOT = { has_modifier = eafp_mgl_tribal_levies }
 	}
 	effect = { add_modifier = { name = eafp_mgl_central_recruitment } }
 	ai_chance = { value = 100 }
