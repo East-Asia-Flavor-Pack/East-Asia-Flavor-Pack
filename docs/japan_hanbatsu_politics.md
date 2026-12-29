@@ -183,7 +183,7 @@ flowchart TD
 | 원로 이탈 | 살아 있는 원로는 있지만 집권 IG 소속은 0명 | 없음. 흠정 헌법을 반포할 수 없다 |
 | 원로 없음 | 살아 있는 원로가 없음 | ‘원로의 퇴장’ 결말 (3.8절) |
 
-**원로 내각과 개혁파 내각은 살아 있는 원로의 절반을 기준으로 나뉜다.** 집권 원로가 절반 이상이면 원로 내각(`eafp_hanbatsu_genro_cabinet`), 절반 미만이면 개혁파 내각(`eafp_hanbatsu_reform_cabinet`)이다. 판정은 `eafp_hanbatsu_genro_majority_margin`(집권 원로 수 × 2 − 살아 있는 원로 수)이 0 이상인지로 하므로, 원로가 죽거나 하야해 줄면 필요한 수도 함께 준다. 원로 8명이면 4명, 7명이면 4명, 6명이면 3명이 필요하다. 원로가 한 명도 없으면 원로 내각이 아니다. 원로 소수와 원로 이탈은 모두 개혁파 내각에 든다. 개혁파 내각은 의원내각 헌법의 집권 조건이고, 진행 막대(3.5절)와 칙유(3.7절)에서 의원내각 노선을 돕는다.
+**원로 내각과 개혁파 내각은 살아 있는 원로의 절반을 기준으로 나뉜다.** 집권 원로가 절반 이상이면 원로 내각(`eafp_hanbatsu_genro_cabinet`), 절반 미만이면 개혁파 내각(`eafp_hanbatsu_reform_cabinet`)이다. 판정은 `eafp_hanbatsu_genro_majority_margin`(집권 원로 수 × 2 − 살아 있는 원로 수)이 0 이상인지로 하므로, 원로가 죽거나 하야해 줄면 필요한 수도 함께 준다. 원로 8명이면 4명, 7명이면 4명, 6명이면 3명이 필요하다. 원로 소수와 원로 이탈은 개혁파 내각에 들며, 원로가 한 명도 남지 않은 경우도 개혁파 내각으로 본다. 개혁파 내각은 의원내각 헌법의 집권 조건이고, 진행 막대(3.5절)와 칙유(3.7절)에서 의원내각 노선을 돕는다.
 
 원로가 내각 밖에 있는지, 모두 하야·사망했는지를 구분한다. 내각 개편은 전자의 경우에만 원로 내각을 회복할 수 있다.
 
@@ -285,9 +285,9 @@ flowchart TD
 
 | 기록 값 | on_action | 조건 |
 |---|---|---|
-| `flag:enacted` | `on_law_enactment_pass` (루트 = 국가, `currently_enacting_law` 동작) | 저널이 있고, 시행 중인 법률이 분권 법률군에 속함 |
+| `flag:enacted` | `on_law_enactment_pass` (루트 = 국가, `currently_enacting_law` 동작) | 저널이 있고, 통과한 법률이 분권 법률군에 속함. 외세가 강요한 법률(`imposed_law`)이 없거나 통과한 법률과 다름 |
 | `flag:revolution` | `on_civil_war_won` (루트 = 이긴 나라) | 이긴 나라가 저널을 물려받았음 (`can_revolution_inherit`, 9.2절 검증) |
-| `flag:imposed` | `on_impose_law` (루트 = 강요받은 국가, `scope:law`) | 저널이 있고, 강요된 법률이 분권 법률군에 속함 |
+| `flag:imposed` | `on_law_enactment_pass` (루트 = 국가, `currently_enacting_law` 동작) | 저널이 있고, 통과한 법률이 분권 법률군에 속함. 외세가 강요한 법률(`imposed_law`)이 통과한 법률과 같음 |
 
 | 약속한 헌법 | 법률 | 반포 효과 |
 |---|---|---|
@@ -356,7 +356,7 @@ flowchart TD
 | 모디파이어 | `eafp_modi_hanbatsu_fall` | 국가, 혁명 패배 시 한시적 정당성 감소 |
 | scripted trigger | 원로 내각, 헌법 반포 공통·노선별 조건 | 진행 막대, 상태 표시, 버튼, 결말, `.13` 발송 조건에서 같은 판정을 공유 |
 | script value | 막대 월간 증감 | 막대 요인과 `.7`의 예상 도달 시점에서 공유 |
-| on_action | `on_character_death`, `on_revolution_start`, `on_revolution_end`, `on_civil_war_won`, `on_law_enactment_pass`, `on_impose_law` | 원로 사망, 반란 판정과 정부 승리 (3.6절), 법률을 잃은 원인 기록 (3.8절) |
+| on_action | `on_character_death`, `on_revolution_start`, `on_revolution_end`, `on_civil_war_won`, `on_law_enactment_pass` | 원로 사망, 반란 판정과 정부 승리 (3.6절), 법률을 잃은 원인 기록 (3.8절) |
 
 `law_hanbatsu_oligarchy`의 효과는 유지한다. AI는 급진적 자유민권 운동과 집권 연합 구성을 고려해 노선을 고른다. 자체 법률 시행 빈도를 관찰한 뒤 저널을 지나치게 자주 건너뛰는 경우에 AI 가중치를 검토한다.
 
@@ -396,7 +396,7 @@ flowchart TD
 | `common/scripted_triggers/eafp_jap_triggers.txt` | 원로 내각 판정과 반포 공통·노선별 조건 |
 | `common/static_modifiers/EAFP_japan_modifiers.txt` | 사족 수산, 보안 조례, 원로 회의 양보 약속, 칙유 갈등·연기, 약속 번복, 결말 보상과 벌칙 |
 | `common/character_traits/eafp_character_traits.txt` | 원로 특성 `eafp_trait_genro` |
-| `common/on_actions/japan_code_on_actions.txt` | 원로 사망, 반란 판정과 정부 승리 확인, 법률을 잃은 원인 기록 (`on_revolution_start`, `on_revolution_end`, `on_civil_war_won`, `on_law_enactment_pass`, `on_impose_law`) |
+| `common/on_actions/japan_code_on_actions.txt` | 원로 사망, 반란 판정과 정부 승리 확인, 법률을 잃은 원인 기록 (`on_revolution_start`, `on_revolution_end`, `on_civil_war_won`, `on_law_enactment_pass`) |
 | `common/script_values/eafp_jap_values.txt` | 막대 월간 증감 |
 | `events/eafp_jap_events/eafp_hanbatsu_oligarchy_events.txt` | `.2`~`.17`, `.1`에 효과 추가 |
 | `events/eafp_jap_events/eafp_hanbatsu_rebellion_events.txt` | 새 이름공간 `hanbatsu_rebellion_events`. 반란 저널의 `.1`~`.4` |
@@ -434,7 +434,7 @@ flowchart TD
 |---|---|
 | 유신 개혁 보너스 | `meiji.2`를 덮어쓰는 방법과 저널이 완료 상태를 읽는 방법 중 기존 유신 이벤트에 영향이 적은 쪽을 확인. 보상은 한 번만 적용 |
 | 칙유 시한 및 반포 | 저널 상태 텍스트에 시한까지 남은 일수가 맞게 보이고 날마다 줄어드는지 확인한다. 반포와 시한 처리가 같은 달에 겹치거나, 시한과 다른 결말이 겹쳐도 한 번만 처리. 시한 전에 조건을 갖추면 바로 반포되는지 확인 |
-| 법률 변경과 혁명 | `on_law_enactment_pass`의 `currently_enacting_law`로 분권 법률군을 판정하는 트리거 확인. 혁명이 이겼을 때 `can_revolution_inherit`로 저널이 넘어간 뒤 `on_civil_war_won`이 불리는 순서 확인. 결말 1·4의 `activate_law`가 원인 기록을 남기지 않는지 확인 |
+| 법률 변경과 혁명 | `on_law_enactment_pass`의 `currently_enacting_law`로 분권 법률군을 판정하는 트리거 확인. 외세가 강요한 법률이 통과되어 `on_law_enactment_pass`가 불릴 때 `imposed_law`가 여전히 그 법률을 가리키는지 게임에서 확인. 혁명이 이겼을 때 `can_revolution_inherit`로 저널이 넘어간 뒤 `on_civil_war_won`이 불리는 순서 확인. 결말 1·4의 `activate_law`가 원인 기록을 남기지 않는지 확인 |
 | 반란 판정과 승리 | 저널 on_action이 바닐라 `on_revolution_start` 효과(혁명 측의 `civil_war_type_var` 설정) 뒤에 실행되는지, `on_revolution_end`가 `on_civil_war_won`보다 먼저 와서 끝난 반란 기록이 남는지 검증 |
 | 원로 지정과 사망 | 저널 시작 때 원로 여덟 명이 정치력에 비례해 나뉘는지, 특성과 정치인 역할이 붙는지, 다이묘가 빠지는지, 진행 텍스트에 원로 목록이 이해집단별로 보이는지, 성격 특성이 가득 찬 인물에게도 붙는지 확인. 원로가 남아 있으면 경과 시간만으로 종료되지 않는지, 마지막 원로의 하야·사망 시 결말과 모디파이어 정리가 올바른지 검증 |
 | 불평사족 계열 운동의 존재 | 번벌 정치 동안 전제주의 운동이 실제로 생기는지, 투표권 전후로 반동주의 운동과 이어지는지 확인 |

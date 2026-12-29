@@ -966,29 +966,22 @@ eafp_hanbatsu_on_law_enactment_pass = {
 					is_same_law_group_as = ROOT.currently_enacting_law.type
 				}
 			}
-			set_variable = {
-				name = eafp_var_hanbatsu_law_lost
-				value = flag:enacted
-			}
-		}
-	}
-}
-
-eafp_hanbatsu_on_impose_law = {
-	trigger = {
-		has_journal_entry = je_hanbatsu_oligarchy
-	}
-	effect = {
-		if = {
-			limit = {
-				exists = scope:law
-				law_type:law_hanbatsu_oligarchy = {
-					is_same_law_group_as = scope:law.type
+			# 외세의 요구는 거부할 수 있으므로 법률이 통과될 때 강요 여부를 판정한다.
+			if = {
+				limit = {
+					exists = imposed_law
+					currently_enacting_law ?= imposed_law
+				}
+				set_variable = {
+					name = eafp_var_hanbatsu_law_lost
+					value = flag:imposed
 				}
 			}
-			set_variable = {
-				name = eafp_var_hanbatsu_law_lost
-				value = flag:imposed
+			else = {
+				set_variable = {
+					name = eafp_var_hanbatsu_law_lost
+					value = flag:enacted
+				}
 			}
 		}
 	}
