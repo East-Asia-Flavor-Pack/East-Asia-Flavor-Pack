@@ -21,13 +21,14 @@ eafp_mgl_restore_jebtsundamba_ig_leader = {
 }
 
 eafp_mgl_invite_steppe_league_candidates = {
+	save_scope_as = eafp_mgl_host
 	every_country = {
 		limit = {
 			is_eafp_mgl_steppe_league_candidate = yes
 			NOT = { has_variable = eafp_mgl_invited_to_steppe_league }
 		}
 		set_variable = eafp_mgl_invited_to_steppe_league
-		add_journal_entry = { type = je_eafp_mgl_echoes_of_chinggis }
+		add_journal_entry = { type = je_eafp_mgl_echoes_of_chinggis target = scope:eafp_mgl_host }
 		trigger_event = { id = eafp_mgl.408 days = 7 popup = yes }
 	}
 }
@@ -128,6 +129,17 @@ eafp_mgl_select_jebtsundamba = {
 # The office remains occupied until the next incarnation's installation, as in
 # Japan's continuous imperial succession. The ninth follows the eighth in 1924 like any other.
 eafp_mgl_update_jebtsundamba = {
+	# 이적한 인물은 성직자 지도자 복구나 계승 처리에서 제외한다.
+	if = {
+		limit = { var:eafp_mgl_jebtsundamba_var ?= { NOT = { owner ?= PREV } } }
+		var:eafp_mgl_jebtsundamba_var = {
+			if = {
+				limit = { is_character_alive = yes }
+				set_character_immortal = no
+			}
+		}
+		remove_variable = eafp_mgl_jebtsundamba_var
+	}
 	if = {
 		limit = {
 			has_variable = eafp_mgl_bogd_enthroned
@@ -166,6 +178,19 @@ eafp_mgl_update_jebtsundamba = {
 		}
 		var:eafp_mgl_jebtsundamba_var = { eafp_mgl_restore_jebtsundamba_ig_leader = yes }
 	}
+	# 섭정 도중 신정으로 바꾸면 전 섭정이 통치자로 남으므로 후계자로 밀린 화신을 되돌린다.
+	if = {
+		limit = {
+			has_variable = eafp_mgl_bogd_enthroned
+			has_law_or_variant = law_type:law_theocracy
+			has_gov_regency = no
+			var:eafp_mgl_jebtsundamba_var ?= {
+				is_character_alive = yes
+				is_heir_of_own_country = yes
+			}
+		}
+		var:eafp_mgl_jebtsundamba_var = { set_character_as_ruler = yes }
+	}
 }
 
 # Country scope. Mirror country_restore_japanese_emperor's removal of the old
@@ -191,11 +216,16 @@ eafp_mgl_enthrone_current_jebtsundamba = {
 			is_subject = no
 			NOT = { has_variable = eafp_mgl_bogd_enthroned }
 		}
+		if = {
+			limit = {
+				NOT = { var:eafp_mgl_jebtsundamba_var ?= { is_character_alive = yes owner ?= PREV } }
+			}
+			set_variable = eafp_mgl_seat_to_refill
+		}
 		eafp_mgl_update_jebtsundamba = yes
 		if = {
 			limit = {
-				exists = var:eafp_mgl_jebtsundamba_var
-				var:eafp_mgl_jebtsundamba_var = { is_character_alive = yes }
+				var:eafp_mgl_jebtsundamba_var ?= { is_character_alive = yes owner ?= PREV }
 			}
 			set_variable = eafp_mgl_bogd_enthroned
 			set_variable = no_heirs

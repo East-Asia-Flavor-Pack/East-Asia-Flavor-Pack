@@ -17,14 +17,20 @@ je_eafp_mgl_invite_steppe_league_candidates_button = {
 je_eafp_mgl_leave_steppe_league_button = {
 	name = je_eafp_mgl_leave_steppe_league_button
 	desc = je_eafp_mgl_leave_steppe_league_button_desc
-	visible = { is_eafp_mongolia = no has_variable = eafp_mgl_steppe_league_member }
+	visible = {
+		is_eafp_mongolia = no
+		has_variable = eafp_mgl_steppe_league_member
+		scope:journal_entry.target ?= {
+			is_country_alive = yes
+			has_variable = eafp_mgl_steppe_league_member
+		}
+	}
 	possible = { NOT = { is_at_war = yes } }
 	effect = {
 		remove_variable = eafp_mgl_steppe_league_acceptor
 		remove_variable = eafp_mgl_steppe_league_member
 		set_variable = eafp_mgl_steppe_league_immediate_rejector
-		c:MGL ?= { change_relations = { country = root value = -30 } }
-		c:YMU ?= { change_relations = { country = root value = -30 } }
+		scope:journal_entry.target ?= { change_relations = { country = root value = -30 } }
 	}
 	ai_chance = { value = 0 }
 }
@@ -35,6 +41,12 @@ je_eafp_mgl_steppe_emissaries_button = {
 	visible = { is_eafp_mongolia = yes has_journal_entry = je_eafp_mgl_echoes_of_chinggis }
 	possible = {
 		exists = c:RUS
+		c:RUS ?= {
+			OR = {
+				culture_percent_country = { target = cu:kazak value > 0 }
+				culture_percent_country = { target = cu:kirgiz value > 0 }
+			}
+		}
 		custom_tooltip = {
 			text = eafp_mgl_russia_shaken_tt
 			c:RUS ?= { OR = { has_revolution = yes has_any_secessionists_broken_out = yes is_at_war = yes } }
@@ -45,6 +57,7 @@ je_eafp_mgl_steppe_emissaries_button = {
 		c:RUS ?= {
 			if = {
 				limit = {
+					culture_percent_country = { target = cu:kazak value > 0 }
 					NOT = { any_political_movement = { is_political_movement_type = movement_cultural_minority culture ?= cu:kazak } }
 				}
 				create_political_movement = { type = movement_cultural_minority culture = cu:kazak }
@@ -69,7 +82,10 @@ je_eafp_mgl_cavalry_rolls_button = {
 			has_modifier = eafp_mgl_relay_stations
 		}
 	}
-	possible = { has_technology_researched = army_reserves }
+	possible = {
+		is_subject = no
+		has_technology_researched = army_reserves
+	}
 	effect = { add_modifier = { name = eafp_mgl_cavalry_rolls } }
 	ai_chance = { value = 100 }
 }
@@ -83,7 +99,10 @@ je_eafp_mgl_cavalry_academy_button = {
 			has_modifier = eafp_mgl_wall_breakers
 		}
 	}
-	possible = { has_technology_researched = general_staff }
+	possible = {
+		is_subject = no
+		has_technology_researched = general_staff
+	}
 	effect = { add_modifier = { name = eafp_mgl_cavalry_academy } }
 	ai_chance = { value = 100 }
 }
@@ -139,6 +158,7 @@ je_eafp_mgl_galloping_batteries_button = {
 	desc = je_eafp_mgl_galloping_batteries_button_desc
 	visible = { NOT = { has_modifier = eafp_mgl_galloping_batteries } }
 	possible = {
+		is_subject = no
 		has_technology_researched = napoleonic_warfare
 		trigger_if = {
 			limit = { is_player = yes }
@@ -162,6 +182,7 @@ je_eafp_mgl_relay_stations_button = {
 	desc = je_eafp_mgl_relay_stations_button_desc
 	visible = { NOT = { has_modifier = eafp_mgl_relay_stations } }
 	possible = {
+		is_subject = no
 		has_modifier = eafp_mgl_galloping_batteries
 		has_modifier = eafp_mgl_cavalry_rolls
 		has_technology_researched = logistics
@@ -187,6 +208,7 @@ je_eafp_mgl_wall_breakers_button = {
 	desc = je_eafp_mgl_wall_breakers_button_desc
 	visible = { NOT = { has_modifier = eafp_mgl_wall_breakers } }
 	possible = {
+		is_subject = no
 		has_modifier = eafp_mgl_relay_stations
 		has_modifier = eafp_mgl_cavalry_academy
 		has_technology_researched = breech_loading_artillery
@@ -215,6 +237,7 @@ je_eafp_mgl_great_hunt_button = {
 	desc = je_eafp_mgl_great_hunt_button_desc
 	visible = { NOT = { has_modifier = eafp_mgl_great_hunt } }
 	possible = {
+		is_subject = no
 		has_modifier = eafp_mgl_wall_breakers
 		OR = {
 			has_modifier = eafp_mgl_tribal_levies
