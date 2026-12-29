@@ -51,7 +51,6 @@ je_eafp_mgl_unite_the_mongols = {
 		c:MGL ?= ROOT
 		is_country_alive = yes
 		is_subject = no
-		NOT = { has_variable = eafp_mgl_unification_started }
 	}
 
 	icon = "gfx/interface/icons/event_icons/waving_flag.dds"
@@ -73,7 +72,7 @@ je_eafp_mgl_unite_the_mongols = {
 		c:MGL ?= ROOT
 		is_country_alive = yes
 		is_subject = no
-		NOT = { has_variable = eafp_mgl_unification_started }
+		hidden_trigger = { NOT = { has_variable = eafp_mgl_unification_started } }
 	}
 	immediate = {
 		set_variable = eafp_mgl_unification_started
@@ -156,6 +155,19 @@ je_eafp_mgl_unite_the_mongols = {
 				text = eafp_mgl_formed_united_mongolia_tt
 				c:YMU ?= this
 			}
+			hidden_trigger = {
+				NAND = {
+					owns_entire_state_region = STATE_URGA
+					owns_entire_state_region = STATE_ULIASTAI
+					owns_entire_state_region = STATE_TUVA
+					owns_entire_state_region = STATE_ALTAI
+					owns_entire_state_region = STATE_BURYATIA
+					owns_entire_state_region = STATE_HINGGAN
+					owns_entire_state_region = STATE_ALXA
+					owns_entire_state_region = STATE_DZUNGARIA
+					owns_entire_state_region = STATE_QINGHAI
+				}
+			}
 		}
 		effect = {
 			set_variable = eafp_mgl_unite_the_mongols_complete
@@ -166,6 +178,16 @@ je_eafp_mgl_unite_the_mongols = {
 }
 
 je_eafp_mgl_echoes_of_chinggis = {
+	reason = {
+		first_valid = {
+			triggered_desc = {
+				desc = je_eafp_mgl_echoes_of_chinggis_reason
+				trigger = { is_eafp_mongolia = yes }
+			}
+			desc = je_eafp_mgl_echoes_of_chinggis_reason_invited
+		}
+	}
+
 	activation_description = {
 		is_subject = no
 		has_technology_researched = pan-nationalism
@@ -216,39 +238,80 @@ je_eafp_mgl_echoes_of_chinggis = {
 		if = { limit = { is_eafp_mongolia = yes } set_variable = eafp_mgl_steppe_league_member trigger_event = { id = eafp_mgl.400 popup = yes } }
 	}
 
+	# 주최국이 완료하면 미응답 초청만 닫고 회원의 탈퇴 경로는 남긴다.
+	outcome = {
+		flags = { hidden invalid_outcome }
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = {
+			is_eafp_mongolia = no
+			NAND = {
+				is_country_alive = yes
+				exists = scope:target
+				scope:target ?= {
+					is_country_alive = yes
+					has_variable = eafp_mgl_steppe_league_member
+				}
+				OR = {
+					has_variable = eafp_mgl_steppe_league_member
+					has_variable = eafp_mgl_steppe_league_immediate_rejector
+					scope:target ?= { has_journal_entry = je_eafp_mgl_echoes_of_chinggis }
+				}
+			}
+		}
+		effect = {
+			remove_variable = eafp_mgl_steppe_league_acceptor
+			remove_variable = eafp_mgl_steppe_league_member
+		}
+	}
+
 	outcome = {
 		header = je_standard_failure_header
 		effect_header = je_standard_on_failure_header
 		color = "blue_negative"
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
-			OR = {
-				custom_tooltip = {
-					text = eafp_mgl_steppe_league_rejected_tt
-					has_variable = eafp_mgl_steppe_league_immediate_rejector
-				}
-				custom_tooltip = {
-					text = eafp_mgl_steppe_league_lost_eligibility_tt
-					AND = { is_eafp_mongolia = no has_variable = eafp_mgl_invited_to_steppe_league NOT = { has_variable = eafp_mgl_steppe_league_member } NOT = { is_eafp_mgl_steppe_league_candidate = yes } }
-				}
-				AND = { is_eafp_mongolia = no is_subject = yes NOT = { top_overlord ?= { is_eafp_mongolia = yes } } }
-				AND = { is_eafp_mongolia = yes is_subject = yes }
-			}
-			# A fulfilled objective wins if both ending conditions are met.
-			hidden_trigger = {
-				NOT = {
-					AND = {
-						is_eafp_mongolia = yes
-						custom_tooltip = {
-							text = eafp_mgl_steppe_league_members_tt
-							any_country = {
-								is_eafp_mongolia = no
-								has_variable = eafp_mgl_steppe_league_member
-								has_variable = eafp_mgl_steppe_league_acceptor
-								count >= 2
-							}
+			trigger_if = {
+				limit = { is_eafp_mongolia = yes }
+				is_subject = yes
+				# 정족수를 채운 날 종속되어도 완료가 우선이다.
+				hidden_trigger = {
+					NOT = {
+						any_country = {
+							is_eafp_mongolia = no
+							has_variable = eafp_mgl_steppe_league_member
+							has_variable = eafp_mgl_steppe_league_acceptor
+							is_country_alive = yes
+							OR = { is_subject = no top_overlord ?= ROOT }
+							count >= 2
 						}
-
+					}
+				}
+			}
+			trigger_else = {
+				hidden_trigger = {
+					is_country_alive = yes
+					exists = scope:target
+					scope:target ?= {
+						is_country_alive = yes
+						has_variable = eafp_mgl_steppe_league_member
+					}
+				}
+				OR = {
+					custom_tooltip = {
+						text = eafp_mgl_steppe_league_rejected_tt
+						has_variable = eafp_mgl_steppe_league_immediate_rejector
+					}
+					custom_tooltip = {
+						text = eafp_mgl_steppe_league_lost_eligibility_tt
+						has_variable = eafp_mgl_invited_to_steppe_league
+						NOT = { has_variable = eafp_mgl_steppe_league_member }
+						scope:target ?= { has_journal_entry = je_eafp_mgl_echoes_of_chinggis }
+						NOT = { is_eafp_mgl_steppe_league_candidate = yes }
+					}
+					AND = {
+						hidden_trigger = { has_variable = eafp_mgl_steppe_league_member }
+						is_subject = yes
+						NOT = { top_overlord ?= { scope:target ?= this } }
 					}
 				}
 			}
@@ -272,6 +335,8 @@ je_eafp_mgl_echoes_of_chinggis = {
 					is_eafp_mongolia = no
 					has_variable = eafp_mgl_steppe_league_member
 					has_variable = eafp_mgl_steppe_league_acceptor
+					is_country_alive = yes
+					OR = { is_subject = no top_overlord ?= ROOT }
 					count >= 2
 				}
 			}
@@ -287,6 +352,7 @@ je_eafp_mgl_develop_the_united_mongol_lands = {
 	activation_description = {
 		c:MGL ?= ROOT
 		is_subject = no
+		gdp > 0
 	}
 
 	icon = "gfx/interface/icons/event_icons/event_industry.dds"
@@ -300,7 +366,7 @@ je_eafp_mgl_develop_the_united_mongol_lands = {
 	possible = {
 		c:MGL ?= ROOT
 		is_subject = no
-		NOT = { has_variable = eafp_mgl_industry_started }
+		hidden_trigger = { NOT = { has_variable = eafp_mgl_industry_started } }
 		# 막 세워진 나라는 GDP가 집계된 뒤에 시작해야 목표가 0이 되지 않는다.
 		gdp > 0
 	}
