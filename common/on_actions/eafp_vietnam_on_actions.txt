@@ -1,10 +1,71 @@
 ﻿on_monthly_pulse_country = {
-	on_actions = { eafp_dai_monthly_events }
+	on_actions = { eafp_dai_monthly_events eafp_dai_restore_expansion_journal }
 }
 
 eafp_dai_monthly_events = {
 	trigger = { c:DAI ?= this }
 	events = {
 		eafp_dai_expansion.14
+	}
+}
+
+# 종결된 일지는 목록에서 사라지고 add_journal_entry는 possible을 건너뛰므로 여기서 시작 조건을 확인한다.
+eafp_dai_restore_expansion_journal = {
+	trigger = { OR = { c:DAI ?= this c:NVT ?= this } }
+	effect = {
+		if = {
+			limit = {
+				c:DAI ?= this
+				NOT = { has_modifier = eafp_dai_southeast_hegemon }
+				NOR = {
+					has_journal_entry = je_eafp_dai_hegemony
+					has_inactive_journal_entry = je_eafp_dai_hegemony
+				}
+				NOT = { AND = { exists = c:CPA has_war_with = c:CPA } }
+				NOT = { eafp_dai_champa_seceding = yes }
+				OR = {
+					is_subject = no
+					overlord ?= { OR = { c:CHI ?= this country_has_primary_culture = cu:han } }
+				}
+			}
+			add_journal_entry = { type = je_eafp_dai_hegemony }
+		}
+		else_if = {
+			limit = {
+				c:DAI ?= this
+				has_modifier = eafp_dai_southeast_hegemon
+				is_subject = no
+				NOR = {
+					has_journal_entry = je_eafp_dai_liangguang
+					has_inactive_journal_entry = je_eafp_dai_liangguang
+				}
+				trigger_if = {
+					limit = { is_ai = yes }
+					NOT = {
+						any_state_in_south_china = {
+							state_region = s:STATE_GUANGDONG
+							owner = {
+								NOT = { eafp_dai_is_western_power = yes }
+								army_power_projection > ROOT.army_power_projection
+							}
+						}
+					}
+				}
+			}
+			add_journal_entry = { type = je_eafp_dai_liangguang }
+		}
+		else_if = {
+			limit = {
+				c:NVT ?= this
+				is_subject = no
+				NOT = { has_modifier = eafp_dai_southern_order }
+				NOT = { has_modifier = eafp_dai_lord_of_southern_seas }
+				NOR = {
+					has_journal_entry = je_eafp_dai_expel_west
+					has_inactive_journal_entry = je_eafp_dai_expel_west
+				}
+			}
+			add_journal_entry = { type = je_eafp_dai_expel_west }
+		}
 	}
 }

@@ -22,6 +22,7 @@ eafp_dai_expansion.10 = {
 	event_image = { video = "asia_politician_parliament_motion" }
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 	duration = 3
+	fire_only_once = yes
 
 	immediate = {
 		cu:khmer = { save_scope_as = vn_khmer }
@@ -74,6 +75,8 @@ eafp_dai_expansion.11 = {
 		is_at_war = no
 		eafp_khmer_revolt_active = no
 	}
+
+	cancellation_trigger = { NOT = { exists = c:SIA } }
 
 	immediate = {
 		c:SIA = { save_scope_as = vn_sia }
@@ -196,6 +199,8 @@ eafp_dai_expansion.13 = {
 	trigger = {
 		exists = c:DGR
 	}
+
+	cancellation_trigger = { NOT = { exists = c:DGR } }
 
 	immediate = {
 		c:DGR = { save_scope_as = vn_dgr }
@@ -362,6 +367,7 @@ eafp_dai_expansion.20 = {
 	event_image = { video = "unspecific_signed_contract" }
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 	duration = 3
+	fire_only_once = yes
 
 	immediate = {
 		s:STATE_GUANGXI = { save_scope_as = vn_guangxi }
@@ -421,6 +427,15 @@ eafp_dai_expansion.21 = {
 		is_at_war = no
 		NOT = { has_modifier = eafp_dai_quiet_arming }
 		overlord ?= { OR = { c:CHI ?= this country_has_primary_culture = cu:han } }
+		overlord ?= { NOT = { has_truce_with = ROOT } }
+	}
+
+	cancellation_trigger = {
+		OR = {
+			has_modifier = eafp_dai_quiet_arming
+			is_at_war = yes
+			NOT = { is_subject_type = subject_type_tributary }
+		}
 	}
 
 	immediate = {
@@ -432,13 +447,25 @@ eafp_dai_expansion.21 = {
 		default_option = yes
 		ai_chance = { base = 60 }
 
+		custom_tooltip = eafp_dai_expansion.21.a_tt
 		if = {
 			limit = {
 				is_subject_type = subject_type_tributary
-				is_subject_of = scope:eafp_dai_northern_court
+				is_direct_subject_of = scope:eafp_dai_northern_court
 			}
 			save_scope_as = eafp_dai_defiant_south
-			make_independent = yes
+			# 조공 협정 파기로 생긴 휴전은 .40.b를 막으므로 새 휴전만 해제한다.
+			if = {
+				limit = {
+					NOR = {
+						has_truce_with = scope:eafp_dai_northern_court
+						scope:eafp_dai_northern_court = { has_truce_with = ROOT }
+					}
+				}
+				make_independent = yes
+				end_truce = scope:eafp_dai_northern_court
+			}
+			else = { make_independent = yes }
 			if = {
 				limit = { is_in_same_power_bloc = scope:eafp_dai_northern_court }
 				leave_power_bloc = yes
@@ -455,10 +482,11 @@ eafp_dai_expansion.21 = {
 		name = eafp_dai_expansion.21.b
 		ai_chance = { base = 40 }
 
+		custom_tooltip = eafp_dai_expansion.21.b_tt
 		if = {
 			limit = {
 				is_subject_type = subject_type_tributary
-				is_subject_of = scope:eafp_dai_northern_court
+				is_direct_subject_of = scope:eafp_dai_northern_court
 			}
 			scope:eafp_dai_northern_court = {
 				change_relations = { country = ROOT value = 15 }
@@ -564,8 +592,12 @@ eafp_dai_expansion.24 = {
 				state_region = { is_homeland = cu:zhuang }
 			}
 			is_in_geographic_region = geographic_region_south_china
+			any_scope_pop = { culture = cu:yue }
+			any_scope_pop = { culture = cu:zhuang }
 		}
 	}
+
+	cancellation_trigger = { NOT = { scope:eafp_dai_lingnan_state ?= { owner = ROOT } } }
 
 	immediate = {
 		cu:zhuang = { save_scope_as = vn_zhuang }
@@ -576,6 +608,8 @@ eafp_dai_expansion.24 = {
 					state_region = { is_homeland = cu:zhuang }
 				}
 				is_in_geographic_region = geographic_region_south_china
+				any_scope_pop = { culture = cu:yue }
+				any_scope_pop = { culture = cu:zhuang }
 			}
 			save_scope_as = eafp_dai_lingnan_state
 		}
@@ -646,6 +680,13 @@ eafp_dai_expansion.25 = {
 		}
 	}
 
+	cancellation_trigger = {
+		AND = {
+			OR = { has_claim = s:STATE_GUANGDONG owns_entire_state_region = STATE_GUANGDONG }
+			OR = { has_claim = s:STATE_SHAOZHOU owns_entire_state_region = STATE_SHAOZHOU }
+		}
+	}
+
 	immediate = {
 		s:STATE_GUANGXI = { save_scope_as = vn_guangxi }
 	}
@@ -709,8 +750,8 @@ eafp_dai_expansion.29 = {
 	option = {
 		name = eafp_dai_expansion.29.b
 		trigger = {
-			any_scope_state = {
-				state_region = s:STATE_TONKIN
+			p:xF0E531.state = {
+				owner = ROOT
 				is_treaty_port = no
 			}
 		}
@@ -723,8 +764,8 @@ eafp_dai_expansion.29 = {
 	option = {
 		name = eafp_dai_expansion.29.c
 		trigger = {
-			any_scope_state = {
-				state_region = s:STATE_GUANGDONG
+			p:x2BDE7B.state = {
+				owner = ROOT
 				is_treaty_port = no
 			}
 		}
@@ -747,6 +788,7 @@ eafp_dai_expansion.30 = {
 	event_image = { video = "asia_westerners_arriving" }
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 	duration = 3
+	fire_only_once = yes
 
 	option = {
 		name = eafp_dai_expansion.30.a
@@ -836,9 +878,13 @@ eafp_dai_expansion.31 = {
 		name = eafp_dai_expansion.31.a
 		default_option = yes
 		ai_chance = { base = 50 }
-		scope:eafp_dai_port_owner = {
-			change_relations = { country = ROOT value = -10 }
-			trigger_event = { id = eafp_dai_expansion.41 popup = yes }
+		custom_tooltip = eafp_dai_expansion.31.a_tt
+		scope:eafp_dai_port_owner ?= {
+			if = {
+				limit = { eafp_dai_port_offer_valid = yes }
+				change_relations = { country = ROOT value = -10 }
+				trigger_event = { id = eafp_dai_expansion.41 popup = yes }
+			}
 		}
 	}
 
@@ -848,11 +894,12 @@ eafp_dai_expansion.31 = {
 			gold_reserves >= { value = money_amount_multiplier_very_large multiply = 10 }
 		}
 		ai_chance = { base = 35 }
+		custom_tooltip = eafp_dai_expansion.31.b_tt
 		save_scope_value_as = {
 			name = eafp_dai_price
 			value = { value = money_amount_multiplier_very_large multiply = 10 }
 		}
-		scope:eafp_dai_port_owner = {
+		scope:eafp_dai_port_owner ?= {
 			trigger_event = { id = eafp_dai_expansion.41 popup = yes }
 		}
 	}
@@ -1173,6 +1220,8 @@ eafp_dai_expansion.41 = {
 	trigger = {
 		eafp_dai_port_offer_valid = yes
 	}
+
+	cancellation_trigger = { eafp_dai_port_offer_valid = no }
 
 	option = {
 		name = eafp_dai_expansion.41.a
