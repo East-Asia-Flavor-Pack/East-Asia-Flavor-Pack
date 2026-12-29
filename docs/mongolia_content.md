@@ -1872,16 +1872,12 @@ je_eafp_mgl_empire_hexi = {
 	}
 	map_tooltip = {
 		if = {
-			limit = { is_in_geographic_region = geographic_region_eafp_mgl_empire_hexi }
+			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_hexi }
+			custom_tooltip_no_bullet = eafp_map_state_owner
 			if = {
-				limit = { owner ?= { is_eafp_mongolia = yes } }
-				custom_tooltip_no_bullet = eafp_map_mgl_owned
-			}
-			else_if = {
-				limit = { owner ?= { top_overlord ?= { is_eafp_mongolia = yes } } }
+				limit = { owner ?= { NOT = { this = scope:journal_entry.owner } } }
 				custom_tooltip_no_bullet = eafp_map_mgl_subject
 			}
-			else = { custom_tooltip_no_bullet = eafp_map_mgl_foreign }
 		}
 	}
 
@@ -1953,16 +1949,12 @@ je_eafp_mgl_empire_beyond_the_wall = {
 	}
 	map_tooltip = {
 		if = {
-			limit = { is_in_geographic_region = geographic_region_eafp_mgl_empire_north }
+			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_north }
+			custom_tooltip_no_bullet = eafp_map_state_owner
 			if = {
-				limit = { owner ?= { is_eafp_mongolia = yes } }
-				custom_tooltip_no_bullet = eafp_map_mgl_owned
-			}
-			else_if = {
-				limit = { owner ?= { top_overlord ?= { is_eafp_mongolia = yes } } }
+				limit = { owner ?= { NOT = { this = scope:journal_entry.owner } } }
 				custom_tooltip_no_bullet = eafp_map_mgl_subject
 			}
-			else = { custom_tooltip_no_bullet = eafp_map_mgl_foreign }
 		}
 	}
 
@@ -2034,16 +2026,12 @@ je_eafp_mgl_empire_city_of_the_khan = {
 	}
 	map_tooltip = {
 		if = {
-			limit = { is_in_geographic_region = geographic_region_eafp_mgl_empire_capital }
+			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_capital }
+			custom_tooltip_no_bullet = eafp_map_state_owner
 			if = {
-				limit = { owner ?= { is_eafp_mongolia = yes } }
-				custom_tooltip_no_bullet = eafp_map_mgl_owned
-			}
-			else_if = {
-				limit = { owner ?= { top_overlord ?= { is_eafp_mongolia = yes } } }
+				limit = { owner ?= { NOT = { this = scope:journal_entry.owner } } }
 				custom_tooltip_no_bullet = eafp_map_mgl_subject
 			}
-			else = { custom_tooltip_no_bullet = eafp_map_mgl_foreign }
 		}
 	}
 
@@ -2115,20 +2103,21 @@ je_eafp_mgl_empire_sunset_steppe = {
 	}
 	map_tooltip = {
 		if = {
-			limit = { is_in_geographic_region = geographic_region_eafp_mgl_empire_west }
+			limit = { is_treaty_port = no is_in_geographic_region = geographic_region_eafp_mgl_empire_west }
+			custom_tooltip_no_bullet = eafp_map_state_owner
 			if = {
-				limit = { owner ?= { is_eafp_mongolia = yes } }
-				custom_tooltip_no_bullet = eafp_map_mgl_owned
+				limit = { owner ?= { NOT = { this = scope:journal_entry.owner } } }
+				if = {
+					limit = {
+						owner ?= {
+							NOT = { is_subject_of = scope:journal_entry.owner }
+							eafp_mgl_shares_steppe_league_with = { COUNTRY = scope:journal_entry.owner }
+						}
+					}
+					custom_tooltip_no_bullet = eafp_map_mgl_league
+				}
+				else = { custom_tooltip_no_bullet = eafp_map_mgl_subject }
 			}
-			else_if = {
-				limit = { owner ?= { top_overlord ?= { is_eafp_mongolia = yes } } }
-				custom_tooltip_no_bullet = eafp_map_mgl_subject
-			}
-			else_if = {
-				limit = { owner ?= { has_variable = eafp_mgl_steppe_league_member } }
-				custom_tooltip_no_bullet = eafp_map_mgl_league
-			}
-			else = { custom_tooltip_no_bullet = eafp_map_mgl_foreign }
 		}
 	}
 
@@ -2565,8 +2554,8 @@ trigger_event = { id = eafp_mgl_empire.1 days = 90 popup = yes }
  eafp_mgl_empire_relations_tt: "하서와 만주, 화북, 서쪽 초원의 대상 땅을 가진 모든 나라와의 [concept_relations]가 #r 30#!만큼 악화됨"
  eafp_mgl_empire_restored_tt: "초원의 제국이 다시 섬. 군주정이면 국호가 #b $dyn_c_eafp_great_mongol_empire$#!으로 바뀜"
  eafp_mgl_empire_west_owner_tt: "이 국가나 그 종속국, 초원 연맹 회원국의 소유"
- eafp_map_mgl_subject: "#b [THIS.GetState.GetName]#! · #v [THIS.GetState.GetOwner.GetName]#! 영토\n#P 우리의 종속국#!"
- eafp_map_mgl_league: "#b [THIS.GetState.GetName]#! · #v [THIS.GetState.GetOwner.GetName]#! 영토\n#P 초원 연맹 회원국#!"
+ eafp_map_mgl_subject: "[GetScriptedGui('eafp_map_mgl_subject_status').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.GetOwner.MakeScope).AddScope('journal_entry', SCOPE.sJournalEntry('journal_entry').MakeScope).End)]"
+ eafp_map_mgl_league: "[THIS.GetState.GetOwner.GetName](은)는 [SCOPE.sJournalEntry('journal_entry').GetCountry.GetName](와)과 함께 #b 초원 연맹#!에 속해 있음"
  dyn_c_eafp_great_mongol_empire: "대몽골 제국"
 ```
 
@@ -2678,8 +2667,8 @@ trigger_event = { id = eafp_mgl_empire.1 days = 90 popup = yes }
  eafp_mgl_empire_relations_tt: "[concept_relations] with every country holding target land in Hexi, Manchuria, North China or the western steppe worsen by #r 30#!"
  eafp_mgl_empire_restored_tt: "The steppe empire stands again. Under a monarchy, our country is renamed the #b $dyn_c_eafp_great_mongol_empire$#!"
  eafp_mgl_empire_west_owner_tt: "Owned by this country, one of its subjects, or a member of the Steppe League"
- eafp_map_mgl_subject: "#b [THIS.GetState.GetName]#! · Held by #v [THIS.GetState.GetOwner.GetName]#!\n#P Our subject#!"
- eafp_map_mgl_league: "#b [THIS.GetState.GetName]#! · Held by #v [THIS.GetState.GetOwner.GetName]#!\n#P Member of the Steppe League#!"
+ eafp_map_mgl_subject: "[GetScriptedGui('eafp_map_mgl_subject_status').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.GetOwner.MakeScope).AddScope('journal_entry', SCOPE.sJournalEntry('journal_entry').MakeScope).End)]"
+ eafp_map_mgl_league: "[THIS.GetState.GetOwner.GetName] and [SCOPE.sJournalEntry('journal_entry').GetCountry.GetName] are members of the #b Steppe League#!"
  dyn_c_eafp_great_mongol_empire: "Great Mongol Empire"
 ```
 
@@ -2791,8 +2780,8 @@ trigger_event = { id = eafp_mgl_empire.1 days = 90 popup = yes }
  eafp_mgl_empire_relations_tt: "与在河西、满洲、华北及西部草原占有目标土地的所有国家，[concept_relations]恶化#r 30#!"
  eafp_mgl_empire_restored_tt: "草原帝国重新屹立。若为君主制，国号将改为#b $dyn_c_eafp_great_mongol_empire$#!"
  eafp_mgl_empire_west_owner_tt: "属于该国、其附属国或草原联盟成员国"
- eafp_map_mgl_subject: "#b [THIS.GetState.GetName]#! · #v [THIS.GetState.GetOwner.GetName]#!领土\n#P 我国的附属国#!"
- eafp_map_mgl_league: "#b [THIS.GetState.GetName]#! · #v [THIS.GetState.GetOwner.GetName]#!领土\n#P 草原联盟成员国#!"
+ eafp_map_mgl_subject: "[GetScriptedGui('eafp_map_mgl_subject_status').IsValidTooltip(GuiScope.SetRoot(THIS.GetState.GetOwner.MakeScope).AddScope('journal_entry', SCOPE.sJournalEntry('journal_entry').MakeScope).End)]"
+ eafp_map_mgl_league: "[THIS.GetState.GetOwner.GetName]与[SCOPE.sJournalEntry('journal_entry').GetCountry.GetName]同属#b 草原联盟#!"
  dyn_c_eafp_great_mongol_empire: "大蒙古帝国"
 ```
 

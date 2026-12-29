@@ -112,21 +112,44 @@ REPLACE:je_tenpo_crisis = {
 
 	}
 		event_outcome_effect_desc = {
-	        header = tenpo_events.4.a
-	        effect = {
+			header = tenpo_events.4.a
+			effect = {
+				custom_tooltip = eafp_tenpo_bakufu_exile_tt
 				add_modifier = {
 					name = modifier_tenpo_fail
 					days = normal_modifier_time
 				}
-				custom_tooltip = tenpo_events_4_demotion_tt
-	        }
-	    }
+			}
+		}
 		event_outcome_effect_desc = {
-	        header = tenpo_events.4.b
-	        effect = {
-				custom_tooltip = tenpo_events_4_demotion_tt
-	        }
-	    }
+			header = tenpo_events.4.b
+			effect = {
+				custom_tooltip = eafp_tenpo_bakufu_exile_tt
+				custom_tooltip = eafp_tenpo_repeal_ordinance_tt
+				if = {
+					limit = { has_law_or_variant = law_type:law_strict_edo_system }
+					activate_law = law_type:law_intermediate_edo_system
+					add_radicals = { pop_type = aristocrats value = medium_radicals }
+					add_loyalists = { pop_type = shopkeepers value = medium_radicals }
+				}
+				else_if = {
+					limit = { has_law_or_variant = law_type:law_lax_edo_system }
+					activate_law = law_type:law_intermediate_edo_system
+					add_radicals = { pop_type = shopkeepers value = medium_radicals }
+					add_loyalists = { pop_type = aristocrats value = medium_radicals }
+				}
+				if = {
+					limit = { NOT = { has_law_or_variant = law_type:law_hereditary_bureaucrats } }
+					activate_law = law_type:law_hereditary_bureaucrats
+					add_radicals = { pop_type = bureaucrats value = medium_radicals }
+				}
+				add_modifier = {
+					name = modifier_tenpo_fail
+					days = normal_modifier_time
+					multiplier = 0.5
+				}
+			}
+		}
 	}
 
 	timeout = 4380 # ~12 years. Roughly spanning Tenpo and Koka eras.

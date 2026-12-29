@@ -153,28 +153,48 @@ je_bakuhantaisei = {
 			}
 		}
 		effect = {
-			eafp_japan_end_regions = yes
-			hidden_effect = { country_clear_bakufu_politicians = yes }
+			custom_tooltip = eafp_je_bakuhantaisei_end_tt
+			hidden_effect = {
+				eafp_japan_end_regions = yes
+				country_clear_bakufu_politicians = yes
+			}
 		}
 	}
 
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
-			NOT = { has_variable = eafp_japan_kobu_reforms_rewarded }
+			hidden_trigger = { NOT = { has_variable = eafp_japan_kobu_reforms_rewarded } }
 			OR = {
 				NOT = { has_law = law_type:law_bakufu }
-				has_variable = kogi_yoron
-				AND = {
-					has_variable = kobu_gattai
-					eafp_kobu_regime = no
+				custom_tooltip = {
+					text = eafp_kobu_legacy_kogi_yoron_tt
+					has_variable = kogi_yoron
+				}
+				custom_tooltip = {
+					text = eafp_je_kobu_regime_lost_tt
+					AND = {
+						has_variable = kobu_gattai
+						eafp_kobu_regime = no
+					}
 				}
 			}
 		}
 		effect = {
-			eafp_japan_end_regions = yes
-			hidden_effect = { country_clear_bakufu_politicians = yes }
+			show_as_tooltip = {
+				remove_modifier = bakuhantaisei_modifier
+				remove_modifier = bakufu_corruption_mil
+				remove_modifier = bakufu_corruption_adm
+				remove_modifier = bakufu_corruption_fin
+			}
+			custom_tooltip = eafp_je_bakuhantaisei_end_tt
+			hidden_effect = {
+				eafp_japan_end_regions = yes
+				country_clear_bakufu_politicians = yes
+			}
 		}
 	}
 
@@ -460,10 +480,34 @@ je_bakufu_kaikaku = {
 	}
 
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = { eafp_japan_reform_invalid = yes }
-		effect = { eafp_japan_reform_failure_cleanup = yes }
+		trigger = {
+			custom_tooltip = {
+				text = eafp_japan_reform_invalid_tt
+				eafp_japan_reform_invalid = yes
+			}
+			hidden_trigger = {
+				NOR = {
+					AND = {
+						has_variable = eafp_japan_kobu_gattai_timer_var
+						var:eafp_japan_kobu_gattai_timer_var >= 6
+						eafp_japan_kobu_gattai_conditions = yes
+					}
+					AND = {
+						has_variable = eafp_japan_kogi_yoron_timer_var
+						var:eafp_japan_kogi_yoron_timer_var >= 6
+						eafp_japan_kogi_yoron_conditions = yes
+					}
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = eafp_japan_reform_factions_decay_tt
+			hidden_effect = { eafp_japan_reform_failure_cleanup = yes }
+		}
 	}
 
 	on_monthly_pulse = {
@@ -702,9 +746,17 @@ je_bakufu_guntai = {
 		}
 	}
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = { eafp_kobu_active = no }
+		trigger = {
+			custom_tooltip = {
+				text = eafp_je_kobu_inactive_tt
+				eafp_kobu_active = no
+			}
+		}
+		effect = { custom_tooltip = NO_EFFECTS }
 	}
 	transferable = no
 	weight = 8000
@@ -743,9 +795,17 @@ je_bakufu_naibu = {
 		}
 	}
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = { eafp_kobu_active = no }
+		trigger = {
+			custom_tooltip = {
+				text = eafp_je_kobu_inactive_tt
+				eafp_kobu_active = no
+			}
+		}
+		effect = { custom_tooltip = NO_EFFECTS }
 	}
 	transferable = no
 	weight = 8000
@@ -783,9 +843,17 @@ je_bakufu_zaisei = {
 		}
 	}
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = { eafp_kobu_active = no }
+		trigger = {
+			custom_tooltip = {
+				text = eafp_je_kobu_inactive_tt
+				eafp_kobu_active = no
+			}
+		}
+		effect = { custom_tooltip = NO_EFFECTS }
 	}
 	transferable = no
 	weight = 8000
@@ -836,10 +904,20 @@ je_bakufu_shokusan = {
 		}
 	}
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = { eafp_kobu_active = no }
-		effect = { remove_variable = eafp_kobu_supply_months }
+		trigger = {
+			custom_tooltip = {
+				text = eafp_je_kobu_inactive_tt
+				eafp_kobu_active = no
+			}
+		}
+		effect = {
+			hidden_effect = { remove_variable = eafp_kobu_supply_months }
+			custom_tooltip = NO_EFFECTS
+		}
 	}
 	transferable = no
 	weight = 8000
@@ -924,24 +1002,6 @@ je_seikanron = {
 	}
 
 	outcome = {
-		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = {
-			exists = c:KOR
-			OR = {
-				eafp_kobu_defers_seikanron = yes
-				NOT = {
-					any_political_lobby = {
-						is_political_lobby_type = lobby_anti_country
-						c:KOR ?= target
-					}
-				}
-			}
-		}
-		effect = {}
-	}
-
-	outcome = {
 		header = je_standard_failure_header
 		effect_header = je_standard_on_failure_header
 		color = "blue_negative"
@@ -957,6 +1017,38 @@ je_seikanron = {
 		effect = {
 
 		}
+	}
+
+	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		trigger = {
+			exists = c:KOR
+			OR = {
+				eafp_kobu_defers_seikanron = yes
+				custom_tooltip = {
+					text = eafp_seikanron_no_anti_korea_lobby_tt
+					NOT = {
+						any_political_lobby = {
+							is_political_lobby_type = lobby_anti_country
+							c:KOR ?= target
+						}
+					}
+				}
+			}
+			hidden_trigger = {
+				NOT = {
+					any_political_lobby = {
+						is_political_lobby_type = lobby_anti_country
+						c:KOR ?= target
+						appeasement <= -8
+					}
+				}
+			}
+		}
+		effect = { custom_tooltip = NO_EFFECTS }
 	}
 
 	on_monthly_pulse = {
@@ -1331,14 +1423,22 @@ je_hanbatsu_shizoku_rebellion = {
 
 	# 승리를 확인하지 못한 채 반란이 사라졌다. (on_action 순서가 어긋난 경우 등)
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
-			NOT = { has_variable = eafp_var_hanbatsu_shizoku_rebellion_grace }
-			NOT = { has_variable = eafp_var_hanbatsu_shizoku_suppressed }
-			NOT = { eafp_hanbatsu_shizoku_rebellion = yes }
+			custom_tooltip = {
+				text = eafp_hanbatsu_rebellion_30_days_tt
+				NOT = { has_variable = eafp_var_hanbatsu_shizoku_rebellion_grace }
+			}
+			custom_tooltip = {
+				text = eafp_hanbatsu_rebellion_no_victory_tt
+				NOT = { has_variable = eafp_var_hanbatsu_shizoku_suppressed }
+				NOT = { eafp_hanbatsu_shizoku_rebellion = yes }
+			}
 		}
-		effect = {}
+		effect = { custom_tooltip = NO_EFFECTS }
 	}
 
 	weight = 2000
@@ -1402,14 +1502,22 @@ je_hanbatsu_minken_rebellion = {
 
 	# 승리를 확인하지 못한 채 반란이 사라졌다. (on_action 순서가 어긋난 경우 등)
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
-			NOT = { has_variable = eafp_var_hanbatsu_minken_rebellion_grace }
-			NOT = { has_variable = eafp_var_hanbatsu_minken_suppressed }
-			NOT = { eafp_hanbatsu_minken_rebellion = yes }
+			custom_tooltip = {
+				text = eafp_hanbatsu_rebellion_30_days_tt
+				NOT = { has_variable = eafp_var_hanbatsu_minken_rebellion_grace }
+			}
+			custom_tooltip = {
+				text = eafp_hanbatsu_rebellion_no_victory_tt
+				NOT = { has_variable = eafp_var_hanbatsu_minken_suppressed }
+				NOT = { eafp_hanbatsu_minken_rebellion = yes }
+			}
 		}
-		effect = {}
+		effect = { custom_tooltip = NO_EFFECTS }
 	}
 
 	weight = 2000

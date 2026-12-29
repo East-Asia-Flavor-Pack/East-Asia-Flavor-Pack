@@ -343,36 +343,6 @@ REPLACE:je_korean_rebellion = {
 		}
 	}
 
-	# 취소된 혁명에는 승자도 개입 보상도 없다. 당일 종전 처리가 끝나도록 기다린다.
-	outcome = {
-		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = {
-			OR = {
-				NOT = { exists = c:KOR }
-				AND = {
-					scope:journal_entry ?= { journal_entry_age >= 1 }
-					c:KOR ?= {
-						has_revolution = no
-						NOR = {
-							has_variable = eafp_kor_war_result
-							has_variable = eafp_kor_court_ended
-							has_variable = eafp_kor_revolt_country
-						}
-					}
-				}
-			}
-		}
-		effect = {
-			scope:journal_entry ?= {
-				every_scope_je_involved = {
-					remove_variable = sided_with_korean_gov
-					remove_variable = sided_with_korean_rebels
-				}
-			}
-		}
-	}
-
 	outcome = {
 		header = je_korean_rebellion_government_victory
 		effect_header = je_korean_rebellion_on_government_victory
@@ -382,7 +352,7 @@ REPLACE:je_korean_rebellion = {
 			c:KOR ?= {
 				has_revolution = no
 				custom_tooltip = {
-					text = je_korean_rebellion_government_victory
+					text = eafp_je_kor_government_won_tt
 					var:eafp_kor_war_result ?= flag:court
 				}
 			}
@@ -449,7 +419,7 @@ REPLACE:je_korean_rebellion = {
 			c:KOR ?= {
 				has_revolution = no
 				custom_tooltip = {
-					text = je_korean_rebellion_rebel_victory
+					text = korean_ruler_deposed_tt
 					OR = {
 						var:eafp_kor_war_result ?= flag:monarchy
 						var:eafp_kor_war_result ?= flag:republic
@@ -488,6 +458,44 @@ REPLACE:je_korean_rebellion = {
 				every_scope_je_involved = {
 					remove_variable = sided_with_korean_gov
 					remove_variable = sided_with_korean_rebels
+				}
+			}
+		}
+	}
+
+	# 취소된 혁명에는 승자도 개입 보상도 없다. 당일 종전 처리가 끝나도록 기다린다.
+	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		trigger = {
+			OR = {
+				NOT = { exists = c:KOR }
+				custom_tooltip = {
+					text = eafp_je_kor_no_winner_tt
+					AND = {
+						scope:journal_entry ?= { journal_entry_age >= 1 }
+						c:KOR ?= {
+							has_revolution = no
+							NOR = {
+								has_variable = eafp_kor_war_result
+								has_variable = eafp_kor_court_ended
+								has_variable = eafp_kor_revolt_country
+							}
+						}
+					}
+				}
+			}
+		}
+		effect = {
+			custom_tooltip = eafp_je_kor_no_reward_tt
+			hidden_effect = {
+				scope:journal_entry ?= {
+					every_scope_je_involved = {
+						remove_variable = sided_with_korean_gov
+						remove_variable = sided_with_korean_rebels
+					}
 				}
 			}
 		}

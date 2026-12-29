@@ -209,7 +209,7 @@ REPLACE:je_colonize_korea = {
 		}
 	}
 
-	# 일본령 한반도. 편입 후 두 조건 중 하나만 충족하면 완료색을 빗금으로 덧씌운다.
+	# 한반도 전역을 표시한다. 편입 후 한 조건만 충족하면 완료색을 빗금으로 덧씌운다.
 	map_color = {
 		if = {
 			limit = { is_in_geographic_region = geographic_region_korea eafp_ck_state_complete = yes }
@@ -221,7 +221,11 @@ REPLACE:je_colonize_korea = {
 		}
 		else_if = {
 			limit = { is_in_geographic_region = geographic_region_korea c:JAP ?= owner }
-			value = "eafp_map_neutral"
+			value = "eafp_map_ochre"
+		}
+		else_if = {
+			limit = { is_in_geographic_region = geographic_region_korea }
+			value = "eafp_map_foreign"
 		}
 	}
 	map_color_second = {
@@ -232,23 +236,21 @@ REPLACE:je_colonize_korea = {
 	}
 	map_tooltip = {
 		if = {
-			limit = { is_in_geographic_region = geographic_region_korea c:JAP ?= owner }
+			limit = { is_in_geographic_region = geographic_region_korea }
+			custom_tooltip_no_bullet = eafp_map_state_owner
 			if = {
-				limit = { is_incorporated = no }
-				custom_tooltip_no_bullet = eafp_ck_ownership_tt
-				custom_tooltip_no_bullet = eafp_ck_incorporation_tt
+				limit = { c:JAP ?= owner }
+				custom_tooltip_no_bullet = JE_COLONIZE_KOREA_STATES_LIST_ENTRY_INCORPORATED_STATE
+				if = {
+					limit = { is_being_incorporated = yes }
+					custom_tooltip_no_bullet = eafp_ck_incorporating
+				}
+				custom_tooltip_no_bullet = JE_COLONIZE_KOREA_STATES_LIST_ENTRY_TURMOIL
+				custom_tooltip_no_bullet = JE_COLONIZE_KOREA_STATES_LIST_ENTRY_CULTURE
 			}
-			else_if = {
-				limit = { eafp_ck_state_complete = yes }
-				custom_tooltip_no_bullet = eafp_map_ck_both
+			else = {
+				custom_tooltip_no_bullet = eafp_map_ck_ownership
 			}
-			else_if = {
-				limit = { eafp_ck_state_partial = yes }
-				custom_tooltip_no_bullet = eafp_map_ck_one
-			}
-			else = { custom_tooltip_no_bullet = eafp_map_ck_neither }
-			custom_tooltip_no_bullet = JE_COLONIZE_KOREA_STATES_LIST_ENTRY_TURMOIL
-			custom_tooltip_no_bullet = JE_COLONIZE_KOREA_STATES_LIST_ENTRY_CULTURE
 		}
 	}
 
@@ -266,8 +268,14 @@ REPLACE:je_colonize_korea = {
 			bureaucracy >= 0
 			approaching_bureaucracy_shortage = no
 			OR = {
-				eafp_ck_company_path = yes
-				eafp_ck_development_path = yes
+				custom_tooltip = {
+					text = eafp_ck_company_trigger_tt
+					eafp_ck_company_path = yes
+				}
+				custom_tooltip = {
+					text = eafp_ck_development_trigger_tt
+					eafp_ck_development_path = yes
+				}
 			}
 			owns_entire_state_region = STATE_SEOUL
 			owns_entire_state_region = STATE_BUSAN
@@ -370,30 +378,42 @@ REPLACE:je_colonize_korea = {
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
 			custom_tooltip = {
-				text = je_colonize_korea_fail_tt
+				text = eafp_ck_no_war_tt
 				NOT = { any_state_in_korea = { owner = { has_war_with = root } } }
-				OR = {
-					AND = {
+			}
+			OR = {
+				AND = {
+					custom_tooltip = {
+						text = eafp_ck_fewer_states_tt
 						NOT = {
 							any_scope_state = {
 								is_in_geographic_region = geographic_region_korea
 								count >= 5
 							}
 						}
+					}
+					custom_tooltip = {
+						text = eafp_ck_korea_freed_tt
 						c:KOR ?= {
 							NOT = {
 								is_subject_of_and_not_being_freed = root
 							}
 						}
 					}
-					AND = {
-						exists = c:KOR
+				}
+				AND = {
+					exists = c:KOR
+					custom_tooltip = {
+						text = eafp_ck_korea_freed_tt
 						c:KOR ?= {
 							NOT = {
 								is_subject_of_and_not_being_freed = root
 							}
 						}
 					}
+				}
+				custom_tooltip = {
+					text = eafp_ck_owns_no_states_tt
 					any_state_in_korea = {
 						count = all
 						NOT = {
@@ -434,14 +454,19 @@ REPLACE:je_colonize_korea = {
 	}
 
 	outcome = {
-		flags = { hidden invalid_outcome }
-		conclusion_desc = je_standard_failure_conclusion_desc
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
 		trigger = {
 			has_law = law_type:law_no_colonial_affairs
 		}
 		effect = {
-			hidden_effect = { eafp_ck_cleanup = yes }
-			je_colonize_korea_cleanup = yes
+			custom_tooltip = eafp_ck_policies_end_tt
+			hidden_effect = {
+				eafp_ck_cleanup = yes
+				je_colonize_korea_cleanup = yes
+			}
 		}
 	}
 

@@ -1,32 +1,181 @@
-﻿# Journal header. Only the open foldout is local UI state.
-# 분야와 정책은 변수 목록의 플래그에서 읽고, 플래그 이름으로 변수·목록·ScriptedGui를 찾는다.
-# Var(Concatenate(...))로는 저장된 변수를 찾지 못해 ERROR_FLAG_INDEX가 표시되었으므로 Var에는 플래그 이름을 그대로 넘긴다.
-types eafp_ck_overview_widgets {
-	type eafp_ck_overview_metric = widget {
-		size = { 168 78 }
-		textbox = {
-			alwaystransparent = yes
-			size = { 100% 24 }
-			align = center|nobaseline
-			fontsize_min = 12
-			block "label" {}
+﻿# GetFlagName은 같은 이름의 현지화 키가 있으면 번역문을 반환한다.
+# 변수·목록·ScriptedGui 조회에 쓰는 플래그는 그대로 두고 표시 이름에만 _name을 붙인다.
+types eafp_ck_widgets {
+	type eafp_ck_policy_option = right_click_menu_item {
+		blockoverride "size" {
+			size = { 460 66 }
 		}
-		textbox = {
-			alwaystransparent = yes
-			position = { 0 24 }
-			size = { 100% 29 }
-			align = center|nobaseline
-			using = fontsize_large
-			block "amount" {}
+		blockoverride "properties" {
+			tooltip = eafp_ck_row_tt
 		}
-		textbox = {
-			alwaystransparent = yes
-			position = { 0 53 }
-			size = { 100% 23 }
-			align = center|nobaseline
-			using = fontsize_small
-			fontsize_min = 11
-			block "requirement" {}
+		blockoverride "margin" {
+			margin_left = 64
+		}
+		blockoverride "icon" {
+			textbox = {
+				minimumsize = { 28 28 }
+				maximumsize = { 28 28 }
+				align = nobaseline
+				using = fontsize_medium
+				fontsize_min = 12
+				text = "[Localize(Concatenate(Country.MakeScope.Var(Scope.GetFlagName).GetFlagName, '_icon'))]"
+			}
+		}
+		blockoverride "text" {
+			text = "[Localize(Concatenate(Scope.GetFlagName, '_name'))]"
+		}
+	}
+
+	type eafp_ck_panel = container {
+		flowcontainer = {
+			using = default_list_position
+			position = { 0 1 }
+			direction = vertical
+			minimumsize = { 520 -1 }
+			maximumsize = { 520 -1 }
+			margin = { 6 2 }
+			spacing = 10
+
+			default_header_2texts = {
+				blockoverride "size" { size = { 508 44 } }
+				blockoverride "text1" {
+					# 일지 왼쪽 상단의 DLC 아이콘 자리
+					margin_left = 52
+					text = eafp_ck_policy_header
+				}
+			}
+
+			flowcontainer = {
+				datacontext = "[JournalEntry.GetCountry]"
+				spacing = 10
+				direction = vertical
+				parentanchor = hcenter
+				minimumsize = { 500 -1 }
+
+				widget = {
+					size = { 500 30 }
+					parentanchor = hcenter
+					background = { using = entry_bg_simple }
+
+					textbox = {
+						text = "[Country.GetNameNoFlag]"
+						size = { 100% 100% }
+						align = hcenter
+					}
+				}
+
+				container = {
+					minimumsize = { 500 -1 }
+					maximumsize = { 500 -1 }
+					background = {
+						using = entry_bg_simple
+					}
+					fixedgridbox = {
+						datamodel = "[Country.MakeScope.GetList('eafp_ck_policies')]"
+						datamodel_wrap = 5
+						parentanchor = hcenter
+						position = { 5 10 }
+						minimumsize = { -1 69 }
+						flipdirection = yes
+						addcolumn = 85
+						addrow = 85
+
+						item = {
+							widget = {
+								size = { 75 75 }
+								button = {
+									using = expand_button_bg_dropdown
+									parentanchor = hcenter
+									size = { 75 75 }
+									onclick = "[GetVariableSystem.SetOrToggle('eafp_ck_policy_detail', Scope.GetFlagName)]"
+									tooltip = eafp_ck_tab_tt
+									textbox = {
+										alwaystransparent = yes
+										text = "[Localize(Concatenate(Scope.GetFlagName, '_icon'))]"
+										parentanchor = hcenter
+										size = { 100% 100% }
+										align = center|nobaseline
+										using = fontsize_mega
+									}
+								}
+								icon = {
+									alwaystransparent = yes
+									visible = "[GetVariableSystem.HasValue('eafp_ck_policy_detail', Scope.GetFlagName)]"
+									using = highlighted_square_selection
+									size = { 100% 100% }
+								}
+							}
+						}
+					}
+				}
+
+				flowcontainer = {
+					datamodel = "[Country.MakeScope.GetList('eafp_ck_policies')]"
+					using = default_list_position
+					direction = vertical
+					item = {
+						container = {
+							visible = "[And(GetVariableSystem.Exists('eafp_ck_policy_detail'), GetVariableSystem.HasValue('eafp_ck_policy_detail', Scope.GetFlagName))]"
+							minimumsize = { 500 -1 }
+							maximumsize = { 500 -1 }
+							background = {
+								using = entry_bg_simple
+							}
+							textbox = {
+								position = { 20 20 }
+								autoresize = yes
+								default_format = "#header"
+								align = left|nobaseline
+								margin_left = 10
+								margin_bottom = 2
+								text = "[Localize(Concatenate(Scope.GetFlagName, '_title'))]"
+							}
+							flowcontainer = {
+								datamodel = "[Country.MakeScope.GetList(Scope.GetFlagName)]"
+								position = { 0 30 }
+								spacing = 10
+								parentanchor = hcenter
+								direction = vertical
+								minimumsize = { 500 -1 }
+								margin = { 20 20 }
+								item = {
+									container = {
+										datacontext = "[GetScriptedGui(Scope.GetFlagName)]"
+
+										eafp_ck_policy_option = {
+											visible = "[Not(ScriptedGui.IsShown(GuiScope.SetRoot(Country.MakeScope).End))]"
+											blockoverride "onclick" {}
+											blockoverride "button" {
+												background = {
+													using = paper_bg
+												}
+											}
+											icon = {
+												using = highlighted_square_selection
+												size = { 100% 100% }
+												alwaystransparent = yes
+											}
+										}
+
+										eafp_ck_policy_option = {
+											visible = "[ScriptedGui.IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
+											enabled = "[And(Country.IsLocalPlayer, ScriptedGui.IsValid(GuiScope.SetRoot(Country.MakeScope).End))]"
+											blockoverride "onclick" {
+												onclick = "[ScriptedGui.Execute(GuiScope.SetRoot(Country.MakeScope).End)]"
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+
+				widget = {
+					visible = "[GetVariableSystem.Exists('eafp_ck_policy_detail')]"
+					size = { 0 0 }
+				}
+			}
 		}
 	}
 }
@@ -34,270 +183,56 @@ types eafp_ck_overview_widgets {
 flowcontainer = {
 	name = "widget_je_colonize_korea"
 	ignoreinvisible = yes
-	using = sidepanel_plus_sidebar_size
 	layoutpolicy_vertical = expanding
 	alwaystransparent = no
 	using = clickthrough_blocker
 	layer = layer_ingame_menu
 
-	flowcontainer = {
-		datacontext = "[JournalEntry.GetCountry]"
-		direction = vertical
-		parentanchor = hcenter
-		spacing = 5
-		margin = { 4 8 }
-
-		default_header_2texts = {
-			blockoverride "text1" { text = eafp_ck_overview }
-			block "size" { size = { 508 44 } }
-		}
-		widget = {
-			size = { 508 114 }
-			background = { using = entry_bg_simple }
-			eafp_ck_overview_metric = {
-				position = { 2 0 }
-				tooltip = eafp_ck_states_tt
-				blockoverride "label" { text = eafp_ck_states }
-				blockoverride "amount" {
-					raw_text = "#v [Country.MakeScope.ScriptValue('eafp_ck_complete')|0] / [Country.MakeScope.ScriptValue('eafp_ck_total')|0]#!"
-				}
-				blockoverride "requirement" { text = eafp_ck_states_required }
-			}
-			eafp_ck_overview_metric = {
-				position = { 170 0 }
-				tooltip = eafp_ck_cost_tt
-				blockoverride "label" { text = eafp_ck_bureaucracy }
-				blockoverride "amount" { raw_text = "[Country.MakeScope.ScriptValue('eafp_ck_balance')|+=0]" }
-				blockoverride "requirement" {
-					text = "[SelectLocalization(LessThan_CFixedPoint(Country.MakeScope.ScriptValue('eafp_ck_balance'), '(CFixedPoint)0'), 'eafp_ck_deficit', Select_CString(GetScriptedGui('eafp_ck_shortage').IsShown(GuiScope.SetRoot(Country.MakeScope).End), 'eafp_ck_shortage_pending', 'eafp_ck_no_shortage'))]"
-				}
-			}
-			eafp_ck_overview_metric = {
-				position = { 338 0 }
-				tooltip = eafp_ck_colony_tt
-				blockoverride "label" { text = eafp_ck_institution }
-				blockoverride "amount" { raw_text = "#v [Country.MakeScope.ScriptValue('eafp_ck_investment')|0]#!" }
-				blockoverride "requirement" { text = eafp_ck_investment_required }
-			}
-
-			widget = {
-				position = { 0 80 }
-				size = { 508 34 }
-				background = { using = dark_area }
-				textbox = {
-					position = { 10 0 }
-					size = { 140 34 }
-					align = left|nobaseline
-					fontsize_min = 11
-					text = eafp_ck_either_path
-				}
-				textbox = {
-					position = { 150 0 }
-					size = { 150 34 }
-					align = center|nobaseline
-					fontsize_min = 11
-					text = "[SelectLocalization(GetScriptedGui('eafp_ck_company_status').IsValid(GuiScope.SetRoot(Country.MakeScope).End), 'eafp_ck_company_met', 'eafp_ck_company_missing')]"
-					tooltip = eafp_ck_company_tt
-				}
-				textbox = {
-					position = { 300 0 }
-					size = { 46 34 }
-					align = center|nobaseline
-					using = fontsize_small
-					text = eafp_ck_or
-				}
-				textbox = {
-					position = { 346 0 }
-					size = { 158 34 }
-					align = center|nobaseline
-					fontsize_min = 11
-					text = "[SelectLocalization(GetScriptedGui('eafp_ck_development_status').IsValid(GuiScope.SetRoot(Country.MakeScope).End), 'eafp_ck_development_met', 'eafp_ck_development_missing')]"
-					tooltip = eafp_ck_development_tt
-				}
-			}
-		}
-		default_header_2texts = {
-			blockoverride "text1" { text = eafp_ck_policy_header }
-			block "size" { size = { 508 44 } }
-		}
-		widget = {
-			size = { 508 116 }
-			background = { using = entry_bg_simple }
-			fixedgridbox = {
-				datamodel = "[Country.MakeScope.GetList('eafp_ck_policies')]"
-				datamodel_wrap = 5
-				parentanchor = hcenter
-				flipdirection = yes
-				addcolumn = 101
-				addrow = 114
-				item = {
-					widget = {
-						size = { 100 114 }
-						textbox = {
-							size = { 100 26 }
-							align = center|nobaseline
-							fontsize_min = 11
-							text = "[Localize(Scope.GetFlagName)]"
-						}
-						button = {
-							using = expand_button_bg_dropdown
-							position = { 0 26 }
-							parentanchor = hcenter
-							size = { 60 60 }
-							onclick = "[GetVariableSystem.SetOrToggle('eafp_ck_policy_detail', Scope.GetFlagName)]"
-							tooltip = eafp_ck_tab_tt
-							textbox = {
-								alwaystransparent = yes
-								size = { 100% 100% }
-								align = center|nobaseline
-								fontsize = 24
-								text = "[Localize(Concatenate(Scope.GetFlagName, '_icon'))]"
-							}
-							icon = {
-								alwaystransparent = yes
-								visible = "[GetVariableSystem.HasValue('eafp_ck_policy_detail', Scope.GetFlagName)]"
-								using = highlighted_square_selection
-								size = { 100% 100% }
-							}
-							icon = {
-								alwaystransparent = yes
-								parentanchor = bottom|right
-								visible = "[GetScriptedGui(Scope.GetFlagName).IsShown(GuiScope.SetRoot(Country.MakeScope).End)]"
-								size = { 22 22 }
-								texture = "gfx/interface/icons/generic_icons/map_list_lock.dds"
-							}
-						}
-						textbox = {
-							position = { 0 86 }
-							size = { 100 26 }
-							align = center|nobaseline
-							using = fontsize_small
-							fontsize_min = 10
-							text = "[Localize(Concatenate(Country.MakeScope.Var(Scope.GetFlagName).GetFlagName, '_short'))]"
-						}
-					}
-				}
-			}
-		}
-		flowcontainer = {
-			datamodel = "[Country.MakeScope.GetList('eafp_ck_policies')]"
-			direction = vertical
-			ignoreinvisible = yes
-			item = {
-				flowcontainer = {
-					visible = "[And(GetVariableSystem.Exists('eafp_ck_policy_detail'), GetVariableSystem.HasValue('eafp_ck_policy_detail', Scope.GetFlagName))]"
-					direction = vertical
-					spacing = 4
-					textbox = {
-						size = { 508 28 }
-						align = center|nobaseline
-						text = "[Localize(Concatenate(Scope.GetFlagName, '_title'))]"
-					}
-					flowcontainer = {
-						datamodel = "[Country.MakeScope.GetList(Scope.GetFlagName)]"
-						direction = vertical
-						spacing = 4
-						item = {
-							widget = {
-								datacontext = "[GetScriptedGui(Scope.GetFlagName)]"
-								size = { 508 68 }
-								button = {
-									using = expand_button_bg_dropdown
-									size = { 100% 100% }
-									enabled = "[And(Country.IsLocalPlayer, ScriptedGui.IsValid(GuiScope.SetRoot(Country.MakeScope).End))]"
-									onclick = "[ScriptedGui.Execute(GuiScope.SetRoot(Country.MakeScope).End)]"
-									tooltip = eafp_ck_row_tt
-								}
-								icon = {
-									visible = "[Not(ScriptedGui.IsShown(GuiScope.SetRoot(Country.MakeScope).End))]"
-									using = highlighted_square_selection
-									size = { 100% 100% }
-									alwaystransparent = yes
-								}
-								textbox = {
-									position = { 12 3 }
-									size = { 366 29 }
-									fontsize_min = 12
-									align = left|nobaseline
-									text = "[Localize(Scope.GetFlagName)]"
-									alwaystransparent = yes
-								}
-								textbox = {
-									position = { 378 3 }
-									size = { 118 29 }
-									align = right|nobaseline
-									fontsize_min = 11
-									text = "[SelectLocalization(ScriptedGui.IsShown(GuiScope.SetRoot(Country.MakeScope).End), Select_CString(And(Country.IsLocalPlayer, ScriptedGui.IsValid(GuiScope.SetRoot(Country.MakeScope).End)), 'eafp_ck_available', 'eafp_ck_locked'), 'eafp_ck_current')]"
-									alwaystransparent = yes
-								}
-								textbox = {
-									position = { 12 33 }
-									size = { 484 30 }
-									using = fontsize_small
-									fontsize_min = 10
-									align = left|nobaseline
-									text = "[SelectLocalization(And(EqualTo_string(Scope.GetFlagName, 'eafp_ck_migration_public'), LessThan_CFixedPoint(Country.MakeScope.ScriptValue('eafp_ck_investment'), '(CFixedPoint)3')), 'eafp_ck_public_requirement', Concatenate(Scope.GetFlagName, '_summary'))]"
-									alwaystransparent = yes
-								}
-							}
-						}
-					}
-					textbox = {
-						size = { 508 30 }
-						fontsize_min = 11
-						using = fontsize_small
-						align = center|nobaseline
-						text = "[SelectLocalization(GetScriptedGui(Scope.GetFlagName).IsShown(GuiScope.SetRoot(Country.MakeScope).End), 'eafp_ck_wait', 'eafp_ck_wait_notice')]"
-					}
-				}
-			}
-		}
-	}
+	eafp_ck_panel = {}
 }
 
-# eafp_ck_<분야>_icon 문구가 참조하는 아이콘
 texticon = {
 	icon = eafp_ck_admin
 	iconsize = {
-		offset = { 12 12 }
-		texture = "gfx/interface/icons/building_icons/building_government_administration.dds"
-		size = { 48 48 }
-		fontsize = 24
+		offset = { 20 20 }
+		texture = "gfx/interface/icons/production_method_icons/eafp_ck_admin.dds"
+		size = { 80 80 }
+		fontsize = 40
 	}
 }
 texticon = {
 	icon = eafp_ck_police
 	iconsize = {
-		offset = { 12 12 }
-		texture = "gfx/interface/icons/institution_icons/police.dds"
-		size = { 48 48 }
-		fontsize = 24
+		offset = { 20 20 }
+		texture = "gfx/interface/icons/production_method_icons/eafp_ck_police.dds"
+		size = { 80 80 }
+		fontsize = 40
 	}
 }
 texticon = {
 	icon = eafp_ck_language
 	iconsize = {
-		offset = { 12 12 }
-		texture = "gfx/interface/icons/institution_icons/schools.dds"
-		size = { 48 48 }
-		fontsize = 24
+		offset = { 20 20 }
+		texture = "gfx/interface/icons/production_method_icons/eafp_ck_language.dds"
+		size = { 80 80 }
+		fontsize = 40
 	}
 }
 texticon = {
 	icon = eafp_ck_partners
 	iconsize = {
-		offset = { 12 12 }
-		texture = "gfx/interface/icons/ig_icons/landowners.dds"
-		size = { 48 48 }
-		fontsize = 24
+		offset = { 20 20 }
+		texture = "gfx/interface/icons/production_method_icons/eafp_ck_partners.dds"
+		size = { 80 80 }
+		fontsize = 40
 	}
 }
 texticon = {
 	icon = eafp_ck_migration
 	iconsize = {
-		offset = { 12 12 }
-		texture = "gfx/interface/icons/institution_icons/colonization.dds"
-		size = { 48 48 }
-		fontsize = 24
+		offset = { 20 20 }
+		texture = "gfx/interface/icons/production_method_icons/eafp_ck_migration.dds"
+		size = { 80 80 }
+		fontsize = 40
 	}
 }

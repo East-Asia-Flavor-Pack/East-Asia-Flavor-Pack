@@ -41,13 +41,19 @@
 	# Death and permanent retirement already handed authority back to the
 	# reigning emperor (or his new guardians). Do not fire the death event twice.
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
 		trigger = {
-			eafp_qing_cixi_in_power = no
-			NOT = { scope:Xingzhen_Yehe_Nara_scope ?= { has_variable = cixi_complete } }
+			custom_tooltip = {
+				text = eafp_je_cixi_invalid_tt
+				eafp_qing_cixi_in_power = no
+			}
+			hidden_trigger = { NOT = { scope:Xingzhen_Yehe_Nara_scope ?= { has_variable = cixi_complete } } }
 		}
 		effect = {
+			custom_tooltip = eafp_je_cixi_handover_tt
 			hidden_effect = {
 				# Exile or departure from Qing service can bypass the death
 				# hook. Finish the handover only if it is still outstanding.
@@ -162,7 +168,7 @@ je_remove_cixi = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
-			eafp_qing_challenge_active = yes
+			hidden_trigger = { eafp_qing_challenge_active = yes }
 			scope:journal_entry = { is_goal_complete = yes }
 			scope:Xingzhen_Yehe_Nara_scope.prominence <= ruler.prominence
 		}
@@ -176,16 +182,26 @@ je_remove_cixi = {
 		color = "blue_negative"
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
-			eafp_qing_challenge_active = yes
+			hidden_trigger = { eafp_qing_challenge_active = yes }
 			scope:Xingzhen_Yehe_Nara_scope.prominence > ruler.prominence
 		}
 		effect = { hidden_effect = { remove_variable = remove_cixi_progress } }
 	}
 	outcome = {
+		header = JOURNAL_ENTRY_INVALIDATION_HEADER
+		effect_header = JOURNAL_ENTRY_ON_INVALIDATION
+		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
-		flags = { hidden invalid_outcome }
-		trigger = { eafp_qing_challenge_active = no }
-		effect = { hidden_effect = { remove_variable = remove_cixi_progress } }
+		trigger = {
+			custom_tooltip = {
+				text = eafp_je_cixi_challenge_ends_tt
+				eafp_qing_challenge_active = no
+			}
+		}
+		effect = {
+			hidden_effect = { remove_variable = remove_cixi_progress }
+			custom_tooltip = NO_EFFECTS
+		}
 	}
 
 	on_weekly_pulse = {
