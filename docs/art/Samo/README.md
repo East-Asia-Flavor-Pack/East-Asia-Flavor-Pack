@@ -20,3 +20,24 @@
 ## 착용 조건
 
 사모와 [운학흉배 단령](../Dallyeong/README.md)은 `eafp_joseon_high_official_clothes_trigger`를 공유한다. 한국 문화를 주류 문화로 둔 군주국에서 정부에 참여한 이해집단의 한국 문화 성인 남성 지도자에게 함께 적용한다. 군주, 후계자, 흥선대원군은 제외한다. 군부 지도자나 장군·제독을 겸해도 관복이 우선하며 갓, 전립, 등채는 함께 쓰지 않는다. 대한제국 선포 또는 Western Clothes Redux의 서구화 이후에는 적용하지 않는다.
+
+## 옆머리 관통 보정
+
+`gfx/portraits/portrait_modifiers/eafp_headgear.txt`의 `eafp_korean_samo_headgear`에서 사모를 쓴 동안만 `male_hair_european_04`를 지정한다. 사모의 기존 `cap1` 태그가 바닐라의 `male_hair_european_04_cap1` 메시를 선택한다. 다른 머리 모양은 같은 태그에도 다른 메시를 쓸 수 있다.
+
+머리 골격의 Y=50cm 단면에서 모자용 머리카락의 폭은 17.59cm다. 사모 띠의 바깥 폭을 17.33cm에서 18.97cm로 넓히고 뒤쪽 아랫단을 최대 약 2.8cm 내려 머리카락이 끝나는 선을 덮었다. 이마 앞쪽, 정수리, 양쪽 각 끝의 위치와 전체 폭 41.85cm는 유지했다. 원본 GLB, UV, 골격 가중치와 DDS는 바꾸지 않았다.
+
+### 다시 만들고 검사하기
+
+저장소 뿌리에서 실행한다. [build.py](build.py)는 Python, NumPy, Pillow와 Git을 사용한다. 커밋 `3bc702d32`에서 변환 직후의 메시를 읽어 게임용 파일을 갱신한다. Git 이력이 없으면 `--source`로 같은 원본 메시를, 별도 파일에 쓰려면 `--output`으로 출력 경로를 지정한다. 이미 보정한 파일에는 다시 적용하지 않는다.
+
+```powershell
+$game = 'D:\SteamLibrary\steamapps\common\Victoria 3\game'
+$blender = 'E:\Program Files\Blender Foundation\Blender 4.5\blender.exe'
+python -B docs/art/Samo/build.py
+& $blender -b --factory-startup --python-exit-code 2 -P docs/art/Samo/check_fit.py -- $game
+```
+
+[check_fit.py](check_fit.py)는 기본·마른 체형(100%)·비만 체형(45%)에서 정지 자세와 대기 동작 17개의 처음·중간·끝을 검사한다. 사모가 머리, 머리카락, 단령과 교차하지 않아야 한다. 기본 두상의 폭과 깊이를 3%, 6% 키운 경우도 확인한다. `$game` 뒤에 보정 전 메시 경로를 주면 정지 자세에서 머리카락과 교차하는 삼각형 395쌍이 검출된다.
+
+Blender 4.5.3과 게임 1.15.3에서 같은 카메라로 비교했을 때, `idle1_1` 첫 프레임의 오른쪽 측면(방위 270°, 고도 3°)에서 7.08cm²로 검출되던 옆머리 관통이 사라졌다. 착용 렌더는 `render_masks.py`의 `--hair european_04_cap1`을 사용했다. 게임 내 모든 인물의 DNA를 시험한 결과는 아니다.
