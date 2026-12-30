@@ -1603,6 +1603,7 @@ je_korean_confu = {
 			name = eafp_progress_bar_confu_from_trade_var
 			value = 0
 		}
+		eafp_effect_init_yechi_gdp_goal = yes
 	}
 
 	outcome = {	# 개화의 길
@@ -1651,8 +1652,7 @@ je_korean_confu = {
 		trigger = {
 			custom_tooltip = {
 				text = eafp_yechi_settled_tt
-				has_variable = eafp_var_yechi_months
-				var:eafp_var_yechi_months >= 60
+				eafp_yechi_months >= 60
 			}
 		}
 		effect = {
@@ -1692,10 +1692,7 @@ je_korean_confu = {
 			hidden_trigger = {
 				NOR = {
 					scope:journal_entry = { "scripted_bar_progress(eafp_progress_bar_confu)" >= 1000 }
-					AND = {
-						has_variable = eafp_var_yechi_months
-						var:eafp_var_yechi_months >= 60
-					}
+					eafp_yechi_months >= 60
 				}
 			}
 		}
@@ -1750,28 +1747,15 @@ je_korean_confu = {
 				}
 			}
 			##예치의 길
-			if = {	# 첫 달: 게임 시작 시점에는 GDP가 계산되기 전이라 여기서 목표값을 저장
-				limit = { NOT = { has_variable = eafp_var_yechi_gdp_goal } }
-				set_variable = {
-					name = eafp_var_yechi_gdp_goal
-					value = {
-						value = gdp
-						multiply = 1.5
-					}
-				}
-				set_variable = {
-					name = eafp_var_yechi_months
-					value = 0
-				}
-			}
-			if = {	# 체제를 지키고 완료 조건을 6개 이상 갖춘 달만 정착 기간에 셈
+			eafp_effect_init_yechi_gdp_goal = yes	# 시작 시 목표액을 기록하지 못한 저장본 복구
+			if = {	# 체제 조건을 모두 유지하고 선택 목표를 9개 중 7개 이상 달성한 달만 누적
 				limit = {
 					eafp_yechi_pillars_kept = yes
 					eafp_yechi_conditions_completed >= eafp_yechi_conditions_required
 				}
-				change_variable = {
+				set_variable = {
 					name = eafp_var_yechi_months
-					add = 1
+					value = { value = eafp_yechi_months add = 1 max = 60 }
 				}
 			}
 		}
