@@ -7,14 +7,16 @@ description: 빅토리아 3 동아시아 플레이버 팩에서 저널 한 개�
 
 `game/`은 바닐라 1.15.3의 `D:\SteamLibrary\steamapps\common\Victoria 3\game`, `mod/`는 이 저장소의 뿌리다.
 
-저널 ID 하나에서 세 언어의 문안을 완성한다. 저널·그룹·버튼·막대의 작동은 `victoria-3-journal`, 저널 안의 위젯은 `victoria-3-je-widget`, 연계 이벤트의 문안은 `victoria-3-event-text`에 맡긴다. 문구를 맞추려고 변수를 만들거나 분기를 바꾸지 않는다. [기존 체계 재사용 원칙](../victoria-3-modding/SKILL.md#required-reuse-existing-systems-and-minimize-new-state)을 따른다.
+먼저 사용자가 직접 요청한 [글별 배정과 반복 점검](../victoria-3-text-writing/references/split-and-vary.md)을 따른다. **저널 ID 하나마다 하위 에이전트 한 명**이 딸린 버튼·막대·상태·결말과 모든 분기를 세 언어로 맡는다. 저널마다 개입할 까닭이 다르므로 이유의 첫머리와 전개를 달리한다. 막대의 좌우 설명은 어순을 맞추고 결말의 공용 머리말은 유지한다.
+
+저널·그룹·버튼·막대의 작동은 `victoria-3-journal`, 저널 안의 위젯은 `victoria-3-je-widget`, 연계 이벤트의 문안은 `victoria-3-event-text`에 맡긴다. 문구를 맞추려고 변수를 만들거나 분기를 바꾸지 않는다. [기존 체계 재사용 원칙](../victoria-3-modding/SKILL.md#required-reuse-existing-systems-and-minimize-new-state)을 따른다.
 
 ## 한 벌을 채우는 순서
 
 1. `mod/common/journal_entries/`에서 저널 블록 전체를 연다. 누가 어떤 나라에서 보는지, 비활성·진행 중·종결 후에 어떤 값이 남는지 확인한다. `game/common/journal_entries/journal_entries.md`의 `journal_entry_key`, `reason`, `status_desc`, `progress_desc`, `outcome`을 아래 표와 함께 본다.
 2. [카를로스파 전쟁 원문과 세 언어 빈 틀](references/carlist-war.md)을 열어 대상 저널용 목록을 만든다. ID에서 찾는 키, 스크립트가 직접 지정한 키, 이미 번역된 공용 키를 구분한다. 필드에 직접 준 키와 바로 밑의 `desc`를 찾는다. `first_valid`는 묶음별로 처음 맞는 분기를 고른다. 모든 `triggered_desc`를 적고 끝에 별도 `desc`가 있으면 그것도 적는다.
 3. 모든 `scripted_button`과 `scripted_progress_bar`를 각 정의까지 따라간다. 결말마다 조건·효과·종결문을 구별하고, 툴팁이나 `GetCustom` 안에서 다시 부르는 키도 확인한다. 같은 키를 여러 곳에서 쓰면 한 번만 번역하고 모든 호출부에서 읽어 본다.
-4. 제목과 역사적 배경을 쓴다. 이어서 단계별 상태, 수치, 행동, 조건, 결말을 채운다. 마지막에 이유를 다시 읽고 이미 화면에서 알 수 있는 작동 설명을 덜어 낸다. 문체와 길이를 정할 때 [한국어 필드별 실측표](references/korean-lengths.md)를 본다.
+4. [모드의 문안 기준](#이-모드에서-따를-문안-기준)에 맞춰 각 자리를 채운다. 문체와 길이를 정할 때 [한국어 필드별 실측표](references/korean-lengths.md)를 본다.
 5. 나머지 언어는 [기존 집필 절차](../victoria-3-text-writing/SKILL.md)와 [현지화 문법 및 언어별 문장부호](../victoria-3-text-writing/references/localization-syntax.md)에 맞춰 옮긴다. 수치, 단위, 비교 방향, 부정과 예외가 세 언어에서 같은지 확인한다.
 
 ## 키를 찾는 법과 표시 위치
@@ -83,7 +85,7 @@ description: 빅토리아 3 동아시아 플레이버 팩에서 저널 한 개�
 
 ## 파일 작성과 마감 검사
 
-기존 기능의 세 파일을 먼저 고친다. 새 모드 고유 이름은 `eafp_`로 시작하되 이미 연결된 키를 바꾸지 않는다. 예를 들어 `mod/common/journal_entries/eafp_concessions_in_china.txt`의 제목 키는 `je_concessions_in_china`다. [세 언어 빈 틀](references/carlist-war.md)에서 각 경로와 `l_korean:`·`l_english:`·`l_simp_chinese:` 머리줄을 확인한다. 한 키는 한 줄에 쓰고 기존 `:0`·`:1` 또는 버전 없는 표기를 유지한다. 글자 그대로의 `[`는 `\[`로 적는다. 모드 YML은 UTF-8 BOM과 CRLF로 저장한다.
+주관 에이전트가 해당 기능의 기존 파일에 옮긴다. 새 모드 고유 이름은 `eafp_`로 시작하되 이미 연결된 키를 바꾸지 않는다. 예를 들어 `mod/common/journal_entries/eafp_concessions_in_china.txt`의 제목 키는 `je_concessions_in_china`다. [세 언어 빈 틀](references/carlist-war.md)에서 각 경로와 `l_korean:`·`l_english:`·`l_simp_chinese:` 머리줄을 확인한다. 한 키는 한 줄에 쓰고 기존 `:0`·`:1` 또는 버전 없는 표기를 유지한다. 글자 그대로의 `[`는 `\[`로 적는다. 모드 YML은 UTF-8 BOM과 CRLF로 저장한다.
 
 저장소 뿌리에서 아래 예의 ID를 대상에 맞춰 바꾼다. `rg`가 없는 셸에서는 에이전트의 검색 도구로 같은 패턴을 찾는다.
 

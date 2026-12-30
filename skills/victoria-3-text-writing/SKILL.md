@@ -7,6 +7,8 @@ description: Draft, rewrite, translate, or review player-facing Victoria 3 mod l
 
 Write localization that is structurally valid, historically grounded, and clearly divided by UI function. Match the current feature's terminology and voice without copying its mistakes.
 
+Before drafting, rewriting, or translating, follow [assignment and repetition checks](references/split-and-vary.md). The user explicitly requests **one subagent per piece**, even for a single piece. Keep all languages together. A piece is one [event](../victoria-3-event-text/SKILL.md), one [journal entry](../victoria-3-journal-text/SKILL.md), or another set of keys read together. If assigned a piece, write only that piece and return the keys and values.
+
 ## Preserve Existing Implementation
 
 Use the feature's existing keys, scopes, variables, conditions, and localization branches. Do not add gameplay variables, duplicate feature logic, or extract one-use effects/triggers into scripted helpers merely to support new wording. If the authorized task also includes script changes, follow the required reuse and state rules in [Victoria 3 Modding](../victoria-3-modding/SKILL.md#required-reuse-existing-systems-and-minimize-new-state): trace and extend the existing system first, derive conditions from existing state where possible, and justify any necessary new state or shared helper.
@@ -26,16 +28,7 @@ Use the feature's existing keys, scopes, variables, conditions, and localization
    - strong workshop examples at `D:\SteamLibrary\steamapps\workshop\content\529340`.
    Treat workshop prose as comparative evidence, not as a syntax or quality authority. Preserve established EAFP names, transliterations, concepts, and key conventions unless the user asks to revise them.
 
-3. Assign one job to each field before writing.
-   - Event title: identify or frame the moment.
-   - Event description: report what happened, where, to whom, and why a decision is needed.
-   - Flavor: make the event felt through a scene, voice, image, quotation, or concise document excerpt.
-   - Option: express the state's response and foreshadow its direction.
-   - Journal title: name the sustained problem or project.
-   - Journal reason: establish context, stakes, opposition, and the strategic objective.
-   - Goal, status, progress, and tooltip: explain mechanics and current conditions.
-   - Button description: depict the action and its scene. Leave out conditions, costs, figures, durations, and results; those belong in the button tooltip.
-   - Also assign a speaker and register to each key. Event narration, character dialogue, state decisions, court documents, and system UI text must not all use the same sentence endings or level of formality.
+3. Identify [each field's purpose](references/writing-style.md#the-core-separation), speaker, and register. Use the [journal rules](../victoria-3-journal-text/SKILL.md#이-모드에서-따를-문안-기준) for reasons and buttons.
 
 4. Draft the authored language first, then localize meaning rather than sentence order.
    - Keep all script expressions and formatting tokens unchanged across languages.
@@ -44,7 +37,6 @@ Use the feature's existing keys, scopes, variables, conditions, and localization
    - If no source language is identified, treat the most complete nearby EAFP language as the semantic source and state that assumption.
 
 5. Review the text in context.
-   - Ensure the description and flavor do not retell the same paragraph.
    - Ensure every option is distinguishable before reading its mechanical effects.
    - Ensure journal narrative and mechanical instructions are visually and rhetorically separable.
    - Read dynamic substitutions aloud as if populated; repair grammar around them without changing the expression.
@@ -53,7 +45,7 @@ Use the feature's existing keys, scopes, variables, conditions, and localization
    - Review the edited values in each language for quote nesting, paired marks, ellipses, separators, and spacing. For punctuation-only edits, confirm that wording, numbers, and game syntax are unchanged.
    - Preserve the neighboring `:0`/`:1` or unversioned key convention.
    - Preserve the language header and exact key spelling.
-   - Save edited mod text as UTF-8 with BOM and CRLF.
+   - Only the lead saves approved edits, as UTF-8 with BOM and CRLF.
    - Search for every touched key in both script and all supported localization folders.
 
 ## References

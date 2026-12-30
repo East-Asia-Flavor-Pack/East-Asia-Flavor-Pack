@@ -7,7 +7,9 @@ description: Victoria 3 동아시아 플레이버 팩에서 이벤트 한 편의
 
 `game/`은 바닐라 1.15.3의 `game` 폴더, `mod/`는 동아시아 플레이버 팩 저장소 뿌리다.
 
-한 이벤트의 **각 조건에서 누가 무엇을 읽고 어떤 결정을 내리는지** 확인한 뒤, 세 언어의 문안을 한 벌씩 완성한다. 발동 조건·효과·호출부 변경은 [이벤트 스크립트](../victoria-3-event/SKILL.md)에, 저널과 버튼 문안은 [저널 문안](../victoria-3-journal-text/SKILL.md)에 맡긴다. 문구를 위해 변수나 분기를 늘리지 않는다. [기존 구현을 보존하는 원칙](../victoria-3-modding/SKILL.md#required-reuse-existing-systems-and-minimize-new-state)을 따른다.
+먼저 사용자가 직접 요청한 [글별 배정과 반복 점검](../victoria-3-text-writing/references/split-and-vary.md)을 따른다. **이벤트 ID 하나마다 하위 에이전트 한 명**이 모든 분기와 선택지를 세 언어로 맡는다. 설명의 초점과 플레이버의 장면·형식은 사건에 맞게 달리한다. 같은 절차를 보여 주는 짝 이벤트와 같은 사실을 전하는 조건 분기는 닮아도 된다.
+
+발동 조건·효과·호출부 변경은 [이벤트 스크립트](../victoria-3-event/SKILL.md)에, 저널과 버튼 문안은 [저널 문안](../victoria-3-journal-text/SKILL.md)에 맡긴다. 문구를 위해 변수나 분기를 늘리지 않는다. [기존 구현을 보존하는 원칙](../victoria-3-modding/SKILL.md#required-reuse-existing-systems-and-minimize-new-state)을 따른다.
 
 ## 1. 한 창에 들어갈 키부터 모은다
 
@@ -39,11 +41,11 @@ description: Victoria 3 동아시아 플레이버 팩에서 이벤트 한 편의
 
 ## 2. 결정할 일과 이미 일어난 일을 가른다
 
-각 `option`을 읽고 `immediate`와 `after`가 있으면 함께 대조한다. 선택 결과를 가리고도 무슨 일이 일어났는지 설명할 수 있어야 한다. 다음 순서로 쓴다.
+각 `option`을 읽고 `immediate`와 `after`가 있으면 함께 대조한다. 선택 결과를 가리고도 무슨 일이 일어났는지 설명할 수 있어야 한다.
 
-1. **설명**에 주체와 달라진 사실을 쓴다. 이미 내린 결정은 ‘했다’, 진행 중인 일은 ‘하고 있다’로 시점을 잡는다. `ep2_sakoku.2.d`에서 막부가 결정한 것은 쇄국의 종료를 밀어붙이는 일이다. 여기서 자유무역 채택까지 확정하면 다른 두 선택지와 어긋난다.
+1. **설명**에서는 이미 내린 결정과 아직 진행 중인 일을 구별한다. `ep2_sakoku.2.d`에서 막부가 결정한 것은 쇄국의 종료를 밀어붙이는 일이다. 여기서 자유무역 채택까지 확정하면 다른 두 선택지와 어긋난다.
 2. **선택지**를 나란히 쓴다. `.a`·`.b`·`.c`가 각각 어떤 법을 택하는지 `GetLawType`의 인수와 `activate_law`의 법 이름으로 대조한다. `.b`의 `free_trade_ig`와 `.c`의 `protectionism_ig`에는 각각 존재 조건이 있다. 다른 문구가 빠져도 행동이 분명하게 읽혀야 한다. 보정치와 기간을 한 줄에 나열할 필요는 없다.
-3. **플레이버**에는 설명에서 알 수 없던 장면을 넣는다. `ep2_sakoku.2.f`에서 상인들이 다음 정책을 캐묻지만 관료도 답을 모른다. 첫 문장은 ‘가득 채웠다.’로 끝난다. 관료는 ‘저도 잘 모르겠습니다.’처럼 상인들에게 높임말을 쓴다. `carlist_war.1`에서는 수도 진격을 설명에 맡긴다. 플레이버에서 병사는 탄띠에 다섯 발이 남은 것을 보고 적에게는 네 발뿐이기를 바란다. 설명을 지웠을 때 플레이버가 같은 사실을 같은 시점에서 요약한다면 현장 인물이 본 것 한 가지로 다시 쓴다.
+3. **플레이버**에는 설명에서 알 수 없던 장면이나 목소리를 담는다. `ep2_sakoku.2.f`에서 상인들이 다음 정책을 캐묻지만 관료도 답을 모른다. 관료는 ‘저도 잘 모르겠습니다.’처럼 상인들에게 높임말을 쓴다. `carlist_war.1`에서는 수도 진격을 설명에 맡긴다. 플레이버에서 병사는 탄띠에 다섯 발이 남은 것을 보고 적에게는 네 발뿐이기를 바란다.
 4. **제목**은 설명과 함께 읽어 사건을 알아볼 짧은 말로 줄인다. ‘자물쇠 따기’처럼 명사구에는 마침표를 붙이지 않는다. 사건의 충격을 앞세운 `strike.1.t`의 ‘파업!’처럼 부호가 뜻을 더할 때는 남긴다.
 
 선택의 성격에 맞게 어미를 고른다. `strike.2.d`가 ‘통과를 약속한다.’로 끝나는 까닭은 이 선택지가 `strike_promised_worker_protections`를 설정하기 때문이다. 당장 법이 통과된다고 쓰지 않는다. `carlist_war.1`은 진영에 맞는 외침으로 끝난다. `korea.1.a`의 ‘찬란하고도 영광스럽기 그지없는 날이다.’는 이미 선포한 건국을 기리는 반응이다. 세 경우 모두 결과가 성립하는 시점과 화자를 보존한다.
@@ -73,7 +75,7 @@ description: Victoria 3 동아시아 플레이버 팩에서 이벤트 한 편의
   - `hokkaido_events.1.d_1`에서는 `[ROOT.GetCountry.GetName]` 뒤에 `(이)가`가 붙는다. `game/common/dynamic_country_names/00_dynamic_country_names.txt`의 `EZO`와 `game/localization/korean/countries_l_korean.yml`의 `dyn_c_ezo_government`, `dyn_c_ezo_republic`을 대조한다. 두 이름을 넣어 ‘에조 정부가’와 ‘에조 공화국이’로 읽어 본다. `ep2_sakoku.3.d`의 선박명은 `#italic [SCOPE.sCharacter('morrison_incident_country_namesake').GetLastNameNoFormatting]#!(은)는`이다. 강조를 닫아야 조사까지 기울지 않는다.
   - `ep2_sakoku.2.b`의 `[GetLawType('law_free_trade').GetName]이`처럼 대입값이 ‘자유무역’으로 고정된 자리에는 조사를 그대로 쓴다.
 
-## 5. 언어별 파일에 옮긴다
+## 5. 주관 에이전트가 언어별 파일에 옮긴다
 
 같은 주제의 파일부터 고친다. 예컨대 `mod/events/eafp_ryukyu_events.txt`의 `eafp_ryukyu.3`은 다음 세 파일에 있다. 새 모드 고유 이름에는 `eafp_`를 붙인다. 이미 연결된 바닐라 키나 기존 이름은 유지한다. 바닐라 문구를 덮어쓸 때는 [언어별 `localization/<언어>/replace/`](../victoria-3-modding/references/file-map.md)에 같은 키를 쓴다.
 
