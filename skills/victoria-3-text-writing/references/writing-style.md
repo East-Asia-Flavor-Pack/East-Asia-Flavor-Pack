@@ -13,7 +13,8 @@ Victoria 3 events read best when each field advances the player's understanding 
 | Journal title | Name a sustained project or crisis | Thematic title or recognized historical name | A completion condition disguised as a title |
 | Journal reason | Explain why this matters and what is at stake | Strategic first-person plural or close institutional voice | A bare checklist, patch note, or implementation disclaimer |
 | Goal/status/progress | Explain success conditions or current state | Direct mechanical UI prose | Lore that hides the information the player needs |
-| Button description/tooltip | Explain action, cost, risk, cooldown, or result | Direct and operational | Repeating the button label without consequences |
+| Button description | Depict the action and its scene | Concrete narration of what is being done | Listing conditions, costs, figures, durations, or results that belong in the tooltip |
+| Tooltip | Explain requirement, cost, risk, cooldown, or result | Direct and operational | Repeating the button label without consequences |
 
 ## Voice and Register by Text Type
 
@@ -37,8 +38,8 @@ Do not let one voice leak into another. In particular, polite tutorial language 
 | Journal reason | State strategy or close institutional narrator | Plain written `-다`, with `-해야 한다/-할 것이다` for objectives | First-person plural for state projects; close third person for watched crises | `我们必须…` for state projects or close third person for observed subjects |
 | Goal | System voice stating success | Condition or outcome fragment: `…할 것`, `…완료`, `…달성` | Infinitive, imperative, or completion condition | Outcome or condition phrase, not conversational prose |
 | Status/progress | System voice stating the current state | Present fragment: `…중`, `…임`, `…이상`, `…도달`, or concise `-다` | Present-state label or sentence with the live value foregrounded | Current-state phrase with the live value foregrounded |
-| Button label | UI action offered to the player | Verb-object or action noun, normally no period | Imperative verb plus object | Verb-object action phrase |
-| Button description | System explanation of the action | Operational `-한다/-할 수 있다/-하게 된다` | Present/future operational prose | Direct explanation of action, eligibility, cost, and result |
+| Button label | UI action offered to the player | Noun form naming the action, such as `부역 감면`; no period | Imperative verb plus object | Verb-object action phrase |
+| Button description | Close narration of the action being taken | Full sentence in the feature's register, `-한다` or `-합니다` | Present-tense narration of the action | Direct narration of the action |
 | Tooltip/effect text | System result or requirement | UI fragment such as `…함/…됨/…증가/…필요/…이상` | Fragment that completes the surrounding UI, or a direct condition | Compact condition/effect fragment |
 | Notification title | Headline-like system narrator | Noun phrase or compact passive headline | Headline/title case | Compact headline |
 | Notification description | Neutral report of a completed development | Factual `-했다/-되었다` | Completed-event report, usually recent past or present perfect | Factual completed-event report |
@@ -121,13 +122,13 @@ An EAFP feature may deliberately use courtly Korean throughout a dynastic journa
 
 ### Goal, Status, Progress, Button, and Tooltip Voice
 
-These are system text, so clarity outranks literary continuity:
+These are system text, so clarity outranks literary continuity. Button descriptions are the exception; they narrate.
 
 - Goal: state what completion looks like, usually without a full polite sentence.
 - Status: begin with the changing subject or value and state its current condition.
 - Progress bar name: use a noun phrase naming the quantity; the description shows its current value or movement.
-- Button label: name the action, not its justification. Avoid punctuation unless the label is intentionally a spoken line.
-- Button description: explain what pressing it does, when it can be used, what it costs, and any delay or risk. Use direct present/future prose.
+- Button label: name the action, not its justification. Avoid punctuation unless the label is intentionally a spoken line. Korean labels always end in a noun form without a period.
+- Button description: narrate the action and the scene around it. Do not state when it can be used, what it costs, how long it takes, or what it yields; those belong in the generated tooltip. If one that the player should see is missing there, add a `custom_tooltip` to `possible` for a condition or to `effect` for a cost or result.
 - Tooltip: use the grammar expected by the surrounding interface. Korean tooltips commonly end in `…함`, `…됨`, `…증가`, `…감소`, `…필요`, `…이상`, or another compact condition.
 
 Do not force every fragment into a complete sentence. Conversely, do not use fragmentary tooltip grammar in event descriptions or journal narrative.
@@ -199,20 +200,20 @@ Use a recognized project or a concise thematic frame. Titles commonly take these
 A strong journal reason usually contains two layers:
 
 1. **Narrative layer:** origin of the problem, interested parties, danger or opportunity, and why the state cannot ignore it.
-2. **Strategic layer:** what broad result must be achieved and what failure would mean.
+2. **Strategic layer:** what the state is striving for and what it stands to lose, told as stakes rather than as listed conditions.
 
 Write from the viewpoint appropriate to the journal owner. First-person plural works for state projects; third person works when the journal watches a ruler, faction, epidemic, or external crisis. A historically situated institutional voice is preferable to an omniscient textbook voice.
 
-If the entry has many exact conditions, keep the opening prose readable and move the rules into a separate tooltip, status block, progress description, or clearly labeled final section. Vanilla sometimes combines both in one reason field, but the change of mode is explicit through paragraph breaks, headers, bullets, or tooltippable spans.
+Do not list completion conditions, failure conditions, or effects in the reason, even though vanilla sometimes does; those belong in the outcome list and tooltips. Add a separate final paragraph only for a mechanic that appears nowhere else on screen and is needed to understand the entry. Write it as prose, with `-ㅂ니다` endings in Korean. If there is no such mechanic, leave the paragraph out.
 
-Do not imitate placeholder-like EAFP lines such as “the displayed requirements are evaluated...” as narrative style. Such lines are technical notes and should be rewritten as tooltips or paired with an actual historical reason when the UI permits.
+Do not imitate placeholder-like EAFP lines such as “the displayed requirements are evaluated...” as narrative style. Such lines are technical notes; move them to tooltips or delete them.
 
 ### Goal, Status, and Buttons
 
 - Goal text describes the success state or the class of requirements, not the backstory.
 - Status text states the current condition and uses dynamic values where useful.
 - Progress text identifies the tracked quantity and should show the current value or percentage when the UI supports it.
-- Button labels use a verb and object. Button descriptions add rationale, eligibility, cost, cooldown, risk, or expected result.
+- Button labels name the action. Korean labels end in a noun form. Button descriptions narrate the action and its scene, without eligibility, cost, cooldown, or expected result.
 - Tooltips may be fragmentary because the surrounding UI supplies grammar. Narrative prose should not be fragmentary.
 
 ## Language Registers
@@ -232,7 +233,7 @@ Apply [vanilla punctuation by language](localization-syntax.md#vanilla-punctuati
 
 - Keep titles compact. Use established Korean historical names rather than retransliterating English labels.
 - Event description defaults to clear narrative/reporting prose, usually `-했다/-되었다` or an internally consistent formal equivalent.
-- Journal reasons default to plain written `-다`, moving to `-해야 한다` or `-할 것이다` for strategy. Use `-습니다` only when the feature has an explicit formal addressee or an established report-like voice.
+- Journal reasons default to plain written `-다`, moving to `-해야 한다` or `-할 것이다` for strategy. In the narrative, use `-습니다` only when the feature has an explicit formal addressee or an established report-like voice. The separate mechanic paragraph uses `-ㅂ니다` either way.
 - Reserve courtly forms such as `전하`, `폐하`, `상께서`, `-하옵소서` for an actual memorial, court speaker, or dynastic viewpoint. Do not mix them into neutral UI exposition.
 - Attach particles to dynamic expressions using the project's established forms such as `(이)가`, `(을)를`, and `(와)과`, then test both consonant and vowel outcomes where possible.
 - Prefer Korean punctuation and natural clause order over English sentence order. Avoid unnecessary spaces before sentences or around punctuation.

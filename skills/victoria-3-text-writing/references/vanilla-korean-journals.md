@@ -31,8 +31,8 @@ l_korean:
 ## 이유의 화자와 조건부 문단
 
 - **짧은 국정 판단.** `je_opium_obsession_reason`은 중독자가 늘어난 사실에서 ‘이 국가적 수치를 빠르게 수습해야 한다.’로 나아간다. 반대로 아편 수출국의 `je_opium_wars_reason`은 무역을 유지할 경제적 이해를 말한다. 같은 사태에서도 저널을 소유한 쪽에 따라 주어와 목표가 다르다. `common/journal_entries/00_opium_wars.txt`의 `je_opium_obsession`과 `je_opium_wars`, `content_1_l_korean.yml` 505–506, 519–520행.
-- **역사 설명과 시스템 안내가 함께 있는 경우.** `je_ryukyu_rivalry_reason`은 슈리 궁정과 두 이웃 국가의 관계를 ‘-습니다’체로 서술한다. 두 문단 뒤 `\n$TOOLTIP_DELIMITER$\n`부터 `@warning!`으로 실패 조건을, `@information!`으로 환심을 살 방법을 열거한다. 이 원문에서 `\n\n`은 역사 서술의 문단 경계, `\n`은 안내의 행 경계다. 외교 관계는 문장으로 설명하고, 수치·조건은 다시 찾기 쉬운 줄로 둔다. 원문의 1609년 침공은 역사 서술의 근거를 따로 확인할 대상이고, 적극성 100%는 이 저널의 막대와 결말 조건에서 확인할 게임 수치다. 같은 파일 70행의 `#je_ryukyu_rivalry_goal`은 주석이다. `common/journal_entries/01_ryukyu_rivalry.txt`의 `je_ryukyu_rivalry`, `ep2_01_l_korean.yml` 68–70행.
-- **상태에 따라 이유가 바뀌는 경우.** `je_ukraine_cultural_renaissance`의 `reason → first_valid`는 `hromada_var`와 `prosvita_var`가 모두 없을 때 기본 서술을 고른다. 이후 흐로마다에 대한 허용·감시·억압 분기, 프로스비타에 대한 후원·자체 조달·억압 분기가 순서대로 온다. 처음 참인 분기의 값 하나가 선택된다. `common/journal_entries/08_cultural_renaissances.txt` 112–146행, `ip5_06_l_korean.yml` 3–11행.
+- **역사 설명과 시스템 안내가 함께 있는 경우.** `je_ryukyu_rivalry_reason`은 슈리 궁정과 두 이웃 국가의 관계를 ‘-습니다’체로 서술한다. 두 문단 뒤 `\n$TOOLTIP_DELIMITER$\n`부터 `@warning!`으로 실패 조건을, `@information!`으로 환심을 살 방법을 열거한다. 이 원문에서 `\n\n`은 역사 서술의 문단 경계, `\n`은 안내의 행 경계다. 이 모드에서는 역사 서술의 문체만 참고한다. `reason`에 완료·실패 조건이나 효과를 나열하는 뒷부분은 본뜨지 않는다. 원문의 1609년 침공은 역사 서술의 근거를 따로 확인할 대상이고, 적극성 100%는 이 저널의 막대와 결말 조건에서 확인할 게임 수치다. 같은 파일 70행의 `#je_ryukyu_rivalry_goal`은 주석이다. `common/journal_entries/01_ryukyu_rivalry.txt`의 `je_ryukyu_rivalry`, `ep2_01_l_korean.yml` 68–70행.
+- **상태에 따라 이유가 바뀌는 경우.** `je_ukraine_cultural_renaissance`의 `reason → first_valid`는 `hromada_var`와 `prosvita_var`가 모두 없을 때 기본 서술을 고른다. 이후 흐로마다에 대한 허용·감시·억압 분기, 프로스비타에 대한 후원·자체 조달·억압 분기가 순서대로 온다. 처음 참인 분기의 값 하나가 선택된다. 이 모드에서는 분기 방식만 참고하고, 분기 문구에 정책의 효과를 덧붙이는 점은 본뜨지 않는다. `common/journal_entries/08_cultural_renaissances.txt` 112–146행, `ip5_06_l_korean.yml` 3–11행.
 
 마지막 사례의 허용 분기는 아래처럼 원래 서술과 안내를 재사용한다. `$…$` 안에는 실제 한국어 키가 있고, 그 밖에 지금 선택된 정책의 결과 한 문장만 덧붙인다. 이때 기본 사유를 고치는 일과 허용 분기의 의미를 고치는 일은 서로 다른 편집이다.
 
@@ -67,6 +67,8 @@ l_korean:
 | `desc` | 지금 이 결정을 내리는 상황과 비용·위험 | 같은 이름에 `_desc`가 붙은 키에서 외국의 압력과 옛 법을 지지하는 사람들의 반발을 설명한다. |
 | `visible`, `possible → custom_tooltip → text` | 버튼이 보이고 실행 가능한 조건 | 양쪽에서 `je_sakoku_maybe_we_should_open_up` 변수를 검사한다. 툴팁 키 `faced_sufficient_pressure_to_abolish_sakoku_tt`의 한국어는 ‘압력을 가하고 있음’으로 끝난다. |
 | `effect → trigger_event` | 누르면 실제로 일어나는 일 | 버튼은 `ep2_sakoku.2`를 연다. 구체적인 통상법은 그 이벤트의 선택지에서 정한다. 버튼 설명에 한 법의 채택을 기정사실로 쓰지 않는다. |
+
+위 `desc`는 비용과 위험까지 적은 바닐라 사례다. 이 모드의 버튼 설명에는 행동과 그 장면만 쓴다. 조건·비용·수치·기간·결과는 툴팁에 맡긴다.
 
 버튼 이름과 설명은 `ep2_sakoku_l_korean.yml` 5–6행, 조건 툴팁은 `ep2_04_l_korean.yml` 718행, 후속 선택지는 `events/japan_events/ep2_sakoku_events.txt`의 `ep2_sakoku.2`와 `ep2_sakoku_l_korean.yml` 26–28행에서 확인할 수 있다.
 

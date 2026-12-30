@@ -33,7 +33,8 @@ Use the feature's existing keys, scopes, variables, conditions, and localization
    - Option: express the state's response and foreshadow its direction.
    - Journal title: name the sustained problem or project.
    - Journal reason: establish context, stakes, opposition, and the strategic objective.
-   - Goal, status, progress, button description, and tooltip: explain mechanics and current conditions.
+   - Goal, status, progress, and tooltip: explain mechanics and current conditions.
+   - Button description: depict the action and its scene. Leave out conditions, costs, figures, durations, and results; those belong in the button tooltip.
    - Also assign a speaker and register to each key. Event narration, character dialogue, state decisions, court documents, and system UI text must not all use the same sentence endings or level of formality.
 
 4. Draft the authored language first, then localize meaning rather than sentence order.

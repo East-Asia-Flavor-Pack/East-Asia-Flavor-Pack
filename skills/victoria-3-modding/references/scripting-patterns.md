@@ -50,15 +50,16 @@ Vanilla `common/journal_entries/journal_entries.md` documents the full shape. Co
 - `is_shown_when_inactive = { ... }`
 - `possible = { ... }`
 - `immediate = { ... }`
-- `complete = { ... }`
-- `on_complete = { ... }`
-- `fail`, `on_fail`, `invalid`, `on_invalid`
+- `outcome = { ... }`, one block per ending. Every outcome has `conclusion_desc`; visible ones also need `header` and `effect_header`. `trigger` decides when it concludes and `effect` runs at that point. `color` and `flags` are optional.
+- `timeout = days`, paired with one `outcome` that has `flags = { timeout }` and no `trigger`
 - `status_desc = { first_valid = { triggered_desc = { desc = loc_key trigger = { ... } } } }`
 - `scripted_button = scripted_button_key`
 - `widget = { gui = "gui/file.gui" name = "widget_name" container = "custom_widget_container_1" }`
 - `current_value`, `goal_add_value`, and `progressbar = yes` for tracked goals
 - `should_be_pinned_by_default_uninvolved_or_context = yes`
 - `weight = number`
+
+As of 1.15.3, `outcome` replaces `complete`/`on_complete`, `fail`/`on_fail`, `invalid`/`on_invalid`, and `on_timeout`. Do not write those blocks; only the day count stays in `timeout`. A silent invalidation is an `outcome` with `flags = { hidden invalid_outcome }`. See the [journal skill](../../victoria-3-journal/SKILL.md) for the block-by-block mapping and full templates.
 
 Scope notes from the vanilla docs:
 

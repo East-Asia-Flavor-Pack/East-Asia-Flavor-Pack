@@ -58,7 +58,7 @@ Median EAFP English descriptions and options were materially shorter than vanill
 
 ### Journal reasons span lore and mechanics
 
-Vanilla and major workshop mods often place a narrative opening before mechanical sections separated by paragraphs, headers, bullets, or tooltippable text. EAFP contains both strong historically voiced reasons and technical placeholders such as explanations that displayed conditions are calculated from current state. Use the former as prose models; relocate or clearly label the latter as mechanics.
+Vanilla and major workshop mods often place a narrative opening before mechanical sections separated by paragraphs, headers, bullets, or tooltippable text. EAFP contains both strong historically voiced reasons and technical placeholders such as explanations that displayed conditions are calculated from current state. Use the former as prose models; move the latter to tooltips or delete them.
 
 ### Workshop length is not a quality signal
 
@@ -88,7 +88,7 @@ Use sources according to the decision being made:
 4. **Alternative treatments and specialist depth:** well-edited workshop features.
 5. **Broad frequency or outlier checks:** workshop aggregate.
 
-If EAFP and vanilla disagree on a name, preserve EAFP continuity unless it is clearly an error or the user asks for standardization. If they disagree on whether a field should carry narrative or mechanics, prefer the current vanilla UI role unless the EAFP script requires otherwise.
+If EAFP and vanilla disagree on a name, preserve EAFP continuity unless it is clearly an error or the user asks for standardization. If they disagree on whether a field should carry narrative or mechanics, prefer the current vanilla UI role unless the EAFP script requires otherwise. Button labels, button descriptions, and journal reasons are exceptions: follow the EAFP rules in [writing style](writing-style.md#journal-entries) even where vanilla differs.
 
 ## Refresh and Search Recipes
 
