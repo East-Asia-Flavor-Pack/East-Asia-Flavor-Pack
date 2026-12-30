@@ -1,0 +1,50 @@
+﻿# 기본 키만으로 찾기 어려운 문구
+
+`game/`은 빅토리아 3 1.15.3의 `game` 폴더, `mod/`는 이 저장소의 뿌리다. 아래의 `<ID>`는 저널 정의의 이름 전체다. [본문](../SKILL.md)의 표에서 정리한 키가 예상한 문장과 맞지 않을 때 관련 항목을 대조한다.
+
+## 제목과 조건별 본문
+
+- `game/common/journal_entries/00_taiping.txt`에서 `je_taiping`을 연다. `game/localization/korean/content_1_l_korean.yml`에서 동명 제목과 `_status`·`_reason`을 찾는다. 같은 번역 파일에서 `game/common/journal_entries/00_meiji_restoration.txt`의 `je_meiji_main`은 인물 이름을 쓰고 `je_meiji_main_concluded`는 “황실 복권”이다.
+- ID에 `je_`가 없을 수도 있다. `game/common/journal_entries/00_central_and_south_america.txt`의 `central_america_falls_apart`가 한 예다. `game/common/journal_entries/06_spanish_new_world.txt`의 `je_spanish_new_world_dummy`는 `status_desc` 안에 `desc` 하나만 둔다. `game/localization/korean/ip4_spain_l_korean.yml`의 `je_spanish_new_world_dummy_status_desc`는 “신세계의 운명이 아직 결정되지 않았습니다.”다.
+- `game/common/journal_entries/08_cultural_renaissances.txt`의 `je_ukraine_cultural_renaissance`는 이유가 일곱 갈래다. `game/localization/korean/ip5_06_l_korean.yml`의 `je_ukraine_cultural_renaissance_reason_hromada_permitted`는 기본 이유와 안내를 `$…$`로 불러온다. 공통 배경과 해당 정책에서만 보일 문장을 나눠 고친다.
+- `game/common/journal_entries/01_french_monarchism.txt`의 `je_divided_monarchists`는 상태에 `status_dynasty_cementing_fra`를 쓴다. `je_cement_the_rightful_dynasty`는 일반 진행에 `je_cement_the_rightful_dynasty_progressing_fast` 등 다섯 키를 쓴다. 전자는 `game/localization/korean/agitators_3_l_korean.yml`, 후자는 `game/localization/korean/agitators_1_l_korean.yml`에서 찾는다. `is_progressing`이 참이고 정통성이 90 이상인 경우가 75 이상인 경우보다 먼저 온다. 내전과 낮은 정통성도 별도 분기다. `game/common/journal_entries/journal_entries.md`는 `is_progressing`이 참일 때 진행 문구가 보인다고 설명한다. `game/gui/journal_entry.gui`에서 `JournalEntry.IsProgressing`은 체크 표시의 조건이고 진행 문구 자체는 `GetProgressDesc`가 비었는지 검사한다. 정체 상태의 문구도 번역하되 `is_progressing`이 거짓일 때 실제 반환값은 실행해서 확인한다.
+
+## 상태 한 칸에서 여러 문장 찾기
+
+1. `status_desc`가 있는 76개 중 7개는 바로 아래에 `desc`를 둔다. 68개에는 `first_valid`가 있고 1개는 빈 블록이다. `game/common/journal_entries/08_bolsheviks.txt`의 `je_bolsheviks`는 `first_valid`가 세 묶음이다. `game/localization/korean/ip5_07_l_korean.yml`에서 `bolshevik_leader_status`와 `menshevik_leader_status`, 각각의 `_empty`는 끝에 `\n`이 있다. 마지막 `sr_leader_status`와 그 `_empty`에는 없다. 이름에 `_empty`가 붙어도 빈 번역이 아니다. 지도자가 없을 때의 안내를 담는다.
+2. `game/common/journal_entries/05_montenegro_je.txt`의 `je_montenegrin_raiding`은 `desc`로 `je_montenegrin_raiding_amount`를 지정한다. `game/localization/korean/ip3_montenegro_l_korean.yml`에서 이 키의 값은 `GetCustom`을 부르는 식뿐이다. `game/common/customizable_localization/ip3_custom_loc.txt`의 동명 정의에서 각 `localization_key`를 따라 같은 YML의 `je_montenegrin_raiding_amount_display_max`와 `je_montenegrin_raiding_amount_display`를 읽는다. 앞 문구에만 “(최대)”가 붙는다.
+3. 이 모드도 `mod/localization/korean/eafp_china_l_korean.yml`의 `je_likin_status`가 `GetCustom('likin_tax_rate_customloc')`를 쓴다. `mod/common/customizable_localization/eafp_CHI_custom_loc.txt`에서 고르는 세율 이름과, 원래 YML의 `je_likin_tooltip`에서 부르는 세부 내역을 구별한다.
+
+## 목표와 로비 설명
+
+- **결말 조건에서 목표를 찾는다.** `outcome`의 `trigger`에서 `is_goal_complete`를 쓰면 세 언어에 `<ID>_goal`을 만들고, 쓰지 않으면 만들지 않는다. `game/common/trigger_localization/00_trigger_localization.txt`에서 이 조건은 `TRIGGER_IS_GOAL_COMPLETE`를 쓴다. `game/localization/korean/triggers_l_korean.yml`의 값은 `[JOURNAL_ENTRY.GetGoalDesc]`다. `game/gui/journal_entry.gui`의 `JournalEntryOutcome.GetConditionsDesc`가 상세의 결말 조건 목록을 표시한다. 바닐라 저널 449개 중 이 조건을 쓰는 80개와 `_goal`이 있는 80개는 세 언어 모두 정확히 일치한다. 그중 23개는 `progressbar` 지정도 없다.
+- **결말 조건에 다른 문구가 보일 때** `custom_tooltip` 안에 `is_goal_complete`가 있는지 본다. `game/common/journal_entries/00_standard_of_living.txt`의 `je_sol_1`은 이 조건을 `custom_tooltip`으로 감싼다. 결말 조건에는 `text`로 지정한 `je_sol_goal_desc`가 대신 나온다. `game/localization/korean/content_104_l_korean.yml`에는 `je_sol_1_goal`도 있다. 시작값에서 3만큼 올리는 목표다. 절댓값 3으로 쓰면 조건이 달라진다. 기간도 누적인지 연속인지 대조한다. `game/common/journal_entries/00_opium_wars.txt`의 `je_opium_obsession`은 `is_goal_complete`를 직접 쓴다. `game/localization/korean/content_1_l_korean.yml`의 `je_opium_obsession_goal`에는 “총 5년”과 “중간에 중단되어도 누적됨”이 함께 나온다.
+- **목록에서는 진행 문구 위에 마우스를 올린다.** `game/gui/journal.gui`는 `JournalEntry.GetProgressDesc`에 `JournalEntry.GetGoalDesc` 툴팁을 붙인다. 한국어 기본 `<ID>_progress`는 0개이고 목표가 있는 80개 중 `progress_desc`를 지정한 저널은 위 프랑스 사례 `je_cement_the_rightful_dynasty` 하나다. 실행 검증 때는 이 저널의 상세 결말 조건을 먼저 보고 목록의 단계별 진행 문구 위에서 툴팁을 대조한다. `game/localization/korean/agitators_1_l_korean.yml`의 `je_cement_the_rightful_dynasty_goal`은 정통성이 높을수록 왕위를 더 빨리 장악할 수 있다고 설명한다.
+- **로비와 활성화 안내를 따로 찾는다.** `game/gui/multiplayer_lobby_types.gui`의 `Country.GetLobbyJournalEntries`는 `JournalEntryType.GetName`을 표시한다. `game/localization/korean/interfaces_l_korean.yml`의 `LOBBY_JOURNAL_ENTRY_TOOLTIP`은 `JournalEntryType.GetLobbyDesc`를 부른다. `is_shown_in_lobby`가 있는 85개 모두 `<ID>_lobby`가 있다. 게임 시작 전에도 이해되는 배경을 쓴다.
+- **비활성 목표의 툴팁은 플레이어 목표 목록에서 찾는다.** `game/gui/journal.gui`의 `AccessPlayer.AccessActivePlayerObjectiveInactiveJournalEntryTypes`는 `journal_entry_type` 행을 쓴다. 일반 그룹의 `potential_journal_entry`는 `journal_entry`를 상속한다. 비활성 목표 행에 마우스를 올리면 `game/gui/custom_tooltip.gui`의 `FancyTooltip_JournalEntryType`이 뜬다. `JournalEntryType.GetDesc`는 값이 있을 때, `GetActivationDesc(GetPlayer.Self)`는 `HasActivationDesc`가 참일 때 각각 별도 칸에 나온다. 첫 칸의 자동 키는 확인하지 못했다. 이 두 칸을 진행 문구의 `GetGoalDesc`와 구별한다. `game/common/journal_entries/00_player_objectives_economic_dominance.txt`의 `je_objective_expand_goods_production`은 `activation_description`에서 `game/localization/korean/objectives_l_korean.yml`의 `je_objective_expand_goods_production_activation_tt`를 지정한다.
+
+## 누락 키와 불필요한 목표 키
+
+게임 설치 폴더의 `binaries/victoria3.exe`에는 제목·이유·목표가 없을 때 쓸 문구 `Journal entry is missing loc for {}`, `Journal entry is missing loc for {}_reason!`, `Journal entry is missing loc for {}_goal`이 있다. 불필요한 목표 키에 대해서는 `Journal entry has redundant loc for {}_goal`이 있다. 실제 로그에 찍히는 시점과 키가 없을 때 화면에 보이는 값은 확인하지 못했다.
+
+## 진행 조건과 막대 이름
+
+- `game/gui/journal_entry.gui`의 `PROGRESS_CONDITIONS_HEADER` 아래에서 `JournalEntry.GetAdvanceDesc`와 `JournalEntry.GetDepleteDesc`를 확인한다. 저널의 `<ID>_advance`와 `<ID>_deplete` 중 필요한 쪽에 `• `로 시작하는 항목을 쓰고 `\n`으로 잇는다. `game/localization/korean/brazil_1_l_korean.yml`의 `je_pedro_brazil_advance`와 `je_pedro_brazil_deplete`가 그 예다. `game/common/scripted_progress_bars/scripted_progress_bars.md`에 따르면 막대의 증감 요인도 이 목록에 들어간다. 같은 조건을 두 번 쓰지 않는다.
+- `<ID>_advance_header`와 `<ID>_deplete_header`를 생략하면 `game/localization/korean/journal_entries_l_korean.yml`의 `JOURNAL_ENTRY_DEFAULT_ADVANCE_HEADER`(“진행:”)와 `JOURNAL_ENTRY_DEFAULT_DEPLETION_HEADER`(“퇴보:”)를 쓴다. 별도 머리말과 본문 네 키를 모두 쓴 사례는 위 브라질 파일의 `je_caudillo`와 `mod/localization/korean/eafp_eastasian_expansionism_l_korean.yml`의 `je_eastasian_expansionism`이다.
+- `game/localization/korean/interfaces_l_korean.yml`의 `PROGRESS_BAR_BREAKDOWN`과 `PROGRESS_BAR_BREAKDOWN_NEGATIVE`는 `#header $NAME$ 진행도`로 시작한다. 막대 `name`에 “진행도”를 넣으면 두 번 나온다. 저널 이름은 `$JOURNAL_ENTRY_NAME$`로 따로 들어간다. `game/localization/korean/journal_entries_l_korean.yml`의 `PROGRESS_BAR_CONDITIONS_BAR_HEADER`도 막대 이름을 `#title $NAME$#!`로 표시한다.
+- 증감 요인의 `desc`는 `$KEY$`에 들어간다. 위 `interfaces_l_korean.yml`에서 `PROGRESS_BAR_VALUE_FORMAT_WEEKLY`는 `$KEY$에서: 주간 $VALUE|+=2$`, `PROGRESS_BAR_CONDITION_MONTHLY`는 `@green_checkmark_box! $KEY$에서: 월간 #v $VALUE|=2$#!`다. 뒤에 붙는 “에서”와 이어지도록 마침표 없이 명사구로 쓴다.
+
+## 버튼과 막대의 분기
+
+- **이름과 설명의 분기를 함께 읽는다.** `game/common/scripted_buttons/00_cuba_scripted_buttons.txt`의 `je_cuba_promise_freedom`은 `name`과 `desc`가 각각 자유·평등 약속으로 갈린다. `game/common/scripted_progress_bars/00_ip4_cuba_progress_bars.txt`의 `je_cuba_total_bar`는 왼쪽에 `je_cuba_join_csa_bar` 또는 `je_cuba_join_usa_bar`, 오른쪽에 `je_cuba_independencia_bar`를 쓴다. `game/localization/korean/ip4_cuba_l_korean.yml`에 `je_cuba_total_bar_desc`가 있어도 그 줄을 고쳐서는 이 두 갈래가 바뀌지 않는다.
+- **수치와 증감 이유를 나눈다.** `game/common/scripted_progress_bars/00_ep2_ryukyu_rivalry_progress_bars.txt`에서 `je_ryukyu_rivalry_progress_bar`는 `game/localization/korean/ep2_ryukyu_rivalry_l_korean.yml`의 `je_ryukyu_rivalry_progress_bar_desc`로 현재 비율을 보인다. `je_ryukyu_rivalry_score_bar`의 월별 요인 `ryukyu_influence_progress_china_dominant_navy`는 `game/localization/korean/ep2_01_l_korean.yml`에서 양국의 `[concept_naval_power_projection]`을 비교한다. `game/localization/korean/concepts_l_korean.yml`의 용어는 “해군 세력 투사”다. 어느 나라의 어느 수치가 더 높은지 밝혀야 한다.
+- `game/common/scripted_progress_bars/00_krakatoa_progress_bars.txt`의 `je_krakatoa_thermometer_progress_bar`는 `name`에 `je_krakatoa_thermometer_progress_bar_name`을 쓴다. `game/localization/korean/content_104_l_korean.yml`에서 이름은 “기온 회복”이다. `game/localization/korean/ep2_ryukyu_rivalry_l_korean.yml`의 `je_ryukyu_rivalry_progress_bar`는 이름 안에 `#tooltippable;tooltip:ryukyu_rivalry_assertiveness_tt`를 둔다. 연결한 설명은 `game/localization/korean/ep2_01_l_korean.yml`에서 찾는다. 강조와 툴팁 두 영역의 `#!`를 각각 보존한다.
+- `game/localization/korean/ip5_02_l_korean.yml`의 `je_tsarpoints_button_1_name`은 “제국 특권 행사”다. `je_tsarpoints_button_1_short_desc`는 “못하리라...”로 끝나는 별도의 발화다. `game/gui/journal_entry_widgets/tsarpoints_widgets.gui`의 `tsarpoints_decree_button`은 별도 툴팁 `je_tp_ukaz_item_tt`를 쓴다. 같은 YML의 `je_tp_ukaz_flavour`가 부르는 값은 `ScriptedButton.GetDesc`다. `short_desc`가 여기 표시된다고 단정하지 않는다.
+
+## 이벤트 결과 미리 보기
+
+가능한 이벤트 결과는 `event_outcome_desc`의 문구와 `event_outcome_effect_desc`의 중첩 `header`를 따로 찾는다. `game/common/journal_entries/00_abolish_monarchy.txt`의 `je_abolish_monarchy`는 `event_effects_1848.2_tt`를, `game/common/journal_entries/07_sakoku.txt`의 `je_sakoku`는 선택지 `ep2_sakoku.4.a`를 참조한다. `game/localization/korean/event_effects_l_korean.yml`과 `game/localization/korean/ep2_sakoku_l_korean.yml`에서 각각의 문구를 확인한다.
+
+`event_outcome_effect_desc` 103개 중 15개에는 `header`가 없다. `game/common/journal_entries/00_communism.txt`의 `je_communism_2`에서 첫 미리 보기의 `effect`는 `form_white_movement_tt`를 부른다. `game/localization/korean/ip5_04_l_korean.yml`의 이 문구 안에는 또 `socialist_movements_list_tt`가 있다. 머리말만 찾으면 두 키가 함께 빠진다.
+
+`game/common/journal_entries/journal_entries.md`에는 활성화 때의 `event_outcome_activated_desc`·`event_outcome_activated_effect_desc`도 있다. 449개 정의에서 전자는 쓰지 않았고 후자는 두 번 썼다. 미리 보여 주는 선택지의 효과를 확정된 결말로 쓰지 않는다. `game/common/journal_entries/06_spanish_new_world.txt`의 `je_spanish_new_world_dummy`는 활성화 시 `game/localization/korean/ip4_spain_l_korean.yml`의 두 선택지 `spanish_new_world_events.1.a`와 `spanish_new_world_events.1.b`를 머리말로 쓴다.
