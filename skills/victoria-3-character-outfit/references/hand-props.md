@@ -1,6 +1,6 @@
 ﻿# 군도와 등채가 손을 따라가는 과정
 
-`game/`은 빅토리아 3 1.15.3의 `game` 폴더, `mod/`는 동아시아 플레이버 팩 저장소 뿌리다.
+`game/`은 빅토리아 3 1.15.3의 `game` 폴더, `mod/`는 동아시아 플레이버 팩 저장소 뿌리다. 자세와 소품을 잇는 순서는 [본문 5절](../SKILL.md#5-손-소품과-이벤트-초상-연결하기)에 있다.
 
 - 전투에서만 어긋나면 **바닐라 군도**에서 화면과 자세 이름을 확인한다.
 - 이벤트에서만 안 보이면 **이벤트의 두 지휘관**에서 창이 요청한 동작을 확인한다.
@@ -300,7 +300,7 @@ idle = {
 }
 ```
 
-이벤트 창에서도 무관에게 소품을 보이려면 아래처럼 `idle`의 인물 후보에 `animation`을 넣고 같은 후보에서 소품을 부른다. 이런 변경은 `idle`을 요청하는 다른 화면에도 영향을 줄 수 있다. 전용 창을 설계할 때는 위의 전투 예처럼 `GetAnimatedPortrait`의 세 번째 인수와 동작 그룹을 대조한다. `saber_attachment`는 소품 후보라서 그 인수에 넣을 그룹명이 아니다.
+이벤트 창에서도 무관에게 소품을 보이려면 아래처럼 `idle`의 인물 후보에 `animation`을 넣고 같은 후보에서 소품을 부른다. 이런 변경은 `idle`을 요청하는 다른 화면에도 영향을 줄 수 있다. 이벤트에서만 다른 동작을 쓰는 예는 찾지 못했다. `game/events/` 아래 `.txt` 348개에서 행 첫 키로 `animation`을 대입한 예는 0건이고, `animations.txt`의 `Event Animations` 아래 감정 예도 주석이다. `game/common/genes/99_genes_special.txt`의 `pose` 안에 있는 자세 예도 모두 주석이라 여기서 동작을 고치지 않는다. 전용 창을 설계할 때는 위의 전투 예처럼 `GetAnimatedPortrait`의 세 번째 인수와 동작 그룹을 대조한다. `saber_attachment`는 소품 후보라서 그 인수에 넣을 그룹명이 아니다.
 
 ## 모드의 등채
 
@@ -389,6 +389,8 @@ eafp_joseon_general_clothes_trigger = {
 	state = {	name = "idle2"							animation = "body_idle2_2" chance = 5 looping = no next_state = "idle2" }
 ```
 
+등채가 뜨거나 동작이 안 나오면 화면별 후보, `weight` 조건, `portrait_modifier`를 차례로 본다. 물건이 보이는데 손에서 떨어져 있으면 `bn_l_prop`과 `torso = "idle2"`의 조합부터 확인한다. `mod/gfx/portraits/portrait_animations/zz_eafp_seonbi.txt`는 자세만 바꾸며 소품 연결이 없다.
+
 ### 등채 모델까지 추적하기
 
 모드의 소품 그룹은 `eafp_animation_props`다. 바닐라의 `animations_props`와 이름을 섞지 않는다. `value = 0.5`는 템플릿 안에서 쓸 값이다. 등장 확률 50%를 뜻하지 않는다.
@@ -471,7 +473,7 @@ entity = {
 
 기존 등채의 대상만 바꾼다면 위의 동작 조건만 검토한다. 아래 조각은 새 물건이 필요할 때 쓴다. `my_`는 바꿔 넣을 이름이다. 새 모드 키에는 `eafp_`를 붙이고, 기존 모델과 인물 템플릿은 등록된 이름을 쓴다. `idle2`의 왼손에 맞는 물건을 전제로 한다.
 
-1. `mod/gfx/portraits/accessories/eafp_korean_acc.txt`에서 소품을 붙일 노드를 정한다. `my_prop_01_entity`는 `mod/gfx/models/portraits/attachments/props/lia_korean/eafp_korean_props.asset` 등에 등록한 실제 `entity`의 `name`이다. 새 모델을 만드는 경우 위의 군도 발췌와 [복장 스킬](../../victoria-3-character-outfit/SKILL.md)의 메시 등록 절차를 함께 본다.
+1. `mod/gfx/portraits/accessories/eafp_korean_acc.txt`에서 소품을 붙일 노드를 정한다. `my_prop_01_entity`는 `mod/gfx/models/portraits/attachments/props/lia_korean/eafp_korean_props.asset` 등에 등록한 실제 `entity`의 `name`이다. 새 모델을 등록하는 경우 위의 군도 발췌와 [본문 3절](../SKILL.md#3-준비된-모델-등록하기)의 순서를 함께 본다.
 
 ```txt
 # 견본
@@ -532,7 +534,7 @@ INJECT:idle = {
 
 ### 전립과 등채를 고친 뒤
 
-[구군복 착용 검사](../../../docs/art/Gugunbok/README.md)의 ‘바닐라 모델로 검사’에서 `$game`을 설치본의 `game` 폴더로 두고 아래 두 검사를 저장소 뿌리에서 실행한다. 문서의 Blender 4.5 명령을 쓴다. 두 검사는 모드의 전립과 등채 경로를 직접 읽는다. 다른 모델의 합격 근거로 쓰지 않는다.
+착용 검사는 [3D 모델링](../../victoria-3-3d-modeling/SKILL.md)에 맡긴다. 전립과 등채에 쓰는 Blender 4.5 명령은 [구군복 착용 검사](../../../docs/art/Gugunbok/README.md)의 ‘바닐라 모델로 검사’에 있다. 아래 표는 그 결과를 읽고 등록이나 동작 중 어디를 고칠지 정할 때 쓴다. 두 검사는 모드의 전립과 등채 경로를 직접 읽으므로 다른 모델의 합격 근거로 쓰지 않는다.
 
 | 검사 | 통과 기준 | 실패하면 볼 곳 |
 | --- | --- | --- |
@@ -540,3 +542,5 @@ INJECT:idle = {
 | `mod/docs/art/Gugunbok/baton.py`의 `check` | 기본 체형에서 `male_body_idle2_1.anim`과 `male_body_idle2_2.anim`이 각각 `0 issues`로 정상 종료 | `no grip`은 접촉이 없고 `body outside hand`는 손 밖의 몸과 겹친 경우다. `coat`, `helmet`, `head`가 찍히면 해당 부위를 본다. |
 
 등채가 계속 같은 만큼 떠 있으면 `baton.py`에서 `bn_l_prop`을 기준으로 모델을 어떻게 놓는지 확인한다. 특정 순간에만 놓치면 실패한 동작과 프레임에서 손과 자루를 비교한다. 게임 화면에서는 카메라가 손을 잘라 내는 경우와 물건 자체가 없는 경우도 구분한다.
+
+게임에서는 대상 무관과 관복을 입는 정부 참여 이해집단 지도자를 비교한다. 무관은 전립과 머리카락이 겹치지 않고 등채를 든 동안 손이 자루를 놓치지 않아야 한다. 관복을 입을 때는 전립과 등채가 없어야 한다.

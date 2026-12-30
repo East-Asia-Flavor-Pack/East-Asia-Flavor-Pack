@@ -1,6 +1,10 @@
 ﻿# 갓을 씌우는 조건과 모자용 머리카락
 
-`game/`은 빅토리아 3 1.15.3의 `game` 폴더, `mod/`는 동아시아 플레이버 팩 저장소 뿌리다.
+`game/`은 빅토리아 3 1.15.3의 `game` 폴더, `mod/`는 동아시아 플레이버 팩 저장소 뿌리다. 후보와 유전자를 읽는 공통 방법은 [본문](../SKILL.md)에 있다.
+
+- 갓이 안 보이면 **바닐라 조선 선동가의 갓**에서 착용 조건부터 모델까지 대조한다.
+- 머리카락이 뚫고 나오면 **모자의 태그와 머리카락의 분기**를 본다.
+- 전립과 갓이 겹치면 **모드의 장군 전립과 대조하기**를 본다.
 
 ## 바닐라 조선 선동가의 갓
 
@@ -194,7 +198,7 @@ entity = {
 }
 ```
 
-`variation`이 가리키는 이름과 색상표는 다음과 같다. 무늬와 재질을 새로 만들 때는 [복장 스킬](../../victoria-3-character-outfit/SKILL.md)을 본다.
+`variation`이 가리키는 이름과 색상표는 다음과 같다. 배색을 바꾸거나 새로 조합할 때는 [무늬와 팔레트](patterns.md)를 본다.
 
 ```txt
 # 출처: game/gfx/portraits/accessory_variations/asian.txt
@@ -205,7 +209,28 @@ variation = {
 }
 ```
 
-`cap1`은 갓과 함께 쓰는 머리 모양에 따라 결과가 다르다. 예를 들어 `game/gfx/portraits/accessories/hairstyles.txt`의 `male_hair_european_04`를 골랐다면 아래 메시를 확인한다. 갓 후보 자체에는 이 머리 모양을 강제하는 줄이 없다.
+## 모자의 태그와 머리카락의 분기
+
+모자가 `set_tags`로 주는 태그를 머리카락 쪽 `required_tags`에서 찾는다. 위의 바닐라 갓은 `cap1`을 준다. 갓 자체의 `required_tags = ""`는 그대로 둔다. `mod/gfx/portraits/accessories/eafp_headgear.txt`의 양반 갓 `male_headgear_korean_eafp_01`에는 `set_tags`가 없다. 같은 종류의 모자라도 각각 확인한다.
+
+```txt
+# 출처: game/gfx/portraits/accessories/hairstyles.txt
+male_hair_european_04 = {
+	entity = { required_tags = "no_hair"			shared_pose_entity = head		 }
+	entity = { required_tags = "cap1"				shared_pose_entity = head		entity = "male_hair_european_04_cap1_entity" }
+	entity = { required_tags = "pope_cap1"				shared_pose_entity = head	entity = "male_hair_european_05_entity" }
+	entity = { required_tags = ""					shared_pose_entity = head		entity = "male_hair_european_04_entity" }
+
+}
+```
+
+- `no_hair` 행에는 모델 이름이 없고, `cap1`은 모자용 머리카락, `pope_cap1`은 다른 머리 모양을 가리킨다. 빈 태그의 기본 행은 마지막에 둔다.
+- 머리 모양 53개 중 17개에만 `cap1` 행이 있다. `male_hair_chinese_01`에는 없다. 모자에 태그를 더해도 그 머리에 맞는 모델이 생기지는 않는다.
+- `female_hair_european_04`에는 `bonnet`, `headgear`, `slavic_common_01` 분기가 있다. 실제로 선택된 머리 모양의 분기를 기준으로 한다.
+- `no_hair`라는 이름은 두 곳에서 다른 역할을 한다. 위에서는 태그다. `game/gfx/portraits/portrait_modifiers/01_hairstyles.txt`에서는 `fallback = no_hair`가 같은 그룹의 후보를 가리킨다. 그 후보가 쓰는 `hairstyles` 템플릿은 `no_hairstyles`다.
+- `game/common/genes/99_genes_special.txt`의 `gene_shrink_body`는 `shrink_arms` 등 몸의 변형을 다룬다. 머리카락은 여기서 고치지 않는다.
+
+갓과 함께 `male_hair_european_04`가 골라졌다면 아래 메시를 확인한다. 갓 후보 자체에는 이 머리 모양을 강제하는 줄이 없다.
 
 ```txt
 # 출처: game/gfx/models/portraits/attachments/male_hair/european/male_hair_european_04/male_hair_european_04.asset
@@ -221,6 +246,8 @@ entity = {
 # (생략)
 }
 ```
+
+## 모드의 양반 갓
 
 이 모드에서 한국 문화의 일반 선동가에게 씌울 갓은 `eafp_headgear` 그룹의 `eafp_korean_yangban_headgear` 후보부터 고친다. `mod/gfx/portraits/portrait_modifiers/eafp_portrait_override.txt`의 `eafp_headgear_override`가 바닐라 `headgear`를 `no_headgear`로 비우기 때문이다. 스크립트로 확인했으며 게임 화면에서는 확인하지 못했다.
 
@@ -266,7 +293,7 @@ eafp_headgear = {
 }
 ```
 
-바닐라 모자와 모드 모자는 서로 다른 유전자를 쓴다. 같은 대상에게 바닐라 모자를 비우는 후보도 확인한다. 아래는 `weight`에서 장군과 관련된 부분만 남겼다.
+전립과 양반 갓이 겹치면 위 파일의 양반 갓 제외 조건도 맞춘다. 바닐라 모자와 모드 모자는 서로 다른 유전자를 쓰므로 같은 대상에게 바닐라 모자를 비우는 후보도 확인한다. 아래는 `weight`에서 장군과 관련된 부분만 남겼다.
 
 ```txt
 # 출처: mod/gfx/portraits/portrait_modifiers/eafp_portrait_override.txt
@@ -326,7 +353,7 @@ my_headgear_01 = {
 			}
 ```
 
-3. `mod/gfx/portraits/portrait_modifiers/eafp_headgear.txt`의 `eafp_headgear` 그룹에 넣는다. 한 인물을 고르는 조건은 `game/gfx/portraits/portrait_modifiers/01_headgear.txt`의 `historical_lenin_headgear`에서 가져온 형식이다. `mod/documentation/triggers.log`의 `has_template` 설명에 따라 `my_character_template`을 그 인물을 만들 때 쓴 `common/character_templates`의 키로 바꾼다. 머리카락이 모자를 뚫고 나오면 전립 발췌의 `mode = replace` 줄을 같은 `dna_modifiers` 안에 넣어 `male_hair_european_04`로 바꿀 수 있다. `game/gfx/portraits/accessories/hairstyles.txt`의 머리 모양 53개 중 17개에만 `cap1` 행이 있다.
+3. `mod/gfx/portraits/portrait_modifiers/eafp_headgear.txt`의 `eafp_headgear` 그룹에 넣는다. 한 인물을 고르는 조건은 `game/gfx/portraits/portrait_modifiers/01_headgear.txt`의 `historical_lenin_headgear`에서 가져온 형식이다. `mod/documentation/triggers.log`의 `has_template` 설명에 따라 `my_character_template`을 그 인물을 만들 때 쓴 `common/character_templates`의 키로 바꾼다. 머리카락이 모자를 뚫고 나오면 전립 발췌의 `mode = replace` 줄을 같은 `dna_modifiers` 안에 넣어 `male_hair_european_04`로 바꿀 수 있다.
 
 ```txt
 # 견본
