@@ -28,7 +28,7 @@
 
 ## 게임 적용
 
-[착용 조건](../../../common/scripted_triggers/eafp_korea_clothes_triggers.txt)의 `eafp_korean_empire_daewonsu_trigger`는 대한제국 선포로 `KOR_korean_empire_declared`가 설정된 군주국의 현직 남성 군주를 판별한다. 황제가 바뀌어도 같은 조건을 사용한다. 황태자와 섭정에게는 따로 지급하지 않는다.
+[착용 조건](../../../common/scripted_triggers/eafp_korea_clothes_triggers.txt)의 `eafp_korean_empire_daewonsu_trigger`는 대한제국 선포로 `KOR_korean_empire_declared`가 설정된 군주국의 현직 남성 군주를 판별한다. 황제가 바뀌어도 같은 조건을 사용한다. 황태자는 [원수 예복](../Wonsu/README.md)을 입는다. 섭정 직책만으로는 두 예복 모두 지급하지 않는다.
 
 [예복 본체](../../../gfx/portraits/portrait_modifiers/eafp_clothes.txt), [액세서리](../../../gfx/portraits/portrait_modifiers/eafp_accessories.txt), [예모](../../../gfx/portraits/portrait_modifiers/eafp_headgear.txt), [기본 복식 해제](../../../gfx/portraits/portrait_modifiers/eafp_portrait_override.txt)에 같은 조건을 사용한다. 선포 전 조선 국왕의 복식과 선포 후 문관의 대례복은 각각 기존 조건을 따른다.
 

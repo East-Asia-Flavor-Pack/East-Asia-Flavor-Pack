@@ -1,4 +1,5 @@
 ﻿"""Reassemble the game attachments into an editable, unrigged reference GLB."""
+import argparse
 import io
 import json
 import re
@@ -20,9 +21,13 @@ PARTS = {
     **{tag: OUTFITS / "daewonsu_belt" / ("male_accessory_korean_" + tag) for tag in WAIST},
     'helmet': OUTFITS.parents[1] / "male_headgear/korean_lia/08/male_headgear_korean_eafp_08",
 }
+WONSU_PARTS = {
+    'coat': OUTFITS / "wonsu/male_outfit_korean_wonsu",
+    **{tag: PARTS[tag] for tag in ('epaulettes', 'aiguillette', 'star', *WAIST, 'helmet')},
+}
 
 
-def pack(output, shape=None):
+def pack(output, shape=None, parts=PARTS):
     from PIL import Image
     binary = bytearray()
     doc = dict(asset={"version": "2.0", "generator": "East Asia Flavor Pack"},
@@ -78,7 +83,7 @@ def pack(output, shape=None):
                     metallicRoughnessTexture=texture(orm))))
         return materials[key]
 
-    for tag, part in PARTS.items():
+    for tag, part in parts.items():
         stem = part.name
         file = part.with_name(stem+("_bs_"+shape if tag!='helmet' and shape else "")+".mesh")
         raw = file.read_bytes()
@@ -104,4 +109,10 @@ def pack(output, shape=None):
 
 
 if __name__ == "__main__":
-    pack(BASE / 'Daewonsu.glb')
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--wonsu', type=Path, metavar='GLB', help="Export the crown prince's uniform here")
+    args = parser.parse_args()
+    if args.wonsu:
+        pack(args.wonsu, parts=WONSU_PARTS)
+    else:
+        pack(BASE / 'Daewonsu.glb')

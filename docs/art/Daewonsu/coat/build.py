@@ -1,9 +1,11 @@
-﻿"""Reconstruct Gojong's frogged field-marshal dress, circ. 1900.
+﻿"""Reconstruct the emperor's or crown prince's frogged dress, circa 1900.
 
 Run with Python 3, NumPy, Pillow and nvcompress. All patterns, fasteners,
 cords and shoes are generated here. No museum images are embedded.
 """
+import argparse
 from math import pi
+from pathlib import Path
 
 import numpy as np
 from numpy import cos, sin, exp
@@ -12,8 +14,6 @@ from form import front, torso, tailor
 from outfit_io import save_dds, save_mesh, unit
 from rig import OUTFITS, rig
 
-OUT = OUTFITS / "daewonsu"
-NAME = "male_outfit_korean_daewonsu"
 TAU = 2*pi
 SIZE = 2048
 MATERIALS = {
@@ -121,7 +121,7 @@ def ball(name, center, radii):
     grid(name,"knot",center+radii*offset)
 
 
-def tunic():
+def tunic(lined):
     # A cutaway hem, full across the seat and tailored at the natural waist.
     a = np.linspace(-pi,pi,65)
     levels = [148,147,146,145,144,142,140,138,136,134,132,130,128,
@@ -153,7 +153,13 @@ def tunic():
     below = hem.copy()
     below[:,[0,2]] *= .96
     below[:,1] -= .05
-    grid("02 | Hem facing","black",[hem, below, below+[0.,2.6,0.]])
+    if lined:
+        # Follow the skirt up to the hip so the inside stays covered even
+        # when the wearer folds his hands in front of the belt.
+        facing = [row * [.96, 1., .96] for row in reversed(rows[levels.index(83):-1])]
+    else:
+        facing = [below+[0.,2.6,0.]]
+    grid("02 | Hem facing","black",[hem, below, *facing])
     # The shoulder curves to the back of the nape. The lining fills the
     # opening down to the visible part of the neck even on a bowed head.
     a = np.linspace(-pi,pi,57)
@@ -315,9 +321,9 @@ def boots(sign):
     grid("18 | Leather underside","sole",outsole,sign<0)
 
 
-def build():
+def build(*, lined=False):
     PARTS.clear()
-    tunic()
+    tunic(lined)
     for sign in (-1,1):
         sleeves(sign)
         trousers(sign)
@@ -370,7 +376,7 @@ def fit(p):
     return ix,weights,deltas
 
 
-def atlas():
+def atlas(chevrons=11):
     """Generate woven wool, silk frogs, gold braid and borders in UV space."""
     diffuse = np.empty((SIZE,SIZE,4),np.uint8)
     normal = np.empty_like(diffuse)
@@ -500,7 +506,7 @@ def atlas():
             stitch(s-5.74-1.92*cos(phi-.72),.09,phi,.058)
             value *= 1-.40*dist(s-1,7)-.18*dist(s-24,3.3)
             value *= 1-.32*dist(s-8,4)*dist(phi+1.73,.72)
-            # 11 chevrons on both forearms. A gold hibiscus tops the peak.
+            # Keep the first braid at the cuff and the flower above the last.
             paint(s>45,"velvet",.25)
             seam(s-45,.14)
             stitch(s-45.31,.082,phi,.083)
@@ -508,10 +514,11 @@ def atlas():
             seam(s-52.15,.106)
             paint(s>52.27,"piping",.18)
             rise = 5.5*np.maximum(0, 1-abs(phi)/2.9)
-            for k in range(11):
-                center = 44.32-k*1.075-rise
+            pitch = 1.075
+            for k in range(chevrons):
+                center = 44.32-k*pitch-rise
                 gilt(s-center,.357)
-            flower(phi*6.7,26.03-s,2.45)
+            flower(phi*6.7,26.03+(11-chevrons)*pitch-s,2.45)
         elif material == "leg":
             hleg = 94-87.3*v
             xleg = (u-.5)*TAU*6.9
@@ -594,9 +601,16 @@ def atlas():
 
 
 if __name__ == "__main__":
-    p,t,uv = build()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--wonsu", action="store_true", help="Build the crown prince's ten-chevron uniform")
+    parser.add_argument("--out", type=Path, help="Override the output folder for fitting tests")
+    args = parser.parse_args()
+    rank = "wonsu" if args.wonsu else "daewonsu"
+    out = args.out or OUTFITS / rank
+    name = "male_outfit_korean_" + rank
+    p,t,uv = build(lined=args.wonsu)
     print(f"{len(p):,} vertices, {len(t):,} triangles")
-    save_mesh(OUT,NAME,p,t,uv,*fit(p))
-    maps = atlas()
+    save_mesh(out,name,p,t,uv,*fit(p))
+    maps = atlas(chevrons=10 if args.wonsu else 11)
     for suffix, tex in zip(["diffuse","normal","properties"], maps):
-        save_dds(OUT/(NAME+"_"+suffix+".dds"), tex)
+        save_dds(out/(name+"_"+suffix+".dds"), tex)

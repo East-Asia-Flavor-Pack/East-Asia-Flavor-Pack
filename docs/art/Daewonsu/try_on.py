@@ -13,13 +13,14 @@ from mathutils import Vector
 sys.dont_write_bytecode = True
 base = Path(__file__).resolve().parent
 sys.path.insert(0,str(base))
-from fitting import fitted
-from assemble import PARTS, DECORATIONS, WAIST
+import fitting
+from assemble import WONSU_PARTS, DECORATIONS, WAIST
 from rig import SHAPES
 
 parser = argparse.ArgumentParser()
 parser.add_argument('game', type=Path)
 parser.add_argument('out', type=Path)
+parser.add_argument('--wonsu', type=Path, metavar='GLB', help="Use the crown prince's assembled model")
 parser.add_argument('--pose', default='idle5_1')
 parser.add_argument('--frame', type=int, default=0)
 parser.add_argument('--shape', choices=SHAPES)
@@ -35,18 +36,20 @@ args.out = args.out.resolve()
 if args.out.is_relative_to(base.parents[2]) or args.out.is_relative_to(args.game.resolve()):
     parser.error('Save the fitting test outside the game and mod folders.')
 args.out.mkdir(exist_ok=True,parents=True)
+if args.wonsu:
+    fitting.PARTS = WONSU_PARTS
 import render as studio
 
 sc = studio.sc
 bpy.data.objects.remove(bpy.data.objects['Dress stand'],do_unlink=True)
 models = args.game/'gfx/models/portraits'
 material = {}
-for tag, part in PARTS.items():
+for tag, part in fitting.PARTS.items():
     old = bpy.data.objects[part.name]
     material[tag] = old.active_material
     bpy.data.objects.remove(old,do_unlink=True)
-pieces = fitted(args.game,args.pose,args.frame,args.shape,args.weight,not args.shaved,args.hair)
-garments = bpy.data.collections.new("Daewonsu")
+pieces = fitting.fitted(args.game,args.pose,args.frame,args.shape,args.weight,not args.shaved,args.hair)
+garments = bpy.data.collections.new("Wonsu" if args.wonsu else "Daewonsu")
 character = bpy.data.collections.new("Victoria 3  |  Local fitting")
 sc.collection.children.link(garments)
 sc.collection.children.link(character)
