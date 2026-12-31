@@ -48,36 +48,42 @@ eafp_japan_prepare_shogun_candidate = {
 
 # The reigning character stores support as flag:hitotsubashiha or flag:nankiha.
 eafp_japan_support_hitotsubashi = {
-	custom_tooltip = {
-		text = eafp_japan_shogun_support_hitotsubashi_tt
-		ruler = { set_variable = { name = eafp_shogun_support value = flag:hitotsubashiha } }
-	}
 	if = {
-		limit = { has_journal_entry = je_bakufu_kaikaku }
-		add_hitotsubashiha_influence_var = { VALUE = 10 }
-		add_hitotsubashiha_approval = { VALUE = 10 }
-		add_nankiha_approval = { VALUE = -10 }
-	}
-	custom_tooltip = eafp_japan_shogun_wishes_warning_tt
-	hidden_effect = {
-		heir ?= { disinherit_character = yes }
+		limit = { ruler ?= scope:shogun_scope ruler ?= { eafp_japan_faction_succession_ruler = yes } }
+		custom_tooltip = {
+			text = eafp_japan_shogun_support_hitotsubashi_tt
+			ruler = { set_variable = { name = eafp_shogun_support value = flag:hitotsubashiha } }
+		}
+		if = {
+			limit = { has_journal_entry = je_bakufu_kaikaku }
+			add_hitotsubashiha_influence_var = { VALUE = 10 }
+			add_hitotsubashiha_approval = { VALUE = 10 }
+			add_nankiha_approval = { VALUE = -10 }
+		}
+		custom_tooltip = eafp_japan_shogun_wishes_warning_tt
+		hidden_effect = {
+			heir ?= { disinherit_character = yes }
+		}
 	}
 }
 
 eafp_japan_support_nanki = {
-	custom_tooltip = {
-		text = eafp_japan_shogun_support_nanki_tt
-		ruler = { set_variable = { name = eafp_shogun_support value = flag:nankiha } }
-	}
 	if = {
-		limit = { has_journal_entry = je_bakufu_kaikaku }
-		add_nankiha_influence_var = { VALUE = 10 }
-		add_nankiha_approval = { VALUE = 10 }
-		add_hitotsubashiha_approval = { VALUE = -10 }
-	}
-	custom_tooltip = eafp_japan_shogun_wishes_warning_tt
-	hidden_effect = {
-		heir ?= { disinherit_character = yes }
+		limit = { ruler ?= scope:shogun_scope ruler ?= { eafp_japan_faction_succession_ruler = yes } }
+		custom_tooltip = {
+			text = eafp_japan_shogun_support_nanki_tt
+			ruler = { set_variable = { name = eafp_shogun_support value = flag:nankiha } }
+		}
+		if = {
+			limit = { has_journal_entry = je_bakufu_kaikaku }
+			add_nankiha_influence_var = { VALUE = 10 }
+			add_nankiha_approval = { VALUE = 10 }
+			add_hitotsubashiha_approval = { VALUE = -10 }
+		}
+		custom_tooltip = eafp_japan_shogun_wishes_warning_tt
+		hidden_effect = {
+			heir ?= { disinherit_character = yes }
+		}
 	}
 }
 
@@ -101,7 +107,15 @@ eafp_japan_finalize_shogun_succession = {
 		eafp_japan_shogun_faction_victory = { FACTION = $FACTION$ }
 	}
 	scope:eafp_previous_shogun = { remove_variable = eafp_shogun_support }
-	scope:$CANDIDATE$ = { set_character_as_ruler = yes }
+	scope:$CANDIDATE$ = {
+		set_character_as_ruler = yes
+		# EP2가 없으면 즉위 사건에서 기슈번을 인계할 수 없다.
+		if = {
+			limit = { NOT = { has_dlc_feature = ep2_content } var:daimyo_han_var ?= flag:kishu }
+			JAP_character_generate_new_daimyo = yes
+			character_clear_daimyo_status = yes
+		}
+	}
 }
 
 # Character scope, called from both the vanilla safety effect and EAFP death hook.

@@ -22,7 +22,7 @@ eafp_concession_incident_return = {
 		scope:target_country = { save_scope_as = concession_holder }
 		scope:target_state ?= {
 			save_scope_as = concession_state
-			eafp_concession_return_effect = { FORCED = yes }
+			eafp_concession_return_effect = { FORCED = yes WITHDRAWAL = no }
 		}
 	}
 	ai = { is_significant_demand = no }
@@ -52,8 +52,9 @@ eafp_demand_concession = {
 	target_type = state
 	possible = {}
 	# As take_treaty_port: the target state belongs to the target country; instead of
-	# is_potential_treaty_port the concession rules apply (China Proper, unrecognized owner).
+	# is_potential_treaty_port the concession eligibility and rank rules apply.
 	valid = {
+		scope:target_country = { country_rank <= root.country_rank }
 		scope:target_state = {
 			owner = scope:target_country
 			eafp_concession_can_receive = { HOLDER = root }
@@ -75,6 +76,8 @@ eafp_demand_concession = {
 	}
 	infamy = { value = 5 }
 	on_enforced = {
+		# The war may already have ended when the enforced treaty checks its state input.
+		scope:target_state = { set_variable = { name = eafp_concession_enforcing_holder value = root } }
 		create_treaty = {
 			name = eafp_concession_treaty_name
 			first_country = scope:target_country
@@ -92,6 +95,7 @@ eafp_demand_concession = {
 				}
 			}
 		}
+		scope:target_state = { remove_variable = eafp_concession_enforcing_holder }
 	}
 	ai = { is_significant_demand = no }
 }

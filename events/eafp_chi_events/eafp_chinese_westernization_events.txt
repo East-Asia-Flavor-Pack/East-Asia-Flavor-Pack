@@ -1140,15 +1140,20 @@ chinese_westernization.139 = { # (도시 이름) 무비학당 설립 실패
 	}
 
 	immediate = {
-
+		add_modifier = {
+			name = chi_military_academy_failed_cooldown
+			days = very_short_modifier_time
+		}
 	}
 
 	option = {
 		name = chinese_westernization.139.a
 		default_option = yes
-		add_modifier = {
-			name = chi_military_academy_failed_cooldown
-			days = very_short_modifier_time
+		show_as_tooltip = {
+			add_modifier = {
+				name = chi_military_academy_failed_cooldown
+				days = very_short_modifier_time
+			}
 		}
 	}
 }
@@ -1195,7 +1200,7 @@ chinese_westernization.140 = { # (도시 이름) 무비학당 개교
 	duration = 1
 
 	trigger = {
-
+		scope:military_academy_state ?= { owner = ROOT }
 	}
 
 	immediate = {
@@ -1215,16 +1220,23 @@ chinese_westernization.140 = { # (도시 이름) 무비학당 개교
 		scope:military_academy_state = {
 			set_variable = chi_military_academy_state
 		}
+		add_modifier = {
+			name = chiwes140a
+			days = normal_modifier_time
+			is_decaying = yes
+		}
 	}
 
 	option = {
 		name = chinese_westernization.140.a
 		default_option = yes
 		decrease_decadent_bannermen_effect = yes
-		add_modifier = {
-			name = chiwes140a
-			days = normal_modifier_time
-			is_decaying = yes
+		show_as_tooltip = {
+			add_modifier = {
+				name = chiwes140a
+				days = normal_modifier_time
+				is_decaying = yes
+			}
 		}
 	}
 }
@@ -1355,13 +1367,13 @@ chinese_westernization.201 = { # (항구 이름) 조선소 (steamship 1868년)
 	trigger = {
 		NOT = { has_variable = chi_first_modern_shipyard }
 		any_scope_building = {
+			is_under_construction = no
 			# is_building_type = building_shipyard
 			has_active_production_method = pm_metal_shipbuilding
 		}
 	}
 
 	immediate = {
-		set_variable = chi_first_modern_shipyard
 		save_scope_as = chi_scope
 		random_scope_building = {
 			limit = {
@@ -1370,6 +1382,7 @@ chinese_westernization.201 = { # (항구 이름) 조선소 (steamship 1868년)
 				is_under_construction = no
 			}
 			save_scope_as = first_modern_shipyard
+			ROOT = { set_variable = chi_first_modern_shipyard }
 			state = { save_scope_as = first_modern_shipyard_state }
 		}
 	}
@@ -2195,15 +2208,20 @@ chinese_westernization.239 = { # (항구 이름) 수사학당 설립 실패
 	}
 
 	immediate = {
-
+		add_modifier = {
+			name = chi_naval_academy_failed_cooldown
+			days = very_short_modifier_time
+		}
 	}
 
 	option = {
 		name = chinese_westernization.239.a
 		default_option = yes
-		add_modifier = {
-			name = chi_naval_academy_failed_cooldown
-			days = very_short_modifier_time
+		show_as_tooltip = {
+			add_modifier = {
+				name = chi_naval_academy_failed_cooldown
+				days = very_short_modifier_time
+			}
 		}
 	}
 }
@@ -2228,17 +2246,12 @@ chinese_westernization.240 = { # (항구 이름) 수사학당 개교
 	duration = 1
 
 	trigger = {
-
+		scope:naval_academy_state ?= { owner = ROOT }
+		NOT = { has_variable = chi_naval_academy_established }
 	}
 
 	immediate = {
-
-	}
-
-	option = {
-		name = chinese_westernization.240.a
-		default_option = yes
-		set_variable = { name = chi_naval_academy_established }
+		set_variable = chi_naval_academy_established
 		add_modifier = {
 			name = chiwes240a
 			days = normal_modifier_time
@@ -2249,6 +2262,24 @@ chinese_westernization.240 = { # (항구 이름) 수사학당 개교
 			name = chi_outdated_navy
 			days = very_long_modifier_time
 			is_decaying = yes
+		}
+	}
+
+	option = {
+		name = chinese_westernization.240.a
+		default_option = yes
+		show_as_tooltip = {
+			add_modifier = {
+				name = chiwes240a
+				days = normal_modifier_time
+				is_decaying = yes
+			}
+			remove_modifier = chi_outdated_navy
+			add_modifier = {
+				name = chi_outdated_navy
+				days = very_long_modifier_time
+				is_decaying = yes
+			}
 		}
 	}
 }
@@ -2467,6 +2498,7 @@ chinese_westernization.303 = { # (광산 이름) 광산 (개평광산 1881년)
 	trigger = {
 		NOT = { has_variable = chi_first_modern_mine }
 		any_scope_building = {
+			is_under_construction = no
 			OR = {
 				has_active_production_method = pm_condensing_engine_pump_building_coal_mine
 				has_active_production_method = pm_condensing_engine_pump_building_iron_mine
@@ -2481,7 +2513,6 @@ chinese_westernization.303 = { # (광산 이름) 광산 (개평광산 1881년)
 	}
 
 	immediate = {
-		set_variable = chi_first_modern_mine
 		save_scope_as = chi_scope
 		random_scope_building = {
 			limit = {
@@ -2498,6 +2529,7 @@ chinese_westernization.303 = { # (광산 이름) 광산 (개평광산 1881년)
 				is_under_construction = no
 			}
 			save_scope_as = first_modern_mine
+			ROOT = { set_variable = chi_first_modern_mine }
 			state = { save_scope_as = first_modern_mine_state }
 		}
 	}
@@ -2541,12 +2573,12 @@ chinese_westernization.304 = { # (도시 이름) 방직 공장 (상해궤기직�
 	trigger = {
 		NOT = { has_variable = chi_first_modern_cotton_mill }
 		any_scope_building = {
+			is_under_construction = no
 			has_active_production_method = pm_sewing_machines
 		}
 	}
 
 	immediate = {
-		set_variable = chi_first_modern_cotton_mill
 		save_scope_as = chi_scope
 		random_scope_building = {
 			limit = {
@@ -2554,6 +2586,7 @@ chinese_westernization.304 = { # (도시 이름) 방직 공장 (상해궤기직�
 				is_under_construction = no
 			}
 			save_scope_as = first_modern_cotton_mill
+			ROOT = { set_variable = chi_first_modern_cotton_mill }
 			state = { save_scope_as = first_modern_cotton_mill_state }
 		}
 	}
@@ -2597,113 +2630,19 @@ chinese_westernization.305 = { # 부임지 옮기기
 	cooldown = { days = long_modifier_time }
 
 	trigger = {
-		any_scope_building = { # 산업화 달성 조건 참조
-			state = { is_in_geographic_region = geographic_region_han_homelands }
-			level >= 4
-			country_ownership_fraction = 1 # 국가가 완전히 소유한 건물만
-			OR = {
-				is_building_type = building_arms_industry
-				is_building_type = building_shipyard
-				is_building_type = building_railway
-				is_building_type = building_textile_mill
-				is_building_type = building_furniture_manufactory
-				is_building_type = building_tooling_workshop
-				is_building_type = building_coal_mine
-				is_building_type = building_iron_mine
-				is_building_type = building_lead_mine
-				is_building_type = building_sulfur_mine
-			}
-		}
+		any_scope_building = { eafp_chi_relocation_candidate = yes }
 	}
+
+	cancellation_trigger = { eafp_chi_relocation_still_valid = no }
 
 	immediate = {
 		random_scope_building = {
-			limit = {
-				state = { is_in_geographic_region = geographic_region_han_homelands }
-				level >= 4
-				country_ownership_fraction = 1 # 국가가 완전히 소유한 건물만
-				OR = {
-					is_building_type = building_arms_industry
-					is_building_type = building_shipyard
-					is_building_type = building_railway
-					is_building_type = building_textile_mill
-					is_building_type = building_furniture_manufactory
-					is_building_type = building_tooling_workshop
-					is_building_type = building_coal_mine
-					is_building_type = building_iron_mine
-					is_building_type = building_lead_mine
-					is_building_type = building_sulfur_mine
-				}
-			}
+			limit = { eafp_chi_relocation_candidate = yes }
 			save_scope_as = building_scope
 		}
 		random_scope_state = {
 			limit = {
-				is_in_geographic_region = geographic_region_han_homelands
-				NOT = { THIS = scope:building_scope.state }
-				trigger_if = {
-					limit = { scope:building_scope = { is_building_type = building_arms_industry } }
-					always = yes
-				}
-				trigger_else_if = {
-					limit = { scope:building_scope = { is_building_type = building_shipyard } }
-					is_coastal = yes
-				}
-				trigger_else_if = {
-					limit = { scope:building_scope = { is_building_type = building_railway } }
-					always = yes
-				}
-				trigger_else_if = {
-					limit = { scope:building_scope = { is_building_type = building_textile_mill } }
-					always = yes
-				}
-				trigger_else_if = {
-					limit = { scope:building_scope = { is_building_type = building_furniture_manufactory } }
-					always = yes
-				}
-				trigger_else_if = {
-					limit = { scope:building_scope = { is_building_type = building_tooling_workshop } }
-					always = yes
-				}
-				trigger_else_if = {
-					limit = { scope:building_scope = { is_building_type = building_coal_mine } }
-					state_region = {
-						remaining_undepleted = {
-							type = building_coal_mine
-							amount >= scope:building_scope.level
-						}
-					}
-				}
-				trigger_else_if = {
-					limit = { scope:building_scope = { is_building_type = building_iron_mine } }
-					state_region = {
-						remaining_undepleted = {
-							type = building_iron_mine
-							amount >= scope:building_scope.level
-						}
-					}
-				}
-				trigger_else_if = {
-					limit = { scope:building_scope = { is_building_type = building_lead_mine } }
-					state_region = {
-						remaining_undepleted = {
-							type = building_lead_mine
-							amount >= scope:building_scope.level
-						}
-					}
-				}
-				trigger_else_if = {
-					limit = { scope:building_scope = { is_building_type = building_sulfur_mine } }
-					state_region = {
-						remaining_undepleted = {
-							type = building_sulfur_mine
-							amount >= scope:building_scope.level
-						}
-					}
-				}
-				trigger_else = {
-					always = no
-				}
+				eafp_chi_relocation_destination = { SOURCE = scope:building_scope }
 			}
 			save_scope_as = state_scope
 		}
@@ -2711,7 +2650,7 @@ chinese_westernization.305 = { # 부임지 옮기기
 			save_scope_as = former_post_state
 		}
 		create_character = {
-			culture = cu:han	
+			culture = cu:han
 			save_scope_as = viceroy_scope
 			on_created = {
 				place_character_in_void = 10000
@@ -2722,52 +2661,56 @@ chinese_westernization.305 = { # 부임지 옮기기
 	option = {
 		name = chinese_westernization.305.a
 
-		scope:state_scope = {
-			if = {
-				limit = { scope:building_scope = { is_building_type = building_arms_industry } }
-				start_privately_funded_building_construction = building_arms_industry
+		trigger = { eafp_chi_relocation_still_valid = yes }
+		if = {
+			limit = { eafp_chi_relocation_still_valid = yes }
+			scope:state_scope = {
+				if = {
+					limit = { scope:building_scope = { is_building_type = building_arms_industry } }
+					start_privately_funded_building_construction = building_arms_industry
+				}
+				else_if = {
+					limit = { scope:building_scope = { is_building_type = building_shipyard } }
+					start_privately_funded_building_construction = building_shipyard
+				}
+				else_if = {
+					limit = { scope:building_scope = { is_building_type = building_railway } }
+					start_privately_funded_building_construction = building_railway
+				}
+				else_if = {
+					limit = { scope:building_scope = { is_building_type = building_textile_mill } }
+					start_privately_funded_building_construction = building_textile_mill
+				}
+				else_if = {
+					limit = { scope:building_scope = { is_building_type = building_furniture_manufactory } }
+					start_privately_funded_building_construction = building_furniture_manufactory
+				}
+				else_if = {
+					limit = { scope:building_scope = { is_building_type = building_tooling_workshop } }
+					start_privately_funded_building_construction = building_tooling_workshop
+				}
+				else_if = {
+					limit = { scope:building_scope = { is_building_type = building_coal_mine } }
+					start_privately_funded_building_construction = building_coal_mine
+				}
+				else_if = {
+					limit = { scope:building_scope = { is_building_type = building_iron_mine } }
+					start_privately_funded_building_construction = building_iron_mine
+				}
+				else_if = {
+					limit = { scope:building_scope = { is_building_type = building_lead_mine } }
+					start_privately_funded_building_construction = building_lead_mine
+				}
+				else_if = {
+					limit = { scope:building_scope = { is_building_type = building_sulfur_mine } }
+					start_privately_funded_building_construction = building_sulfur_mine
+				}
 			}
-			else_if = {
-				limit = { scope:building_scope = { is_building_type = building_shipyard } }
-				start_privately_funded_building_construction = building_shipyard
-			}
-			else_if = {
-				limit = { scope:building_scope = { is_building_type = building_railway } }
-				start_privately_funded_building_construction = building_railway
-			}
-			else_if = {
-				limit = { scope:building_scope = { is_building_type = building_textile_mill } }
-				start_privately_funded_building_construction = building_textile_mill
-			}
-			else_if = {
-				limit = { scope:building_scope = { is_building_type = building_furniture_manufactory } }
-				start_privately_funded_building_construction = building_furniture_manufactory
-			}
-			else_if = {
-				limit = { scope:building_scope = { is_building_type = building_tooling_workshop } }
-				start_privately_funded_building_construction = building_tooling_workshop
-			}
-			else_if = {
-				limit = { scope:building_scope = { is_building_type = building_coal_mine } }
-				start_privately_funded_building_construction = building_coal_mine
-			}
-			else_if = {
-				limit = { scope:building_scope = { is_building_type = building_iron_mine } }
-				start_privately_funded_building_construction = building_iron_mine
-			}
-			else_if = {
-				limit = { scope:building_scope = { is_building_type = building_lead_mine } }
-				start_privately_funded_building_construction = building_lead_mine
-			}
-			else_if = {
-				limit = { scope:building_scope = { is_building_type = building_sulfur_mine } }
-				start_privately_funded_building_construction = building_sulfur_mine
-			}
-		}
-		scope:building_scope = {
-			add_modifier = {
-				name = chiwes305a_building
-				days = normal_modifier_time
+			scope:building_scope = {
+				add_modifier = {
+					name = chiwes305a_building
+					days = normal_modifier_time
+				}
 			}
 		}
 
@@ -3408,42 +3351,13 @@ chinese_westernization.428 = { # 관제개혁에 따른 반발
 	immediate = {
 		set_variable = chi_gov_departments_reform
 	}
-	option = { # 기존 내각과 군기처를 없애고 책임내각을 조직
+	option = { # 군기처 유지
 		name = chinese_westernization.428.a
 		add_radicals = {
 			culture = cu:han
 			value = 0.1
 		}
 		add_loyalists = {
-			culture = cu:manchu
-			value = 0.3
-		}
-		ig:ig_landowners = {
-			add_modifier = {
-				name = abolish_junji_chu_ig_landowners
-				days = very_long_modifier_time
-				is_decaying = yes
-			}
-		}
-		ig:ig_intelligentsia = {
-			add_modifier = {
-				name = abolish_junji_chu_ig_intelligentsia
-				days = very_long_modifier_time
-				is_decaying = yes
-			}
-		}
-		ai_chance = {
-			base = 0
-		}
-	}
-	option = { # 싫음 ㅅㄱ
-		name = chinese_westernization.428.b
-		default_option = yes
-		add_loyalists = {
-			culture = cu:han
-			value = 0.1
-		}
-		add_radicals = {
 			culture = cu:manchu
 			value = 0.3
 		}
@@ -3457,6 +3371,35 @@ chinese_westernization.428 = { # 관제개혁에 따른 반발
 		ig:ig_intelligentsia = {
 			add_modifier = {
 				name = retain_junji_chu_ig_intelligentsia
+				days = very_long_modifier_time
+				is_decaying = yes
+			}
+		}
+		ai_chance = {
+			base = 0
+		}
+	}
+	option = { # 군기처 폐지
+		name = chinese_westernization.428.b
+		default_option = yes
+		add_loyalists = {
+			culture = cu:han
+			value = 0.1
+		}
+		add_radicals = {
+			culture = cu:manchu
+			value = 0.3
+		}
+		ig:ig_landowners = {
+			add_modifier = {
+				name = abolish_junji_chu_ig_landowners
+				days = very_long_modifier_time
+				is_decaying = yes
+			}
+		}
+		ig:ig_intelligentsia = {
+			add_modifier = {
+				name = abolish_junji_chu_ig_intelligentsia
 				days = very_long_modifier_time
 				is_decaying = yes
 			}

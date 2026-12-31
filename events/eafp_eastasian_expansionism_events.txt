@@ -298,68 +298,77 @@ eastasian_expansionism_events.103 = {
 	cooldown = { days = normal_modifier_time }
 
 	trigger = {
-		any_country = {
-			has_strategic_adjacency = ROOT
-			is_country_type = unrecognized
-			NOT = { is_subject_of = ROOT }
-			relations:root < relations_threshold:cordial
-			trigger_if = {
-				limit = { is_subject = yes }
-				overlord.relations:root < relations_threshold:cordial
-			}
-			any_scope_state = {
-				any_neighbouring_state = {
-					owner = ROOT
-				}
-			}
-		}
+		is_country_type = recognized
+		aggressive_diplomatic_plays_permitted = yes
+		is_subject = no
+		any_country = { eafp_expansionism_provocation_country = yes }
 	}
 
 	immediate = {
 		random_country = {
-			limit = {
-				has_strategic_adjacency = ROOT
-				is_country_type = unrecognized
-				NOT = { is_subject_of = ROOT }
-				relations:root < relations_threshold:cordial
-				trigger_if = {
-					limit = { is_subject = yes }
-					overlord.relations:root < relations_threshold:cordial
-				}
-				any_scope_state = {
-					any_neighbouring_state = {
-						owner = ROOT
-					}
-				}
-			}
+			limit = { eafp_expansionism_provocation_country = yes }
 			save_scope_as = target_country
 		}
 		scope:target_country = {
 			random_scope_state = {
-				limit = {
-					any_neighbouring_state = {
-						owner = ROOT
-					}
-				}
+				limit = { eafp_expansionism_provocation_state = yes }
 				save_scope_as = target_state
 			}
 		}
 	}
 
+	cancellation_trigger = { eafp_expansionism_provocation_valid = no }
+
 	option = {
 		name = eastasian_expansionism_events.103.a
-		create_diplomatic_play = {
-			type = dp_conquer_state
-			target_state = scope:target_state
+		trigger = { eafp_expansionism_provocation_valid = yes }
+		if = {
+			limit = { eafp_expansionism_provocation_valid = yes }
+			if = {
+				limit = { scope:target_state = { has_claim_by = ROOT } }
+				create_diplomatic_play = {
+					type = dp_return_state
+					target_country = scope:target_country
+					target_state = scope:target_state
+				}
+			}
+			else = {
+				create_diplomatic_play = {
+					type = dp_conquer_state
+					target_country = scope:target_country
+					target_state = scope:target_state
+				}
+			}
+			# 외교전이 실제로 성립한 경우에만 악명과 작전 승인 효과를 준다.
+			hidden_effect = {
+				if = {
+					limit = {
+						OR = {
+							play_participant_has_war_goal_of_type_against = { type = return_state target = scope:target_country }
+							play_participant_has_war_goal_of_type_against = { type = conquer_state target = scope:target_country }
+						}
+					}
+					create_incident = {
+						country = scope:target_country
+						value = 10
+					}
+					add_modifier = {
+						name = modifier_operation_approved
+						days = normal_modifier_time
+					}
+				}
+			}
+			show_as_tooltip = {
+				create_incident = {
+					country = scope:target_country
+					value = 10
+				}
+				add_modifier = {
+					name = modifier_operation_approved
+					days = normal_modifier_time
+				}
+			}
 		}
-		create_incident = {
-			country = scope:target_country
-			value = 10
-		}
-		add_modifier = {
-        	name = modifier_operation_approved
-        	days = normal_modifier_time
-        }
 	}
 
 	option = {

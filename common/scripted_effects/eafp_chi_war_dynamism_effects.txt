@@ -10,13 +10,28 @@ eafp_chi_war_dynamism_button_effect = {
 					name = chi_war_dynamism_modifier
 					days = 180
 				}
-				add_to_variable_list = { name = chi_war_dynamism_varlist target = ROOT }
+				# 취소해도 첫 예약이 끝날 때까지 번호를 남겨 같은 나라의 재신청과 구분한다.
+				save_scope_value_as = {
+					name = eafp_seizure_id
+					value = {
+						value = 1
+						if = {
+							limit = { has_variable = eafp_seizure_id }
+							add = var:eafp_seizure_id
+						}
+					}
+				}
+				set_variable = { name = eafp_seizure_id value = scope:eafp_seizure_id days = 182 }
+				set_variable = { name = eafp_seizure_claimant value = ROOT days = 182 }
 				save_scope_as = target_state
 			}
 		}
-		trigger_event = {
-			id = chi_war_dynamism.1
-			days = 181
+		if = {
+			limit = { exists = scope:target_state }
+			trigger_event = {
+				id = chi_war_dynamism.1
+				days = 181
+			}
 		}
 	}
 	custom_tooltip = chi_war_dynamism_tt2

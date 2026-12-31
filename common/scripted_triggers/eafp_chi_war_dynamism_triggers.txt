@@ -19,7 +19,7 @@ eafp_chi_war_dynamism_seizable_state_trigger = {
 	any_neighbouring_state = { owner = $ACTOR$ }
 	NOT = { has_modifier = chi_war_dynamism_modifier }
 	hidden_trigger = {
-		NOT = { has_variable_list = chi_war_dynamism_varlist }
+		NOT = { has_variable = eafp_seizure_claimant }
 	}
 	owner = {
 		has_war_with = $ACTOR$
@@ -29,7 +29,10 @@ eafp_chi_war_dynamism_seizable_state_trigger = {
 
 # 다른 플레이어나 AI의 동시 장악 대상이 내 일지에 섞이지 않도록 한다.
 eafp_chi_war_dynamism_map_target = {
-	is_in_geographic_region = geographic_region_china_proper
+	OR = {
+		is_in_geographic_region = geographic_region_china_proper
+		state_region = s:STATE_FORMOSA
+	}
 	owner ?= {
 		eafp_chi_war_dynamism_target_owner_trigger = yes
 		any_enemy_in_war = {
@@ -49,11 +52,7 @@ eafp_chi_war_dynamism_map_ready = {
 }
 
 eafp_chi_war_dynamism_map_pending = {
-	has_variable_list = chi_war_dynamism_varlist
-	any_in_list = {
-		variable = chi_war_dynamism_varlist
-		is_local_player = yes
-	}
+	var:eafp_seizure_claimant ?= { is_local_player = yes }
 }
 
 # 매개변수 STATE: STATE_ 접두사를 뺀 주 지역 이름 (예: GUIZHOU)

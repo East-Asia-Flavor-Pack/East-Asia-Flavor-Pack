@@ -9,7 +9,13 @@
 	# Visible while inactive. A shown JE auto-activates when possible is true (default yes),
 	# so it activates once an in-force concession treaty exists.
 	is_shown_when_inactive = { always = yes }
-	possible = { eafp_concession_treaty_exists = yes }
+	possible = {
+		OR = {
+			eafp_concession_treaty_exists = yes
+			# A shared treaty may lapse before the first weekly reconciliation.
+			any_state_in_china_proper = { has_variable_list = concession_owner_varlist }
+		}
+	}
 	should_be_involved = { eafp_concession_involved_country = yes }
 	should_show_when_not_involved = { always = yes }
 	# Pinned in the outliner when it appears, only for involved countries.
@@ -74,7 +80,7 @@
 							20 = { trigger_event = { id = concessions_in_china.202 } }
 							2 = {
 								trigger = { "relations(scope:concession_host)" <= -50 }
-								scope:concession_state = { eafp_concession_return_effect = { FORCED = yes } }
+								scope:concession_state = { eafp_concession_return_effect = { FORCED = yes WITHDRAWAL = no } }
 							}
 							1 = {
 								trigger = {

@@ -168,7 +168,7 @@ warlord_china_events.1 = { # (도시 이름) 봉기
 				set_ideology = ideology:ideology_authoritarian
 				set_as_interest_group_leader = yes
 				set_variable = YSK_var
-				set_character_busy_and_immortal = yes
+				eafp_xinhai_protect_character = { ROLE = eafp_xinhai_commander }
 			}
 		}
 		else_if = {
@@ -185,7 +185,7 @@ warlord_china_events.1 = { # (도시 이름) 봉기
 			random_scope_character = {
 				limit = { has_template = chi_general_yuan_shikai }
 				set_variable = YSK_var
-				set_character_busy_and_immortal = yes
+				eafp_xinhai_protect_character = { ROLE = eafp_xinhai_commander }
 			}
 		}
 		else = {
@@ -202,7 +202,7 @@ warlord_china_events.1 = { # (도시 이름) 봉기
 				}
 				on_created = {
 					set_variable = YSK_var
-					set_character_busy_and_immortal = yes
+					eafp_xinhai_protect_character = { ROLE = eafp_xinhai_commander }
 				}
 			}
 
@@ -232,6 +232,7 @@ warlord_china_events.1 = { # (도시 이름) 봉기
 
 	after = {
 		scope:governor = {
+			set_character_busy_and_immortal = no
 			kill_character = { hidden = yes }
 		}
 	}
@@ -241,6 +242,12 @@ warlord_china_events.1001 = { # 쑨원 영입용 이벤트
 	dlc = dlc_eafp
 	type = country_event
 	hidden = yes
+
+	trigger = {
+		c:ROC ?= this
+		exists = c:CHI
+		has_journal_entry = je_xinhai_revolution_kmt
+	}
 
 	immediate = {
 		# 지도자 결정
@@ -267,7 +274,7 @@ warlord_china_events.1001 = { # 쑨원 영입용 이벤트
 						set_character_as_ruler = yes
 						add_character_role = politician
 						set_global_variable = sun_yat_sen_spawn
-						set_character_busy_and_immortal = yes
+						eafp_xinhai_protect_character = { ROLE = eafp_xinhai_provisional_leader }
 					}
 				}
 			}
@@ -286,7 +293,7 @@ warlord_china_events.1001 = { # 쑨원 영입용 이벤트
 					transfer_character = c:ROC
 					set_character_as_ruler = yes
 					add_character_role = politician
-					set_character_busy_and_immortal = yes
+					eafp_xinhai_protect_character = { ROLE = eafp_xinhai_provisional_leader }
 				}
 			}	
 			else_if = {
@@ -302,7 +309,7 @@ warlord_china_events.1001 = { # 쑨원 영입용 이벤트
 					transfer_character = c:ROC
 					set_character_as_ruler = yes
 					add_character_role = politician
-					set_character_busy_and_immortal = yes
+					eafp_xinhai_protect_character = { ROLE = eafp_xinhai_provisional_leader }
 				}
 			}
 		}
@@ -322,7 +329,7 @@ warlord_china_events.1001 = { # 쑨원 영입용 이벤트
 				}
 				on_created = {
 					add_character_role = politician
-					set_character_busy_and_immortal = yes
+					eafp_xinhai_protect_character = { ROLE = eafp_xinhai_provisional_leader }
 				}
 			}
 		}
@@ -345,6 +352,15 @@ warlord_china_events.2 = { # 혁명 전파
 	}
 
 	trigger = {
+		c:CHI ?= this
+		exists = c:ROC
+		has_journal_entry = je_xinhai_revolution
+	}
+	cancellation_trigger = {
+		OR = {
+			NOT = { exists = c:ROC }
+			NOT = { has_journal_entry = je_xinhai_revolution }
+		}
 	}
 
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
@@ -403,6 +419,15 @@ warlord_china_events.4 = { # 몽골 위구르 종속국 탈주 (있으면)
 	}
 
 	trigger = {
+		c:CHI ?= this
+		exists = c:ROC
+		has_journal_entry = je_xinhai_revolution
+	}
+	cancellation_trigger = {
+		OR = {
+			NOT = { exists = c:ROC }
+			NOT = { has_journal_entry = je_xinhai_revolution }
+		}
 	}
 
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
@@ -481,6 +506,18 @@ warlord_china_events.5 = { # 군부의 최후통첩 (북양군)
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
+
+	trigger = {
+		c:CHI ?= this
+		exists = c:ROC
+		has_journal_entry = je_xinhai_revolution
+	}
+	cancellation_trigger = {
+		OR = {
+			NOT = { exists = c:ROC }
+			NOT = { has_journal_entry = je_xinhai_revolution }
+		}
+	}
 
 	immediate = {
 		random_character = {
@@ -741,10 +778,23 @@ warlord_china_events.6 = { # 팔기군 런 (팔기군) TODO
 
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
+	trigger = {
+		c:CHI ?= this
+		exists = c:ROC
+		has_journal_entry = je_xinhai_revolution
+	}
+	cancellation_trigger = {
+		OR = {
+			NOT = { exists = c:ROC }
+			NOT = { has_journal_entry = je_xinhai_revolution }
+		}
+	}
+
 	immediate = {
+		eafp_xinhai_release_character = { ROLE = eafp_xinhai_commander }
 		random_character = {
 			limit = { has_variable = YSK_var }
-			set_character_busy_and_immortal = no
+			remove_variable = YSK_var
 			kill_character = { hidden = yes }
 		}
 	}
@@ -1004,7 +1054,7 @@ warlord_china_events.21 = { # 공화국의 탄생
 		}
 		add_journal_entry = { type = je_abolish_monarchy }
 		if = {
-			limit = { any_character = { has_variable = YSK_var } }
+			limit = { any_character = { has_variable = YSK_var is_character_alive = yes } }
 			trigger_event = {
 				id = warlord_china_events.22
 				days = 15
@@ -1012,6 +1062,7 @@ warlord_china_events.21 = { # 공화국의 탄생
 			}
 		}
 		else = {
+			eafp_xinhai_release_character = { ROLE = eafp_xinhai_commander }
 			trigger_event = {
 				id = warlord_china_events.24
 				days = 30
@@ -1024,7 +1075,10 @@ warlord_china_events.21 = { # 공화국의 탄생
 		every_scope_state = {
 			set_state_type = incorporated
 		}
-		set_capital = STATE_BEIJING
+		if = {
+			limit = { exists = s:STATE_BEIJING.region_state:ROC }
+			set_capital = STATE_BEIJING
+		}
 	}
 
 	option = {
@@ -1060,10 +1114,10 @@ warlord_china_events.22 = { # 타협의 결과 (원세개 있음)
 
 	immediate = {
 		ruler = { save_scope_as = old_ruler }
+		eafp_xinhai_release_character = { ROLE = eafp_xinhai_commander }
 		random_character = {
-			limit = { has_variable = YSK_var }
+			limit = { has_variable = YSK_var is_character_alive = yes }
 			save_scope_as = new_ruler
-			set_character_busy_and_immortal = no
 			set_character_as_ruler = yes
 		}
 		trigger_event = {
@@ -1430,6 +1484,7 @@ warlord_china_events.301 = {
 	type = country_event
 	placement = root
 	duration = 3
+	fire_only_once = yes
 
 	title = warlord_china_events.301.t
 	desc = warlord_china_events.301.d
@@ -1449,17 +1504,9 @@ warlord_china_events.301 = {
 		has_journal_entry = je_reunify_china
 		has_law_or_variant = law_type:law_autocracy
 		has_technology_researched = mass_propaganda
-		NOT = {
-			ruler = {
-				interest_group ?= {
-					OR = {
-						has_modifier = yan_xishan_thought_mod
-						has_modifier = failed_yan_xishan_thought_mod
-					}
-				}
-			}
-		}
-		NOT = {
+		NOR = {
+			has_modifier = yan_xishan_thought_mod
+			has_modifier = failed_yan_xishan_thought_mod
 			has_modifier = warlord_legitimacy
 		}
 	}
@@ -1486,16 +1533,14 @@ warlord_china_events.301 = {
 								}
 							}
 						}
+						add = 25
 					}
-					add = 25
-				}
-				modifier = {
 					if = {
 						limit = {
-							government_legitimacy = 75
+							government_legitimacy > 75
 						}
+						add = 25
 					}
-					add = 25
 				}
 				root = {
 					add_modifier = {
@@ -1507,10 +1552,10 @@ warlord_china_events.301 = {
 				modifier = {
 					if = {
 						limit = {
-							government_legitimacy = 50
+							government_legitimacy < 50
 						}
+						add = 25
 					}
-					add = 25
 				}
 				root = {
 					add_modifier = {

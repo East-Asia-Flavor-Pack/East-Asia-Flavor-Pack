@@ -144,3 +144,35 @@ eafp_expansionism_map_target = {
 		}
 	}
 }
+
+# 도발 사건의 상대국과 요구할 주. 영유권 유무는 선택할 때 전쟁 목표를 정한다.
+eafp_expansionism_provocation_state = {
+	is_treaty_port = no
+	any_neighbouring_state = { owner = ROOT }
+}
+
+eafp_expansionism_provocation_country = {
+	has_strategic_adjacency = ROOT
+	is_country_type = unrecognized
+	NOT = { is_subject_of = ROOT }
+	NOT = { has_truce_with = ROOT }
+	NOT = { has_war_with = ROOT }
+	NOT = { is_diplomatic_play_enemy_of = ROOT }
+	relations:root < relations_threshold:cordial
+	trigger_if = {
+		limit = { is_subject = yes }
+		overlord.relations:root < relations_threshold:cordial
+	}
+	any_scope_state = { eafp_expansionism_provocation_state = yes }
+}
+
+eafp_expansionism_provocation_valid = {
+	is_country_type = recognized
+	aggressive_diplomatic_plays_permitted = yes
+	is_subject = no
+	scope:target_country ?= { eafp_expansionism_provocation_country = yes }
+	scope:target_state ?= {
+		owner = scope:target_country
+		eafp_expansionism_provocation_state = yes
+	}
+}

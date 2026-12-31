@@ -166,7 +166,11 @@ nian_army.3 = {
 
 	immediate = {
 		if = {
-			limit = { exists = c:TPG }
+			limit = {
+				exists = c:TPG
+				NOT = { exists = c:NIN }
+				any_scope_state = { region = sr:region_north_china }
+			}
 			ordered_scope_state = {
 				limit = { region = sr:region_north_china }
 				order_by = turmoil
@@ -182,6 +186,7 @@ nian_army.3 = {
 				}
 				order_by = turmoil
 				position = 0
+				check_range_bounds = no
 				save_scope_as = NIN_state2
 			}
 			ordered_scope_state = {
@@ -190,16 +195,17 @@ nian_army.3 = {
 					any_neighbouring_state = {
 						OR = {
 							THIS = scope:NIN_state
-							THIS = scope:NIN_state2
+							scope:NIN_state2 ?= THIS
 						}
 					}
 					NOR = {
 						THIS = scope:NIN_state
-						THIS = scope:NIN_state2
+						scope:NIN_state2 ?= THIS
 					}
 				}
 				order_by = turmoil
 				position = 0
+				check_range_bounds = no
 				save_scope_as = NIN_state3
 			}
 			create_country = {
@@ -277,11 +283,11 @@ nian_army.3 = {
 					}
 				}
 			}
-			scope:NIN_state2 = {
+			scope:NIN_state2 ?= {
 				set_state_owner = c:NIN
 				set_state_type = incorporated
 			}
-			scope:NIN_state3 = {
+			scope:NIN_state3 ?= {
 				set_state_owner = c:NIN
 				set_state_type = incorporated
 			}
@@ -293,9 +299,8 @@ nian_army.3 = {
 			}
 			every_diplomatic_play = {
 				limit = {
-					c:TPG = {
-						is_diplomatic_play_initiator = yes
-					}
+					initiator_is = c:TPG
+					target_is = c:CHI
 				}
 				add_initiator_backers = { c:NIN }
 			}
@@ -339,7 +344,7 @@ nian_army.3 = {
 		name = nian_army.3.a
 		default_option = yes
 		
-		trigger = { NOT = { exists = c:TPG } }
+		trigger = { NOT = { exists = scope:NIN_state } }
 
 		show_as_tooltip = {
 			every_scope_state = {
@@ -358,7 +363,8 @@ nian_army.3 = {
 	option = {
 		name = nian_army.3.a
 
-		trigger = { exists = c:TPG }
+		default_option = yes
+		trigger = { exists = scope:NIN_state }
 		
 		show_as_tooltip = {
 			create_country = {
@@ -368,19 +374,18 @@ nian_army.3 = {
 				on_created = {
 				}
 			}
-			scope:NIN_state2 = {
+			scope:NIN_state2 ?= {
 				set_state_owner = c:NIN
 				set_state_type = incorporated
 			}
-			scope:NIN_state3 = {
+			scope:NIN_state3 ?= {
 				set_state_owner = c:NIN
 				set_state_type = incorporated
 			}
 			every_diplomatic_play = {
 				limit = {
-					c:TPG = {
-						is_diplomatic_play_initiator = yes
-					}
+					initiator_is = c:TPG
+					target_is = c:CHI
 				}
 				add_initiator_backers = { c:NIN }
 			}

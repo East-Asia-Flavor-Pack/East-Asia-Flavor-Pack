@@ -10,7 +10,12 @@ boxer_rebellion_events.1 = { # 좀 많이 수정했음
 	flavor = boxer_rebellion_events.1.f
 
 	duration = 1 # 수정
-	cancellation_trigger = { NOT = { has_journal_entry = je_boxer_rebellion_pre } }
+	cancellation_trigger = {
+		OR = {
+			NOT = { has_journal_entry = je_boxer_rebellion_pre }
+			NOT = { scope:boxer_appeared_state.owner ?= ROOT }
+		}
+	}
 
 	event_image = {
 		video = "asia_union_leader"
@@ -38,6 +43,7 @@ boxer_rebellion_events.1 = { # 좀 많이 수정했음
 				state_region = { is_homeland = cu:han }
 			}
 			save_scope_as = boxer_appeared_state
+			add_modifier = { name = boxer_presence }
 		}
 	}
 	option = {
@@ -63,9 +69,7 @@ boxer_rebellion_events.1 = { # 좀 많이 수정했음
 				value = large_radicals # 수정
 				culture = cu:han
 			}
-			add_modifier = { # 추가
-				name = boxer_presence
-			}
+			show_as_tooltip = { add_modifier = { name = boxer_presence } }
 		}
 		ai_chance = {
 			base = 100
@@ -276,7 +280,7 @@ boxer_rebellion_events.101 = { # 추가, 의화단의 확산
 			is_capital = no
 			is_in_geographic_region = geographic_region_china
 			state_region = { is_homeland = cu:han }
-			NOT = {
+			NOR = {
 				has_modifier = boxer_presence
 				has_modifier = boxer_agitation
 			}
@@ -295,7 +299,7 @@ boxer_rebellion_events.101 = { # 추가, 의화단의 확산
 				is_capital = no
 				is_in_geographic_region = geographic_region_china
 				state_region = { is_homeland = cu:han }
-				NOT = {
+				NOR = {
 					has_modifier = boxer_presence
 					has_modifier = boxer_agitation
 				}
@@ -406,7 +410,7 @@ boxer_rebellion_events.102 = { # 추가, 의화단의 외국인 공격
 			NOT = { has_modifier = boxer_agitation }
 			OR = {
 				any_neighbouring_state = {
-					count = 2
+					count >= 2
 					OR = {
 						has_modifier = boxer_presence
 						has_modifier = boxer_agitation
@@ -429,7 +433,7 @@ boxer_rebellion_events.102 = { # 추가, 의화단의 외국인 공격
 				NOT = { has_modifier = boxer_agitation }
 				OR = {
 					any_neighbouring_state = {
-						count = 2
+						count >= 2
 						OR = {
 							has_modifier = boxer_presence
 							has_modifier = boxer_agitation
@@ -473,7 +477,7 @@ boxer_rebellion_events.102 = { # 추가, 의화단의 외국인 공격
 						religion = rel:protestant
 					}
 				}
-				add_radicals = {
+				add_radicals_in_state = {
 					religion = rel:protestant
 					value = very_large_radicals
 				}
@@ -484,7 +488,7 @@ boxer_rebellion_events.102 = { # 추가, 의화단의 외국인 공격
 						religion = rel:catholic
 					}
 				}
-				add_radicals = {
+				add_radicals_in_state = {
 					religion = rel:catholic
 					value = very_large_radicals
 				}
@@ -495,7 +499,7 @@ boxer_rebellion_events.102 = { # 추가, 의화단의 외국인 공격
 						religion = rel:orthodox
 					}
 				}
-				add_radicals = {
+				add_radicals_in_state = {
 					religion = rel:orthodox
 					value = very_large_radicals
 				}
@@ -539,7 +543,7 @@ boxer_rebellion_events.102 = { # 추가, 의화단의 외국인 공격
 			}
 		}
 		scope:boxer_state = {
-			add_radicals = {
+			add_radicals_in_state = {
 				value = large_radicals
 				culture = cu:han
 			}
@@ -588,7 +592,7 @@ boxer_rebellion_events.103 = { # 추가, 의화단의 수도 입성, 공사관 �
 		capital = {
 			OR = {
 				any_neighbouring_state = {
-					count = 2
+					count >= 2
 					OR = {
 						has_modifier = boxer_presence
 						has_modifier = boxer_agitation
@@ -600,7 +604,7 @@ boxer_rebellion_events.103 = { # 추가, 의화단의 수도 입성, 공사관 �
 			}
 		}
 		any_scope_state = {
-			count = 4
+			count >= 4
 			OR = {
 				has_modifier = boxer_presence
 				has_modifier = boxer_agitation
@@ -1209,7 +1213,7 @@ boxer_rebellion_events.105 = { # 추가, 의화단의 난, 청나라가 열강 �
 					OR = {
 						is_split_state = no
 						state_region = {
-							any_state = {
+							any_scope_state = {
 								is_treaty_port = yes
 							}
 						}

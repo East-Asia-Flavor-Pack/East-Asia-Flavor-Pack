@@ -115,6 +115,7 @@ opium_wars.1 = {
 		name = opium_wars.1.a
 		default_option = yes
 		set_variable = opium_wars_target
+		save_scope_as = opium_wars_target_country
 		set_variable = {
 			name = opium_wars_completion_tracker
 			value = 0
@@ -202,16 +203,15 @@ opium_wars.2 = {
 	icon = "gfx/interface/icons/event_icons/event_military.dds"
 
 	trigger = {
-		# triggered by event
+		exists = scope:opium_wars_target_country
+	}
+	cancellation_trigger = {
+		NOT = { scope:opium_wars_target_country ?= { has_journal_entry = je_opium_obsession } }
 	}
 
 	immediate = {
 		save_scope_as = opium_wars_aggressor_country
-		random_country = {
-			limit = {
-				has_variable = opium_wars_target
-			}
-			save_scope_as = opium_wars_target_country
+		scope:opium_wars_target_country ?= {
 			random_primary_culture = {
 				limit = {
 					has_cultural_obsession = opium
@@ -331,9 +331,7 @@ opium_wars.3 = {
 			triggered_desc = {
 				desc = opium_wars.3.d
 				trigger = {
-					any_country = {
-						has_variable = opium_wars_aggressor
-					}
+					exists = scope:opium_wars_aggressor_country
 				}
 			}
 			triggered_desc = {
@@ -393,12 +391,14 @@ opium_wars.3 = {
 		if = {
 			limit = {
 				any_country = {
-					has_variable = opium_wars_aggressor
+					has_journal_entry = je_opium_wars
+					je:je_opium_wars.target ?= ROOT
 				}
 			}
 			random_country = {
 				limit = {
-					has_variable = opium_wars_aggressor
+					has_journal_entry = je_opium_wars
+					je:je_opium_wars.target ?= ROOT
 				}
 				save_scope_as = opium_wars_aggressor_country
 			}
@@ -458,16 +458,11 @@ opium_wars.4 = {
 			}
 			triggered_desc = {
 				desc = opium_wars.4.d2
-				trigger = {
-					any_country = {
-						has_variable = opium_wars_aggressor
-						any_scope_state = {
-							market = {
-								owner = ROOT
-							}
-						}
-					}
-				}
+				trigger = { exists = scope:treaty_port_state }
+			}
+			triggered_desc = {
+				desc = eafp_opium_investment_loss
+				trigger = { exists = scope:eafp_opium_investor }
 			}
 			triggered_desc = {
 				desc = opium_wars.4.d3
@@ -477,7 +472,15 @@ opium_wars.4 = {
 			}
 		}
 	}
-	flavor = opium_wars.4.f
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:eafp_opium_investor }
+				desc = eafp_opium_investment_loss_flavor
+			}
+			desc = opium_wars.4.f
+		}
+	}
 
 	duration = 3
 
@@ -504,7 +507,8 @@ opium_wars.4 = {
 		if = {
 			limit = {
 				any_country = {
-					has_variable = opium_wars_aggressor
+					has_journal_entry = je_opium_wars
+					je:je_opium_wars.target ?= ROOT
 					any_scope_state = {
 						is_treaty_port = yes
 						state_region = {
@@ -517,7 +521,8 @@ opium_wars.4 = {
 			}
 			random_country = {
 				limit = {
-					has_variable = opium_wars_aggressor
+					has_journal_entry = je_opium_wars
+					je:je_opium_wars.target ?= ROOT
 					any_scope_state = {
 						is_treaty_port = yes
 						state_region = {
@@ -558,6 +563,20 @@ opium_wars.4 = {
 		#	}
 		#}
 		#수정 끝
+		if = {
+			limit = {
+				NOT = { exists = scope:treaty_port_state }
+				NOT = { ROOT = { has_law_or_variant = law_type:law_free_trade } }
+			}
+			random_country = {
+				limit = {
+					has_journal_entry = je_opium_wars
+					je:je_opium_wars.target ?= ROOT
+					has_treaty_foreign_investment_rights_with = { TARGET = ROOT }
+				}
+				save_scope_as = eafp_opium_investor
+			}
+		}
 		if = {
 			limit = { has_journal_entry = je_warlord_china }
 			set_variable = lost_opium_wars
@@ -611,6 +630,10 @@ opium_wars.5 = {
 	desc = {
 		first_valid = {
 			triggered_desc = {
+				desc = eafp_opium_investment_win
+				trigger = { exists = scope:eafp_opium_investor }
+			}
+			triggered_desc = {
 				desc = opium_wars.5.d
 				trigger = {
 					scope:opium_wars_target_country = {
@@ -620,21 +643,20 @@ opium_wars.5 = {
 			}
 			triggered_desc = {
 				desc = opium_wars.5.d2
-				trigger = {
-					any_scope_state = {
-						is_treaty_port = yes
-						state_region = {
-							any_scope_state = {
-								owner = scope:opium_wars_target_country
-							}
-						}
-					}
-				}
+				trigger = { exists = scope:treaty_port_state }
 			}
 		}
 	}
 
-	flavor = opium_wars.5.f
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { exists = scope:eafp_opium_investor }
+				desc = eafp_opium_investment_win_flavor
+			}
+			desc = opium_wars.5.f
+		}
+	}
 
 	duration = 3
 
@@ -647,17 +669,10 @@ opium_wars.5 = {
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
 	trigger = {
-		# triggered by JE complete
+		exists = scope:opium_wars_target_country
 	}
 
 	immediate = {
-		random_country = {
-			limit = {
-				has_variable = opium_wars_target
-			}
-			save_scope_as = opium_wars_target_country
-			remove_variable = opium_wars_target
-		}
 		if = {
 			limit = {
 				exists = scope:opium_wars_target_country
@@ -691,7 +706,6 @@ opium_wars.5 = {
 			name = opium_wars_navy_modifier
 			days = normal_modifier_time
 		}
-		#remove_variable = opium_wars_aggressor
 	}
 
 	option = {
@@ -700,7 +714,6 @@ opium_wars.5 = {
 			name = opium_wars_export_modifier
 			days = normal_modifier_time
 		}
-		#remove_variable = opium_wars_aggressor
 	}
 }
 
@@ -728,7 +741,8 @@ opium_wars.6 = {
 	trigger = {
 		is_banning_goods = opium
 		any_country = {
-			has_variable = opium_wars_aggressor
+			has_journal_entry = je_opium_wars
+			je:je_opium_wars.target ?= ROOT
 		}
 		NOR = {
 			has_modifier = executed_opium_smugglers
@@ -739,7 +753,8 @@ opium_wars.6 = {
 	immediate = {
 		random_country = {
 			limit = {
-				has_variable = opium_wars_aggressor
+				has_journal_entry = je_opium_wars
+				je:je_opium_wars.target ?= ROOT
 			}
 			save_scope_as = smuggler_country
 		}

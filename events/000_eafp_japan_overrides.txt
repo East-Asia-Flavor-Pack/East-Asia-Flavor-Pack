@@ -280,7 +280,13 @@ ep2_meiji.1 = { # Sonnō Jōi
 		name = ep2_meiji.1.a
 		default_option = yes
 		if = { #추가: 일본 개항에 따른 류큐 개항 사건은 일본에 표시.
-			limit = { exists = c:RYU }
+			limit = {
+				exists = c:RYU
+				c:RYU ?= {
+					is_subject_of = ROOT
+					NOT = { has_law_or_variant = law_type:law_free_trade }
+				}
+			}
 			trigger_event = { id = eafp_japan.4002 }
 		}
 		if = { #추가
@@ -1320,6 +1326,11 @@ ep2_meiji_pulse.3 = { # Shimonoseki Straits Battles
 			}
 		}
 		has_state_in_state_region = STATE_CHUGOKU
+		any_scope_character = {
+			is_character_alive = yes
+			var:daimyo_var ?= s:STATE_CHUGOKU
+			var:daimyo_han_var ?= flag:choshu
+		}
 	}
 
 	cancellation_trigger = {
@@ -1327,6 +1338,7 @@ ep2_meiji_pulse.3 = { # Shimonoseki Straits Battles
 			NOT = {
 				has_state_in_state_region = STATE_CHUGOKU
 			}
+			NOT = { scope:choshu_daimyo_scope ?= { owner = ROOT is_character_alive = yes var:daimyo_han_var ?= flag:choshu var:daimyo_var ?= s:STATE_CHUGOKU } }
 			has_revolution = yes
 		}
 	}
@@ -1340,8 +1352,9 @@ ep2_meiji_pulse.3 = { # Shimonoseki Straits Battles
 		}
 		random_scope_character = {
 			limit = {
-				# var:daimyo_var ?= s:STATE_CHUGOKU
-				var:daimyo_han_var ?= flag:choshu #수정: 조슈 번주를 주 위치가 아닌 번으로 식별.
+				is_character_alive = yes
+				var:daimyo_var ?= s:STATE_CHUGOKU
+				var:daimyo_han_var ?= flag:choshu
 			}
 			save_scope_as = choshu_daimyo_scope
 			set_temporary_event_immortality = { DURATION = 3 }
@@ -1443,13 +1456,28 @@ ep2_meiji_pulse.3 = { # Shimonoseki Straits Battles
 	option = {
 		name = ep2_meiji_pulse.3.c # TODO PRCAL-41245 force opening of strait
 
-		#추가 기존 모디파이어가 없는 선택지의 막번체제 수치를 직접 조정.
-		if = {
-			limit = { c:JAP ?= THIS has_journal_entry = je_bakuhantaisei }
-			add_bakuhantaisei_bakufu_authority = { VALUE = -75 }
-		}
-		#추가 끝
 		trigger = {
+			c:JAP ?= THIS
+			exists = scope:relevant_gp
+			exists = s:STATE_KANSAI.region_state:JAP
+			s:STATE_KANSAI.region_state:JAP ?= {
+				is_coastal = yes
+				is_potential_treaty_port = scope:relevant_gp
+			}
+			can_create_treaty = {
+				first_country = c:JAP
+				second_country = scope:relevant_gp
+				is_draft = no
+				binding_period = { years = 99 }
+				articles_to_create = {
+					{
+						article = treaty_port
+						source_country = c:JAP
+						target_country = scope:relevant_gp
+						inputs = { { state = s:STATE_KANSAI.region_state:JAP } }
+					}
+				}
+			}
 			NOT = {
 				s:STATE_KANSAI ?= {
 					any_scope_state = {
@@ -1479,6 +1507,10 @@ ep2_meiji_pulse.3 = { # Shimonoseki Straits Battles
 					}
 				}
 			}
+		}
+		if = {
+			limit = { c:JAP ?= THIS has_journal_entry = je_bakuhantaisei }
+			add_bakuhantaisei_bakufu_authority = { VALUE = -75 }
 		}
 		hidden_effect = {
 			scope:relevant_gp ?= {
@@ -1529,10 +1561,21 @@ ep2_meiji_pulse.4 = { # Burning of the British Legation
 			}
 		}
 		has_state_in_state_region = STATE_KANTO
+		any_scope_character = {
+			is_character_alive = yes
+			loyalty < 50
+			var:daimyo_var ?= { exists = region_state:JAP }
+			NOT = { var:dynasty_var ?= flag:house_tokugawa }
+		}
 	}
 
 	cancellation_trigger = {
-		has_revolution = yes
+		OR = {
+			has_revolution = yes
+			NOT = { scope:edo_state ?= { owner = ROOT } }
+			NOT = { scope:daimyo_scope ?= { owner = ROOT is_character_alive = yes var:daimyo_var ?= scope:daimyo_state.state_region } }
+			NOT = { scope:daimyo_state ?= { owner = ROOT } }
+		}
 	}
 
 	immediate = {
@@ -1555,22 +1598,14 @@ ep2_meiji_pulse.4 = { # Burning of the British Legation
 		}
 		random_scope_character = {
 			limit = {
+				is_character_alive = yes
 				loyalty < 50
-				has_variable = daimyo_var
-				NOT = {
-					var:dynasty_var ?= flag:house_tokugawa
-				}
+				var:daimyo_var ?= { exists = region_state:JAP }
+				NOT = { var:dynasty_var ?= flag:house_tokugawa }
 			}
 			save_scope_as = daimyo_scope
 			set_temporary_event_immortality = { DURATION = 3 }
-			var:daimyo_var ?= {
-				random_scope_state = {
-					limit = {
-						owner ?= c:JAP
-					}
-					save_scope_as = daimyo_state
-				}
-			}
+			var:daimyo_var.region_state:JAP = { save_scope_as = daimyo_state }
 		}
 		s:STATE_KANTO = {
 			random_scope_state = {
@@ -2442,10 +2477,8 @@ shogunate.2 = { # Debate about Iesada vs. Yoshinobu - Ieyoshi
 		}
 
 		#추가 의중 표명은 재위 쇼군마다 한 번, 살아 있는 후보 둘이 있을 때만.
-		c:JAP ?= THIS
-		has_law = law_type:law_bakufu
-		has_gov_regency = no
 		ruler = {
+			eafp_japan_faction_succession_ruler = yes
 			NOT = { has_variable = eafp_shogun_support }
 			NOT = { has_variable = eafp_shogun_debate_seen }
 		}
@@ -2460,9 +2493,8 @@ shogunate.2 = { # Debate about Iesada vs. Yoshinobu - Ieyoshi
 # 	}
 	cancellation_trigger = { #수정
 		OR = {
-			NOT = { has_law = law_type:law_bakufu }
-			has_gov_regency = yes
-			NOT = { scope:shogun_scope = { is_ruler_of_own_country = yes is_character_alive = yes } }
+			NOT = { scope:shogun_scope ?= { is_character_alive = yes eafp_japan_faction_succession_ruler = yes } }
+			NOT = { ruler ?= scope:shogun_scope }
 			NOT = { scope:iesada_scope = { is_character_alive = yes } }
 			NOT = { scope:yoshinobu_scope = { is_character_alive = yes } }
 		}
@@ -2670,10 +2702,8 @@ shogunate.5 = { # Debate about Iemochi vs. Yoshinobu - Iesada
 		}
 
 		#추가 의중 표명은 재위 쇼군마다 한 번, 살아 있는 후보 둘이 있을 때만.
-		c:JAP ?= THIS
-		has_law = law_type:law_bakufu
-		has_gov_regency = no
 		ruler = {
+			eafp_japan_faction_succession_ruler = yes
 			NOT = { has_variable = eafp_shogun_support }
 			NOT = { has_variable = eafp_shogun_debate_seen }
 		}
@@ -2687,9 +2717,8 @@ shogunate.5 = { # Debate about Iemochi vs. Yoshinobu - Iesada
 # 	}
 	cancellation_trigger = { #수정
 		OR = {
-			NOT = { has_law = law_type:law_bakufu }
-			has_gov_regency = yes
-			NOT = { scope:shogun_scope = { is_ruler_of_own_country = yes is_character_alive = yes } }
+			NOT = { scope:shogun_scope ?= { is_character_alive = yes eafp_japan_faction_succession_ruler = yes } }
+			NOT = { ruler ?= scope:shogun_scope }
 			NOT = { scope:iemochi_scope = { is_character_alive = yes } }
 			NOT = { scope:yoshinobu_scope = { is_character_alive = yes } }
 		}
@@ -3019,14 +3048,12 @@ shogunate.6 = { # Accession of Iemochi
 		if = {
 			limit = {
 				scope:shogun_scope ?= {
-					has_variable = daimyo_var
+					var:daimyo_han_var ?= flag:kishu
 				}
 			}
-			scope:shogun_scope ?= {
+			scope:shogun_scope = {
+				JAP_character_generate_new_daimyo = yes
 				character_clear_daimyo_status = yes
-			}
-			create_character = {
-				template = JAP_tokugawa_mochitsugu
 			}
 		}
 	}
@@ -3296,18 +3323,7 @@ tenpo_events.4 = {
 	option = {
 		name = tenpo_events.4.a
 		default_option = yes
-		custom_tooltip = {
-			text = tenpo_events.4.tt_1
-			revoke_temporary_event_immortality = { CHARACTER = scope:roju_scope }
-			scope:roju_scope = {
-				#추가: 사망 처리 전에 보직·명부를 정리하고 후임 등용을 요청
-				eafp_japan_vacate_bakufu_office_for_successor = yes
-				#추가 끝
-				kill_character = {
-					hidden = yes
-				}
-			}
-		}
+		custom_tooltip = tenpo_events.4.tt_1
 		add_modifier = {
 			name = modifier_tenpo_fail
 			days = normal_modifier_time
@@ -3379,22 +3395,16 @@ tenpo_events.4 = {
 			days = normal_modifier_time
 			multiplier = 0.5
 		}
-		custom_tooltip = {
-			text = tenpo_events.4.tt_1
-			revoke_temporary_event_immortality = { CHARACTER = scope:roju_scope }
-			scope:roju_scope = {
-				#추가: 사망 처리 전에 보직·명부를 정리하고 후임 등용을 요청
-				eafp_japan_vacate_bakufu_office_for_successor = yes
-				#추가 끝
-				kill_character = {
-					hidden = yes
-				}
-			}
-		}
+		custom_tooltip = tenpo_events.4.tt_1
 	}
 
 	after = {
 		revoke_temporary_event_immortality = { CHARACTER = scope:roju_scope }
+		scope:roju_scope ?= {
+			# 번주 지위는 유지하되 후임을 뽑을 때 유배자를 다시 등용하지 않는다.
+			set_variable = eafp_tenpo_exiled
+			eafp_japan_vacate_bakufu_office_for_successor = yes
+		}
 	}
 }
 

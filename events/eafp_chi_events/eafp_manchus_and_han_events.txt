@@ -140,8 +140,24 @@ manchus_and_han_events.102 = { # 동맹회
 	placement = ROOT
 
 	title = manchus_and_han_events.102.t
-	desc = manchus_and_han_events.102.d
-	flavor = manchus_and_han_events.102.f
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_law_or_variant = law_type:law_monarchy }
+				desc = manchus_and_han_events.102.d
+			}
+			desc = manchus_and_han_events.102.d_non_monarchy
+		}
+	}
+	flavor = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_law_or_variant = law_type:law_monarchy }
+				desc = manchus_and_han_events.102.f
+			}
+			desc = manchus_and_han_events.102.f_non_monarchy
+		}
+	}
 
 	duration = 3
 
@@ -186,7 +202,15 @@ manchus_and_han_events.103 = { # (주 이름) 봉기
 	placement = scope:revolt_state
 
 	title = manchus_and_han_events.103.t
-	desc = manchus_and_han_events.103.d
+	desc = {
+		first_valid = {
+			triggered_desc = {
+				trigger = { has_law_or_variant = law_type:law_monarchy }
+				desc = manchus_and_han_events.103.d
+			}
+			desc = manchus_and_han_events.103.d_non_monarchy
+		}
+	}
 	flavor = manchus_and_han_events.103.f
 
 	duration = 3
@@ -203,6 +227,10 @@ manchus_and_han_events.103 = { # (주 이름) 봉기
 		}
 	}
 
+	cancellation_trigger = {
+		NOT = { scope:revolt_state ?= { owner = ROOT } }
+	}
+
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
@@ -217,47 +245,58 @@ manchus_and_han_events.103 = { # (주 이름) 봉기
 			if = {
 				limit = {
 					any_neighbouring_state = {
+						owner = ROOT
 						is_in_geographic_region = geographic_region_china
 						NOT = { has_modifier = anti_manchu_revolt }
 					}
 				}
 				random_neighbouring_state = {
 					limit = {
+						owner = ROOT
 						is_in_geographic_region = geographic_region_china
 						NOT = { has_modifier = anti_manchu_revolt }
 					}
 					save_scope_as = revolt_state1
+					add_to_list = eafp_revolt_neighbours
 				}
 			}
 			else = {
 				random_neighbouring_state = {
 					limit = {
+						owner = ROOT
 						is_in_geographic_region = geographic_region_china
 					}
 					save_scope_as = revolt_state1
+					add_to_list = eafp_revolt_neighbours
 				}
 			}
 			if = {
 				limit = {
 					any_neighbouring_state = {
+						owner = ROOT
+						NOT = { scope:revolt_state1 ?= THIS }
 						is_in_geographic_region = geographic_region_china
 						NOT = { has_modifier = anti_manchu_revolt }
 					}
 				}
 				random_neighbouring_state = {
 					limit = {
+						owner = ROOT
+						NOT = { scope:revolt_state1 ?= THIS }
 						is_in_geographic_region = geographic_region_china
 						NOT = { has_modifier = anti_manchu_revolt }
 					}
-					save_scope_as = revolt_state2
+					add_to_list = eafp_revolt_neighbours
 				}
 			}
 			else = {
 				random_neighbouring_state = {
 					limit = {
+						owner = ROOT
+						NOT = { scope:revolt_state1 ?= THIS }
 						is_in_geographic_region = geographic_region_china
 					}
-					save_scope_as = revolt_state2
+					add_to_list = eafp_revolt_neighbours
 				}
 			}
 		}
@@ -267,33 +306,28 @@ manchus_and_han_events.103 = { # (주 이름) 봉기
 		name = manchus_and_han_events.103.a
 		default_option = yes
 
-		scope:revolt_state = {
-			add_modifier = {
-				name = anti_manchu_revolt
-				days = very_short_modifier_time
-			}
-			kill_population_percent_in_state = {
-				percent = 0.025
-			}
-			kill_population_percent_in_state = {
-				percent = 0.025
-				strata = lower
-			}
-			add_radicals_in_state = {
-				value = 0.05
-			}
-		}
-		scope:revolt_state1 = {
-			add_modifier = {
-				name = anti_manchu_revolt
-				days = very_short_modifier_time
-				multiplier = 0.5
-			}
-			add_radicals_in_state = {
-				value = 0.05
+		if = {
+			limit = { scope:revolt_state ?= { owner = ROOT } }
+			scope:revolt_state = {
+				add_modifier = {
+					name = anti_manchu_revolt
+					days = very_short_modifier_time
+				}
+				kill_population_percent_in_state = {
+					percent = 0.025
+				}
+				kill_population_percent_in_state = {
+					percent = 0.025
+					strata = lower
+				}
+				add_radicals_in_state = {
+					value = 0.05
+				}
 			}
 		}
-		scope:revolt_state2 = {
+		every_in_list = {
+			list = eafp_revolt_neighbours
+			limit = { owner = ROOT }
 			add_modifier = {
 				name = anti_manchu_revolt
 				days = very_short_modifier_time
@@ -327,26 +361,21 @@ manchus_and_han_events.103 = { # (주 이름) 봉기
 	option = {
 		name = manchus_and_han_events.103.b
 
-		scope:revolt_state = {
-			add_modifier = {
-				name = anti_manchu_revolt
-				days = very_short_modifier_time
-			}
-			add_radicals_in_state = {
-				value = 0.02
-			}
-		}
-		scope:revolt_state1 = {
-			add_modifier = {
-				name = anti_manchu_revolt
-				days = very_short_modifier_time
-				multiplier = 0.5
-			}
-			add_radicals_in_state = {
-				value = 0.02
+		if = {
+			limit = { scope:revolt_state ?= { owner = ROOT } }
+			scope:revolt_state = {
+				add_modifier = {
+					name = anti_manchu_revolt
+					days = very_short_modifier_time
+				}
+				add_radicals_in_state = {
+					value = 0.02
+				}
 			}
 		}
-		scope:revolt_state2 = {
+		every_in_list = {
+			list = eafp_revolt_neighbours
+			limit = { owner = ROOT }
 			add_modifier = {
 				name = anti_manchu_revolt
 				days = very_short_modifier_time

@@ -576,8 +576,9 @@ create_bakufu_politician_character = {
 							owner = c:JAP
 							has_role_of_type = magnate
 							var:daimyo_han_var ?= flag:hikone
+							NOT = { has_variable = eafp_tenpo_exiled }
 							$FACTION_TRIGGER$ = yes
-							is_tairo = no
+							is_bakufu_politician = no
 						}
 						save_scope_as = new_politician_scope
 						save_scope_as = eafp_existing_ii_tairo_scope
@@ -711,6 +712,20 @@ create_bakufu_politician_character = {
 	clear_saved_scope = new_politician_scope
 	clear_saved_scope = eafp_existing_ii_tairo_scope
 	eafp_japan_sync_daimyo_ig_leader = yes
+}
+
+# 인물 범위. 해임으로 직위 변수가 지워지기 전에 후임의 직위를 정한다.
+eafp_japan_replace_purged_politician = {
+	set_local_variable = { name = eafp_purged_office value = var:eafp_bakufu_office_position }
+	remove_bakufu_politician_role = yes
+	c:JAP = {
+		create_bakufu_politician_character = {
+			POSITION = local_var:eafp_purged_office
+			FACTION_TRIGGER = $FACTION_TRIGGER$
+			FALLBACK_IDEOLOGY = $FALLBACK_IDEOLOGY$
+		}
+	}
+	remove_local_variable = eafp_purged_office
 }
 
 remove_bakufu_politician_role = { # scope = character
@@ -891,277 +906,135 @@ remove_bakufu_politician_mission = { # scope = character
 	}
 }
 
+# 국가 범위. 일반 노중 네 자리와 수좌 한 자리는 별도로 인계한다.
+eafp_japan_clear_mission_slot = {
+	remove_variable = eafp_bakufu_pending_mission_$SLOT$
+	remove_variable = eafp_bakufu_pending_location_$SLOT$
+}
+
+# 새로 배정한 임무와 같은 예약만 취소한다. 지방 임무는 주도 같아야 한다.
+eafp_japan_cancel_matching_mission = {
+	if = {
+		limit = {
+			var:eafp_bakufu_pending_mission_$SLOT$ ?= PREV.var:eafp_bakuhantaisei_politician_current_mission
+			trigger_if = {
+				limit = { PREV = { has_variable = eafp_bakuhantaisei_politician_current_mission_location } }
+				var:eafp_bakufu_pending_location_$SLOT$ ?= PREV.var:eafp_bakuhantaisei_politician_current_mission_location
+			}
+		}
+		eafp_japan_clear_mission_slot = { SLOT = $SLOT$ }
+	}
+}
+
+eafp_japan_cancel_mission_handoff = { # scope = character
+	if = {
+		limit = { has_variable = eafp_bakuhantaisei_politician_current_mission }
+		owner = {
+			eafp_japan_cancel_matching_mission = { SLOT = rs }
+			eafp_japan_cancel_matching_mission = { SLOT = 1 }
+			eafp_japan_cancel_matching_mission = { SLOT = 2 }
+			eafp_japan_cancel_matching_mission = { SLOT = 3 }
+			eafp_japan_cancel_matching_mission = { SLOT = 4 }
+		}
+	}
+}
+
+# 인물 범위. 무효가 된 예약은 버리고 한 사람이 한 가지 임무만 받는다.
+eafp_japan_restore_mission_slot = {
+	if = {
+		limit = {
+			NOT = { has_variable = eafp_bakuhantaisei_politician_current_mission }
+			owner = { has_variable = eafp_bakufu_pending_mission_$SLOT$ }
+		}
+		if = {
+			limit = {
+				owner = {
+					trigger_if = {
+						limit = {
+							OR = {
+								var:eafp_bakufu_pending_mission_$SLOT$ ?= flag:eafp_oversee_daimyo_domains
+								var:eafp_bakufu_pending_mission_$SLOT$ ?= flag:eafp_reaffirm_daimyos_loyalty
+							}
+						}
+						var:eafp_bakufu_pending_location_$SLOT$ ?= {
+							owner = c:JAP
+							state_region = { NOT = { has_variable = eafp_japan_han_abolished } }
+						}
+					}
+					NOT = {
+						any_scope_character = {
+							is_character_alive = yes
+							is_bakufu_politician = yes
+							var:eafp_bakuhantaisei_politician_current_mission ?= PREV.var:eafp_bakufu_pending_mission_$SLOT$
+							trigger_if = {
+								limit = { PREV = { has_variable = eafp_bakufu_pending_location_$SLOT$ } }
+								var:eafp_bakuhantaisei_politician_current_mission_location ?= PREV.var:eafp_bakufu_pending_location_$SLOT$
+							}
+						}
+					}
+				}
+			}
+			set_variable = { name = eafp_bakuhantaisei_politician_current_mission value = owner.var:eafp_bakufu_pending_mission_$SLOT$ }
+			if = {
+				limit = { owner = { has_variable = eafp_bakufu_pending_location_$SLOT$ } }
+				set_variable = { name = eafp_bakuhantaisei_politician_current_mission_location value = owner.var:eafp_bakufu_pending_location_$SLOT$ }
+			}
+			switch = {
+				trigger = var:eafp_bakuhantaisei_politician_current_mission
+				flag:eafp_oversee_daimyo_domains = {
+					switch = {
+						trigger = var:eafp_bakuhantaisei_politician_current_mission_location.state_region
+						s:STATE_HOKKAIDO = { owner = { add_modifier = { name = modifier_oversee_daimyo_domains_HOKKAIDO multiplier = $MULTIPLIER$ } } }
+						s:STATE_TOHOKU = { owner = { add_modifier = { name = modifier_oversee_daimyo_domains_TOHOKU multiplier = $MULTIPLIER$ } } }
+						s:STATE_KANTO = { owner = { add_modifier = { name = modifier_oversee_daimyo_domains_KANTO multiplier = $MULTIPLIER$ } } }
+						s:STATE_HOKUSHINETSU = { owner = { add_modifier = { name = modifier_oversee_daimyo_domains_HOKUSHINETSU multiplier = $MULTIPLIER$ } } }
+						s:STATE_TOKAI = { owner = { add_modifier = { name = modifier_oversee_daimyo_domains_TOKAI multiplier = $MULTIPLIER$ } } }
+						s:STATE_KYOTO = { owner = { add_modifier = { name = modifier_oversee_daimyo_domains_KYOTO multiplier = $MULTIPLIER$ } } }
+						s:STATE_KANSAI = { owner = { add_modifier = { name = modifier_oversee_daimyo_domains_KANSAI multiplier = $MULTIPLIER$ } } }
+						s:STATE_KYUSHU = { owner = { add_modifier = { name = modifier_oversee_daimyo_domains_KYUSHU multiplier = $MULTIPLIER$ } } }
+						s:STATE_CHUGOKU = { owner = { add_modifier = { name = modifier_oversee_daimyo_domains_CHUGOKU multiplier = $MULTIPLIER$ } } }
+						s:STATE_SHIKOKU = { owner = { add_modifier = { name = modifier_oversee_daimyo_domains_SHIKOKU multiplier = $MULTIPLIER$ } } }
+					}
+				}
+				flag:eafp_reaffirm_daimyos_loyalty = {
+					switch = {
+						trigger = var:eafp_bakuhantaisei_politician_current_mission_location.state_region
+						s:STATE_HOKKAIDO = { owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_HOKKAIDO multiplier = $MULTIPLIER$ } } }
+						s:STATE_TOHOKU = { owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_TOHOKU multiplier = $MULTIPLIER$ } } }
+						s:STATE_KANTO = { owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_KANTO multiplier = $MULTIPLIER$ } } }
+						s:STATE_HOKUSHINETSU = { owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_HOKUSHINETSU multiplier = $MULTIPLIER$ } } }
+						s:STATE_TOKAI = { owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_TOKAI multiplier = $MULTIPLIER$ } } }
+						s:STATE_KYOTO = { owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_KYOTO multiplier = $MULTIPLIER$ } } }
+						s:STATE_KANSAI = { owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_KANSAI multiplier = $MULTIPLIER$ } } }
+						s:STATE_KYUSHU = { owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_KYUSHU multiplier = $MULTIPLIER$ } } }
+						s:STATE_CHUGOKU = { owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_CHUGOKU multiplier = $MULTIPLIER$ } } }
+						s:STATE_SHIKOKU = { owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_SHIKOKU multiplier = $MULTIPLIER$ } } }
+					}
+				}
+				flag:eafp_improve_relation_with_court = { owner = { add_modifier = { name = modifier_improve_relation_with_court multiplier = $MULTIPLIER$ } } }
+				flag:eafp_focus_on_administration = { owner = { add_modifier = { name = modifier_focus_on_administration multiplier = $MULTIPLIER$ } } }
+				flag:eafp_bill_review = { owner = { add_modifier = { name = modifier_bill_review multiplier = $MULTIPLIER$ } } }
+				flag:eafp_grease_administration = { owner = { add_modifier = { name = modifier_grease_administration multiplier = $MULTIPLIER$ } } }
+				flag:eafp_increase_investment = { owner = { add_modifier = { name = modifier_increase_investment } } }
+				flag:eafp_collect_tax = { owner = { add_modifier = { name = modifier_collect_tax } } }
+			}
+		}
+		owner = { eafp_japan_clear_mission_slot = { SLOT = $SLOT$ } }
+	}
+}
+
 apply_saved_bakufu_politician_mission = { # scope = character
 	hidden_effect = {
-		c:JAP = {
-			if = {
-				limit = { PREV = { is_rojushuza = yes } }
-				if = {
-					limit = { has_variable = eafp_bakuhantaisei_politician_current_mission_temp_rs }
-					PREV = {
-						set_variable = {
-							name = eafp_bakuhantaisei_politician_current_mission
-							value = c:JAP.var:eafp_bakuhantaisei_politician_current_mission_temp_rs
-						}
-					}
-					if = {
-						limit = { has_variable = eafp_bakuhantaisei_politician_current_mission_location_temp_rs }
-						PREV = {
-							set_variable = {
-								name = eafp_bakuhantaisei_politician_current_mission_location
-								value = c:JAP.var:eafp_bakuhantaisei_politician_current_mission_location_temp_rs
-							}
-						}
-					}
-					switch = {
-					trigger = var:eafp_bakuhantaisei_politician_current_mission_temp_rs
-					flag:eafp_oversee_daimyo_domains = {
-						switch = {
-								trigger = var:eafp_bakuhantaisei_politician_current_mission_location_temp_rs
-								s:STATE_HOKKAIDO.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_oversee_daimyo_domains_HOKKAIDO multiplier = 1.5 } }
-								}
-								s:STATE_TOHOKU.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_oversee_daimyo_domains_TOHOKU multiplier = 1.5 } }
-								}
-								s:STATE_KANTO.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_oversee_daimyo_domains_KANTO multiplier = 1.5 } }
-								}
-								s:STATE_HOKUSHINETSU.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_oversee_daimyo_domains_HOKUSHINETSU multiplier = 1.5 } }
-								}
-								s:STATE_TOKAI.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_oversee_daimyo_domains_TOKAI multiplier = 1.5 } }
-								}
-								s:STATE_KYOTO.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_oversee_daimyo_domains_KYOTO multiplier = 1.5 } }
-								}
-								s:STATE_KANSAI.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_oversee_daimyo_domains_KANSAI multiplier = 1.5 } }
-								}
-								s:STATE_KYUSHU.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_oversee_daimyo_domains_KYUSHU multiplier = 1.5 } }
-								}
-								s:STATE_CHUGOKU.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_oversee_daimyo_domains_CHUGOKU multiplier = 1.5 } }
-								}
-								s:STATE_SHIKOKU.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_oversee_daimyo_domains_SHIKOKU multiplier = 1.5 } }
-								}
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp_rs
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_location_temp_rs
-					}
-					flag:eafp_reaffirm_daimyos_loyalty = {
-						switch = {
-								trigger = var:eafp_bakuhantaisei_politician_current_mission_location_temp_rs
-								s:STATE_HOKKAIDO.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_HOKKAIDO multiplier = 1.5 } }
-								}
-								s:STATE_TOHOKU.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_TOHOKU multiplier = 1.5 } }
-								}
-								s:STATE_KANTO.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_KANTO multiplier = 1.5 } }
-								}
-								s:STATE_HOKUSHINETSU.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_HOKUSHINETSU multiplier = 1.5 } }
-								}
-								s:STATE_TOKAI.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_TOKAI multiplier = 1.5 } }
-								}
-								s:STATE_KYOTO.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_KYOTO multiplier = 1.5 } }
-								}
-								s:STATE_KANSAI.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_KANSAI multiplier = 1.5 } }
-								}
-								s:STATE_KYUSHU.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_KYUSHU multiplier = 1.5 } }
-								}
-								s:STATE_CHUGOKU.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_CHUGOKU multiplier = 1.5 } }
-								}
-								s:STATE_SHIKOKU.region_state:JAP = {
-									owner = { add_modifier = { name = modifier_reaffirm_daimyos_loyalty_SHIKOKU multiplier = 1.5 } }
-								}
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp_rs
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_location_temp_rs
-						}
-						flag:eafp_improve_relation_with_court = {
-							owner = {
-								add_modifier = { name = modifier_improve_relation_with_court multiplier = 1.5 }
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp_rs
-						}
-						flag:eafp_focus_on_administration = {
-							owner = {
-								add_modifier = { name = modifier_focus_on_administration multiplier = 1.5 }
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp_rs
-						}
-						flag:eafp_bill_review = {
-							owner = {
-								add_modifier = { name = modifier_bill_review multiplier = 1.5 }
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp_rs
-						}
-						flag:eafp_grease_administration = {
-							owner = {
-								add_modifier = { name = modifier_grease_administration multiplier = 1.5 }
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp_rs
-						}
-						flag:eafp_increase_investment = {
-							owner = {
-								add_modifier = modifier_increase_investment
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp_rs
-						}
-						flag:eafp_collect_tax = {
-							owner = {
-								add_modifier = modifier_collect_tax
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp_rs
-						}
-					}
-				}
-			}
-			else_if = {
-				limit = { PREV = { is_roju = yes } }
-				if = {
-					limit = { has_variable = eafp_bakuhantaisei_politician_current_mission_temp }
-					PREV = {
-						set_variable = {
-							name = eafp_bakuhantaisei_politician_current_mission
-							value = c:JAP.var:eafp_bakuhantaisei_politician_current_mission_temp
-						}
-					}
-					if = {
-						limit = { has_variable = eafp_bakuhantaisei_politician_current_mission_location_temp }
-						PREV = {
-							set_variable = {
-								name = eafp_bakuhantaisei_politician_current_mission_location
-								value = c:JAP.var:eafp_bakuhantaisei_politician_current_mission_location_temp
-							}
-						}
-					}
-					switch = {
-					trigger = var:eafp_bakuhantaisei_politician_current_mission_temp
-					flag:eafp_oversee_daimyo_domains = {
-						switch = {
-								trigger = var:eafp_bakuhantaisei_politician_current_mission_location_temp
-								s:STATE_HOKKAIDO.region_state:JAP = {
-									owner = { add_modifier = modifier_oversee_daimyo_domains_HOKKAIDO }
-								}
-								s:STATE_TOHOKU.region_state:JAP = {
-									owner = { add_modifier = modifier_oversee_daimyo_domains_TOHOKU }
-								}
-								s:STATE_KANTO.region_state:JAP = {
-									owner = { add_modifier = modifier_oversee_daimyo_domains_KANTO }
-								}
-								s:STATE_HOKUSHINETSU.region_state:JAP = {
-									owner = { add_modifier = modifier_oversee_daimyo_domains_HOKUSHINETSU }
-								}
-								s:STATE_TOKAI.region_state:JAP = {
-									owner = { add_modifier = modifier_oversee_daimyo_domains_TOKAI }
-								}
-								s:STATE_KYOTO.region_state:JAP = {
-									owner = { add_modifier = modifier_oversee_daimyo_domains_KYOTO }
-								}
-								s:STATE_KANSAI.region_state:JAP = {
-									owner = { add_modifier = modifier_oversee_daimyo_domains_KANSAI }
-								}
-								s:STATE_KYUSHU.region_state:JAP = {
-									owner = { add_modifier = modifier_oversee_daimyo_domains_KYUSHU }
-								}
-								s:STATE_CHUGOKU.region_state:JAP = {
-									owner = { add_modifier = modifier_oversee_daimyo_domains_CHUGOKU }
-								}
-								s:STATE_SHIKOKU.region_state:JAP = {
-									owner = { add_modifier = modifier_oversee_daimyo_domains_SHIKOKU }
-								}
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_location_temp
-					}
-					flag:eafp_reaffirm_daimyos_loyalty = {
-						switch = {
-								trigger = var:eafp_bakuhantaisei_politician_current_mission_location_temp
-								s:STATE_HOKKAIDO.region_state:JAP = {
-									owner = { add_modifier = modifier_reaffirm_daimyos_loyalty_HOKKAIDO }
-								}
-								s:STATE_TOHOKU.region_state:JAP = {
-									owner = { add_modifier = modifier_reaffirm_daimyos_loyalty_TOHOKU }
-								}
-								s:STATE_KANTO.region_state:JAP = {
-									owner = { add_modifier = modifier_reaffirm_daimyos_loyalty_KANTO }
-								}
-								s:STATE_HOKUSHINETSU.region_state:JAP = {
-									owner = { add_modifier = modifier_reaffirm_daimyos_loyalty_HOKUSHINETSU }
-								}
-								s:STATE_TOKAI.region_state:JAP = {
-									owner = { add_modifier = modifier_reaffirm_daimyos_loyalty_TOKAI }
-								}
-								s:STATE_KYOTO.region_state:JAP = {
-									owner = { add_modifier = modifier_reaffirm_daimyos_loyalty_KYOTO }
-								}
-								s:STATE_KANSAI.region_state:JAP = {
-									owner = { add_modifier = modifier_reaffirm_daimyos_loyalty_KANSAI }
-								}
-								s:STATE_KYUSHU.region_state:JAP = {
-									owner = { add_modifier = modifier_reaffirm_daimyos_loyalty_KYUSHU }
-								}
-								s:STATE_CHUGOKU.region_state:JAP = {
-									owner = { add_modifier = modifier_reaffirm_daimyos_loyalty_CHUGOKU }
-								}
-								s:STATE_SHIKOKU.region_state:JAP = {
-									owner = { add_modifier = modifier_reaffirm_daimyos_loyalty_SHIKOKU }
-								}
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_location_temp
-						}
-						flag:eafp_improve_relation_with_court = {
-							owner = {
-								add_modifier = modifier_improve_relation_with_court
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp
-						}
-						flag:eafp_focus_on_administration = {
-							owner = {
-								add_modifier = modifier_focus_on_administration
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp
-						}
-						flag:eafp_bill_review = {
-							owner = {
-								add_modifier = modifier_bill_review
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp
-						}
-						flag:eafp_grease_administration = {
-							owner = {
-								add_modifier = modifier_grease_administration
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp
-						}
-						flag:eafp_increase_investment = {
-							owner = {
-								add_modifier = modifier_increase_investment
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp
-						}
-						flag:eafp_collect_tax = {
-							owner = {
-								add_modifier = modifier_collect_tax
-							}
-							remove_variable = eafp_bakuhantaisei_politician_current_mission_temp
-						}
-					}
-				}
-			}
+		if = {
+			limit = { is_rojushuza = yes }
+			eafp_japan_restore_mission_slot = { SLOT = rs MULTIPLIER = 1.5 }
+		}
+		else_if = {
+			limit = { is_roju = yes }
+			eafp_japan_restore_mission_slot = { SLOT = 1 MULTIPLIER = 1 }
+			eafp_japan_restore_mission_slot = { SLOT = 2 MULTIPLIER = 1 }
+			eafp_japan_restore_mission_slot = { SLOT = 3 MULTIPLIER = 1 }
+			eafp_japan_restore_mission_slot = { SLOT = 4 MULTIPLIER = 1 }
 		}
 	}
 }
@@ -1179,74 +1052,37 @@ country_clear_bakufu_politicians = {
 		limit = { has_variable_list = roju_varlist }
 		clear_variable_list = roju_varlist
 	}
-	remove_variable = eafp_bakuhantaisei_politician_current_mission_temp
-	remove_variable = eafp_bakuhantaisei_politician_current_mission_location_temp
-	remove_variable = eafp_bakuhantaisei_politician_current_mission_temp_rs
-	remove_variable = eafp_bakuhantaisei_politician_current_mission_location_temp_rs
+	eafp_japan_clear_mission_slot = { SLOT = rs }
+	eafp_japan_clear_mission_slot = { SLOT = 1 }
+	eafp_japan_clear_mission_slot = { SLOT = 2 }
+	eafp_japan_clear_mission_slot = { SLOT = 3 }
+	eafp_japan_clear_mission_slot = { SLOT = 4 }
+	remove_variable = recruiting_bakufu_politicians
 	remove_variable = eafp_bakufu_recruitment_pending_roju
 	remove_variable = eafp_bakufu_recruitment_pending_rojushuza
 	remove_variable = eafp_bakufu_recruitment_pending_tairo
 }
 
 add_bakuhantaisei_politician_influence = {
-	if = { # 평소
-		limit = {
-			var:eafp_bakuhantaisei_politician_influence_max >= {
-				value = var:eafp_bakuhantaisei_politician_influence
-				add = $VALUE$
-			}
+	set_local_variable = { # custom_description에는 상하한 적용 후의 변화량만 전달한다.
+		name = eafp_bakufu_influence_delta
+		value = {
+			value = var:eafp_bakuhantaisei_politician_influence
+			add = $VALUE$
+			min = 0
+			max = var:eafp_bakuhantaisei_politician_influence_max
+			subtract = var:eafp_bakuhantaisei_politician_influence
 		}
+	}
+	custom_description = {
+		text = add_bakuhantaisei_politician_influence
+		value = local_var:eafp_bakufu_influence_delta
 		change_variable = {
 			name = eafp_bakuhantaisei_politician_influence
-			add = $VALUE$
-		}
-		custom_description = {
-			text = add_bakuhantaisei_politician_influence
-			value = $VALUE$
+			add = local_var:eafp_bakufu_influence_delta
 		}
 	}
-	else_if = { # 합이 음수
-		limit = {
-			0 >= {
-				value = var:eafp_bakuhantaisei_politician_influence
-				add = $VALUE$
-			}
-		}
-		set_local_variable = {
-			name = temp
-			value = {
-				value = var:eafp_bakuhantaisei_politician_influence
-				multiply = -1
-			}
-		}
-		custom_description = {
-			text = add_bakuhantaisei_politician_influence
-			value = local_var:temp
-		}
-		remove_local_variable = temp
-		set_variable = {
-			name = eafp_bakuhantaisei_politician_influence
-			value = 0
-		}
-	}
-	else = { # 합이 최대치 이상
-		set_local_variable = {
-			name = temp
-			value = {
-				value = var:eafp_bakuhantaisei_politician_influence_max
-				subtract = var:eafp_bakuhantaisei_politician_influence
-			}
-		}
-		custom_description = {
-			text = add_bakuhantaisei_politician_influence
-			value = local_var:temp
-		}
-		remove_local_variable = temp
-		set_variable = {
-			name = eafp_bakuhantaisei_politician_influence
-			value = var:eafp_bakuhantaisei_politician_influence_max
-		}
-	}
+	remove_local_variable = eafp_bakufu_influence_delta
 }
 
 # 대로·노중수좌·노중 모두 선택지에서 정한 쇼군의 지지를 후속 임명 이벤트에 전달한다.
@@ -1371,46 +1207,41 @@ add_bakuhantaisei_politician_influence_calc_moderate = { # 중도파 등용
 	}
 }
 
-save_bakufu_politician_mission = { # scope = character
-	# 인물 임무를 임시로 저장해서 나중에 뽑히는 인물이 자동으로 임무를 가질 수 있게 함
+# 일본 국가 범위. PREV는 퇴임자. 임무와 대상 주를 같은 공석에 기록한다.
+eafp_japan_store_mission_slot = {
+	set_variable = { name = eafp_bakufu_pending_mission_$SLOT$ value = PREV.var:eafp_bakuhantaisei_politician_current_mission }
 	if = {
-		limit = {
-			OR = { is_rojushuza = yes var:eafp_bakufu_office_position ?= flag:rojushuza }
-			has_variable = eafp_bakuhantaisei_politician_current_mission
-		}
-		c:JAP = {
-			set_variable = {
-				name = eafp_bakuhantaisei_politician_current_mission_temp_rs
-				value = PREV.var:eafp_bakuhantaisei_politician_current_mission
-			}
-		}
-		if = {
-			limit = { has_variable = eafp_bakuhantaisei_politician_current_mission_location }
-			c:JAP = {
-				set_variable = {
-					name = eafp_bakuhantaisei_politician_current_mission_location_temp_rs
-					value = PREV.var:eafp_bakuhantaisei_politician_current_mission_location
-				}
-			}
-		}
+		limit = { PREV = { has_variable = eafp_bakuhantaisei_politician_current_mission_location } }
+		set_variable = { name = eafp_bakufu_pending_location_$SLOT$ value = PREV.var:eafp_bakuhantaisei_politician_current_mission_location }
 	}
-	else_if = {
-		limit = {
-			OR = { is_roju = yes var:eafp_bakufu_office_position ?= flag:roju }
-			has_variable = eafp_bakuhantaisei_politician_current_mission
-		}
-		c:JAP = {
-			set_variable = {
-				name = eafp_bakuhantaisei_politician_current_mission_temp
-				value = PREV.var:eafp_bakuhantaisei_politician_current_mission
+	else = { remove_variable = eafp_bakufu_pending_location_$SLOT$ }
+}
+
+save_bakufu_politician_mission = { # scope = character
+	if = {
+		limit = { has_variable = eafp_bakuhantaisei_politician_current_mission }
+		c:JAP ?= {
+			if = {
+				limit = { PREV.var:eafp_bakufu_office_position ?= flag:rojushuza }
+				eafp_japan_store_mission_slot = { SLOT = rs }
 			}
-		}
-		if = {
-			limit = { has_variable = eafp_bakuhantaisei_politician_current_mission_location }
-			c:JAP = {
-				set_variable = {
-					name = eafp_bakuhantaisei_politician_current_mission_location_temp
-					value = PREV.var:eafp_bakuhantaisei_politician_current_mission_location
+			else_if = {
+				limit = { PREV.var:eafp_bakufu_office_position ?= flag:roju }
+				if = {
+					limit = { NOT = { has_variable = eafp_bakufu_pending_mission_1 } }
+					eafp_japan_store_mission_slot = { SLOT = 1 }
+				}
+				else_if = {
+					limit = { NOT = { has_variable = eafp_bakufu_pending_mission_2 } }
+					eafp_japan_store_mission_slot = { SLOT = 2 }
+				}
+				else_if = {
+					limit = { NOT = { has_variable = eafp_bakufu_pending_mission_3 } }
+					eafp_japan_store_mission_slot = { SLOT = 3 }
+				}
+				else_if = {
+					limit = { NOT = { has_variable = eafp_bakufu_pending_mission_4 } }
+					eafp_japan_store_mission_slot = { SLOT = 4 }
 				}
 			}
 		}
@@ -1518,16 +1349,20 @@ add_hitotsubashiha_approval = {
 		je:je_eafp_kobu = {
 			add_progress = { name = bakufu_kaikaku_hitotsubashiha_approval_progress_bar value = $VALUE$ }
 		}
+		custom_description = {
+			text = add_hitotsubashiha_approval
+			value = $VALUE$
+		}
 	}
 	else_if = {
 		limit = { has_journal_entry = je_bakufu_kaikaku }
 		je:je_bakufu_kaikaku = {
 			add_progress = { name = bakufu_kaikaku_hitotsubashiha_approval_progress_bar value = $VALUE$ }
 		}
-	}
-	custom_description = {
-		text = add_hitotsubashiha_approval
-		value = $VALUE$
+		custom_description = {
+			text = add_hitotsubashiha_approval
+			value = $VALUE$
+		}
 	}
 }
 
@@ -1537,16 +1372,20 @@ add_nankiha_approval = {
 		je:je_eafp_kobu = {
 			add_progress = { name = bakufu_kaikaku_nankiha_approval_progress_bar value = $VALUE$ }
 		}
+		custom_description = {
+			text = add_nankiha_approval
+			value = $VALUE$
+		}
 	}
 	else_if = {
 		limit = { has_journal_entry = je_bakufu_kaikaku }
 		je:je_bakufu_kaikaku = {
 			add_progress = { name = bakufu_kaikaku_nankiha_approval_progress_bar value = $VALUE$ }
 		}
-	}
-	custom_description = {
-		text = add_nankiha_approval
-		value = $VALUE$
+		custom_description = {
+			text = add_nankiha_approval
+			value = $VALUE$
+		}
 	}
 }
 

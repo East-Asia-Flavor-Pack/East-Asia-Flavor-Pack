@@ -119,6 +119,27 @@ eafp_japan_end_reform_factions = {
 
 }
 
+# 막부가 복귀해도 폐번치현이나 개혁 완료로 끝난 번은 되살리지 않는다.
+eafp_japan_restore_bakuhantaisei = {
+	if = {
+		limit = {
+			c:JAP ?= THIS
+			has_law = law_type:law_bakufu
+			NOR = {
+				has_global_variable = japan_daimyo_abolished
+				has_variable = eafp_japan_kobu_reforms_rewarded
+				has_variable = kogi_yoron
+			}
+		}
+		remove_variable = eafp_japan_regional_ended
+		remove_global_variable = japan_bakufu_politicians_abolished
+		if = {
+			limit = { NOT = { has_journal_entry = je_bakuhantaisei } }
+			add_journal_entry = { type = je_bakuhantaisei }
+		}
+	}
+}
+
 eafp_japan_start_kobu_reforms = {
 	if = {
 		limit = {
@@ -129,6 +150,7 @@ eafp_japan_start_kobu_reforms = {
 				NOT = { has_variable = eafp_japan_kobu_reforms_rewarded }
 			}
 		}
+		hidden_effect = { eafp_japan_restore_bakuhantaisei = yes }
 		add_journal_entry = { type = je_eafp_kobu }
 		add_journal_entry = { type = je_bakufu_guntai }
 		add_journal_entry = { type = je_bakufu_naibu }

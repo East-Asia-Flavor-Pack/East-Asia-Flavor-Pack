@@ -61,15 +61,9 @@
 		effect = {
 			custom_tooltip = eafp_je_reunify_china_seizures_end_tt
 			hidden_effect = {
-				every_state = {
-					limit = {
-						has_variable_list = chi_war_dynamism_varlist
-						is_target_in_variable_list = {
-							name = chi_war_dynamism_varlist
-							target = ROOT
-						}
-					}
-					clear_variable_list = chi_war_dynamism_varlist
+				every_state_in_han_homelands = {
+					limit = { var:eafp_seizure_claimant ?= ROOT }
+					remove_variable = eafp_seizure_claimant
 					remove_modifier = chi_war_dynamism_modifier
 				}
 			}
@@ -78,25 +72,18 @@
 
 	on_weekly_pulse = {
 		effect = {
-			every_enemy_in_war = {
+			# 강화·할양된 주도 검사한다. 대만을 포함한 장악 대상은 모두 한족 본토에 속한다.
+			every_state_in_han_homelands = {
 				limit = {
+					var:eafp_seizure_claimant ?= ROOT
 					OR = {
-						c:CHI ?= THIS
-						country_has_primary_culture = cu:han
+						NOT = { controller = ROOT }
+						owner = ROOT
+						NOT = { owner = { has_war_with = ROOT } }
 					}
 				}
-				every_scope_state = {
-					limit = {
-						has_variable_list = chi_war_dynamism_varlist
-						is_target_in_variable_list = {
-							name = chi_war_dynamism_varlist
-							target = ROOT
-						}
-						NOT = {	controller = ROOT }
-					}
-					clear_variable_list = chi_war_dynamism_varlist
-					remove_modifier = chi_war_dynamism_modifier
-				}
+				remove_variable = eafp_seizure_claimant
+				remove_modifier = chi_war_dynamism_modifier
 			}
 		}
 	}
@@ -145,7 +132,7 @@
 			else = {
 				custom_tooltip_no_bullet = eafp_map_seizure_target
 				if = {
-					limit = { OR = { has_modifier = chi_war_dynamism_modifier has_variable_list = chi_war_dynamism_varlist } }
+					limit = { OR = { has_modifier = chi_war_dynamism_modifier has_variable = eafp_seizure_claimant } }
 					custom_tooltip_no_bullet = eafp_map_seizure_busy
 				}
 			}

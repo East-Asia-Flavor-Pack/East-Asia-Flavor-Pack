@@ -211,56 +211,23 @@ heavenly.3 = {
 	duration = 3
 
 	cooldown = { months = 6 }
+	cancellation_trigger = {
+		OR = {
+			NOT = { has_journal_entry = je_heavenly_kingdom_main }
+			NOT = { scope:cult_center ?= { owner = ROOT has_modifier = god_worshippers } }
+			NOT = { scope:cult_growth_state ?= { eafp_taiping_cult_destination = yes } }
+		}
+	}
 
 	trigger = {
 		any_scope_state = {
-			has_variable = cult_center
-			religion_percent_state = {
-				target = rel:protestant
-				value >= 0.01
-			}
-			any_neighbouring_state = {
-				owner = ROOT
-				#turmoil >= 0.10
-				NOT = {
-					has_variable = cult_center
-				}
-				NOT = { is_capital = yes }
-				state_region = {
-					OR = {
-						is_homeland = cu:han
-						is_homeland = cu:hakka
-					}
-				}
-				NOT = { state_region = s:STATE_YUNNAN } # 추가
-				NOT = { state_region = s:STATE_GUIZHOU } # 추가
-				NOT = { state_region = s:STATE_SICHUAN } # 추가
-				NOT = { state_region = s:STATE_CHONGQING } # 추가
-			}
+			eafp_taiping_cult_source = yes
 		}
 	}
 	immediate = {
 		random_scope_state = {
 			limit = {
-				has_variable = cult_center
-				religion_percent_state = {
-					target = rel:protestant
-					value >= 0.01
-				}
-				any_neighbouring_state = {
-					owner = ROOT
-					#turmoil >= 0.10
-					NOT = {
-						has_variable = cult_center
-					}
-					state_region = {
-						OR = {
-							is_homeland = cu:han
-							is_homeland = cu:hakka
-						}
-					}
-					NOT = { is_capital = yes }
-				}
+				eafp_taiping_cult_source = yes
 			}
 			weight = { # 추가
 				base = 0.1
@@ -336,22 +303,7 @@ heavenly.3 = {
 			save_scope_as = cult_center
 			random_neighbouring_state = {
 				limit = {
-					owner = ROOT
-					#turmoil >= 0.10
-					NOT = {
-						has_variable = cult_center
-					}
-					state_region = {
-						OR = {
-							is_homeland = cu:han
-							is_homeland = cu:hakka
-						}
-					}
-					NOT = { is_capital = yes }
-					NOT = { state_region = s:STATE_YUNNAN } # 추가
-					NOT = { state_region = s:STATE_GUIZHOU } # 추가
-					NOT = { state_region = s:STATE_SICHUAN } # 추가
-					NOT = { state_region = s:STATE_CHONGQING } # 추가
+					eafp_taiping_cult_destination = yes
 				}
 				weight = { # 추가
 					base = 0.1
@@ -425,15 +377,13 @@ heavenly.3 = {
 					}
 				}
 				save_scope_as = cult_growth_state
-				set_variable = {
-					name = cult_center
-				}
 			}
 		}
 	}
 	option = {
 		name = heavenly.3.a
 		scope:cult_growth_state = {
+			set_variable = cult_center
 			add_modifier = {
 				name = god_worshippers
 				days = normal_modifier_time
@@ -483,12 +433,6 @@ heavenly.4 = {
 			}
 		}
 		set_global_variable = heavenly_kingdom_start_var # 추가
-		every_scope_state = {
-			limit = {
-				has_modifier = god_worshippers
-			}
-			remove_modifier = god_worshippers
-		}
 		c:CHI ?= {
 			every_scope_state = {
 				limit = {
@@ -499,18 +443,20 @@ heavenly.4 = {
 		}
 		random_scope_state = {
 			limit = {
-				has_variable = cult_center
-				religion_percent_state = {
-					target = rel:protestant
-					value >= 0.01
-				}
-				state_religious_acceptance = {
-					target = rel:protestant
-					value <= religious_acceptance_low
-				}
-				radical_fraction = { value >= 0.15 }
+				eafp_taiping_local_uprising_risk = yes
 			}
 			save_scope_as = heavenly_kingdom_spawn
+		}
+
+		# 영토 배분에는 봉기 시점에 활동 중인 거점만 남긴다.
+		every_scope_state = {
+			limit = { OR = { has_variable = cult_center has_modifier = god_worshippers } }
+			if = {
+				limit = { has_modifier = god_worshippers }
+				set_variable = cult_center
+				remove_modifier = god_worshippers
+			}
+			else = { remove_variable = cult_center }
 		}
 		create_country = {
 			tag = TPG
@@ -1047,7 +993,14 @@ heavenly.101 = {
 	icon = "gfx/interface/icons/event_icons/event_military.dds"
 
 	trigger = {
+		eafp_taiping_victory = no
+		OR = {
+			has_journal_entry = je_taiping_revolution_pre
+			has_journal_entry = je_taiping_revolution
+			has_journal_entry = je_taiping_truce_tpg
+		}
 	}
+	cancellation_trigger = { eafp_taiping_victory = yes }
 
 	immediate = {
 		add_modifier = taiping_unfamiliar_sea
@@ -2040,11 +1993,13 @@ CHI_missionaries.11 = {
 
 		add_modifier = {
 			name = CHImis11c2
+			days = very_short_modifier_time
 			multiplier = scope:war_reparations_amount
 		}
 		scope:missionary_country = {
 			add_modifier = {
 				name = CHImis11c2_recipient
+				days = very_short_modifier_time
 				multiplier = scope:war_reparations_amount
 			}
 		}
@@ -2325,11 +2280,13 @@ CHI_missionaries.13 = {
 
 		add_modifier = {
 			name = CHImis11c2
+			days = very_short_modifier_time
 			multiplier = scope:war_reparations_amount
 		}
 		scope:missionary_country = {
 			add_modifier = {
 				name = CHImis11c2_recipient
+				days = very_short_modifier_time
 				multiplier = scope:war_reparations_amount
 			}
 		}

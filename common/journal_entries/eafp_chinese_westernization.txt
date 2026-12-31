@@ -633,6 +633,7 @@ je_chinese_westernization_government_reform = {
 				}
 			}
 			bureaucracy > 0
+			NOT = { has_modifier = chi_non_centralized_minting }
 		}
 		effect = {
 			custom_tooltip = je_chinese_westernization_advance
@@ -749,6 +750,8 @@ je_chinese_westernization_international_prestige = {
 				text = je_chinese_westernization_international_prestige.tt1
 				NOT = {
 					any_scope_treaty = {
+						is_enforced = yes
+						enforced_on_country ?= ROOT
 						any_scope_article = {
 							has_type = money_transfer
 							source_country = ROOT
@@ -933,13 +936,17 @@ je_chi_military_academy = {
 				}
 				order_by = total_urbanization
 				position = 0
+				check_range_bounds = no
 				save_scope_as = military_academy_state
 			}
 		}
-		# status_desc 표시용 (vanilla expedition_leader_storage_var와 같은 역할)
-		set_variable = { name = chi_military_academy_state_var value = scope:military_academy_state }
+		if = {
+			limit = { exists = scope:military_academy_state }
+			# status_desc 표시용 (vanilla expedition_leader_storage_var와 같은 역할)
+			set_variable = { name = chi_military_academy_state_var value = scope:military_academy_state }
 
-		trigger_event = { id = chinese_westernization.121 }
+			trigger_event = { id = chinese_westernization.121 }
+		}
 	}
 
 	status_desc = {
@@ -983,6 +990,7 @@ je_chi_military_academy = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			hidden_trigger = { scope:military_academy_state ?= { owner = ROOT } }
 			custom_tooltip = {
 				text = chi_military_academy_success_tt
 				scope:journal_entry = {
@@ -1009,6 +1017,7 @@ je_chi_military_academy = {
 		color = "blue_negative"
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
+			hidden_trigger = { scope:military_academy_state ?= { owner = ROOT } }
 			custom_tooltip = {
 				text = chi_military_academy_fail_tt
 				scope:journal_entry = {
@@ -1043,14 +1052,22 @@ je_chi_military_academy = {
 		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
 		trigger = {
-			custom_tooltip = {
-				text = china_shatters_tt
-				has_global_variable = china_shatters
-			}
-			hidden_trigger = {
-				NOR = {
-					scope:journal_entry = { "scripted_bar_progress(chi_military_academy_progress_bar)" >= 8 }
-					scope:journal_entry = { "scripted_bar_progress(chi_military_academy_peril_progress_bar)" >= 8 }
+			OR = {
+				custom_tooltip = {
+					text = eafp_chi_academy_site_lost_tt
+					NOT = { scope:military_academy_state ?= { owner = ROOT } }
+				}
+				AND = {
+					custom_tooltip = {
+						text = china_shatters_tt
+						has_global_variable = china_shatters
+					}
+					hidden_trigger = {
+						NOR = {
+							scope:journal_entry = { "scripted_bar_progress(chi_military_academy_progress_bar)" >= 8 }
+							scope:journal_entry = { "scripted_bar_progress(chi_military_academy_peril_progress_bar)" >= 8 }
+						}
+					}
 				}
 			}
 		}
@@ -1149,6 +1166,7 @@ je_chi_naval_academy = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			hidden_trigger = { scope:naval_academy_state ?= { owner = ROOT } }
 			custom_tooltip = {
 				text = chi_naval_academy_success_tt
 				scope:journal_entry = {
@@ -1175,6 +1193,7 @@ je_chi_naval_academy = {
 		color = "blue_negative"
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
+			hidden_trigger = { scope:naval_academy_state ?= { owner = ROOT } }
 			custom_tooltip = {
 				text = chi_naval_academy_fail_tt
 				scope:journal_entry = {
@@ -1209,14 +1228,22 @@ je_chi_naval_academy = {
 		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
 		trigger = {
-			custom_tooltip = {
-				text = china_shatters_tt
-				has_global_variable = china_shatters
-			}
-			hidden_trigger = {
-				NOR = {
-					scope:journal_entry = { "scripted_bar_progress(chi_naval_academy_progress_bar)" >= 8 }
-					scope:journal_entry = { "scripted_bar_progress(chi_naval_academy_peril_progress_bar)" >= 8 }
+			OR = {
+				custom_tooltip = {
+					text = eafp_chi_academy_site_lost_tt
+					NOT = { scope:naval_academy_state ?= { owner = ROOT } }
+				}
+				AND = {
+					custom_tooltip = {
+						text = china_shatters_tt
+						has_global_variable = china_shatters
+					}
+					hidden_trigger = {
+						NOR = {
+							scope:journal_entry = { "scripted_bar_progress(chi_naval_academy_progress_bar)" >= 8 }
+							scope:journal_entry = { "scripted_bar_progress(chi_naval_academy_peril_progress_bar)" >= 8 }
+						}
+					}
 				}
 			}
 		}

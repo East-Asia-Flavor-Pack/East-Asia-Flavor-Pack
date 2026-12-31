@@ -45,6 +45,15 @@
 	requirement_to_maintain = {
 		trigger = {
 			exists = scope:article.input_state
+			trigger_if = {
+				limit = {
+					exists = scope:is_treaty_active
+					scope:article.input_state ?= { owner = scope:source_country }
+				}
+				scope:article.input_state = {
+					eafp_concession_has_holder = { HOLDER = scope:target_country }
+				}
+			}
 		}
 	}
 
@@ -68,7 +77,12 @@
 		scope:input = {
 			owner = root
 			OR = {
-				eafp_concession_can_receive = { HOLDER = scope:other_country }
+				eafp_concession_can_grant = { HOLDER = scope:other_country }
+				# Existing articles are checked against the amended treaty in can_ratify.
+				AND = {
+					eafp_concession_has_holder = { HOLDER = scope:other_country }
+					eafp_concession_backed_by_treaty = { HOST = root HOLDER = scope:other_country STATE = scope:input }
+				}
 				eafp_concession_rebacking = { HOLDER = scope:other_country }
 			}
 		}
@@ -113,6 +127,16 @@
 	}
 	# Validate the complete article list when proposing/answering the treaty.
 	can_propose = {
+		# Recheck reach on proposal/answer. A retained article is not a new grant.
+		trigger_if = {
+			limit = {
+				exists = scope:article.input_state
+				NOT = {
+					scope:article.input_state = { eafp_concession_has_holder = { HOLDER = scope:target_country } }
+				}
+			}
+			scope:article.input_state = { eafp_concession_can_grant = { HOLDER = scope:target_country } }
+		}
 		custom_tooltip = {
 			text = eafp_concession_duplicate_article_tt
 			trigger_if = {
@@ -193,38 +217,28 @@
 				# owner (eafp_concession_transfer_treaties_effect); the previous owner's
 				# treaty no longer controls it, so withdrawing from that one returns nothing.
 				if = {
-					limit = { scope:article.source_country = scope:concession_host }
-					# Another concession article of this treaty lapsed (its source lost its
-					# state), so the treaty ends through non_fulfillment, not by choice. This
-					# article is still valid: keep the right and back it with its own treaty.
-					# If the engine refuses that treaty while the old one is still winding up,
-					# the weekly refresh creates it (a listed right without a treaty gets one).
-					if = {
-						limit = {
-							eafp_concession_has_holder = { HOLDER = scope:concession_holder }
+					limit = {
+						scope:article.source_country = scope:concession_host
+						# If another state changed hands, keep this right for the weekly repair.
+						# on_withdrawal must not create or remove treaties.
+						NOT = {
 							scope:article.treaty ?= {
 								any_scope_article = {
 									has_type = eafp_grant_concession
-									source_country = scope:concession_host
-									NOT = { input_state ?= { owner = scope:concession_host } }
+									NOT = { input_state ?= { owner = prev.source_country } }
 								}
 							}
 						}
-						eafp_concession_create_treaty_effect = {
-							HOST = scope:concession_host
-							HOLDER = scope:concession_holder
-							STATE = scope:concession_state
-						}
 					}
-					else_if = {
+					if = {
 						limit = {
 							exists = scope:withdrawing_country
 							scope:withdrawing_country = scope:concession_host
 							scope:article.treaty.remaining_binding_period > 0
 						}
-						eafp_concession_return_effect = { FORCED = yes }
+						eafp_concession_return_effect = { FORCED = yes WITHDRAWAL = yes }
 					}
-					else = { eafp_concession_return_effect = { FORCED = no } }
+					else = { eafp_concession_return_effect = { FORCED = no WITHDRAWAL = yes } }
 				}
 			}
 		}
@@ -278,19 +292,24 @@
 				# Joining or leading the Second Opium War against the giver.
 				if = {
 					limit = {
-						is_diplomatic_play_enemy_of = scope:source_country
-						any_diplomatic_play = { is_diplomatic_play_type = dp_second_opium_war }
+						any_diplomatic_play = {
+							is_diplomatic_play_type = dp_second_opium_war
+							target_is = scope:source_country
+							OR = {
+								initiator_is = scope:target_country
+								any_scope_initiator_ally = { this = scope:target_country }
+							}
+						}
 					}
 					add = 2
-				}
-				# Britain should go for Tianjin in the Second Opium War (cf. vanilla Hong Kong).
-				if = {
-					limit = {
-						c:GBR ?= this
-						scope:article.input_state ?= { state_region = s:STATE_BEIJING }
-						any_diplomatic_play = { is_diplomatic_play_type = dp_second_opium_war }
+					# Britain should go for Tianjin in the Second Opium War.
+					if = {
+						limit = {
+							c:GBR ?= this
+							scope:article.input_state ?= { state_region = s:STATE_BEIJING }
+						}
+						add = 3
 					}
-					add = 3
 				}
 			}
 		}

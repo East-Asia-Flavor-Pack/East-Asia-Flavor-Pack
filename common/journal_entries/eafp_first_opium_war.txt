@@ -54,6 +54,13 @@ je_first_opium_war = {
 		trigger = {
 			hidden_trigger = { exists = scope:target }
 			NOT = { has_war_with = scope:target }
+			NOT = {
+				any_diplomatic_play = {
+					initiator = c:GBR
+					target = c:CHI
+					is_diplomatic_play_type = dp_first_opium_war
+				}
+			}
 			OR = {
 				scope:target ?= {
 					has_law_or_variant = law_type:law_free_trade
@@ -70,6 +77,24 @@ je_first_opium_war = {
 			}
 		}
 		effect = {
+			# 5일 뒤의 후속 사건에도 종결 시점의 투자권 양보를 전달한다.
+			if = {
+				limit = {
+					has_treaty_foreign_investment_rights_with = { TARGET = scope:target }
+					NOR = {
+						scope:target = { has_law_or_variant = law_type:law_free_trade }
+						any_scope_state = {
+							is_treaty_port = yes
+							state_region = { any_scope_state = { owner = scope:target } }
+						}
+					}
+				}
+				save_scope_as = eafp_opium_investor
+			}
+			if = {
+				limit = { NOT = { has_journal_entry = je_opium_wars } }
+				remove_variable = opium_wars_aggressor
+			}
 			c:CHI = {
 				trigger_event = {
 					id = first_opium_war.153
@@ -118,6 +143,10 @@ je_first_opium_war = {
 			}
 		}
 		effect = {
+			if = {
+				limit = { NOT = { has_journal_entry = je_opium_wars } }
+				remove_variable = opium_wars_aggressor
+			}
 			c:CHI = {
 				trigger_event = {
 					id = first_opium_war.155
@@ -141,7 +170,12 @@ je_first_opium_war = {
 			NOT = { exists = scope:target }
 		}
 		effect = {
-			hidden_effect = { remove_variable = opium_wars_aggressor }
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_journal_entry = je_opium_wars } }
+					remove_variable = opium_wars_aggressor
+				}
+			}
 			custom_tooltip = NO_EFFECTS
 		}
 	}
@@ -220,6 +254,13 @@ je_qing_first_opium_war = {
 				exists = c:GBR
 			}
 			NOT = { has_war_with = c:GBR }
+			NOT = {
+				any_diplomatic_play = {
+					initiator = c:GBR
+					target = c:CHI
+					is_diplomatic_play_type = dp_first_opium_war
+				}
+			}
 			OR = {
 				c:CHI = {
 					has_law_or_variant = law_type:law_free_trade
@@ -262,7 +303,10 @@ je_qing_first_opium_war = {
 				NOT = { exists = c:GBR }
 			}
 		}
-		effect = { custom_tooltip = NO_EFFECTS }
+		effect = {
+			hidden_effect = { remove_variable = opium_wars_target }
+			custom_tooltip = NO_EFFECTS
+		}
 	}
 	weight = 10000
 	should_be_pinned_by_default_uninvolved_or_context = yes
@@ -282,6 +326,10 @@ je_first_opium_war_prohibition = {
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
 			OR = {
+				custom_tooltip = {
+					text = eafp_first_opium_ban_accepted_tt
+					scope:journal_entry = { has_variable = eafp_first_opium_ban_accepted }
+				}
 				custom_tooltip = {
 					text = eafp_opium_wars_won_tt
 					has_variable = opium_wars_won

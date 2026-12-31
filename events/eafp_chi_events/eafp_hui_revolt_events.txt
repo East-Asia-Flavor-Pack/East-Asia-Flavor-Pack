@@ -22,59 +22,12 @@ hui_revolt.1 = {
 	icon = "gfx/interface/icons/event_icons/event_protest.dds"
 
 	trigger = {
-		exists = c:CHI
+		c:CHI ?= this
+		scope:revolt_state ?= { owner = ROOT }
 	}
 	
 	immediate = {
-		if = {
-			limit = { var:hui_temp = 1 }
-			s:STATE_GANSU.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 2 }
-			s:STATE_QINGHAI.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 3 }
-			s:STATE_SICHUAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 4 }
-			s:STATE_YUNNAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		scope:revolt_state = {
-			if = {
-				limit = { has_modifier = hui_revolt_2 }
-				remove_modifier = hui_revolt_2
-				add_modifier = {
-					name = hui_revolt_3
-					months = 144
-				}
-				trigger_event = {
-					id = hui_revolt.2
-					months = 48
-				}
-			}
-			else_if = {
-				limit = { has_modifier = hui_revolt_1 }
-				remove_modifier = hui_revolt_1
-				add_modifier = {
-					name = hui_revolt_2
-					months = 96
-				}
-				trigger_event = {
-					id = hui_revolt.3
-					months = 48
-				}
-			}
-			else = {
-				add_modifier = {
-					name = hui_revolt_1
-					months = 48
-				}
-			}
-		}
-		remove_variable = hui_temp
+		save_scope_as = chi_scope
 	}
 
 	option = {
@@ -93,10 +46,13 @@ hui_revolt.2 = {
 	type = state_event
 	hidden = yes
 	immediate = {
-		remove_modifier = hui_revolt_3
-		add_modifier = {
-			name = hui_revolt_2
-			months = 96
+		if = {
+			limit = { has_modifier = hui_revolt_3 }
+			remove_modifier = hui_revolt_3
+			add_modifier = {
+				name = hui_revolt_2
+				months = 96
+			}
 		}
 	}
 }
@@ -142,60 +98,22 @@ hui_revolt.4 = {
 	icon = "gfx/interface/icons/event_icons/event_fire.dds"
 
 	trigger = {
-		# triggered by hui_revolt.10
+		c:CHI ?= this
+		NOT = { has_variable = PNG_start }
+		NOT = { exists = c:PNG }
+		s:STATE_YUNNAN = { any_scope_state = { eafp_hui_revolt_territory = yes } }
+	}
+
+	cancellation_trigger = {
+		NOT = { exists = c:PNG }
 	}
 
 	immediate = {
 		save_scope_as = chi_scope
-		set_variable = PNG_start
-		s:STATE_SICHUAN = {
-			random_scope_state = {
-				limit = {
-					owner = {
-						OR = {
-							THIS = c:CHI
-							overlord = c:CHI
-						}
-					}
-				}
-				save_scope_as = revolt_target_state
-				if = {
-					limit = { has_modifier = hui_revolt_1 }
-					remove_modifier = hui_revolt_1
-				}
-				if = {
-					limit = { has_modifier = hui_revolt_2 }
-					remove_modifier = hui_revolt_2
-				}
-				if = {
-					limit = { has_modifier = hui_revolt_3 }
-					remove_modifier = hui_revolt_3
-				}
-			}
-		}
 		s:STATE_YUNNAN = {
 			random_scope_state = {
-				limit = {
-					owner = {
-						OR = {
-							THIS = c:CHI
-							overlord = c:CHI
-						}
-					}
-				}
+				limit = { eafp_hui_revolt_territory = yes }
 				save_scope_as = revolt_state
-				if = {
-					limit = { has_modifier = hui_revolt_1 }
-					remove_modifier = hui_revolt_1
-				}
-				if = {
-					limit = { has_modifier = hui_revolt_2 }
-					remove_modifier = hui_revolt_2
-				}
-				if = {
-					limit = { has_modifier = hui_revolt_3 }
-					remove_modifier = hui_revolt_3
-				}
 			}
 		}
 		create_country = {
@@ -425,50 +343,46 @@ hui_revolt.4 = {
 				}
 			}
 		}
-		s:STATE_YUNNAN.region_state:PNG = {
-			activate_building = { building = building_conscription_center }
-		}
-		s:STATE_YUNNAN = {
-			add_claim = c:CHI
-		}
-		c:PNG = {
-			save_scope_as = png_scope
-			ruler = { save_scope_as = png_ruler }
-			add_modifier = {
-				name = hui_revolt_country
-				days = long_modifier_time
-				is_decaying = yes
-				multiplier = 0.5
-			}	
-		}
-		add_journal_entry = {
-			type = je_yunnan_hui_rebellion
+		if = {
+			limit = { exists = c:PNG }
+			c:PNG = { save_scope_as = png_scope }
+			set_variable = PNG_start
+			add_journal_entry = { type = je_yunnan_hui_rebellion }
+			s:STATE_SICHUAN = { eafp_hui_clear_unrest = { REBEL = c:PNG } }
+			s:STATE_YUNNAN = { eafp_hui_clear_unrest = { REBEL = c:PNG } }
+			s:STATE_YUNNAN.region_state:PNG = {
+				activate_building = { building = building_conscription_center }
+			}
+			s:STATE_YUNNAN = {
+				add_claim = c:CHI
+			}
+			c:PNG = {
+				ruler = { save_scope_as = png_ruler }
+				add_modifier = {
+					name = hui_revolt_country
+					days = long_modifier_time
+					is_decaying = yes
+					multiplier = 0.5
+				}
+			}
 		}
 	}
 
 	option = {
 		name = hui_revolt.4.a
 		default_option = yes
-		scope:revolt_target_state.state_region = {
-			add_claim = c:PNG
-		}
-		c:PNG = {
-			create_diplomatic_play = {
-				name = yunnan_hui_rebellion
-				target_country = c:CHI
-				type = dp_independence
-				war = yes
-				add_war_goal = {
-					holder = c:CHI
-					type = annex_country
-					target_country = c:PNG
-				}
-				add_war_goal = {
-					holder = c:PNG
-					type = return_state
-					target_state = scope:revolt_target_state
+		scope:png_scope ?= {
+			s:STATE_SICHUAN = {
+				random_scope_state = {
+					limit = {
+						eafp_hui_revolt_territory = yes
+						is_treaty_port = no
+					}
+					state_region = { add_claim = c:PNG }
+					save_scope_as = hui_claim_state
 				}
 			}
+			eafp_hui_revolt_declare_war = { NAME = yunnan_hui_rebellion REBEL = c:PNG }
 			hidden_effect = {
 				every_scope_state = {
 					add_modifier = {
@@ -506,110 +420,22 @@ hui_revolt.5 = {
 	icon = "gfx/interface/icons/event_icons/event_fire.dds"
 
 	trigger = {
-		# triggered by hui_revolt.10
+		c:CHI ?= this
+		NOT = { has_variable = YTS_start }
+		NOT = { exists = c:YTS }
+		s:STATE_TIANSHAN = { any_scope_state = { eafp_hui_revolt_territory = yes } }
+	}
+
+	cancellation_trigger = {
+		NOT = { exists = c:YTS }
 	}
 
 	immediate = {
 		save_scope_as = chi_scope
-		set_variable = YTS_start
-		s:STATE_GANSU = {
-			random_scope_state = {
-				limit = {
-					owner = {
-						OR = {
-							THIS = c:CHI
-							overlord = c:CHI
-						}
-					}
-				}
-				save_scope_as = revolt_target_state_GANSU
-				if = {
-					limit = { has_modifier = hui_revolt_1 }
-					remove_modifier = hui_revolt_1
-				}
-				if = {
-					limit = { has_modifier = hui_revolt_2 }
-					remove_modifier = hui_revolt_2
-				}
-				if = {
-					limit = { has_modifier = hui_revolt_3 }
-					remove_modifier = hui_revolt_3
-				}
-			}
-		}
-		s:STATE_QINGHAI = {
-			random_scope_state = {
-				limit = {
-					owner = {
-						OR = {
-							THIS = c:CHI
-							overlord = c:CHI
-						}
-					}
-				}
-				save_scope_as = revolt_target_state_QINGHAI
-				if = {
-					limit = { has_modifier = hui_revolt_1 }
-					remove_modifier = hui_revolt_1
-				}
-				if = {
-					limit = { has_modifier = hui_revolt_2 }
-					remove_modifier = hui_revolt_2
-				}
-				if = {
-					limit = { has_modifier = hui_revolt_3 }
-					remove_modifier = hui_revolt_3
-				}
-			}
-		}
-		s:STATE_DZUNGARIA = {
-			random_scope_state = {
-				limit = {
-					owner = {
-						OR = {
-							THIS = c:CHI
-							overlord = c:CHI
-						}
-					}
-				}
-				save_scope_as = revolt_state_DZUNGARIA
-				if = {
-					limit = { has_modifier = hui_revolt_1 }
-					remove_modifier = hui_revolt_1
-				}
-				if = {
-					limit = { has_modifier = hui_revolt_2 }
-					remove_modifier = hui_revolt_2
-				}
-				if = {
-					limit = { has_modifier = hui_revolt_3 }
-					remove_modifier = hui_revolt_3
-				}
-			}
-		}
 		s:STATE_TIANSHAN = {
 			random_scope_state = {
-				limit = {
-					owner = {
-						OR = {
-							THIS = c:CHI
-							overlord = c:CHI
-						}
-					}
-				}
+				limit = { eafp_hui_revolt_territory = yes }
 				save_scope_as = revolt_state_TIANSHAN
-				if = {
-					limit = { has_modifier = hui_revolt_1 }
-					remove_modifier = hui_revolt_1
-				}
-				if = {
-					limit = { has_modifier = hui_revolt_2 }
-					remove_modifier = hui_revolt_2
-				}
-				if = {
-					limit = { has_modifier = hui_revolt_3 }
-					remove_modifier = hui_revolt_3
-				}
 			}
 		}
 		create_country = {
@@ -818,125 +644,92 @@ hui_revolt.5 = {
 				}
 			}
 		}
-		s:STATE_TIANSHAN.region_state:YTS = {
-			activate_building = { building = building_conscription_center }
-		}
-		scope:revolt_state_DZUNGARIA = {
-			set_state_owner = c:YTS
-			set_state_type = incorporated
-		}
-		s:STATE_DZUNGARIA.region_state:YTS = {
-			activate_building = { building = building_conscription_center }
-		}
-		s:STATE_KIRGHIZIA = {
-			if = {
-				limit = {
-					any_scope_state = {
-						owner = {
-							OR = {
-								THIS = c:CHI
-								overlord = c:CHI
-							}
-						}
-					}
-				}
+		if = {
+			limit = { exists = c:YTS }
+			c:YTS = { save_scope_as = yts_scope }
+			set_variable = YTS_start
+			add_journal_entry = { type = je_dungan_revolt }
+			s:STATE_GANSU = { eafp_hui_clear_unrest = { REBEL = c:YTS } }
+			s:STATE_QINGHAI = { eafp_hui_clear_unrest = { REBEL = c:YTS } }
+			s:STATE_DZUNGARIA = { eafp_hui_clear_unrest = { REBEL = c:YTS } }
+			s:STATE_TIANSHAN = { eafp_hui_clear_unrest = { REBEL = c:YTS } }
+			s:STATE_TIANSHAN.region_state:YTS = {
+				activate_building = { building = building_conscription_center }
+			}
+			s:STATE_DZUNGARIA = {
 				random_scope_state = {
-					limit = {
-						owner = {
-							OR = {
-								THIS = c:CHI
-								overlord = c:CHI
-							}
-						}
-					}
+					limit = { eafp_hui_revolt_territory = yes }
 					set_state_owner = c:YTS
 					set_state_type = incorporated
 					activate_building = { building = building_conscription_center }
 				}
 			}
-		}
-		s:STATE_JETISY = {
-			if = {
-				limit = {
-					any_scope_state = {
-						owner = {
-							OR = {
-								THIS = c:CHI
-								overlord = c:CHI
-							}
-						}
-					}
-				}
+			s:STATE_KIRGHIZIA = {
 				random_scope_state = {
-					limit = {
-						owner = {
-							OR = {
-								THIS = c:CHI
-								overlord = c:CHI
-							}
-						}
-					}
+					limit = { eafp_hui_revolt_territory = yes }
 					set_state_owner = c:YTS
 					set_state_type = incorporated
 					activate_building = { building = building_conscription_center }
 				}
 			}
-		}
-		c:YTS = {
-			save_scope_as = yts_scope
-			ruler = { save_scope_as = yts_ruler }
-			add_modifier = {
-				name = hui_revolt_country
-				days = long_modifier_time
-				is_decaying = yes
-				multiplier = 0.5
-			}	
-			if = {
-				limit = { is_ai = yes }
-				while = {
-					count = 4
-					create_character = {
-						is_general = yes
+			s:STATE_JETISY = {
+				random_scope_state = {
+					limit = { eafp_hui_revolt_territory = yes }
+					set_state_owner = c:YTS
+					set_state_type = incorporated
+					activate_building = { building = building_conscription_center }
+				}
+			}
+			c:YTS = {
+				ruler = { save_scope_as = yts_ruler }
+				add_modifier = {
+					name = hui_revolt_country
+					days = long_modifier_time
+					is_decaying = yes
+					multiplier = 0.5
+				}
+				if = {
+					limit = { is_ai = yes }
+					while = {
+						count = 4
+						create_character = {
+							is_general = yes
+						}
 					}
 				}
 			}
-		}
-		add_journal_entry = {
-			type = je_dungan_revolt
 		}
 	}
 
 	option = {
 		name = hui_revolt.5.a
 		default_option = yes
-		scope:revolt_target_state_GANSU.state_region = {
-			add_claim = c:YTS
-		}
-		scope:revolt_target_state_QINGHAI.state_region = {
-			add_claim = c:YTS
-		}
-		c:YTS = {
-			create_diplomatic_play = {
-				name = dungan_revolt
-				target_country = c:CHI
-				type = dp_independence
-				war = yes
-				add_war_goal = {
-					holder = c:CHI
-					type = annex_country
-					target_country = c:YTS
-				}
-				add_war_goal = {
-					holder = c:YTS
-					type = return_state
-					target_state = scope:revolt_target_state_GANSU
-				}
-				add_war_goal = {
-					holder = c:YTS
-					type = return_state
-					target_state = scope:revolt_target_state_QINGHAI
+		scope:yts_scope ?= {
+			s:STATE_GANSU = {
+				random_scope_state = {
+					limit = {
+						eafp_hui_revolt_territory = yes
+						is_treaty_port = no
+					}
+					state_region = { add_claim = c:YTS }
+					save_scope_as = hui_claim_state
 				}
 			}
+			s:STATE_QINGHAI = {
+				random_scope_state = {
+					limit = {
+						eafp_hui_revolt_territory = yes
+						is_treaty_port = no
+					}
+					state_region = { add_claim = c:YTS }
+					if = {
+						limit = { exists = scope:hui_claim_state }
+						save_scope_as = hui_second_claim_state
+					}
+					else = { save_scope_as = hui_claim_state }
+				}
+			}
+			eafp_hui_revolt_declare_war = { NAME = dungan_revolt REBEL = c:YTS }
 			hidden_effect = {
 				every_scope_state = {
 					add_modifier = {
@@ -977,23 +770,12 @@ hui_revolt.6 = {
 		# triggered by je_yunnan_hui_rebellion
 	}
 
-	immediate = {
-		cu:manchu = {
-			save_scope_as = manchu_scope
-		}
-		cu:han = {
-			save_scope_as = han_scope
-		}
-		rel:confucian = {
-			save_scope_as = confucianism_scope
-		}
-	}
 
 	option = {
 		name = hui_revolt.6.a
 		default_option = yes
 
-		s:STATE_YUNNAN.region_state:CHI = {
+		s:STATE_YUNNAN.region_state:CHI ?= {
 			kill_population_percent_in_state = {
 				percent = 0.025
 			}
@@ -1008,7 +790,7 @@ hui_revolt.6 = {
 	option = {
 		name = hui_revolt.6.b
 
-		s:STATE_YUNNAN.region_state:CHI = {
+		s:STATE_YUNNAN.region_state:CHI ?= {
 			kill_population_percent_in_state = {
 				percent = 0.05
 			}
@@ -1062,17 +844,6 @@ hui_revolt.7 = {
 		# triggered by je_dungan_revolt
 	}
 
-	immediate = {
-		cu:manchu = {
-			save_scope_as = manchu_scope
-		}
-		cu:han = {
-			save_scope_as = han_scope
-		}
-		rel:confucian = {
-			save_scope_as = confucianism_scope
-		}
-	}
 
 	option = {
 		name = hui_revolt.7.a
@@ -1149,97 +920,73 @@ hui_revolt.10 = {
 
 	cooldown = { months = 9 }
 
-	immediate = {
-		random_list = {
-			1 = {
-				trigger = {
-					NOT = { has_variable = YTS_start }
-				}
-				random_state = {
-					limit = {
-						this = s:STATE_GANSU.region_state:CHI
-					}
-					ROOT = {
-							set_variable = {
-							name = hui_temp
-							value = 1
-						}
-					}
-				}
-			}
-			1 = {
-				trigger = {
-					NOT = { has_variable = YTS_start }
-				}
-				random_state = {
-					limit = {
-						this = s:STATE_QINGHAI.region_state:CHI
-					}
-					ROOT = {
-						set_variable = {
-							name = hui_temp
-							value = 2
-						}
-					}
-				}
-			}
-			1 = {
-				trigger = {
-					NOT = { has_variable = PNG_start }
-				}
-				random_state = {
-					limit = {
-						this = s:STATE_SICHUAN.region_state:CHI
-					}
-					ROOT = {
-						set_variable = {
-							name = hui_temp
-							value = 3
-						}
-					}
-				}
-			}
-			1 = {
-				trigger = {
-					NOT = { has_variable = PNG_start }
-				}
-				random_state = {
-					limit = {
-						this = s:STATE_YUNNAN.region_state:CHI
-					}
-					ROOT = {
-						set_variable = {
-							name = hui_temp
-							value = 4
-						}
-					}
-				}
-			}
-		}
+	trigger = {
+		c:CHI ?= this
+		any_scope_state = { eafp_hui_unrest_candidate = yes }
+	}
 
+	immediate = {
 		if = {
 			limit = {
 				any_scope_state = {
+					eafp_hui_unrest_candidate = yes
 					has_modifier = hui_revolt_3
-				}
-			}
-			if = {
-				limit = {
-					any_scope_state = {
-						has_modifier = hui_revolt_3
-						OR = {
-							this = s:STATE_SICHUAN.region_state:CHI
-							this = s:STATE_YUNNAN.region_state:CHI
-						}
+					OR = {
+						state_region = s:STATE_SICHUAN
+						state_region = s:STATE_YUNNAN
 					}
 				}
-				c:CHI = { trigger_event = { id = hui_revolt.4 } }
 			}
-			else = {
-				c:CHI = { trigger_event = { id = hui_revolt.5 } }
+			trigger_event = { id = hui_revolt.4 }
+		}
+		else_if = {
+			limit = {
+				any_scope_state = {
+					eafp_hui_unrest_candidate = yes
+					has_modifier = hui_revolt_3
+					OR = {
+						state_region = s:STATE_GANSU
+						state_region = s:STATE_QINGHAI
+					}
+				}
 			}
+			trigger_event = { id = hui_revolt.5 }
 		}
 		else = {
+			random_scope_state = {
+				limit = { eafp_hui_unrest_candidate = yes }
+				save_scope_as = revolt_state
+				if = {
+					limit = { has_modifier = hui_revolt_2 }
+					remove_modifier = hui_revolt_2
+					add_modifier = {
+						name = hui_revolt_3
+						months = 144
+					}
+					trigger_event = {
+						id = hui_revolt.2
+						months = 48
+					}
+				}
+				else_if = {
+					limit = { has_modifier = hui_revolt_1 }
+					remove_modifier = hui_revolt_1
+					add_modifier = {
+						name = hui_revolt_2
+						months = 96
+					}
+					trigger_event = {
+						id = hui_revolt.3
+						months = 48
+					}
+				}
+				else = {
+					add_modifier = {
+						name = hui_revolt_1
+						months = 48
+					}
+				}
+			}
 			random_list = {
 				1 = {
 					trigger_event = { id = hui_revolt.1 }
@@ -1307,60 +1054,12 @@ hui_revolt.11 = {
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
 	trigger = {
-		exists = c:CHI
+		c:CHI ?= this
+		scope:revolt_state ?= { owner = ROOT }
 	}
 
 	immediate = {
 		set_variable = huirev11var
-		if = {
-			limit = { var:hui_temp = 1 }
-			s:STATE_GANSU.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 2 }
-			s:STATE_QINGHAI.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 3 }
-			s:STATE_SICHUAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 4 }
-			s:STATE_YUNNAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		scope:revolt_state = {
-			if = {
-				limit = { has_modifier = hui_revolt_2 }
-				remove_modifier = hui_revolt_2
-				add_modifier = {
-					name = hui_revolt_3
-					months = 144
-				}
-				trigger_event = {
-					id = hui_revolt.2
-					months = 48
-				}
-			}
-			else_if = {
-				limit = { has_modifier = hui_revolt_1 }
-				remove_modifier = hui_revolt_1
-				add_modifier = {
-					name = hui_revolt_2
-					months = 96
-				}
-				trigger_event = {
-					id = hui_revolt.3
-					months = 48
-				}
-			}
-			else = {
-				add_modifier = {
-					name = hui_revolt_1
-					months = 48
-				}
-			}
-		}
-		remove_variable = hui_temp
 	}
 
 	option = {
@@ -1393,60 +1092,12 @@ hui_revolt.12 = {
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
 	trigger = {
-		exists = c:CHI
+		c:CHI ?= this
+		scope:revolt_state ?= { owner = ROOT }
 	}
 
 	immediate = {
 		set_variable = huirev12var
-		if = {
-			limit = { var:hui_temp = 1 }
-			s:STATE_GANSU.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 2 }
-			s:STATE_QINGHAI.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 3 }
-			s:STATE_SICHUAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 4 }
-			s:STATE_YUNNAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		scope:revolt_state = {
-			if = {
-				limit = { has_modifier = hui_revolt_2 }
-				remove_modifier = hui_revolt_2
-				add_modifier = {
-					name = hui_revolt_3
-					months = 144
-				}
-				trigger_event = {
-					id = hui_revolt.2
-					months = 48
-				}
-			}
-			else_if = {
-				limit = { has_modifier = hui_revolt_1 }
-				remove_modifier = hui_revolt_1
-				add_modifier = {
-					name = hui_revolt_2
-					months = 96
-				}
-				trigger_event = {
-					id = hui_revolt.3
-					months = 48
-				}
-			}
-			else = {
-				add_modifier = {
-					name = hui_revolt_1
-					months = 48
-				}
-			}
-		}
-		remove_variable = hui_temp
 	}
 
 	option = {
@@ -1479,60 +1130,12 @@ hui_revolt.13 = {
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
 	trigger = {
-		exists = c:CHI
+		c:CHI ?= this
+		scope:revolt_state ?= { owner = ROOT }
 	}
 
 	immediate = {
 		set_variable = huirev13var
-		if = {
-			limit = { var:hui_temp = 1 }
-			s:STATE_GANSU.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 2 }
-			s:STATE_QINGHAI.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 3 }
-			s:STATE_SICHUAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 4 }
-			s:STATE_YUNNAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		scope:revolt_state = {
-			if = {
-				limit = { has_modifier = hui_revolt_2 }
-				remove_modifier = hui_revolt_2
-				add_modifier = {
-					name = hui_revolt_3
-					months = 144
-				}
-				trigger_event = {
-					id = hui_revolt.2
-					months = 48
-				}
-			}
-			else_if = {
-				limit = { has_modifier = hui_revolt_1 }
-				remove_modifier = hui_revolt_1
-				add_modifier = {
-					name = hui_revolt_2
-					months = 96
-				}
-				trigger_event = {
-					id = hui_revolt.3
-					months = 48
-				}
-			}
-			else = {
-				add_modifier = {
-					name = hui_revolt_1
-					months = 48
-				}
-			}
-		}
-		remove_variable = hui_temp
 	}
 
 	option = {
@@ -1565,60 +1168,12 @@ hui_revolt.14 = {
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
 	trigger = {
-		exists = c:CHI
+		c:CHI ?= this
+		scope:revolt_state ?= { owner = ROOT }
 	}
 
 	immediate = {
 		set_variable = huirev14var
-		if = {
-			limit = { var:hui_temp = 1 }
-			s:STATE_GANSU.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 2 }
-			s:STATE_QINGHAI.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 3 }
-			s:STATE_SICHUAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 4 }
-			s:STATE_YUNNAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		scope:revolt_state = {
-			if = {
-				limit = { has_modifier = hui_revolt_2 }
-				remove_modifier = hui_revolt_2
-				add_modifier = {
-					name = hui_revolt_3
-					months = 144
-				}
-				trigger_event = {
-					id = hui_revolt.2
-					months = 48
-				}
-			}
-			else_if = {
-				limit = { has_modifier = hui_revolt_1 }
-				remove_modifier = hui_revolt_1
-				add_modifier = {
-					name = hui_revolt_2
-					months = 96
-				}
-				trigger_event = {
-					id = hui_revolt.3
-					months = 48
-				}
-			}
-			else = {
-				add_modifier = {
-					name = hui_revolt_1
-					months = 48
-				}
-			}
-		}
-		remove_variable = hui_temp
 	}
 
 	option = {
@@ -1651,60 +1206,12 @@ hui_revolt.15 = {
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
 	trigger = {
-		exists = c:CHI
+		c:CHI ?= this
+		scope:revolt_state ?= { owner = ROOT }
 	}
 
 	immediate = {
 		set_variable = huirev15var
-		if = {
-			limit = { var:hui_temp = 1 }
-			s:STATE_GANSU.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 2 }
-			s:STATE_QINGHAI.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 3 }
-			s:STATE_SICHUAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 4 }
-			s:STATE_YUNNAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		scope:revolt_state = {
-			if = {
-				limit = { has_modifier = hui_revolt_2 }
-				remove_modifier = hui_revolt_2
-				add_modifier = {
-					name = hui_revolt_3
-					months = 144
-				}
-				trigger_event = {
-					id = hui_revolt.2
-					months = 48
-				}
-			}
-			else_if = {
-				limit = { has_modifier = hui_revolt_1 }
-				remove_modifier = hui_revolt_1
-				add_modifier = {
-					name = hui_revolt_2
-					months = 96
-				}
-				trigger_event = {
-					id = hui_revolt.3
-					months = 48
-				}
-			}
-			else = {
-				add_modifier = {
-					name = hui_revolt_1
-					months = 48
-				}
-			}
-		}
-		remove_variable = hui_temp
 	}
 
 	option = {
@@ -1737,60 +1244,12 @@ hui_revolt.16 = {
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
 	trigger = {
-		exists = c:CHI
+		c:CHI ?= this
+		scope:revolt_state ?= { owner = ROOT }
 	}
 
 	immediate = {
 		set_variable = huirev16var
-		if = {
-			limit = { var:hui_temp = 1 }
-			s:STATE_GANSU.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 2 }
-			s:STATE_QINGHAI.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 3 }
-			s:STATE_SICHUAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		if = {
-			limit = { var:hui_temp = 4 }
-			s:STATE_YUNNAN.region_state:CHI = { save_scope_as = revolt_state }
-		}
-		scope:revolt_state = {
-			if = {
-				limit = { has_modifier = hui_revolt_2 }
-				remove_modifier = hui_revolt_2
-				add_modifier = {
-					name = hui_revolt_3
-					months = 144
-				}
-				trigger_event = {
-					id = hui_revolt.2
-					months = 48
-				}
-			}
-			else_if = {
-				limit = { has_modifier = hui_revolt_1 }
-				remove_modifier = hui_revolt_1
-				add_modifier = {
-					name = hui_revolt_2
-					months = 96
-				}
-				trigger_event = {
-					id = hui_revolt.3
-					months = 48
-				}
-			}
-			else = {
-				add_modifier = {
-					name = hui_revolt_1
-					months = 48
-				}
-			}
-		}
-		remove_variable = hui_temp
 	}
 
 	option = {

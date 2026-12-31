@@ -1074,6 +1074,8 @@ eafp_concession_industry_investment_effect = {
 	# Current urban levels per holder (the cap check below reads this map).
 	eafp_concession_urban_usage_refresh = yes
 	# Starts at 0: only a company that owns concession levels in THIS state can be chosen.
+	clear_saved_scope = eafp_industry_holder
+	clear_saved_scope = eafp_industry_concession
 	save_temporary_scope_value_as = { name = eafp_industry_best value = 0 }
 	random_scope_building = {
 		limit = { is_building_type = building_eafp_concession }
@@ -1082,6 +1084,7 @@ eafp_concession_industry_investment_effect = {
 	every_in_list = {
 		variable = concession_owner_varlist
 		limit = {
+			exists = scope:eafp_industry_concession
 			is_country_alive = yes
 			has_company = company_type:company_eafp_concession
 			# At least the cheapest level (eafp_concession_cost_very_low); each building's own
@@ -1109,7 +1112,11 @@ eafp_concession_industry_investment_effect = {
 		}
 	}
 	if = {
-		limit = { exists = scope:eafp_industry_holder }
+		limit = {
+			scope:eafp_industry_best > 0
+			exists = scope:eafp_industry_holder
+			eafp_concession_has_holder = { HOLDER = scope:eafp_industry_holder }
+		}
 		ordered_scope_building = {
 			limit = {
 				level > 0
@@ -1395,7 +1402,12 @@ eafp_concession_return_effect = {
 				}
 			}
 		}
-		eafp_concession_refresh_changed_region = yes
+		# Regional reconciliation may create a treaty, which on_withdrawal forbids.
+		if = {
+			limit = { always = $WITHDRAWAL$ }
+			eafp_concession_urban_usage_refresh = yes
+		}
+		else = { eafp_concession_refresh_changed_region = yes }
 		scope:concession_holder = { eafp_concession_refresh_country = yes }
 	}
 }

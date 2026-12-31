@@ -163,7 +163,9 @@ hitosubashiha_minus_nankiha_value = {
 	value = 0
 	every_scope_character = {
 		limit = {
-			is_bakufu_politician = yes
+			is_character_alive = yes
+			var:eafp_bakufu_office_position ?= flag:roju
+			is_roju = yes
 		}
 		if = {
 			limit = { is_hitotsubashiha = yes }
@@ -398,12 +400,28 @@ eafp_hanbatsu_bar_monthly_change_imperial = {
 }
 
 eafp_hanbatsu_bar_monthly_change_parliamentary = {
-	value = eafp_hanbatsu_bar_monthly_change
+	value = eafp_hanbatsu_bar_legitimacy_value
+	add = eafp_hanbatsu_bar_revolution_value
+	# 집권 원로 한 명이 하야할 때마다 2 × 집권 인원 − 총원은 1씩 줄어든다.
+	# 원로 내각이면 내각 +1과 견제 -1이 상쇄되고 개혁파 내각이면 노선 +1만 남는다.
 	if = {
-		limit = { eafp_hanbatsu_genro_cabinet = yes }
-		add = -1
-	}
-	else = {
+		limit = {
+			OR = {
+				eafp_hanbatsu_genro_count <= 0
+				eafp_hanbatsu_genro_majority_margin < {
+					value = 0
+					if = {
+						limit = { scope:eafp_resign_genro ?= { eafp_hanbatsu_resigning_genro = yes } }
+						add = 1
+					}
+					if = {
+						limit = { scope:eafp_resign_genro_2 ?= { eafp_hanbatsu_resigning_genro = yes } }
+						add = 1
+					}
+					max = { value = eafp_hanbatsu_genro_count subtract = 1 min = 0 }
+				}
+			}
+		}
 		add = 1
 	}
 }
@@ -466,7 +484,7 @@ eafp_hanbatsu_genro_seat_priority = {
 eafp_hanbatsu_genro_count = {
 	value = 0
 	every_scope_character = {
-		limit = { has_trait = eafp_trait_genro }
+		limit = { is_character_alive = yes has_trait = eafp_trait_genro }
 		add = 1
 	}
 }
@@ -475,6 +493,7 @@ eafp_hanbatsu_ruling_genro_count = {
 	value = 0
 	every_scope_character = {
 		limit = {
+			is_character_alive = yes
 			has_trait = eafp_trait_genro
 			interest_group ?= { is_in_government = yes }
 		}

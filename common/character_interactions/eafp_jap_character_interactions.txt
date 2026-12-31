@@ -89,6 +89,7 @@ eafp_reduce_influence_bakufu_politician = { # 영향력 약화
 
 	possible = {
 		hidden_trigger = {
+			var:eafp_bakuhantaisei_politician_influence > 0
 			owner ?= { NOT = { has_variable = recruiting_bakufu_politicians } }
 		}
 		scope:actor ?= {
@@ -316,6 +317,7 @@ eafp_improve_relation_with_court = { # 조정과의 관계 개선
 				name = eafp_bakuhantaisei_politician_current_mission
 				value = flag:eafp_improve_relation_with_court
 			}
+			eafp_japan_cancel_mission_handoff = yes
 		}
 		owner = {
 			if = {
@@ -397,6 +399,7 @@ eafp_focus_on_administration = { # 내부 소요 중재
 				name = eafp_bakuhantaisei_politician_current_mission
 				value = flag:eafp_focus_on_administration
 			}
+			eafp_japan_cancel_mission_handoff = yes
 		}
 		owner = {
 			if = {
@@ -481,6 +484,7 @@ eafp_bill_review = { # 법안 검토
 				name = eafp_bakuhantaisei_politician_current_mission
 				value = flag:eafp_bill_review
 			}
+			eafp_japan_cancel_mission_handoff = yes
 		}
 		owner = {
 			if = {
@@ -569,6 +573,7 @@ eafp_grease_administration = { # 행정에 기름칠하기
 				name = eafp_bakuhantaisei_politician_current_mission
 				value = flag:eafp_grease_administration
 			}
+			eafp_japan_cancel_mission_handoff = yes
 		}
 		owner = {
 			if = {
@@ -630,6 +635,7 @@ eafp_increase_investment = { # 투자 촉진
 				name = eafp_bakuhantaisei_politician_current_mission
 				value = flag:eafp_increase_investment
 			}
+			eafp_japan_cancel_mission_handoff = yes
 		}
 		owner = {
 			add_modifier = { name = modifier_increase_investment }
@@ -675,6 +681,7 @@ eafp_collect_tax = { # 조세 수금
 				name = eafp_bakuhantaisei_politician_current_mission
 				value = flag:eafp_collect_tax
 			}
+			eafp_japan_cancel_mission_handoff = yes
 		}
 		owner = {
 			add_modifier = { name = modifier_collect_tax }
@@ -722,6 +729,8 @@ eafp_appoint_roju = { # 노중 등용
 				limit = { is_nankiha = yes }
 				scope:actor ?= {
 					any_scope_character = {
+						is_character_alive = yes
+						var:eafp_bakufu_office_position ?= flag:roju
 						is_roju = yes
 						is_nankiha = no
 					}
@@ -731,6 +740,8 @@ eafp_appoint_roju = { # 노중 등용
 				limit = { is_hitotsubashiha = yes }
 				scope:actor ?= {
 					any_scope_character = {
+						is_character_alive = yes
+						var:eafp_bakufu_office_position ?= flag:roju
 						is_roju = yes
 						is_hitotsubashiha = no
 					}
@@ -740,6 +751,8 @@ eafp_appoint_roju = { # 노중 등용
 				limit = { is_bakufu_moderate = yes }
 				scope:actor ?= {
 					any_scope_character = {
+						is_character_alive = yes
+						var:eafp_bakufu_office_position ?= flag:roju
 						is_roju = yes
 						NOT = { is_bakufu_moderate = yes }
 					}
@@ -757,6 +770,8 @@ eafp_appoint_roju = { # 노중 등용
 			limit = {
 				owner = { # 히토츠바시파 노중 제거
 					any_scope_character = {
+						is_character_alive = yes
+						var:eafp_bakufu_office_position ?= flag:roju
 						is_roju = yes
 						is_hitotsubashiha = yes
 					}
@@ -780,11 +795,12 @@ eafp_appoint_roju = { # 노중 등용
 					text = eafp_appoint_roju.remove_hitotsuhashiha.tt
 					random_scope_character = {
 						limit = {
+							is_character_alive = yes
+							var:eafp_bakufu_office_position ?= flag:roju
 							is_roju = yes
 							is_hitotsubashiha = yes
 						}
-						save_bakufu_politician_mission = yes
-						remove_bakufu_politician_role_without_appointment = yes
+						save_temporary_scope_as = eafp_replaced_roju
 					}
 				}
 			}
@@ -793,6 +809,8 @@ eafp_appoint_roju = { # 노중 등용
 			limit = {
 				owner = { # 난키파 노중 제거
 					any_scope_character = {
+						is_character_alive = yes
+						var:eafp_bakufu_office_position ?= flag:roju
 						is_roju = yes
 						is_nankiha = yes
 					}
@@ -814,77 +832,84 @@ eafp_appoint_roju = { # 노중 등용
 					text = eafp_appoint_roju.remove_nankiha.tt
 					random_scope_character = {
 						limit = {
+							is_character_alive = yes
+							var:eafp_bakufu_office_position ?= flag:roju
 							is_roju = yes
 							is_nankiha = yes
 						}
-						save_bakufu_politician_mission = yes
-						remove_bakufu_politician_role_without_appointment = yes
+						save_temporary_scope_as = eafp_replaced_roju
 					}
 				}
 			}
 		}
-		else = {
+		else_if = {
+			limit = { is_bakufu_moderate = no }
 			owner = {
 				custom_tooltip = {
 					text = eafp_appoint_roju.remove_moderate.tt
 					random_scope_character = {
 						limit = {
+							is_character_alive = yes
+							var:eafp_bakufu_office_position ?= flag:roju
 							is_roju = yes
 							is_bakufu_moderate = yes
 						}
-						save_bakufu_politician_mission = yes
-						remove_bakufu_politician_role_without_appointment = yes
+						save_temporary_scope_as = eafp_replaced_roju
 					}
 				}
 			}
 		}
 		if = {
-			limit = { is_hitotsubashiha = yes }
-			owner = {
-				custom_tooltip = {
-					text = eafp_appoint_roju.appoint_hitotsuhashiha.tt
-					create_bakufu_politician_character = { POSITION = flag:roju FACTION_TRIGGER = is_hitotsubashiha FALLBACK_IDEOLOGY = ideology_mitogaku }
+			limit = { exists = scope:eafp_replaced_roju }
+			scope:eafp_replaced_roju = { remove_bakufu_politician_role = yes }
+			if = {
+				limit = { is_hitotsubashiha = yes }
+				owner = {
+					custom_tooltip = {
+						text = eafp_appoint_roju.appoint_hitotsuhashiha.tt
+						create_bakufu_politician_character = { POSITION = flag:roju FACTION_TRIGGER = is_hitotsubashiha FALLBACK_IDEOLOGY = ideology_mitogaku }
+					}
 				}
 			}
-		}
-		else_if = {
-			limit = { is_nankiha = yes }
-			owner = {
-				custom_tooltip = {
-					text = eafp_appoint_roju.appoint_nankiha.tt
-					create_bakufu_politician_character = { POSITION = flag:roju FACTION_TRIGGER = is_nankiha FALLBACK_IDEOLOGY = ideology_traditionalist }
+			else_if = {
+				limit = { is_nankiha = yes }
+				owner = {
+					custom_tooltip = {
+						text = eafp_appoint_roju.appoint_nankiha.tt
+						create_bakufu_politician_character = { POSITION = flag:roju FACTION_TRIGGER = is_nankiha FALLBACK_IDEOLOGY = ideology_traditionalist }
+					}
 				}
 			}
-		}
-		else = {
-			owner = {
-				custom_tooltip = {
-					text = eafp_appoint_roju.appoint_moderate.tt
-					create_bakufu_politician_character = { POSITION = flag:roju FACTION_TRIGGER = is_bakufu_moderate FALLBACK_IDEOLOGY = ideology_moderate }
+			else = {
+				owner = {
+					custom_tooltip = {
+						text = eafp_appoint_roju.appoint_moderate.tt
+						create_bakufu_politician_character = { POSITION = flag:roju FACTION_TRIGGER = is_bakufu_moderate FALLBACK_IDEOLOGY = ideology_moderate }
+					}
 				}
 			}
-		}
 
-		add_bakuhantaisei_politician_influence = { VALUE = -50 }
-		owner = {
-			add_modifier = {
-				name = modifier_appoint_roju
-				months = 6
-			}
-		}
-
-		if = {
-			limit = { is_nankiha = yes }
-			owner = { add_hitotsubashiha_approval = { VALUE = -10 } }
-		}
-		else_if = {
-			limit = { is_hitotsubashiha = yes }
-			owner = { add_nankiha_approval = { VALUE = -10 } }
-		}
-		else = {
+			add_bakuhantaisei_politician_influence = { VALUE = -50 }
 			owner = {
-				add_hitotsubashiha_approval = { VALUE = -5 }
-				add_nankiha_approval = { VALUE = -5 }
+				add_modifier = {
+					name = modifier_appoint_roju
+					months = 6
+				}
+			}
+
+			if = {
+				limit = { is_nankiha = yes }
+				owner = { add_hitotsubashiha_approval = { VALUE = -10 } }
+			}
+			else_if = {
+				limit = { is_hitotsubashiha = yes }
+				owner = { add_nankiha_approval = { VALUE = -10 } }
+			}
+			else = {
+				owner = {
+					add_hitotsubashiha_approval = { VALUE = -5 }
+					add_nankiha_approval = { VALUE = -5 }
+				}
 			}
 		}
 	}

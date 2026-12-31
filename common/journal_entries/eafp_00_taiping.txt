@@ -243,21 +243,7 @@ REPLACE:je_heavenly_kingdom_main = {
 		}
 		is_subject = no
 		any_scope_state = {
-			is_incorporated = yes
-			religion_percent_state = {
-				target = rel:protestant
-				value >= 0.01
-			}
-			region = sr:region_south_china	# 추가
-			is_capital = no
-			state_region = {
-				OR = {
-					is_homeland = cu:han
-					is_homeland = cu:hakka
-				}
-			}
-			turmoil > 0.15
-			NOT = { state_region = s:STATE_FORMOSA }	#추가, 대만에 첫 아지트 박히고 굶어죽는거 방지
+			eafp_taiping_first_cult_state = yes
 		}
 		NOT = { has_global_variable = heavenly_kingdom_start_var } # 추가
 	}
@@ -285,21 +271,7 @@ REPLACE:je_heavenly_kingdom_main = {
 		}
 		is_subject = no
 		any_scope_state = {
-			is_incorporated = yes
-			religion_percent_state = {
-				target = rel:protestant
-				value >= 0.01
-			}
-			region = sr:region_south_china	# 추가
-			is_capital = no
-			state_region = {
-				OR = {
-					is_homeland = cu:han
-					is_homeland = cu:hakka
-				}
-			}
-			turmoil > 0.15
-			NOT = { state_region = s:STATE_FORMOSA }	#추가, 대만에 첫 아지트 박히고 굶어죽는거 방지
+			eafp_taiping_first_cult_state = yes
 		}
 		NOT = { has_global_variable = heavenly_kingdom_start_var } # 추가
 	}
@@ -307,24 +279,7 @@ REPLACE:je_heavenly_kingdom_main = {
 	immediate = {
 		random_scope_state = {
 			limit = {
-				is_incorporated = yes
-				religion_percent_state = {
-					target = rel:protestant
-					value >= 0.01
-				}
-				region = sr:region_south_china	# 추가
-				is_capital = no
-				state_region = {
-					OR = {
-						is_homeland = cu:han
-						is_homeland = cu:hakka
-					}
-				}
-				NOT = { state_region = s:STATE_YUNNAN } # 추가
-				NOT = { state_region = s:STATE_GUIZHOU } # 추가
-				NOT = { state_region = s:STATE_SICHUAN } # 추가
-				NOT = { state_region = s:STATE_CHONGQING } # 추가
-				turmoil > 0.15
+				eafp_taiping_first_cult_state = yes
 			}
 			add_modifier = {
 				name = god_worshippers
@@ -355,7 +310,12 @@ REPLACE:je_heavenly_kingdom_main = {
 				}
 			}
 		}
-		effect = {}
+		effect = {
+			every_scope_state = {
+				limit = { has_variable = cult_center }
+				remove_variable = cult_center
+			}
+		}
 	}
 
 	outcome = {
@@ -514,7 +474,6 @@ REPLACE:je_taiping = {
 			custom_tooltip = eafp_je_taiping_truce_chi_tt
 			hidden_effect = {
 				add_journal_entry = { type = je_taiping_truce_chi }
-				c:TPG = { add_journal_entry = { type = je_taiping_truce_tpg } }
 				remove_modifier = taiping_focus_on_attack_modifier
 				remove_modifier = taiping_focus_on_defence_modifier
 			}
@@ -579,44 +538,8 @@ REPLACE:je_taiping_revolution = {
 		effect_header = je_standard_on_completion_header
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
-		trigger = {
-			OR = {
-				custom_tooltip = { # 중국과 휴전 중 조건 뺌
-					text = china_destroyed
-					hidden_trigger = {
-						NOT = {
-							exists = c:CHI
-						}
-					}
-				}
-				custom_tooltip = { # 추가
-					text = china_shatters_tt
-					has_global_variable = china_shatters
-				}
-			}
-
-		}
-		effect = {
-			trigger_event = { id = heavenly.6 days = 0 }
-			custom_tooltip = {
-				text = rebellion_effects_remove
-				remove_modifier = taiping_taiping_rebellion
-				every_interest_group = {
-					limit = {
-						has_modifier = taiping_taiping_revolution
-					}
-					remove_modifier = taiping_taiping_revolution
-				}
-				remove_modifier = taiping_focus_on_attack_modifier # 추가
-				remove_modifier = taiping_focus_on_defence_modifier # 추가
-				remove_modifier = taiping_unincorporated_states_modifier # 추가
-				remove_variable = num_unincorporated_states_in_china_proper # 추가
-				remove_modifier = taiping_unincorporated_states_modifier2 # 추가
-				remove_variable = num_claimed_states_in_china_proper # 추가
-				eafp_taiping_cleanup_administration = yes
-			}
-
-		}
+		trigger = { eafp_taiping_victory = yes }
+		effect = { eafp_finish_taiping_revolution = yes }
 		event_outcome_effect_desc = { # 추가
 			header = heavenly.6.a
 			effect = {
@@ -776,40 +699,15 @@ REPLACE:je_taiping_revolution = {
 		color = "blue_negative"
 		conclusion_desc = je_standard_failure_conclusion_desc
 		trigger = {
-			#NOT = {
-			#	exists = c:TPG
-			#}
-			exists = c:CHI # 추가
-			has_truce_with = c:CHI # 추가
-			# A fulfilled objective wins if both ending conditions are met.
-			hidden_trigger = {
-				NOT = {
-					AND = {
-						OR = {
-							custom_tooltip = { # 중국과 휴전 중 조건 뺌
-								text = china_destroyed
-								hidden_trigger = {
-									NOT = {
-										exists = c:CHI
-									}
-								}
-							}
-							custom_tooltip = { # 추가
-								text = china_shatters_tt
-								has_global_variable = china_shatters
-							}
-						}
-
-
-					}
-				}
-			}
+			exists = c:CHI
+			has_truce_with = c:CHI
+			hidden_trigger = { eafp_taiping_victory = no }
 		}
 		effect = { # 추가
 			custom_tooltip = eafp_je_taiping_truce_tpg_tt
 			custom_tooltip = eafp_je_taiping_admin_ends_tt
 			hidden_effect = {
-				# add_journal_entry = { type = je_taiping_truce_tpg } 청나라 쪽에서 추가
+				add_journal_entry = { type = je_taiping_truce_tpg }
 				remove_modifier = taiping_focus_on_attack_modifier
 				remove_modifier = taiping_focus_on_defence_modifier
 
@@ -990,32 +888,36 @@ je_taiping_timer = {
 		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
 		flags = { timeout }
 		effect = {
-			#custom_tooltip = {
-			#	text = taiping_time_attack
-			#}
-			show_as_tooltip = {
-				custom_tooltip = {
-					text = warlord_china_explosion_point_remove_5_tt
-					post_notification = warlord_china_explosion_point_remove
-					change_variable = {
-						name = china_warlord_explosion
-						subtract = 0.25
-					}
+			if = {
+				limit = {
+					is_in_power_bloc = yes
+					is_power_bloc_leader = yes
+					power_bloc = { has_identity = identity:identity_eafp_mandate_of_heaven }
 				}
-				power_bloc = {
-					every_power_bloc_member = {
-						limit = {
-							NOT = { THIS = c:CHI }
-							is_subject = no
-						}
-						add_modifier = {
-							name = departure_of_south_sea_nations_modifier
-							days = long_modifier_time
+				show_as_tooltip = {
+					custom_tooltip = {
+						text = warlord_china_explosion_point_remove_5_tt
+						post_notification = warlord_china_explosion_point_remove
+						change_variable = {
+							name = china_warlord_explosion
+							subtract = 0.25
 						}
 					}
+					power_bloc = {
+						every_power_bloc_member = {
+							limit = {
+								NOT = { THIS = c:CHI }
+								is_subject = no
+							}
+							add_modifier = {
+								name = departure_of_south_sea_nations_modifier
+								days = long_modifier_time
+							}
+						}
+					}
 				}
+				trigger_event = { id = heavenly.103 }
 			}
-			trigger_event = { id = heavenly.103 }
 		}
 	}
 
@@ -1055,21 +957,36 @@ je_taiping_truce_chi = {
 		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
 		flags = { timeout }
 		effect = {
-			custom_tooltip = {
-				text = taiping_truce_chi
-				end_truce = c:TPG
-				c:TPG ?= {
-					create_diplomatic_play = {
-						name = taiping_rebellion
-						target_country = c:CHI
-						type = dp_taiping_rebellion
-						escalation = 80
+			if = {
+				limit = {
+					c:CHI ?= this
+					NOT = { has_global_variable = china_shatters }
+					exists = c:TPG
+				}
+				custom_tooltip = {
+					text = taiping_truce_chi
+					if = {
+						limit = { has_truce_with = c:TPG }
+						end_truce = c:TPG
 					}
+					c:TPG ?= {
+						create_diplomatic_play = {
+							name = taiping_rebellion
+							target_country = c:CHI
+							type = dp_taiping_rebellion
+							escalation = 80
+						}
+					}
+					add_journal_entry = { type = je_taiping }
+				}
+			}
+			else_if = {
+				limit = {
+					c:CHI ?= this
+					NOT = { exists = c:TPG }
+					NOT = { has_global_variable = china_shatters }
 				}
 				add_journal_entry = { type = je_taiping }
-				c:TPG ?= {
-					add_journal_entry = { type = je_taiping_revolution }
-				}
 			}
 		}
 	}
@@ -1093,7 +1010,13 @@ je_taiping_truce_tpg = {
 	scripted_button = taiping_focus_on_attack_button
 	scripted_button = taiping_focus_on_defence_button
 
-	immediate = {
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = { eafp_taiping_victory = yes }
+		effect = { eafp_finish_taiping_revolution = yes }
 	}
 
 	timeout = 180
@@ -1105,8 +1028,19 @@ je_taiping_truce_tpg = {
 		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
 		flags = { timeout }
 		effect = {
-			custom_tooltip = {
-				text = taiping_truce_tpg
+			if = {
+				limit = { eafp_taiping_victory = yes }
+				eafp_finish_taiping_revolution = yes
+			}
+			else = {
+				custom_tooltip = {
+					text = taiping_truce_tpg
+					if = {
+						limit = { has_truce_with = c:CHI }
+						end_truce = c:CHI
+					}
+					add_journal_entry = { type = je_taiping_revolution }
+				}
 			}
 		}
 	}
@@ -1144,33 +1078,48 @@ je_taiping_pre = {
 		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
 		flags = { timeout }
 		effect = {
-			custom_tooltip = {
-				text = taiping_truce_chi
-				end_truce = c:TPG
-				c:TPG ?= {
-					create_diplomatic_play = {
-						name = taiping_rebellion
-						target_country = c:CHI
-						type = dp_taiping_rebellion
-						escalation = 80
-					}
-					hidden_effect = {
-						change_infamy = -150
-					}
+			if = {
+				limit = {
+					c:CHI ?= this
+					NOT = { has_global_variable = china_shatters }
+					exists = c:TPG
 				}
-				random_diplomatic_play = {
-					limit = {
-						initiator = c:TPG
-						target = c:CHI
-						is_diplomatic_play_type = dp_taiping_rebellion
+				custom_tooltip = {
+					text = taiping_truce_chi
+					if = {
+						limit = { has_truce_with = c:TPG }
+						end_truce = c:TPG
 					}
-					add_diplomatic_play_war_support = { target = c:TPG value = 50 }
+					c:TPG ?= {
+						create_diplomatic_play = {
+							name = taiping_rebellion
+							target_country = c:CHI
+							type = dp_taiping_rebellion
+							escalation = 80
+						}
+						hidden_effect = {
+							change_infamy = -150
+						}
+					}
+					random_diplomatic_play = {
+						limit = {
+							initiator = c:TPG
+							target = c:CHI
+							is_diplomatic_play_type = dp_taiping_rebellion
+						}
+						add_diplomatic_play_war_support = { target = c:TPG value = 50 }
+					}
+					add_journal_entry = { type = je_taiping }
+					add_journal_entry = { type = je_taiping_timer }
+				}
+			}
+			else_if = {
+				limit = {
+					c:CHI ?= this
+					NOT = { exists = c:TPG }
+					NOT = { has_global_variable = china_shatters }
 				}
 				add_journal_entry = { type = je_taiping }
-				add_journal_entry = { type = je_taiping_timer }
-				c:TPG ?= {
-					add_journal_entry = { type = je_taiping_revolution }
-				}
 			}
 		}
 	}
@@ -1191,7 +1140,13 @@ je_taiping_revolution_pre = {
 	group = je_group_historical_content
 	dlc = dlc_eafp
 
-	immediate = {
+	outcome = {
+		header = je_standard_completion_header
+		effect_header = je_standard_on_completion_header
+		color = "gold_positive"
+		conclusion_desc = je_standard_completion_conclusion_desc
+		trigger = { eafp_taiping_victory = yes }
+		effect = { eafp_finish_taiping_revolution = yes }
 	}
 
 	timeout = 60
@@ -1203,8 +1158,19 @@ je_taiping_revolution_pre = {
 		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
 		flags = { timeout }
 		effect = {
-			custom_tooltip = {
-				text = taiping_truce_tpg
+			if = {
+				limit = { eafp_taiping_victory = yes }
+				eafp_finish_taiping_revolution = yes
+			}
+			else = {
+				custom_tooltip = {
+					text = taiping_truce_tpg
+					if = {
+						limit = { has_truce_with = c:CHI }
+						end_truce = c:CHI
+					}
+					add_journal_entry = { type = je_taiping_revolution }
+				}
 			}
 		}
 	}

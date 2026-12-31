@@ -759,6 +759,12 @@ china_shatters_effect = { # 중국 분열 때 땅 할당 + 속국 독립
 						set_state_owner = c:XIB
 					}
 				}
+				if = {
+					limit = { exists = s:STATE_QINGHAI.region_state:ROC }
+					s:STATE_QINGHAI.region_state:ROC = {
+						set_state_owner = c:XIB
+					}
+				}
 				eafp_chinese_fragment_setup_effect = yes
 			}
 		}
@@ -1037,6 +1043,52 @@ eafp_update_warlord_territorial_losses = {
 		}
 		else = {
 			ROOT = { change_variable = { name = china_warlord_explosion_lost_state_monthly_var add = -0.0002 } }
+		}
+	}
+}
+
+# 분할된 주에서도 불만을 쌓은 주가 정리 대상에서 빠지지 않게 한다.
+eafp_hui_clear_unrest = {
+	every_scope_state = {
+		limit = { OR = { eafp_hui_revolt_territory = yes owner = $REBEL$ } }
+		if = { limit = { has_modifier = hui_revolt_1 } remove_modifier = hui_revolt_1 }
+		if = { limit = { has_modifier = hui_revolt_2 } remove_modifier = hui_revolt_2 }
+		if = { limit = { has_modifier = hui_revolt_3 } remove_modifier = hui_revolt_3 }
+	}
+}
+
+# 봉기국에서 호출한다. 청이 잃은 인접 주에는 반환 목표를 붙이지 않는다.
+eafp_hui_revolt_declare_war = {
+	if = {
+		limit = { exists = scope:hui_second_claim_state }
+		create_diplomatic_play = {
+			name = $NAME$
+			target_country = c:CHI
+			type = dp_independence
+			war = yes
+			add_war_goal = { holder = c:CHI type = annex_country target_country = $REBEL$ }
+			add_war_goal = { holder = $REBEL$ type = return_state target_state = scope:hui_claim_state }
+			add_war_goal = { holder = $REBEL$ type = return_state target_state = scope:hui_second_claim_state }
+		}
+	}
+	else_if = {
+		limit = { exists = scope:hui_claim_state }
+		create_diplomatic_play = {
+			name = $NAME$
+			target_country = c:CHI
+			type = dp_independence
+			war = yes
+			add_war_goal = { holder = c:CHI type = annex_country target_country = $REBEL$ }
+			add_war_goal = { holder = $REBEL$ type = return_state target_state = scope:hui_claim_state }
+		}
+	}
+	else = {
+		create_diplomatic_play = {
+			name = $NAME$
+			target_country = c:CHI
+			type = dp_independence
+			war = yes
+			add_war_goal = { holder = c:CHI type = annex_country target_country = $REBEL$ }
 		}
 	}
 }

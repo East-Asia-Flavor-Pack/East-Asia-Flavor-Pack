@@ -128,6 +128,14 @@
 					}
 				}
 			}
+			if = {
+				limit = { scope:with_country ?= { country_has_state_religion = rel:confucian } }
+				add = 0.01
+			}
+			else_if = {
+				limit = { scope:without_country ?= { country_has_state_religion = rel:confucian } }
+				add = -0.01
+			}
 			multiply = define:NPowerBlocs|COHESION_TARGET_MAX
 			desc = POWER_BLOC_COHESION_EAFP_SAME_STATE_RELIGION
 		}
@@ -136,22 +144,18 @@
 			scope:power_bloc = {
 				every_power_bloc_member = {
 					if = {
-						limit = {
-							is_direct_subject_of = PREV.power_bloc_leader
-							NOT = {
-								is_subject_type = subject_type_military_headquarters_china
-							}
-							NOT = {
-								has_diplomatic_pact = {
-									who = PREV.power_bloc_leader
-									type = grant_own_market
-									is_initiator = no
-								}
-							}
-						}
+						limit = { eafp_mandate_dependent_market = yes }
 						add = -0.2
 					}
 				}
+			}
+			if = {
+				limit = { scope:with_country ?= { eafp_mandate_dependent_market = yes } }
+				add = -0.2
+			}
+			else_if = {
+				limit = { scope:without_country ?= { eafp_mandate_dependent_market = yes } }
+				add = 0.2
 			}
 			multiply = define:NPowerBlocs|COHESION_TARGET_MAX
 			desc = POWER_BLOC_COHESION_EAFP_DEPENDENT_MARKET
@@ -161,13 +165,18 @@
 			scope:power_bloc = {
 				every_power_bloc_member = {
 					if = {
-						limit = {
-							is_subject_type = subject_type_tributary
-							is_subject_of = PREV.power_bloc_leader
-						}
+						limit = { eafp_mandate_tributary = yes }
 						add = 0.01
 					}
 				}
+			}
+			if = {
+				limit = { scope:with_country ?= { eafp_mandate_tributary = yes } }
+				add = 0.01
+			}
+			else_if = {
+				limit = { scope:without_country ?= { eafp_mandate_tributary = yes } }
+				add = -0.01
 			}
 			multiply = define:NPowerBlocs|COHESION_TARGET_MAX
 			desc = POWER_BLOC_COHESION_EAFP_LEADER_TRIBUTARY

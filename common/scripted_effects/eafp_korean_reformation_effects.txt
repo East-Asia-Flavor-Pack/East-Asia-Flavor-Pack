@@ -134,6 +134,41 @@ gunmin_dongchi_antiwestern_coup_law_effect = {
 	}
 }
 
+# 정변 전 법률을 복구한 뒤 국교·군제·토지법을 기준으로 사대부제를 판정한다.
+eafp_gunmin_dongchi_restore_laws = {
+	every_in_list = {
+		variable = gunmin_dongchi_initial_lawtype_varlist
+		limit = {
+			NOT = { this = law_type:law_scholar_bureaucrats }
+			ROOT = { NOT = { has_law = PREV } }
+		}
+		ROOT = { activate_law = PREV }
+	}
+	if = {
+		limit = {
+			is_target_in_variable_list = { name = gunmin_dongchi_initial_lawtype_varlist target = law_type:law_scholar_bureaucrats }
+			NOT = { has_law = law_type:law_scholar_bureaucrats }
+		}
+		if = {
+			limit = {
+				NOR = {
+					has_law_or_variant = law_type:law_state_religion
+					has_law_or_variant = law_type:law_peasant_levies
+					has_law_or_variant = law_type:law_serfdom
+				}
+			}
+			activate_law = law_type:law_appointed_bureaucrats
+		}
+		else = {
+			activate_law = law_type:law_scholar_bureaucrats
+			if = {
+				limit = { NOT = { has_journal_entry = je_scholar_bureaucrats } }
+				add_journal_entry = { type = je_scholar_bureaucrats }
+			}
+		}
+	}
+}
+
 gunmin_dongchi_clean_effect = {
 	remove_variable = eafp_var_gunmin_dongchi_enlightenment_support
 	remove_variable = eafp_var_gunmin_dongchi_antiwestern_support

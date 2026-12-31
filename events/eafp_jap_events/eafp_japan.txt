@@ -240,7 +240,6 @@ eafp_japan.3 = { # 대로 임명용 이벤트
 		# 누가 뽑힐까?
 		if = {
 			limit = {
-				exists = scope:nankiha_candidate
 				moderate_margin_value <= {
 					value = eafp_bakufu_appointment_balance
 					add = scope:shogun_influence
@@ -638,13 +637,10 @@ eafp_japan.5 = { # 노중수좌 임명용 이벤트
 			scope:nankiha_candidate = {
 				eafp_japan_assign_bakufu_office = { POSITION = flag:rojushuza }
 				change_variable = {
-					name = eafp_bakuhantaisei_politician_influence
-					add = 75
-				}
-				change_variable = {
 					name = eafp_bakuhantaisei_politician_influence_max
 					add = 50
 				}
+				add_bakuhantaisei_politician_influence = { VALUE = 75 }
 				save_scope_as = new_politician_scope
 			}
 		}
@@ -665,13 +661,10 @@ eafp_japan.5 = { # 노중수좌 임명용 이벤트
 			scope:hitotsubashiha_candidate = {
 				eafp_japan_assign_bakufu_office = { POSITION = flag:rojushuza }
 				change_variable = {
-					name = eafp_bakuhantaisei_politician_influence
-					add = 75
-				}
-				change_variable = {
 					name = eafp_bakuhantaisei_politician_influence_max
 					add = 50
 				}
+				add_bakuhantaisei_politician_influence = { VALUE = 75 }
 				save_scope_as = new_politician_scope
 			}
 		}
@@ -682,13 +675,10 @@ eafp_japan.5 = { # 노중수좌 임명용 이벤트
 			scope:moderate_candidate = {
 				eafp_japan_assign_bakufu_office = { POSITION = flag:rojushuza }
 				change_variable = {
-					name = eafp_bakuhantaisei_politician_influence
-					add = 75
-				}
-				change_variable = {
 					name = eafp_bakuhantaisei_politician_influence_max
 					add = 50
 				}
+				add_bakuhantaisei_politician_influence = { VALUE = 75 }
 				save_scope_as = new_politician_scope
 			}
 		}
@@ -712,13 +702,10 @@ eafp_japan.5 = { # 노중수좌 임명용 이벤트
 			scope:nankiha_candidate = {
 				eafp_japan_assign_bakufu_office = { POSITION = flag:rojushuza }
 				change_variable = {
-					name = eafp_bakuhantaisei_politician_influence
-					add = 75
-				}
-				change_variable = {
 					name = eafp_bakuhantaisei_politician_influence_max
 					add = 50
 				}
+				add_bakuhantaisei_politician_influence = { VALUE = 75 }
 				save_scope_as = new_politician_scope
 			}
 		}
@@ -733,13 +720,10 @@ eafp_japan.5 = { # 노중수좌 임명용 이벤트
 			scope:hitotsubashiha_candidate = {
 				eafp_japan_assign_bakufu_office = { POSITION = flag:rojushuza }
 				change_variable = {
-					name = eafp_bakuhantaisei_politician_influence
-					add = 75
-				}
-				change_variable = {
 					name = eafp_bakuhantaisei_politician_influence_max
 					add = 50
 				}
+				add_bakuhantaisei_politician_influence = { VALUE = 75 }
 				save_scope_as = new_politician_scope
 			}
 		}
@@ -1612,7 +1596,10 @@ name = eafp_japan.11.TOHOKU
 		name = eafp_japan.11.z
 		default_option = yes
 	}
-	after = { owner = { remove_variable = recruiting_bakufu_politicians eafp_japan_refresh_regions = yes } }
+	after = {
+		eafp_japan_cancel_mission_handoff = yes
+		owner = { remove_variable = recruiting_bakufu_politicians eafp_japan_refresh_regions = yes }
+	}
 }
 
 eafp_japan.12 = { # 다이묘 충성심 재확인
@@ -2177,7 +2164,10 @@ name = eafp_japan.12.TOHOKU
 		name = eafp_japan.12.z
 		default_option = yes
 	}
-	after = { owner = { remove_variable = recruiting_bakufu_politicians eafp_japan_refresh_regions = yes } }
+	after = {
+		eafp_japan_cancel_mission_handoff = yes
+		owner = { remove_variable = recruiting_bakufu_politicians eafp_japan_refresh_regions = yes }
+	}
 }
 
 # 플레이버 이벤트
@@ -3160,6 +3150,8 @@ eafp_japan.1018 = { # 사치노미야의 탄생, 천황이 ruler일 때
 
 	trigger = {
 		c:JAP ?= THIS
+		NOT = { exists = heir }
+		NOT = { is_template_used = JAP_meiji_yamato }
 		NOT = {
 			has_variable = heir_meiji_spawned
 		}
@@ -3210,6 +3202,8 @@ eafp_japan.1019 = { # 하루노미야의 탄생, 천황이 ruler일 때
 
 	trigger = {
 		c:JAP ?= THIS
+		NOT = { exists = heir }
+		NOT = { is_template_used = JAP_taisho_yamato }
 		NOT = {
 			has_variable = taisho_born
 		}
@@ -3260,6 +3254,8 @@ eafp_japan.1020 = { # 미치노미야의 탄생, 천황이 ruler일 때
 
 	trigger = {
 		c:JAP ?= THIS
+		NOT = { exists = heir }
+		NOT = { is_template_used = JAP_showa_yamato }
 		NOT = {
 			has_variable = showa_born
 		}
@@ -3349,43 +3345,6 @@ eafp_japan.2004 = { # 오고쇼의 서거
 	}
 }
 
-
-eafp_japan.2009 = { # 쇼군의 상경
-	dlc = dlc_eafp
-	type = country_event
-	placement = ROOT
-
-	title = eafp_japan.2009.t
-	desc = eafp_japan.2009.d
-	flavor = eafp_japan.2009.f
-
-	event_image = {
-		video = "eafp_taisei_hokan"
-	}
-
-	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
-	on_opened_soundeffect = "event:/SFX/Events/misc/1Character_Banner"
-
-	icon = "gfx/interface/icons/event_icons/event_portrait.dds"
-	
-	duration = 3
-
-	immediate = {
-
-	}
-
-	option = {
-		name = eafp_japan.2009.a
-		default_option = yes
-		add_modifier = {
-			name = shogun_meet_emperor_modifier
-			days = normal_modifier_time
-		}
-		add_hitotsubashiha_approval = {
-			VALUE = 5
-		}
-	}
-}
 
 # 히토츠바시 vs 난키
 
@@ -3531,11 +3490,21 @@ eafp_japan.2181 = { # 히토츠바시파 정치인 암살
 	duration = 3
 
 	trigger = {
+		eafp_japan_regional_active = yes
+		any_scope_character = {
+			is_character_alive = yes
+			has_variable = eafp_bakufu_office_position
+			is_bakufu_politician = yes
+			is_hitotsubashiha = yes
+			count >= 1
+		}
 	}
 
 	immediate = {
 		ordered_scope_character = {
 			limit = {
+				is_character_alive = yes
+				has_variable = eafp_bakufu_office_position
 				is_bakufu_politician = yes
 				is_hitotsubashiha = yes
 			}
@@ -3583,11 +3552,21 @@ eafp_japan.2182 = { # 난키파 정치인 암살
 	duration = 3
 
 	trigger = {
+		eafp_japan_regional_active = yes
+		any_scope_character = {
+			is_character_alive = yes
+			has_variable = eafp_bakufu_office_position
+			is_bakufu_politician = yes
+			is_nankiha = yes
+			count >= 1
+		}
 	}
 
 	immediate = {
 		ordered_scope_character = {
 			limit = {
+				is_character_alive = yes
+				has_variable = eafp_bakufu_office_position
 				is_bakufu_politician = yes
 				is_nankiha = yes
 			}
@@ -3635,12 +3614,22 @@ eafp_japan.2183 = { # 히토츠바시파 축출
 	duration = 3
 
 	trigger = {
+		eafp_japan_regional_active = yes
+		any_scope_character = {
+			is_character_alive = yes
+			has_variable = eafp_bakufu_office_position
+			is_bakufu_politician = yes
+			is_hitotsubashiha = yes
+			count >= 3
+		}
 	}
 
 	immediate = {
 		# 3명 선택
 		ordered_scope_character = {
 			limit = {
+				is_character_alive = yes
+				has_variable = eafp_bakufu_office_position
 				is_bakufu_politician = yes
 				is_hitotsubashiha = yes
 			}
@@ -3655,6 +3644,8 @@ eafp_japan.2183 = { # 히토츠바시파 축출
 		}
 		ordered_scope_character = {
 			limit = {
+				is_character_alive = yes
+				has_variable = eafp_bakufu_office_position
 				is_bakufu_politician = yes
 				is_hitotsubashiha = yes
 				scope:target_character1 != THIS
@@ -3670,6 +3661,8 @@ eafp_japan.2183 = { # 히토츠바시파 축출
 		}
 		ordered_scope_character = {
 			limit = {
+				is_character_alive = yes
+				has_variable = eafp_bakufu_office_position
 				is_bakufu_politician = yes
 				is_hitotsubashiha = yes
 				scope:target_character1 != THIS
@@ -3686,67 +3679,13 @@ eafp_japan.2183 = { # 히토츠바시파 축출
 		}
 		
 		scope:target_character1 = {
-			if = {
-				limit = { is_roju = yes }
-				save_bakufu_politician_mission = yes
-				remove_bakufu_politician_role_without_appointment = yes
-				ROOT = {
-					create_bakufu_politician_character = { POSITION = flag:roju FACTION_TRIGGER = is_nankiha FALLBACK_IDEOLOGY = ideology_traditionalist }
-				}
-			}
-			else_if = {
-				limit = { is_rojushuza = yes }
-				save_bakufu_politician_mission = yes
-				remove_bakufu_politician_role_without_appointment = yes
-				ROOT = {
-					create_bakufu_politician_character = { POSITION = flag:rojushuza FACTION_TRIGGER = is_nankiha FALLBACK_IDEOLOGY = ideology_traditionalist }
-				}
-			}
-			else = {
-				remove_bakufu_politician_role_without_appointment = yes
-			}
+			eafp_japan_replace_purged_politician = { FACTION_TRIGGER = is_nankiha FALLBACK_IDEOLOGY = ideology_traditionalist }
 		}
 		scope:target_character2 = {
-			if = {
-				limit = { is_roju = yes }
-				save_bakufu_politician_mission = yes
-				remove_bakufu_politician_role_without_appointment = yes
-				ROOT = {
-					create_bakufu_politician_character = { POSITION = flag:roju FACTION_TRIGGER = is_nankiha FALLBACK_IDEOLOGY = ideology_traditionalist }
-				}
-			}
-			else_if = {
-				limit = { is_rojushuza = yes }
-				save_bakufu_politician_mission = yes
-				remove_bakufu_politician_role_without_appointment = yes
-				ROOT = {
-					create_bakufu_politician_character = { POSITION = flag:rojushuza FACTION_TRIGGER = is_nankiha FALLBACK_IDEOLOGY = ideology_traditionalist }
-				}
-			}
-			else = {
-				remove_bakufu_politician_role_without_appointment = yes
-			}
+			eafp_japan_replace_purged_politician = { FACTION_TRIGGER = is_nankiha FALLBACK_IDEOLOGY = ideology_traditionalist }
 		}
 		scope:target_character3 = {
-			if = {
-				limit = { is_roju = yes }
-				save_bakufu_politician_mission = yes
-				remove_bakufu_politician_role_without_appointment = yes
-				ROOT = {
-					create_bakufu_politician_character = { POSITION = flag:roju FACTION_TRIGGER = is_nankiha FALLBACK_IDEOLOGY = ideology_traditionalist }
-				}
-			}
-			else_if = {
-				limit = { is_rojushuza = yes }
-				save_bakufu_politician_mission = yes
-				remove_bakufu_politician_role_without_appointment = yes
-				ROOT = {
-					create_bakufu_politician_character = { POSITION = flag:rojushuza FACTION_TRIGGER = is_nankiha FALLBACK_IDEOLOGY = ideology_traditionalist }
-				}
-			}
-			else = {
-				remove_bakufu_politician_role_without_appointment = yes
-			}
+			eafp_japan_replace_purged_politician = { FACTION_TRIGGER = is_nankiha FALLBACK_IDEOLOGY = ideology_traditionalist }
 		}
 	}
 
@@ -3777,12 +3716,22 @@ eafp_japan.2184 = { # 난키파 축출
 	duration = 3
 
 	trigger = {
+		eafp_japan_regional_active = yes
+		any_scope_character = {
+			is_character_alive = yes
+			has_variable = eafp_bakufu_office_position
+			is_bakufu_politician = yes
+			is_nankiha = yes
+			count >= 3
+		}
 	}
 
 	immediate = {
 		# 3명 선택
 		ordered_scope_character = {
 			limit = {
+				is_character_alive = yes
+				has_variable = eafp_bakufu_office_position
 				is_bakufu_politician = yes
 				is_nankiha = yes
 			}
@@ -3797,6 +3746,8 @@ eafp_japan.2184 = { # 난키파 축출
 		}
 		ordered_scope_character = {
 			limit = {
+				is_character_alive = yes
+				has_variable = eafp_bakufu_office_position
 				is_bakufu_politician = yes
 				is_nankiha = yes
 				scope:target_character1 != THIS
@@ -3812,6 +3763,8 @@ eafp_japan.2184 = { # 난키파 축출
 		}
 		ordered_scope_character = {
 			limit = {
+				is_character_alive = yes
+				has_variable = eafp_bakufu_office_position
 				is_bakufu_politician = yes
 				is_nankiha = yes
 				scope:target_character1 != THIS
@@ -3828,61 +3781,13 @@ eafp_japan.2184 = { # 난키파 축출
 		}
 		
 		scope:target_character1 = {
-			if = {
-				limit = { is_roju = yes }
-				remove_bakufu_politician_role_without_appointment = yes
-				ROOT = {
-					create_bakufu_politician_character = { POSITION = flag:roju FACTION_TRIGGER = is_hitotsubashiha FALLBACK_IDEOLOGY = ideology_mitogaku }
-				}
-			}
-			else_if = {
-				limit = { is_rojushuza = yes }
-				remove_bakufu_politician_role_without_appointment = yes
-				ROOT = {
-					create_bakufu_politician_character = { POSITION = flag:rojushuza FACTION_TRIGGER = is_hitotsubashiha FALLBACK_IDEOLOGY = ideology_mitogaku }
-				}
-			}
-			else = {
-				remove_bakufu_politician_role_without_appointment = yes
-			}
+			eafp_japan_replace_purged_politician = { FACTION_TRIGGER = is_hitotsubashiha FALLBACK_IDEOLOGY = ideology_mitogaku }
 		}
 		scope:target_character2 = {
-			if = {
-				limit = { is_roju = yes }
-				remove_bakufu_politician_role_without_appointment = yes
-				ROOT = {
-					create_bakufu_politician_character = { POSITION = flag:roju FACTION_TRIGGER = is_hitotsubashiha FALLBACK_IDEOLOGY = ideology_mitogaku }
-				}
-			}
-			else_if = {
-				limit = { is_rojushuza = yes }
-				remove_bakufu_politician_role_without_appointment = yes
-				ROOT = {
-					create_bakufu_politician_character = { POSITION = flag:rojushuza FACTION_TRIGGER = is_hitotsubashiha FALLBACK_IDEOLOGY = ideology_mitogaku }
-				}
-			}
-			else = {
-				remove_bakufu_politician_role_without_appointment = yes
-			}
+			eafp_japan_replace_purged_politician = { FACTION_TRIGGER = is_hitotsubashiha FALLBACK_IDEOLOGY = ideology_mitogaku }
 		}
 		scope:target_character3 = {
-			if = {
-				limit = { is_roju = yes }
-				remove_bakufu_politician_role_without_appointment = yes
-				ROOT = {
-					create_bakufu_politician_character = { POSITION = flag:roju FACTION_TRIGGER = is_hitotsubashiha FALLBACK_IDEOLOGY = ideology_mitogaku }
-				}
-			}
-			else_if = {
-				limit = { is_rojushuza = yes }
-				remove_bakufu_politician_role_without_appointment = yes
-				ROOT = {
-					create_bakufu_politician_character = { POSITION = flag:rojushuza FACTION_TRIGGER = is_hitotsubashiha FALLBACK_IDEOLOGY = ideology_mitogaku }
-				}
-			}
-			else = {
-				remove_bakufu_politician_role_without_appointment = yes
-			}
+			eafp_japan_replace_purged_politician = { FACTION_TRIGGER = is_hitotsubashiha FALLBACK_IDEOLOGY = ideology_mitogaku }
 		}
 	}
 
@@ -3913,7 +3818,11 @@ eafp_japan.2401 = { # 전습대
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 
 	trigger = {
-		has_modifier = western_military_consultant
+		eafp_kobu_active = yes
+		OR = {
+			has_modifier = western_military_consultant
+			has_technology_researched = napoleonic_warfare
+		}
 		ig:ig_armed_forces = {
 			OR = {
 				has_ideology = ideology:ideology_hierarchic
@@ -4010,6 +3919,21 @@ eafp_japan.4002 = { # 류큐의 개항
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 
 	trigger = {
+		c:JAP ?= THIS
+		exists = c:RYU
+		c:RYU ?= {
+			is_subject_of = ROOT
+			NOT = { has_law_or_variant = law_type:law_free_trade }
+		}
+	}
+
+	cancellation_trigger = {
+		NOT = {
+			scope:ryu_scope ?= {
+				is_subject_of = ROOT
+				NOT = { has_law_or_variant = law_type:law_free_trade }
+			}
+		}
 	}
 
 	immediate = {
@@ -4020,8 +3944,14 @@ eafp_japan.4002 = { # 류큐의 개항
 
 	option = {
 		name = eafp_japan.4002.a
-		c:RYU = {
-			activate_law = law_type:law_free_trade
+		scope:ryu_scope ?= {
+			if = {
+				limit = {
+					is_subject_of = ROOT
+					NOT = { has_law_or_variant = law_type:law_free_trade }
+				}
+				activate_law = law_type:law_free_trade
+			}
 		}
 	}
 }
@@ -4047,6 +3977,7 @@ eafp_japan.4004 = { # 외국인의 후지산 등반
 	trigger = {
 		has_journal_entry = je_meiji_restoration
 		any_country = {
+			NOT = { THIS = ROOT }
 			country_rank >= rank_value:great_power
 			has_interest_marker_in_region = region_northeast_asia
 		}
@@ -4057,6 +3988,7 @@ eafp_japan.4004 = { # 외국인의 후지산 등반
 	immediate = {
 		random_country = {
 			limit = {
+				NOT = { THIS = ROOT }
 				country_rank >= rank_value:great_power
 				has_interest_marker_in_region = region_northeast_asia
 			}

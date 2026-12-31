@@ -33,8 +33,25 @@ REPLACE:JAP_character_generate_new_daimyo = { # Fired on_character_death
 		limit = {
 			# var:daimyo_var ?= s:STATE_KANSAI
 			var:daimyo_han_var ?= flag:kishu #수정: 선대의 번에 해당하는 후임 생성.
+			exists = s:STATE_KANSAI.region_state:JAP
+			NOT = { has_global_variable = japan_daimyo_abolished }
+			s:STATE_KANSAI = { NOT = { has_variable = eafp_japan_han_abolished } }
 		}
-		JAP_character_generate_kishu_daimyo = yes
+		save_temporary_scope_as = eafp_kishu_predecessor
+		if = {
+			limit = {
+				owner = {
+					NOT = {
+						any_scope_character = {
+							NOT = { THIS = scope:eafp_kishu_predecessor }
+							is_character_alive = yes
+							var:daimyo_han_var ?= flag:kishu
+						}
+					}
+				}
+			}
+			JAP_character_generate_kishu_daimyo = yes
+		}
 	}
 	if = {
 		limit = {
@@ -369,58 +386,39 @@ REPLACE:JAP_character_generate_kishu_daimyo = { # Owner = country, ROOT = predec
 	owner = {
 		if = {
 			limit = {
-				s:STATE_KANSAI ?= {
-					var:daimyo_chain_id = 0
-				}
+				s:STATE_KANSAI ?= { var:daimyo_chain_id = 0 }
 				game_date >= 1820.6.8
+				NOT = { is_template_used = JAP_tokugawa_narikatsu }
 			}
-			create_character = {
-				template = JAP_tokugawa_narikatsu
-			}
+			create_character = { template = JAP_tokugawa_narikatsu }
+			s:STATE_KANSAI = { set_variable = { name = daimyo_chain_id value = 1 } }
 		}
 		else_if = {
 			limit = {
-				s:STATE_KANSAI ?= {
-					var:daimyo_chain_id = 1
-				}
+				s:STATE_KANSAI ?= { var:daimyo_chain_id = 1 }
+				eafp_japan_shogun_candidate_available = { TEMPLATE = JAP_iemochi_tokugawa BIRTH_DATE = 1846.7.16 }
 			}
-			if = {
-				limit = {
-					game_date >= 1846.7.16
-					NOT = {
-						any_scope_character = {
-							has_template = JAP_iemochi_tokugawa
-						}
-					}
+			eafp_japan_prepare_shogun_candidate = { TEMPLATE = JAP_iemochi_tokugawa BIRTH_DATE = 1846.7.16 CANDIDATE = eafp_kishu_successor }
+			scope:eafp_kishu_successor ?= {
+				if = {
+					limit = { NOT = { has_role_of_type = magnate } }
+					add_character_role = character_role_magnate
 				}
-				create_character = {
-					template = JAP_iemochi_tokugawa
-				}
+				set_variable = { name = daimyo_var value = s:STATE_KANSAI }
+				set_variable = { name = daimyo_han_var value = flag:kishu }
+				designate_as_shinpan_daimyo = yes
+				s:STATE_KANSAI = { set_variable = { name = daimyo_chain_id value = 2 } }
 			}
-			else_if = {
-				limit = {
-					game_date >= 1844.3.1
-				}
-				create_character = {
-					template = JAP_tokugawa_mochitsugu
-				}
-			}
+			clear_saved_scope = eafp_kishu_successor
 		}
 		else_if = {
 			limit = {
-				s:STATE_KANSAI ?= {
-					var:daimyo_chain_id = 2
-				}
+				s:STATE_KANSAI ?= { var:daimyo_chain_id >= 1 var:daimyo_chain_id <= 2 }
 				game_date >= 1844.3.1
-				NOT = {
-					any_scope_character = {
-						has_template = JAP_tokugawa_mochitsugu
-					}
-				}
+				NOT = { is_template_used = JAP_tokugawa_mochitsugu }
 			}
-			create_character = {
-				template = JAP_tokugawa_mochitsugu
-			}
+			create_character = { template = JAP_tokugawa_mochitsugu }
+			s:STATE_KANSAI = { set_variable = { name = daimyo_chain_id value = 3 } }
 		}
 		else = { # Kishu people were typically Landowners
 			create_character = {
@@ -446,9 +444,7 @@ REPLACE:JAP_character_generate_kishu_daimyo = { # Owner = country, ROOT = predec
 				}
 			}
 		}
-		s:STATE_KANSAI ?= {
-			change_variable = { name = daimyo_chain_id add = 1 }
-		}
+		# 역사 후보가 태어나기 전의 임시 번주는 순번을 소모하지 않는다.
 	}
 }
 
@@ -908,6 +904,8 @@ REPLACE:JAP_state_generate_new_daimyo = { # Generates new daimyo for the state
 	if = {
 		limit = {
 			this.state_region ?= s:STATE_KANSAI
+			NOT = { has_global_variable = japan_daimyo_abolished }
+			s:STATE_KANSAI = { NOT = { has_variable = eafp_japan_han_abolished } }
 			#추가: 같은 주의 다른 번주가 있어도 해당 번이 공석이면 복구.
 			owner = {
 				NOT = {

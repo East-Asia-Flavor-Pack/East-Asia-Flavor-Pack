@@ -34,6 +34,25 @@
 			}
 		}
 		effect = {
+			scope:target = { save_scope_as = opium_wars_target_country }
+			# 5일 뒤의 후속 사건에도 종결 시점의 투자권 양보를 전달한다.
+			if = {
+				limit = {
+					has_treaty_foreign_investment_rights_with = { TARGET = scope:target }
+					NOR = {
+						scope:target = { has_law_or_variant = law_type:law_free_trade }
+						any_scope_state = {
+							is_treaty_port = yes
+							state_region = { any_scope_state = { owner = scope:target } }
+						}
+					}
+				}
+				save_scope_as = eafp_opium_investor
+			}
+			if = {
+				limit = { NOT = { has_journal_entry = je_first_opium_war } }
+				remove_variable = opium_wars_aggressor
+			}
 			trigger_event = {
 				id = opium_wars.5
 				days = 5
@@ -106,7 +125,10 @@
 		effect = {
 			custom_tooltip = {
 				text = opium_wars_fail_invalid_tt
-				remove_variable = opium_wars_aggressor
+				if = {
+					limit = { NOT = { has_journal_entry = je_first_opium_war } }
+					remove_variable = opium_wars_aggressor
+				}
 			}
 		}
 	}
@@ -120,7 +142,10 @@
 		effect = {
 			custom_tooltip = {
 				text = opium_wars_fail_invalid_tt
-				remove_variable = opium_wars_aggressor
+				if = {
+					limit = { NOT = { has_journal_entry = je_first_opium_war } }
+					remove_variable = opium_wars_aggressor
+				}
 			}
 		}
 	}
@@ -136,7 +161,12 @@
 			}
 		}
 		effect = {
-			hidden_effect = { remove_variable = opium_wars_aggressor }
+			hidden_effect = {
+				if = {
+					limit = { NOT = { has_journal_entry = je_first_opium_war } }
+					remove_variable = opium_wars_aggressor
+				}
+			}
 			custom_tooltip = NO_EFFECTS
 		}
 	}

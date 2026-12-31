@@ -7,70 +7,54 @@ chi_war_dynamism.1 = { # 아직 변화 요인 있고 조건 만족하면 주 소
 	hidden = yes
 
 	immediate = {
-		if = {
-			limit = {
-				exists = ROOT
-				has_journal_entry = je_reunify_china
-				exists = scope:target_state
-				scope:target_state = {
-					NOT = { owner = ROOT }
-					controller = ROOT
-					any_neighbouring_state = { owner = ROOT }
+		scope:target_state ?= {
+			if = {
+				limit = {
+					var:eafp_seizure_claimant ?= ROOT
+					has_variable = eafp_seizure_id
+					var:eafp_seizure_id = scope:eafp_seizure_id
 				}
-			}
-			scope:target_state = {
+				remove_variable = eafp_seizure_claimant
+				remove_variable = eafp_seizure_id
 				if = {
 					limit = {
-						has_variable_list = chi_war_dynamism_varlist
-						is_target_in_variable_list = {
-							name = chi_war_dynamism_varlist
-							target = scope:target_state.controller
+						ROOT = {
+							has_journal_entry = je_reunify_china
+							eafp_chi_war_dynamism_target_owner_trigger = yes
 						}
+						eafp_chi_war_dynamism_seizable_state_trigger = { ACTOR = ROOT }
 					}
-					clear_variable_list = chi_war_dynamism_varlist
+					owner = { save_scope_as = state_owner }
+					controller = { save_scope_as = state_controller }
 					if = {
-						limit = {
-							controller = {
-								OR = {
-									THIS = c:CHI
-									country_has_primary_culture = cu:han
-								}
-								has_war_with = scope:target_state.owner
-							}
-							any_neighbouring_state = { owner = scope:target_state.controller }
-						}
-						owner = { save_scope_as = state_owner }
-						controller = { save_scope_as = state_controller }
+						limit = { has_claim_by = scope:state_controller }
 						if = {
-							limit = { has_claim_by = scope:state_controller }
-							if = {
-								limit = { is_incorporated = yes }
-								set_state_owner = scope:state_controller
-								set_state_type = incorporated
-								state_region = { add_claim = scope:state_owner }
-							}
-							else = {
-								set_state_owner = scope:state_controller
-								set_state_type = incorporated
-							}
+							limit = { is_incorporated = yes }
+							set_state_owner = scope:state_controller
+							set_state_type = incorporated
+							state_region = { add_claim = scope:state_owner }
 						}
 						else = {
-							if = {
-								limit = { is_incorporated = yes }
-								set_state_owner = scope:state_controller
-								set_state_type = unincorporated
-								state_region = { add_claim = scope:state_owner }
-							}
-							else = {
-								set_state_owner = scope:state_controller
-								set_state_type = unincorporated
-							}
+							set_state_owner = scope:state_controller
+							set_state_type = incorporated
 						}
 					}
+					else = {
+						if = {
+							limit = { is_incorporated = yes }
+							set_state_owner = scope:state_controller
+							set_state_type = unincorporated
+							state_region = { add_claim = scope:state_owner }
+						}
+						else = {
+							set_state_owner = scope:state_controller
+							set_state_type = unincorporated
+						}
+					}
+					scope:state_owner ?= { trigger_event = { id = chi_war_dynamism.2 } }
+					scope:state_controller ?= { trigger_event = { id = chi_war_dynamism.3 } }
 				}
 			}
-			scope:state_owner = { trigger_event = { id = chi_war_dynamism.2 } }
-			scope:state_controller = { trigger_event = { id = chi_war_dynamism.3 } }
 		}
 	}
 }

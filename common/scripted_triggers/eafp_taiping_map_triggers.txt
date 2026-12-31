@@ -58,3 +58,86 @@ eafp_taiping_map_counts_for_chi = {
 		eafp_taiping_map_chi_occupied = yes
 	}
 }
+
+# 배상제회 최초 거점과 확산 후보에서 공통으로 제외하는 지역.
+eafp_taiping_cult_region = {
+	is_capital = no
+	state_region = {
+		OR = {
+			is_homeland = cu:han
+			is_homeland = cu:hakka
+		}
+	}
+	NOR = {
+		state_region = s:STATE_YUNNAN
+		state_region = s:STATE_GUIZHOU
+		state_region = s:STATE_SICHUAN
+		state_region = s:STATE_CHONGQING
+	}
+}
+
+eafp_taiping_first_cult_state = {
+	eafp_taiping_cult_region = yes
+	NOT = { state_region = s:STATE_FORMOSA }
+	is_incorporated = yes
+	region = sr:region_south_china
+	religion_percent_state = {
+		target = rel:protestant
+		value >= 0.01
+	}
+	turmoil > 0.15
+}
+
+eafp_taiping_cult_destination = {
+	owner = ROOT
+	eafp_taiping_cult_region = yes
+	NOT = { has_variable = cult_center }
+}
+
+eafp_taiping_cult_source = {
+	has_modifier = god_worshippers
+	religion_percent_state = {
+		target = rel:protestant
+		value >= 0.01
+	}
+	any_neighbouring_state = { eafp_taiping_cult_destination = yes }
+}
+
+eafp_taiping_defection_candidate = {
+	is_capital = no
+	region = sr:region_south_china
+	NOR = {
+		has_variable = cult_center
+		state_region = { is_homeland = cu:manchu }
+		state_region = s:STATE_YUNNAN
+		state_region = s:STATE_GUIZHOU
+		state_region = s:STATE_SICHUAN
+		state_region = s:STATE_CHONGQING
+	}
+	any_neighbouring_state = {
+		owner = c:TPG
+		has_variable = cult_center
+	}
+}
+
+eafp_taiping_capital_candidate = {
+	owner = controller
+	OR = {
+		is_in_geographic_region = geographic_region_china_proper
+		state_region = s:STATE_FORMOSA
+	}
+}
+
+# 청의 소멸 또는 중국 분열은 준비·교전·휴전 중 모두 최종 승리다.
+eafp_taiping_victory = {
+	OR = {
+		custom_tooltip = {
+			text = china_destroyed
+			hidden_trigger = { NOT = { exists = c:CHI } }
+		}
+		custom_tooltip = {
+			text = china_shatters_tt
+			has_global_variable = china_shatters
+		}
+	}
+}

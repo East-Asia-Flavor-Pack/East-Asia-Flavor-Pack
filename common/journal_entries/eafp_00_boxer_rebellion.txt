@@ -15,6 +15,12 @@
 je_boxer_rebellion_pre = {
 	activation_description = {
 		has_journal_entry = je_warlord_china
+		any_scope_state = {
+			is_capital = no
+			is_coastal = yes
+			region = sr:region_north_china
+			state_region = { is_homeland = cu:han }
+		}
 				OR = {
 					has_technology_researched = political_agitation
 					AND = {
@@ -48,6 +54,12 @@ je_boxer_rebellion_pre = {
 
 	possible = {
 		has_journal_entry = je_warlord_china
+		any_scope_state = {
+			is_capital = no
+			is_coastal = yes
+			region = sr:region_north_china
+			state_region = { is_homeland = cu:han }
+		}
 		OR = {
 			has_technology_researched = political_agitation
 			AND = {
@@ -99,9 +111,26 @@ je_boxer_rebellion_pre = {
 				has_global_variable = china_shatters
 				is_country_alive = no
 				NOT = { c:CHI ?= THIS }
+				NOT = {
+					any_scope_state = {
+						OR = {
+							has_modifier = boxer_presence
+							has_modifier = boxer_agitation
+						}
+					}
+				}
 			}
 		}
-		effect = { eafp_boxer_rebellion_cleanup = yes }
+		effect = {
+			eafp_boxer_rebellion_cleanup = yes
+			if = {
+				limit = {
+					c:CHI ?= THIS
+					NOT = { has_global_variable = china_shatters }
+				}
+				remove_global_variable = boxer_rebellion_happened
+			}
+		}
 	}
 
 	on_monthly_pulse = {

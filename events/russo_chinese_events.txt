@@ -31,36 +31,21 @@ russo_chinese.1 = {
 		s:STATE_OUTER_MANCHURIA ?= {
 			random_scope_state = {
 				limit = {
-					# scope:china_scope ?= owner
-					OR = { # 추가, 정군부일때 조건
-						scope:china_scope ?= owner
-						owner = {
-							is_subject_type = subject_type_military_headquarters_china
-							is_subject_of_and_not_being_freed = scope:donor_scope
-						}
-					}
+					eafp_qing_border_state = { PARTNER = scope:china_scope }
 				}
 				save_scope_as = outer_manchuria_scope
 			}
 		}
 	}
 
+	cancellation_trigger = {
+		NOT = { scope:outer_manchuria_scope ?= { eafp_qing_border_state = { PARTNER = scope:china_scope } } }
+	}
+
 	option = {
 		name = russo_chinese.1.a
 		default_option = yes
-		if = {
-			limit = {
-				scope:china_scope ?= {
-					owes_obligation_to = c:RUS
-				}
-			}
-			scope:china_scope ?= {
-				set_owes_obligation_to = {
-					country = c:RUS
-					setting = no
-				}
-			}
-		}
+		eafp_redeem_border_obligation = yes
 		custom_tooltip = {
 			text = treaty_of_beijing_tt
 			# 추가. 주 옮기기 전에 청나라에 옮김.
@@ -97,19 +82,7 @@ russo_chinese.1 = {
 
 	option = {
 		name = russo_chinese.1.b
-		if = {
-			limit = {
-				scope:china_scope = {
-					owes_obligation_to = c:RUS
-				}
-			}
-			scope:china_scope = {
-				set_owes_obligation_to = {
-					country = c:RUS
-					setting = no
-				}
-			}
-		}
+		eafp_redeem_border_obligation = yes
 		custom_tooltip = {
 			text = treaty_of_beijing_tt
 			# 추가. 주 옮기기 전에 청나라에 옮김.
@@ -147,7 +120,7 @@ russo_chinese.1 = {
 
 russo_chinese.2 = {
 	type = country_event
-	placement = scope:ili_scope
+	placement = scope:eafp_protocol_state
 
 	title = russo_chinese.2.t
 	desc = russo_chinese.2.d
@@ -173,44 +146,23 @@ russo_chinese.2 = {
 		}
 		s:STATE_KIRGHIZIA = {
 			random_scope_state = {
-				limit = {
-					# scope:china_scope ?= owner
-					OR = { # 추가, 정군부일때 조건
-						scope:china_scope ?= owner
-						owner = {
-							is_subject_type = subject_type_military_headquarters_china
-							is_subject_of_and_not_being_freed = scope:donor_scope
-						}
-					}				}
+				limit = { eafp_qing_border_state = { PARTNER = scope:china_scope } }
 				save_scope_as = kirghizia_scope
+				save_scope_as = eafp_protocol_state
 			}
 		}
 		s:STATE_ALTAI = {
 			random_scope_state = {
-				limit = {
-					# scope:china_scope ?= owner
-					OR = { # 추가, 정군부일때 조건
-						scope:china_scope ?= owner
-						owner = {
-							is_subject_type = subject_type_military_headquarters_china
-							is_subject_of_and_not_being_freed = scope:donor_scope
-						}
-					}				}
+				limit = { eafp_qing_border_state = { PARTNER = scope:china_scope } }
 				save_scope_as = tomsk_scope
+				save_scope_as = eafp_protocol_state
 			}
 		}
 		s:STATE_JETISY = {
 			random_scope_state = {
-				limit = {
-					# scope:china_scope ?= owner
-					OR = { # 추가, 정군부일때 조건
-						scope:china_scope ?= owner
-						owner = {
-							is_subject_type = subject_type_military_headquarters_china
-							is_subject_of_and_not_being_freed = scope:donor_scope
-						}
-					}				}
+				limit = { eafp_qing_border_state = { PARTNER = scope:china_scope } }
 				save_scope_as = ili_scope
+				save_scope_as = eafp_protocol_state
 			}
 		}
 		random_country_in_central_asia = {
@@ -222,28 +174,24 @@ russo_chinese.2 = {
 		}
 	}
 
+	cancellation_trigger = {
+		NOR = {
+			scope:tomsk_scope ?= { eafp_qing_border_state = { PARTNER = scope:china_scope } }
+			scope:ili_scope ?= { eafp_qing_border_state = { PARTNER = scope:china_scope } }
+			scope:kirghizia_scope ?= { eafp_qing_border_state = { PARTNER = scope:china_scope } }
+		}
+	}
+
 	option = {
-		name = russo_chinese.2.a
+		name = eafp_russo_chinese.2.a
 		default_option = yes
 		trigger = {
 			OR = {
-				exists = scope:tomsk_scope
-				exists = scope:ili_scope
+				scope:tomsk_scope ?= { eafp_qing_border_state = { PARTNER = scope:china_scope } }
+				scope:ili_scope ?= { eafp_qing_border_state = { PARTNER = scope:china_scope } }
 			}
 		}
-		if = {
-			limit = {
-				scope:china_scope = {
-					owes_obligation_to = c:RUS
-				}
-			}
-			scope:china_scope = {
-				set_owes_obligation_to = {
-					country = c:RUS
-					setting = no
-				}
-			}
-		}
+		eafp_redeem_border_obligation = yes
 		chuguchak_protocol_treaty = yes
 	}
 
@@ -251,55 +199,35 @@ russo_chinese.2 = {
 		name = russo_chinese.2.b
 		default_option = yes
 		trigger = {
-			exists = scope:kirghizia_scope
+			scope:kirghizia_scope ?= { eafp_qing_border_state = { PARTNER = scope:china_scope } }
 			OR = {
 				any_scope_state = {
 					state_region = s:STATE_KIRGHIZIA
 				}
 				NOR = {
-					exists = scope:tomsk_scope
-					exists = scope:ili_scope
+					scope:tomsk_scope ?= { eafp_qing_border_state = { PARTNER = scope:china_scope } }
+					scope:ili_scope ?= { eafp_qing_border_state = { PARTNER = scope:china_scope } }
 				}
 			}
 		}
-		if = {
-			limit = {
-				scope:china_scope = {
-					owes_obligation_to = c:RUS
-				}
-			}
-			scope:china_scope = {
-				set_owes_obligation_to = {
-					country = c:RUS
-					setting = no
-				}
-			}
-		}
+		eafp_redeem_border_obligation = yes
 		chuguchak_protocol_treaty_with_kirghizia = yes
 	}
 
 	option = {
 		name = russo_chinese.2.c
 		trigger = {
-			exists = scope:kirgiz_scope
-		}
-		if = {
-			limit = {
-				c:CHI ?= {
-					owes_obligation_to = c:RUS
-				}
+			scope:kirgiz_scope ?= {
+				is_subject_of = c:RUS
+				country_has_primary_culture = cu:kirgiz
 			}
-			c:CHI ?= {
-				set_owes_obligation_to = {
-					country = c:RUS
-					setting = no
-				}
-			}
+			scope:kirghizia_scope ?= { eafp_qing_border_state = { PARTNER = scope:china_scope } }
 		}
+		eafp_redeem_border_obligation = yes
 		chuguchak_protocol_treaty = yes
 		if = {
 			limit = {
-				exists = scope:kirghizia_scope
+				scope:kirghizia_scope ?= { eafp_qing_border_state = { PARTNER = scope:china_scope } }
 			}
 			custom_tooltip = {
 				text = chuguchak_protocol_kirgiz_tt
@@ -422,7 +350,7 @@ russo_chinese.3 = {
 				origin = ROOT
 				culture = cu:russian
 			}
- 			add_loyalists = {
+			add_loyalists_in_state = {
  				value = large_radicals
  				strata = upper
  			}
@@ -459,23 +387,21 @@ russo_chinese.4 = {
 		s:STATE_AMUR ?= {
 			random_scope_state = {
 				limit = {
-					# scope:china_scope ?= owner
-					OR = { # 추가, 정군부일때 조건
-						scope:china_scope ?= owner
-						owner = {
-							is_subject_type = subject_type_military_headquarters_china
-							is_subject_of_and_not_being_freed = scope:donor_scope
-						}
-					}
+					eafp_qing_border_state = { PARTNER = scope:china_scope }
 				}
 				save_scope_as = amur_scope
 			}
 		}
 	}
 
+	cancellation_trigger = {
+		NOT = { scope:amur_scope ?= { eafp_qing_border_state = { PARTNER = scope:china_scope } } }
+	}
+
 	option = {
 		name = russo_chinese.4.a
 		default_option = yes
+		eafp_redeem_border_obligation = yes
 		custom_tooltip = {
 			text = treaty_of_aigun_tt
 				# 추가. 주 옮기기 전에 청나라에 옮김.

@@ -57,6 +57,10 @@ gg_korea.2 = { # Donghak Rebellion
 
 	duration = 3
 
+	cancellation_trigger = {
+		NOT = { scope:revolution_movement.civil_war ?= scope:ongoing_revolution }
+	}
+
 	immediate = {
 		ig:ig_rural_folk ?= {
 			save_scope_as = donghak_scope
@@ -64,14 +68,13 @@ gg_korea.2 = { # Donghak Rebellion
 		random_political_movement = {
 			limit = {
 				is_insurrectionary = yes
+				civil_war ?= { is_civil_war_type = revolution }
 				any_influenced_interest_group = {
 					is_interest_group_type = ig_rural_folk
 				}
 			}
 			save_scope_as = revolution_movement
-		}
-		random_civil_war = {
-			save_scope_as = ongoing_revolution
+			civil_war = { save_scope_as = ongoing_revolution }
 		}
 		ordered_interest_group = {
 			limit = {
@@ -639,26 +642,10 @@ gg_korea.8 = { # Sino-Japanese War - for Japan
 
 	duration = 3
 
-	trigger = {
-
-	}
+	trigger = { eafp_kor_intervention_demand_valid = yes }
+	cancellation_trigger = { eafp_kor_intervention_demand_valid = no }
 
 	immediate = {
-		c:KOR ?= {
-			save_scope_as = korea_scope
-		}
-		random_country = {
-			limit = {
-				any_subject_or_below = {
-					c:KOR ?= this
-				}
-				OR = {
-					country_has_primary_culture = cu:han
-					country_has_primary_culture = cu:manchu
-				}
-			}
-			save_scope_as = china_scope
-		}
 		c:KOR ?= {
 			ig:ig_industrialists ?= {
 				leader = {
@@ -694,34 +681,40 @@ gg_korea.8 = { # Sino-Japanese War - for Japan
 	option = {
 		name = gg_korea.8.a
 		default_option = yes
-		change_relations = {
-			country = scope:china_scope
-			value = -30
-		}
-		custom_tooltip = {
-			text = china_demanded_to_cede_korea_tt
-			scope:china_scope = {
-				trigger_event = { id = gg_korea.9 }
+		if = {
+			limit = { eafp_kor_intervention_demand_valid = yes }
+			change_relations = {
+				country = scope:china_scope
+				value = -30
 			}
-		}
-		scope:china_scope ?= {
-			create_diplomatic_catalyst = {
-				type = catalyst_event_negative
-				target = root
+			custom_tooltip = {
+				text = china_demanded_to_cede_korea_tt
+				scope:china_scope = {
+					trigger_event = { id = gg_korea.9 }
+				}
+			}
+			scope:china_scope ?= {
+				create_diplomatic_catalyst = {
+					type = catalyst_event_negative
+					target = root
+				}
 			}
 		}
 	}
 
 	option = {
 		name = gg_korea.8.b
-		change_relations = {
-			country = scope:china_scope
-			value = 10
-		}
-		scope:china_scope ?= {
-			create_diplomatic_catalyst = {
-				type = catalyst_event_positive
-				target = root
+		if = {
+			limit = { eafp_kor_intervention_demand_valid = yes }
+			change_relations = {
+				country = scope:china_scope
+				value = 10
+			}
+			scope:china_scope ?= {
+				create_diplomatic_catalyst = {
+					type = catalyst_event_positive
+					target = root
+				}
 			}
 		}
 	}
@@ -753,124 +746,123 @@ gg_korea.9 = { # Sino-Japanese War - for China
 
 	duration = 3
 
-	trigger = {
-
-	}
-
-	immediate = {
-		c:JAP ?= {
-			save_scope_as = japan_scope
-		}
-	}
+	trigger = { eafp_kor_intervention_demand_valid = yes }
+	cancellation_trigger = { eafp_kor_intervention_demand_valid = no }
 
 	option = {
 		name = gg_korea.9.a
 		default_option = yes
 		if = {
-			limit = {
+			limit = { eafp_kor_intervention_demand_valid = yes }
+			if = {
+				limit = {
+					scope:korea_scope = {
+						has_diplomatic_pact = {
+							who = scope:china_scope
+							type = tributary
+						}
+					}
+				}
 				scope:korea_scope = {
-					has_diplomatic_pact = {
-						who = scope:china_scope
+					remove_diplomatic_pact = {
+						country = scope:china_scope
 						type = tributary
 					}
 				}
 			}
-			scope:korea_scope = {
-				remove_diplomatic_pact = {
-					country = scope:china_scope
-					type = tributary
+			if = {
+				limit = {
+					scope:korea_scope = {
+						has_diplomatic_pact = {
+							who = scope:china_scope
+							type = vassal
+						}
+					}
 				}
-			}
-		}
-		if = {
-			limit = {
 				scope:korea_scope = {
-					has_diplomatic_pact = {
-						who = scope:china_scope
+					remove_diplomatic_pact = {
+						country = scope:china_scope
 						type = vassal
 					}
 				}
 			}
-			scope:korea_scope = {
-				remove_diplomatic_pact = {
-					country = scope:china_scope
-					type = vassal
+			if = {
+				limit = {
+					scope:korea_scope = {
+						has_diplomatic_pact = {
+							who = scope:china_scope
+							type = protectorate
+						}
+					}
 				}
-			}
-		}
-		if = {
-			limit = {
 				scope:korea_scope = {
-					has_diplomatic_pact = {
-						who = scope:china_scope
+					remove_diplomatic_pact = {
+						country = scope:china_scope
 						type = protectorate
 					}
 				}
 			}
-			scope:korea_scope = {
-				remove_diplomatic_pact = {
-					country = scope:china_scope
-					type = protectorate
+			if = {
+				limit = {
+					scope:korea_scope = {
+						has_diplomatic_pact = {
+							who = scope:china_scope
+							type = puppet
+						}
+					}
 				}
-			}
-		}
-		if = {
-			limit = {
 				scope:korea_scope = {
-					has_diplomatic_pact = {
-						who = scope:china_scope
+					remove_diplomatic_pact = {
+						country = scope:china_scope
 						type = puppet
 					}
 				}
 			}
-			scope:korea_scope = {
-				remove_diplomatic_pact = {
-					country = scope:china_scope
-					type = puppet
+			if = {
+				limit = {
+					scope:korea_scope = {
+						has_diplomatic_pact = {
+							who = scope:china_scope
+							type = dominion
+						}
+					}
 				}
-			}
-		}
-		if = {
-			limit = {
 				scope:korea_scope = {
-					has_diplomatic_pact = {
-						who = scope:china_scope
+					remove_diplomatic_pact = {
+						country = scope:china_scope
 						type = dominion
 					}
 				}
 			}
-			scope:korea_scope = {
-				remove_diplomatic_pact = {
-					country = scope:china_scope
-					type = dominion
+			scope:korea_scope ?= {
+				create_diplomatic_catalyst = {
+					type = catalyst_event_negative
+					target = root
 				}
-			}
-		}
-		scope:korea_scope ?= {
-			create_diplomatic_catalyst = {
-				type = catalyst_event_negative
-				target = root
 			}
 		}
 	}
 
 	option = {
 		name = gg_korea.9.b
-		change_relations = {
-			country = c:JAP
-			value = -50
-		}
-		c:JAP ?= {
-			set_secret_goal = {
-				country = ROOT
-				secret_goal = conquer
+		if = {
+			limit = { eafp_kor_intervention_demand_valid = yes }
+			change_relations = {
+				country = c:JAP
+				value = -50
 			}
-			create_diplomatic_catalyst = {
-				type = catalyst_event_negative
-				target = root
+			c:JAP ?= {
+				set_secret_goal = {
+					country = ROOT
+					secret_goal = conquer
+				}
+				create_diplomatic_catalyst = {
+					type = catalyst_event_negative
+					target = root
+				}
 			}
+			set_global_variable = sino_japanese_war
 		}
-		set_global_variable = sino_japanese_war
 	}
 }
 
@@ -897,39 +889,44 @@ gg_korea.101 = { # gg_korea.3에서.
 
 	duration = 3
 
-	immediate = {
-		
-	}
+	trigger = { eafp_kor_choi_trial_valid = yes }
+	cancellation_trigger = { eafp_kor_choi_trial_valid = no }
 
 	option = {
 		name = gg_korea.101.a
 		default_option = yes
-		custom_tooltip = {
-			text = gg_korea.101.tta
-			set_variable = jeu_executed
-		}
-		scope:choi_je_woo_scope = {
-			kill_character = yes
-		}
-		scope:choi_je_woo_state = {
-			add_radicals_in_state = {
-				value = small_radicals
-				pop_type = peasants
+		if = {
+			limit = { eafp_kor_choi_trial_valid = yes }
+			custom_tooltip = {
+				text = gg_korea.101.tta
+				set_variable = jeu_executed
+			}
+			scope:choi_je_woo_scope = {
+				kill_character = yes
+			}
+			scope:choi_je_woo_state = {
+				add_radicals_in_state = {
+					value = small_radicals
+					pop_type = peasants
+				}
 			}
 		}
 	}
 
 	option = {
 		name = gg_korea.101.b
-		custom_tooltip = {
-			text = gg_korea.101.ttb
-			set_variable = jeu_released 
-		}
-		ig:ig_landowners = {
-			add_modifier = {
-				name = modifier_donghak_cult_presence
-				days = normal_modifier_time
-				is_decaying = yes
+		if = {
+			limit = { eafp_kor_choi_trial_valid = yes }
+			custom_tooltip = {
+				text = gg_korea.101.ttb
+				set_variable = jeu_released
+			}
+			ig:ig_landowners = {
+				add_modifier = {
+					name = modifier_donghak_cult_presence
+					days = normal_modifier_time
+					is_decaying = yes
+				}
 			}
 		}
 	}

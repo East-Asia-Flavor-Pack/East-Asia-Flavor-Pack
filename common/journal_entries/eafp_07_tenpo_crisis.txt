@@ -102,51 +102,60 @@ REPLACE:je_tenpo_crisis = {
 		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
 		flags = { timeout }
 		effect = {
-			trigger_event = {
-				id = tenpo_events.4
-				popup = yes
+			if = {
+				limit = { any_scope_character = { is_bakufu_politician = yes is_character_alive = yes } }
+				trigger_event = { id = tenpo_events.4 popup = yes }
+			}
+			else = {
+				# 문책할 막각이 없으면 기본 실패 불이익만 적용한다.
+				add_modifier = { name = modifier_tenpo_fail days = normal_modifier_time }
 			}
 			hidden_effect = {
 				remove_variable = tenpo_gdp_goal
 			}
-
-	}
+		}
 		event_outcome_effect_desc = {
 			header = tenpo_events.4.a
 			effect = {
-				custom_tooltip = eafp_tenpo_bakufu_exile_tt
-				add_modifier = {
-					name = modifier_tenpo_fail
-					days = normal_modifier_time
+				if = {
+					limit = { any_scope_character = { is_bakufu_politician = yes is_character_alive = yes } }
+					custom_tooltip = eafp_tenpo_bakufu_exile_tt
+					add_modifier = {
+						name = modifier_tenpo_fail
+						days = normal_modifier_time
+					}
 				}
 			}
 		}
 		event_outcome_effect_desc = {
 			header = tenpo_events.4.b
 			effect = {
-				custom_tooltip = eafp_tenpo_bakufu_exile_tt
-				custom_tooltip = eafp_tenpo_repeal_ordinance_tt
 				if = {
-					limit = { has_law_or_variant = law_type:law_strict_edo_system }
-					activate_law = law_type:law_intermediate_edo_system
-					add_radicals = { pop_type = aristocrats value = medium_radicals }
-					add_loyalists = { pop_type = shopkeepers value = medium_radicals }
-				}
-				else_if = {
-					limit = { has_law_or_variant = law_type:law_lax_edo_system }
-					activate_law = law_type:law_intermediate_edo_system
-					add_radicals = { pop_type = shopkeepers value = medium_radicals }
-					add_loyalists = { pop_type = aristocrats value = medium_radicals }
-				}
-				if = {
-					limit = { NOT = { has_law_or_variant = law_type:law_hereditary_bureaucrats } }
-					activate_law = law_type:law_hereditary_bureaucrats
-					add_radicals = { pop_type = bureaucrats value = medium_radicals }
-				}
-				add_modifier = {
-					name = modifier_tenpo_fail
-					days = normal_modifier_time
-					multiplier = 0.5
+					limit = { any_scope_character = { is_bakufu_politician = yes is_character_alive = yes } }
+					custom_tooltip = eafp_tenpo_bakufu_exile_tt
+					custom_tooltip = eafp_tenpo_repeal_ordinance_tt
+					if = {
+						limit = { has_law_or_variant = law_type:law_strict_edo_system }
+						activate_law = law_type:law_intermediate_edo_system
+						add_radicals = { pop_type = aristocrats value = medium_radicals }
+						add_loyalists = { pop_type = shopkeepers value = medium_radicals }
+					}
+					else_if = {
+						limit = { has_law_or_variant = law_type:law_lax_edo_system }
+						activate_law = law_type:law_intermediate_edo_system
+						add_radicals = { pop_type = shopkeepers value = medium_radicals }
+						add_loyalists = { pop_type = aristocrats value = medium_radicals }
+					}
+					if = {
+						limit = { NOT = { has_law_or_variant = law_type:law_hereditary_bureaucrats } }
+						activate_law = law_type:law_hereditary_bureaucrats
+						add_radicals = { pop_type = bureaucrats value = medium_radicals }
+					}
+					add_modifier = {
+						name = modifier_tenpo_fail
+						days = normal_modifier_time
+						multiplier = 0.5
+					}
 				}
 			}
 		}

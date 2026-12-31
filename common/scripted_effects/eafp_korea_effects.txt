@@ -170,12 +170,27 @@ eafp_land_problem_add_modifier_building = {
 	}
 }
 ####
+eafp_kor_find_or_create_park_gyusu = {
+	random_scope_character = {
+		limit = { has_template = eafp_kor_park_gyusu_character_template }
+		save_scope_as = eafp_char_park_gyusu
+	}
+	if = {
+		limit = { NOT = { exists = scope:eafp_char_park_gyusu } }
+		create_character = {
+			template = eafp_kor_park_gyusu_character_template
+			save_scope_as = eafp_char_park_gyusu
+		}
+	}
+}
+
 eafp_effect_option_gain_stress = {	#선지 누를때-스트레스 증감
 	if = {
 		limit = {
 			has_journal_entry = je_korean_kings_health
 			#always = no
 		}
+		save_scope_value_as = { name = eafp_sedo_stress_effect value = $STRESS$ }
 		je:je_korean_kings_health = {
 			add_progress = { value = $STRESS$ name = eafp_progress_bar_kings_health }
 		}
@@ -184,26 +199,23 @@ eafp_effect_option_gain_stress = {	#선지 누를때-스트레스 증감
 			text = eafp_stress_gain_from_event_option_effect_loc
 		}
 	}
-	else_if = {
-		limit = { c:KOR ?= THIS }
-		custom_description = {
-			value = $STRESS$
-			text = eafp_stress_gain_from_event_else_effect_loc
-		}
-		# (0.02% of GDP + 2000) * STRESS
-		add_treasury = {
-			value = eafp_val_stress_cost
-			multiply = $STRESS$
-			max = 1000000
-		}
-	}
 	else = {
-		# (0.02% of GDP + 2000) * STRESS
-		add_treasury = {
-			value = eafp_val_stress_cost
-			multiply = $STRESS$
-			max = 1000000
+		if = {
+			limit = { c:KOR ?= THIS }
+			custom_description = {
+				value = $STRESS$
+				text = eafp_stress_gain_from_event_else_effect_loc
+			}
 		}
+		save_scope_value_as = {
+			name = eafp_sedo_stress_effect
+			value = {
+				value = eafp_val_stress_cost
+				multiply = $STRESS$
+				max = 1000000
+			}
+		}
+		add_treasury = scope:eafp_sedo_stress_effect
 	}
 }
 eafp_effect_option_gain_balance = {	#선지 누를때-힘의균형 증감
@@ -655,27 +667,16 @@ eafp_sedo_politics_lifespan_pulse = {
 	}
 	else_if = {
 		limit = {
-			ig:ig_landowners.leader = { has_template = eafp_kor_kim_byeonghak_character_template }
-			game_date > 1875.1.1
-		}
-		ig:ig_landowners.leader = {
-			set_character_busy_and_immortal = no
-			kill_character = {
-				hidden = yes
+			OR = {
+				AND = {
+					ig:ig_landowners.leader = { has_template = eafp_kor_kim_byeonghak_character_template }
+					game_date > 1875.1.1
+				}
+				AND = {
+					ig:ig_landowners.leader = { has_template = eafp_kor_kim_byeonggi_character_template }
+					game_date > 1872.1.1
+				}
 			}
-		}
-		create_character = {
-			# 김병기
-			template = eafp_kor_kim_byeonggi_character_template
-			on_created = {
-				set_character_busy_and_immortal = yes
-			}
-		}
-	}
-	else_if = {
-		limit = {
-			ig:ig_landowners.leader = { has_template = eafp_kor_kim_byeonggi_character_template }
-			game_date > 1872.1.1
 		}
 		ig:ig_landowners.leader = {
 			set_character_busy_and_immortal = no
@@ -1005,20 +1006,14 @@ eafp_sedo_politics_corruption_roll = {	#주 권력공유자 사익추구 행동 
 					trigger = {
 						gold_reserves >= 0
 					}
-					add_treasury = eafp_val_embezzle_s_cost	#내가 낼 돈
-					change_variable = {	#송금
-						name = eafp_var_je_sedo_politics_account
-						add = {
-							value = eafp_val_embezzle_s_cost
-							multiply = -1
-						}
-					}
 					save_scope_value_as = {
 						name = eafp_pocket_money_payment
-						value = {
-							value = eafp_val_embezzle_s_cost
-							multiply = -1
-						}
+						value = eafp_val_embezzle_s_cost
+					}
+					add_treasury = { value = scope:eafp_pocket_money_payment multiply = -1 }
+					change_variable = {
+						name = eafp_var_je_sedo_politics_account
+						add = scope:eafp_pocket_money_payment
 					}
 					post_notification = eafp_message_sedo_politics_embezzle_s
 				}
@@ -1026,20 +1021,14 @@ eafp_sedo_politics_corruption_roll = {	#주 권력공유자 사익추구 행동 
 					trigger = {
 						investment_pool >= eafp_val_embezzle_s_cost
 					}
-					add_investment_pool = eafp_val_embezzle_s_cost	#투자원천금에서 나가는 돈
-					change_variable = {	#송금
-						name = eafp_var_je_sedo_politics_account
-						add = {
-							value = eafp_val_embezzle_s_cost
-							multiply = -1
-						}
-					}
 					save_scope_value_as = {
 						name = eafp_pocket_money_payment
-						value = {
-							value = eafp_val_embezzle_s_cost
-							multiply = -1
-						}
+						value = eafp_val_embezzle_s_cost
+					}
+					add_investment_pool = { value = scope:eafp_pocket_money_payment multiply = -1 }
+					change_variable = {
+						name = eafp_var_je_sedo_politics_account
+						add = scope:eafp_pocket_money_payment
 					}
 					post_notification = eafp_message_sedo_politics_embezzle_investment_pool_s
 				}
@@ -1146,18 +1135,6 @@ eafp_sedo_politics_corruption_roll = {	#주 권력공유자 사익추구 행동 
 				}
 			}
 			# 최종 착복금은 기본값인 eafp_val_land_exploit_cost 에 더하여, 지역개발도 레벨따라 (+0% ~ +100%) 까지 보정.
-			change_variable = {	#입금
-				name = eafp_var_je_sedo_politics_account
-				add = {
-					value = eafp_val_land_exploit_cost
-					multiply = eafp_val_land_problem_civ
-					divide = eafp_val_land_problem_threshold5
-					add = eafp_val_land_exploit_cost
-				}
-			}
-			eafp_effect_option_gain_civ = {
-				CIV = -15
-			}
 			save_scope_value_as = {
 				name = eafp_pocket_money_payment
 				value = {
@@ -1166,6 +1143,13 @@ eafp_sedo_politics_corruption_roll = {	#주 권력공유자 사익추구 행동 
 					divide = eafp_val_land_problem_threshold5
 					add = eafp_val_land_exploit_cost
 				}
+			}
+			change_variable = {
+				name = eafp_var_je_sedo_politics_account
+				add = scope:eafp_pocket_money_payment
+			}
+			eafp_effect_option_gain_civ = {
+				CIV = -15
 			}
 			post_notification = eafp_message_sedo_politics_exploit_civ
 		}
@@ -1184,18 +1168,6 @@ eafp_sedo_politics_corruption_roll = {	#주 권력공유자 사익추구 행동 
 				}
 			}
 			# 최종 착복금은 기본값인 eafp_val_land_exploit_cost 에 더하여, 지역개발도 레벨따라 (+0% ~ +100%) 까지 보정.
-			change_variable = {	#입금
-				name = eafp_var_je_sedo_politics_account
-				add = {
-					value = eafp_val_land_exploit_cost
-					multiply = eafp_val_land_problem_adm
-					divide = eafp_val_land_problem_threshold5
-					add = eafp_val_land_exploit_cost
-				}
-			}
-			eafp_effect_option_gain_adm = {
-				ADM = -15
-			}
 			save_scope_value_as = {
 				name = eafp_pocket_money_payment
 				value = {
@@ -1204,6 +1176,13 @@ eafp_sedo_politics_corruption_roll = {	#주 권력공유자 사익추구 행동 
 					divide = eafp_val_land_problem_threshold5
 					add = eafp_val_land_exploit_cost
 				}
+			}
+			change_variable = {
+				name = eafp_var_je_sedo_politics_account
+				add = scope:eafp_pocket_money_payment
+			}
+			eafp_effect_option_gain_adm = {
+				ADM = -15
 			}
 			post_notification = eafp_message_sedo_politics_exploit_adm
 		}
@@ -1222,18 +1201,6 @@ eafp_sedo_politics_corruption_roll = {	#주 권력공유자 사익추구 행동 
 				}
 			}
 			# 최종 착복금은 기본값인 eafp_val_land_exploit_cost 에 더하여, 지역개발도 레벨따라 (+0% ~ +100%) 까지 보정.
-			change_variable = {	#입금
-				name = eafp_var_je_sedo_politics_account
-				add = {
-					value = eafp_val_land_exploit_cost
-					multiply = eafp_val_land_problem_mil
-					divide = eafp_val_land_problem_threshold5
-					add = eafp_val_land_exploit_cost
-				}
-			}
-			eafp_effect_option_gain_mil = {
-				MIL = -15
-			}
 			save_scope_value_as = {
 				name = eafp_pocket_money_payment
 				value = {
@@ -1242,6 +1209,13 @@ eafp_sedo_politics_corruption_roll = {	#주 권력공유자 사익추구 행동 
 					divide = eafp_val_land_problem_threshold5
 					add = eafp_val_land_exploit_cost
 				}
+			}
+			change_variable = {
+				name = eafp_var_je_sedo_politics_account
+				add = scope:eafp_pocket_money_payment
+			}
+			eafp_effect_option_gain_mil = {
+				MIL = -15
 			}
 			post_notification = eafp_message_sedo_politics_exploit_mil
 		}
@@ -1283,20 +1257,14 @@ eafp_sedo_politics_corruption_roll = {	#주 권력공유자 사익추구 행동 
 					trigger = {
 						gold_reserves >= 0
 					}
-					add_treasury = eafp_val_embezzle_m_cost	#내가 낼 돈
-					change_variable = {	#송금
-						name = eafp_var_je_sedo_politics_account
-						add = {
-							value = eafp_val_embezzle_m_cost
-							multiply = -1
-						}
-					}
 					save_scope_value_as = {
 						name = eafp_pocket_money_payment
-						value = {
-							value = eafp_val_embezzle_m_cost
-							multiply = -1
-						}
+						value = eafp_val_embezzle_m_cost
+					}
+					add_treasury = { value = scope:eafp_pocket_money_payment multiply = -1 }
+					change_variable = {
+						name = eafp_var_je_sedo_politics_account
+						add = scope:eafp_pocket_money_payment
 					}
 					post_notification = eafp_message_sedo_politics_embezzle_m
 				}
@@ -1304,20 +1272,14 @@ eafp_sedo_politics_corruption_roll = {	#주 권력공유자 사익추구 행동 
 					trigger = {
 						investment_pool >= eafp_val_embezzle_m_cost
 					}
-					add_investment_pool = eafp_val_embezzle_m_cost	#투자원천금에서 나가는 돈
-					change_variable = {	#송금
-						name = eafp_var_je_sedo_politics_account
-						add = {
-							value = eafp_val_embezzle_m_cost
-							multiply = -1
-						}
-					}
 					save_scope_value_as = {
 						name = eafp_pocket_money_payment
-						value = {
-							value = eafp_val_embezzle_m_cost
-							multiply = -1
-						}
+						value = eafp_val_embezzle_m_cost
+					}
+					add_investment_pool = { value = scope:eafp_pocket_money_payment multiply = -1 }
+					change_variable = {
+						name = eafp_var_je_sedo_politics_account
+						add = scope:eafp_pocket_money_payment
 					}
 					post_notification = eafp_message_sedo_politics_embezzle_investment_pool_m
 				}
@@ -1369,20 +1331,14 @@ eafp_sedo_politics_corruption_roll = {	#주 권력공유자 사익추구 행동 
 					trigger = {
 						gold_reserves >= 0
 					}
-					add_treasury = eafp_val_embezzle_l_cost	#내가 낼 돈
-					change_variable = {	#송금
-						name = eafp_var_je_sedo_politics_account
-						add = {
-							value = eafp_val_embezzle_l_cost
-							multiply = -1
-						}
-					}
 					save_scope_value_as = {
 						name = eafp_pocket_money_payment
-						value = {
-							value = eafp_val_embezzle_l_cost
-							multiply = -1
-						}
+						value = eafp_val_embezzle_l_cost
+					}
+					add_treasury = { value = scope:eafp_pocket_money_payment multiply = -1 }
+					change_variable = {
+						name = eafp_var_je_sedo_politics_account
+						add = scope:eafp_pocket_money_payment
 					}
 					post_notification = eafp_message_sedo_politics_embezzle_l
 				}
@@ -1390,20 +1346,14 @@ eafp_sedo_politics_corruption_roll = {	#주 권력공유자 사익추구 행동 
 					trigger = {
 						investment_pool >= eafp_val_embezzle_l_cost
 					}
-					add_investment_pool = eafp_val_embezzle_l_cost	#투자원천금에서 나가는 돈
-					change_variable = {	#송금
-						name = eafp_var_je_sedo_politics_account
-						add = {
-							value = eafp_val_embezzle_l_cost
-							multiply = -1
-						}
-					}
 					save_scope_value_as = {
 						name = eafp_pocket_money_payment
-						value = {
-							value = eafp_val_embezzle_l_cost
-							multiply = -1
-						}
+						value = eafp_val_embezzle_l_cost
+					}
+					add_investment_pool = { value = scope:eafp_pocket_money_payment multiply = -1 }
+					change_variable = {
+						name = eafp_var_je_sedo_politics_account
+						add = scope:eafp_pocket_money_payment
 					}
 					post_notification = eafp_message_sedo_politics_embezzle_investment_pool_l
 				}

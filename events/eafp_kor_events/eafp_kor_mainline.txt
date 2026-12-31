@@ -5740,6 +5740,7 @@ eafp_kor_mainline.208 = {	#봉기 전조-목사 교체
 	
 	trigger = {
 		var:eafp_var_je_imsul_uprising >= 3
+		any_scope_state = { state_region = s:STATE_BUSAN }
 	}
 
 	immediate = {
@@ -5761,10 +5762,9 @@ eafp_kor_mainline.208 = {	#봉기 전조-목사 교체
 			}
 			set_variable = eafp_check_evt_k208_repeat
 		}
-		random_state = {
+		random_scope_state = {
 			limit = {
 				state_region = s:STATE_BUSAN
-				is_largest_state_in_region = yes
 			}
 			add_modifier = {
 				name = eafp_modi_jinju_change_adm
@@ -5779,10 +5779,9 @@ eafp_kor_mainline.208 = {	#봉기 전조-목사 교체
 			has_variable = eafp_check_evt_k208_repeat
 		}
 		#
-		random_state = {
+		random_scope_state = {
 			limit = {
 				state_region = s:STATE_BUSAN
-				is_largest_state_in_region = yes
 			}
 			add_modifier = {
 				name = eafp_modi_jinju_change_adm
@@ -6217,9 +6216,6 @@ eafp_kor_mainline.216 = {	#항명
 		name = eafp_kor_mainline.216.oa
 		default_option = yes
 		#
-		eafp_effect_option_gain_mil = {
-			MIL = -5
-		}
 		kill_population_percent_in_state = {
 			percent = 0.005
 			pop_type = bureaucrats
@@ -6241,6 +6237,7 @@ eafp_kor_mainline.216 = {	#항명
 			pop_type = officers
 		}
 		owner = {
+			eafp_effect_option_gain_mil = { MIL = -5 }
 			custom_tooltip = {
 				text = eafp_state_event_imsul_relax_tt
 			}
@@ -6579,6 +6576,7 @@ eafp_kor_mainline.218 = {	#봉기고을확대
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 	
 	immediate = {
+		set_variable = { name = eafp_var_imsul_on_state value = 1 }
 		if = {	#처음으로 도 경계를 넘어 봉기가 확산될 때, 국가에 이를 확인할 수 있는 변수를 생성.
 			limit = {
 				owner = {
@@ -6774,30 +6772,7 @@ eafp_kor_mainline.221 = {	#안핵사 파견
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 	
 	immediate = {
-		if = {
-			limit = {
-				NOT = {
-					any_character = {
-						has_template = eafp_kor_park_gyusu_character_template
-					}
-				}
-			}
-			create_character = {	#박규수
-				template = eafp_kor_park_gyusu_character_template
-				save_scope_as = eafp_char_park_gyusu
-				on_created = {
-					place_character_in_void = 10000
-				}
-			}
-		}
-		else = {
-			random_character = {
-				limit = {
-					has_template = eafp_kor_park_gyusu_character_template
-				}
-				save_scope_as = eafp_char_park_gyusu
-			}
-		}
+		eafp_kor_find_or_create_park_gyusu = yes
 	}
 	
 	option = {
@@ -6820,12 +6795,8 @@ eafp_kor_mainline.221 = {	#안핵사 파견
 				}
 			}
 		}
-		
 		default_option = yes
 		scope:eafp_char_park_gyusu = {
-			hidden_effect = {
-				free_character_from_void = yes
-			}
 			set_as_interest_group_leader = yes
 			add_modifier = {
 				name = eafp_modi_chusa_early_game
@@ -7986,11 +7957,6 @@ eafp_kor_mainline.316 = {	#김흥근
 		eafp_effect_option_gain_attitude = {
 			ATTITUDE = -2
 		}
-		scope:eafp_char_sedo_heunggeun = {
-			show_as_tooltip = {
-				exile_character = yes
-			}
-		}
 		ai_chance = {
 			base = 10
 			modifier = {
@@ -8131,9 +8097,7 @@ eafp_kor_mainline.319 = {	#박규수
 	option = {
 		name = eafp_kor_mainline.319.oa
 		default_option = yes
-		create_character = {	#박규수
-			template = eafp_kor_park_gyusu_character_template
-		}
+		eafp_kor_find_or_create_park_gyusu = yes
 		eafp_effect_option_gain_stress = {
 			STRESS = 15
 		}
@@ -8178,13 +8142,11 @@ eafp_kor_mainline.319 = {	#박규수
 	option = {
 		name = eafp_kor_mainline.319.ob
 		default_option = yes
-		create_character = {	#박규수
-			template = eafp_kor_park_gyusu_character_template
-			on_created = {
-				add_modifier = {
-					name = eafp_modi_chusa_early_game
-					months = 36
-				}
+		eafp_kor_find_or_create_park_gyusu = yes
+		scope:eafp_char_park_gyusu = {
+			add_modifier = {
+				name = eafp_modi_chusa_early_game
+				months = 36
 			}
 		}
 		eafp_effect_option_gain_stress = {
@@ -10168,16 +10130,6 @@ eafp_kor_mainline.1510 = {	#공사끝!
 		default_option = yes
 		eafp_effect_option_gain_balance = {
 			BALANCE = -50
-		}
-		random_scope_state = {
-			limit = {
-				has_building = building_gyeongbokgung_poor
-			}
-			remove_building = building_gyeongbokgung_poor
-			create_building = {
-				building = "building_gyeongbokgung"
-				level = 1
-			}
 		}
 		ai_chance = {
 			base = 10

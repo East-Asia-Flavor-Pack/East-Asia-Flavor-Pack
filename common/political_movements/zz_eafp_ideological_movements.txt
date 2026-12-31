@@ -11,6 +11,7 @@ eafp_movement_rel_catholic = {
 	}
 	
 	creation_trigger = {
+		c:KOR ?= this
 		NOT = { country_has_state_religion = rel:catholic }	#활약국의 국교가 캣홀릭이면 의미가 없음
 		NOT = { has_law = law_type:law_freedom_of_conscience }	#활약국이 이미 신앙의 자유가 있다면 의미가 없음
 		NOT = { has_law = law_type:law_total_separation }
@@ -21,8 +22,9 @@ eafp_movement_rel_catholic = {
 	on_created = {}
 
 	disband_trigger = {
-		rel:catholic = {
-			is_state_religion = root
+		OR = {
+			NOT = { c:KOR ?= this }
+			country_has_state_religion = rel:catholic
 		}
 	}
 	
@@ -81,6 +83,15 @@ eafp_movement_rel_catholic = {
 			value = 10
 			desc = "POP_BASE_SUPPORT"
 		}	
+		# 이 운동이 지지하는 두 종교법의 주별 지지 보정.
+		add = {
+			value = state.modifier:state_pop_support_law_freedom_of_conscience_add
+			desc = "state_pop_support_law_freedom_of_conscience_add"
+		}
+		add = {
+			value = state.modifier:state_pop_support_law_total_separation_add
+			desc = "state_pop_support_law_total_separation_add"
+		}
 		
 		if = {
 			limit = { 
@@ -185,19 +196,19 @@ eafp_movement_rel_catholic = {
 			}
 			if = {
 				limit = {
-					owner = { cultural_acceptance_base = { target = culture value <= acceptance_status_1 } }
+					owner = { cultural_acceptance_base = { target = root.culture value <= acceptance_status_1 } }
 				}
 				multiply = 0.1
 			}
 			else_if = {
 				limit = {
-					owner = { cultural_acceptance_base = { target = culture value <= acceptance_status_2 } }
+					owner = { cultural_acceptance_base = { target = root.culture value <= acceptance_status_2 } }
 				}
 				multiply = 0.25	
 			}
 			else_if = {
 				limit = {
-					owner = { cultural_acceptance_base = { target = culture value <= acceptance_status_3 } }
+					owner = { cultural_acceptance_base = { target = root.culture value <= acceptance_status_3 } }
 				}
 				multiply = 0.5	
 			}
@@ -210,7 +221,7 @@ eafp_movement_rel_catholic = {
 			owner ?= {
 				any_scope_state = {
 					religion_percent_state = {
-						target = scope:political_movement.religion
+						target = rel:catholic
 						value >= 0.10
 					}
 				}
@@ -232,7 +243,7 @@ eafp_movement_rel_catholic = {
 				if = {
 					limit = {
 						religion_percent_state = {
-							target = scope:political_movement.religion
+							target = rel:catholic
 							value >= 0.75
 						}
 					}
@@ -241,7 +252,7 @@ eafp_movement_rel_catholic = {
 				else_if = {
 					limit = {
 						religion_percent_state = {
-							target = scope:political_movement.religion
+							target = rel:catholic
 							value >= 0.5
 						}
 					}
@@ -250,7 +261,7 @@ eafp_movement_rel_catholic = {
 				else_if = {
 					limit = {
 						religion_percent_state = {
-							target = scope:political_movement.religion
+							target = rel:catholic
 							value >= 0.25
 						}
 					}
@@ -259,7 +270,7 @@ eafp_movement_rel_catholic = {
 				else_if = {
 					limit = {
 						religion_percent_state = {
-							target = scope:political_movement.religion
+							target = rel:catholic
 							value >= 0.1
 						}
 					}
@@ -280,7 +291,7 @@ eafp_movement_rel_catholic = {
 	additional_radicalism_factors = {
 		add = {
 			value = "owner.average_sol"
-			subtract = "owner.average_sol_for_religion(scope:religion)"
+			subtract = "owner.average_sol_for_religion(rel:catholic)"
 			multiply = 0.05
 			max = 0.5
 			min = 0

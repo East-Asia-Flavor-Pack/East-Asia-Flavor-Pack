@@ -1,0 +1,96 @@
+﻿# 총독의 시설 이전 제안. 출발지, 건물과 새 부임지를 추첨과 수락 때 같은 조건으로 검사한다.
+eafp_chi_relocation_source = {
+	state = {
+		owner = ROOT
+		is_in_geographic_region = geographic_region_han_homelands
+	}
+	level >= 4
+	country_ownership_fraction = 1
+	OR = {
+		is_building_type = building_arms_industry
+		is_building_type = building_shipyard
+		is_building_type = building_railway
+		is_building_type = building_textile_mill
+		is_building_type = building_furniture_manufactory
+		is_building_type = building_tooling_workshop
+		is_building_type = building_coal_mine
+		is_building_type = building_iron_mine
+		is_building_type = building_lead_mine
+		is_building_type = building_sulfur_mine
+	}
+}
+
+eafp_chi_relocation_destination = {
+	owner = ROOT
+	is_in_geographic_region = geographic_region_han_homelands
+	NOT = { THIS = $SOURCE$.state }
+	trigger_if = {
+		limit = { $SOURCE$ = { is_building_type = building_arms_industry } }
+		can_construct_building = building_arms_industry
+	}
+	trigger_else_if = {
+		limit = { $SOURCE$ = { is_building_type = building_shipyard } }
+		is_coastal = yes
+		can_construct_building = building_shipyard
+	}
+	trigger_else_if = {
+		limit = { $SOURCE$ = { is_building_type = building_railway } }
+		can_construct_building = building_railway
+	}
+	trigger_else_if = {
+		limit = { $SOURCE$ = { is_building_type = building_textile_mill } }
+		can_construct_building = building_textile_mill
+	}
+	trigger_else_if = {
+		limit = { $SOURCE$ = { is_building_type = building_furniture_manufactory } }
+		can_construct_building = building_furniture_manufactory
+	}
+	trigger_else_if = {
+		limit = { $SOURCE$ = { is_building_type = building_tooling_workshop } }
+		can_construct_building = building_tooling_workshop
+	}
+	trigger_else_if = {
+		limit = { $SOURCE$ = { is_building_type = building_coal_mine } }
+		state_region = {
+			remaining_undepleted = { type = building_coal_mine amount >= $SOURCE$.level }
+		}
+		can_construct_building = building_coal_mine
+	}
+	trigger_else_if = {
+		limit = { $SOURCE$ = { is_building_type = building_iron_mine } }
+		state_region = {
+			remaining_undepleted = { type = building_iron_mine amount >= $SOURCE$.level }
+		}
+		can_construct_building = building_iron_mine
+	}
+	trigger_else_if = {
+		limit = { $SOURCE$ = { is_building_type = building_lead_mine } }
+		state_region = {
+			remaining_undepleted = { type = building_lead_mine amount >= $SOURCE$.level }
+		}
+		can_construct_building = building_lead_mine
+	}
+	trigger_else_if = {
+		limit = { $SOURCE$ = { is_building_type = building_sulfur_mine } }
+		state_region = {
+			remaining_undepleted = { type = building_sulfur_mine amount >= $SOURCE$.level }
+		}
+		can_construct_building = building_sulfur_mine
+	}
+	trigger_else = { always = no }
+}
+
+eafp_chi_relocation_candidate = {
+	eafp_chi_relocation_source = yes
+	save_temporary_scope_as = eafp_relocation_building
+	ROOT = {
+		any_scope_state = {
+			eafp_chi_relocation_destination = { SOURCE = scope:eafp_relocation_building }
+		}
+	}
+}
+
+eafp_chi_relocation_still_valid = {
+	scope:building_scope ?= { eafp_chi_relocation_source = yes }
+	scope:state_scope ?= { eafp_chi_relocation_destination = { SOURCE = scope:building_scope } }
+}

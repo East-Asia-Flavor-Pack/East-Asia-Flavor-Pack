@@ -13,6 +13,26 @@ eafp_japan_release_region_state = {
                 limit = { var:eafp_bakuhantaisei_politician_current_mission_location ?= scope:eafp_japan_lost_mission_state }
                 remove_bakufu_politician_mission = yes
             }
+            if = {
+                limit = { var:eafp_bakufu_pending_location_rs ?= scope:eafp_japan_lost_mission_state }
+                eafp_japan_clear_mission_slot = { SLOT = rs }
+            }
+            if = {
+                limit = { var:eafp_bakufu_pending_location_1 ?= scope:eafp_japan_lost_mission_state }
+                eafp_japan_clear_mission_slot = { SLOT = 1 }
+            }
+            if = {
+                limit = { var:eafp_bakufu_pending_location_2 ?= scope:eafp_japan_lost_mission_state }
+                eafp_japan_clear_mission_slot = { SLOT = 2 }
+            }
+            if = {
+                limit = { var:eafp_bakufu_pending_location_3 ?= scope:eafp_japan_lost_mission_state }
+                eafp_japan_clear_mission_slot = { SLOT = 3 }
+            }
+            if = {
+                limit = { var:eafp_bakufu_pending_location_4 ?= scope:eafp_japan_lost_mission_state }
+                eafp_japan_clear_mission_slot = { SLOT = 4 }
+            }
         }
         clear_saved_scope = eafp_japan_lost_mission_state
         if = { limit = { has_modifier = modifier_oversee_daimyo_domains } remove_modifier = modifier_oversee_daimyo_domains }
@@ -55,18 +75,12 @@ eafp_japan_clear_daimyo_regional_loyalty = {
     }
 }
 
-# Country scope. All members receive half the gap between state loyalty and the
-# unmodified group average. Measure the resulting actual average for state drift.
+# 매월 주에 반영할 실제 충성도와 새 지역 보정의 산출 기준을 구분한다.
 eafp_japan_update_region_daimyo_loyalty = {
     set_local_variable = { name = eafp_japan_daimyo_loyalty_sum value = 0 }
     set_local_variable = { name = eafp_japan_daimyo_loyalty_count value = 0 }
     every_scope_character = {
-        limit = {
-            is_character_alive = yes
-            has_role_of_type = magnate
-            has_variable = daimyo_var
-            var:daimyo_var ?= s:STATE_$STATE$
-        }
+        limit = { eafp_japan_current_region_daimyo = { STATE = $STATE$ } }
         change_local_variable = { name = eafp_japan_daimyo_loyalty_sum add = loyalty }
         change_local_variable = { name = eafp_japan_daimyo_loyalty_count add = 1 }
     }
@@ -75,36 +89,18 @@ eafp_japan_update_region_daimyo_loyalty = {
             has_local_variable = eafp_japan_daimyo_loyalty_count
             local_var:eafp_japan_daimyo_loyalty_count > 0
         }
-        set_variable = {
-            name = eafp_japan_daimyo_average_loyalty_$STATE$
-            value = {
-                value = local_var:eafp_japan_daimyo_loyalty_sum
-                divide = local_var:eafp_japan_daimyo_loyalty_count
-            }
-        }
+        change_local_variable = { name = eafp_japan_daimyo_loyalty_sum divide = local_var:eafp_japan_daimyo_loyalty_count }
         every_scope_character = {
-            limit = {
-                is_character_alive = yes
-                has_role_of_type = magnate
-                has_variable = daimyo_var
-                var:daimyo_var ?= s:STATE_$STATE$
-            }
+            limit = { eafp_japan_current_region_daimyo = { STATE = $STATE$ } }
             add_modifier = {
                 name = eafp_japan_regional_daimyo_loyalty_modifier
                 multiplier = {
                     value = owner.var:eafp_japan_loyalty_$STATE$
-                    subtract = owner.var:eafp_japan_daimyo_average_loyalty_$STATE$
+                    subtract = local_var:eafp_japan_daimyo_loyalty_sum
                     multiply = 0.75
                 }
                 days = 14
             }
-        }
-    }
-    else = {
-        # With no daimyo, there is no loyalty feedback toward an arbitrary neutral value.
-        set_variable = {
-            name = eafp_japan_daimyo_average_loyalty_$STATE$
-            value = var:eafp_japan_loyalty_$STATE$
         }
     }
     remove_local_variable = eafp_japan_daimyo_loyalty_sum
@@ -178,8 +174,6 @@ eafp_japan_refresh_region = {
         }
         s:STATE_$STATE$.region_state:JAP = { eafp_japan_sync_vanilla_region_modifiers = yes }
         eafp_japan_update_region_daimyo_loyalty = { STATE = $STATE$ }
-        set_variable = { name = eafp_japan_loyalty_delta_$STATE$ value = eafp_japan_loyalty_$STATE$_monthly }
-        set_variable = { name = eafp_japan_independency_delta_$STATE$ value = eafp_japan_independency_$STATE$_monthly }
         s:STATE_$STATE$.region_state:JAP = {
             set_variable = { name = cached_daimyo_loyalty value = owner.var:eafp_japan_loyalty_$STATE$ }
             set_variable = eafp_japan_loyalty_cache_managed
@@ -194,7 +188,6 @@ eafp_japan_refresh_region = {
         }
     }
     else = {
-        remove_variable = eafp_japan_daimyo_average_loyalty_$STATE$
         s:STATE_$STATE$ = { every_scope_state = { eafp_japan_release_region_state = yes } }
         # A mission may still point at the lost state object. Clear its country cost
         # explicitly instead of relying on region_state:JAP resolving after loss.
@@ -209,8 +202,15 @@ eafp_japan_refresh_region = {
 
 eafp_japan_monthly_region = {
     if = {
-        limit = { has_variable = eafp_japan_region_active_$STATE$ }
-        # Both deltas were calculated before either state variable changes.
+        limit = {
+            has_variable = eafp_japan_region_active_$STATE$
+            exists = s:STATE_$STATE$.region_state:JAP
+            s:STATE_$STATE$ = { NOT = { has_variable = eafp_japan_han_abolished } }
+        }
+        # 이번 달의 변화를 먼저 확정한다. 새 보정은 모든 지역의 정산 뒤에 적용한다.
+        eafp_japan_refresh_region_daimyos = { STATE = $STATE$ }
+        set_variable = { name = eafp_japan_loyalty_delta_$STATE$ value = eafp_japan_loyalty_$STATE$_monthly }
+        set_variable = { name = eafp_japan_independency_delta_$STATE$ value = eafp_japan_independency_$STATE$_monthly }
         set_variable = { name = eafp_japan_loyalty_$STATE$ value = { value = var:eafp_japan_loyalty_$STATE$ add = var:eafp_japan_loyalty_delta_$STATE$ min = 0 max = 100 } }
         set_variable = { name = eafp_japan_independency_$STATE$ value = { value = var:eafp_japan_independency_$STATE$ add = var:eafp_japan_independency_delta_$STATE$ min = 0 max = 100 } }
     }
@@ -327,7 +327,6 @@ eafp_japan_refresh_regions = {
 eafp_japan_monthly_regions = {
     if = {
         limit = { eafp_japan_regional_active = yes }
-        eafp_japan_refresh_regions = yes
         eafp_japan_monthly_region = { STATE = HOKKAIDO }
         eafp_japan_monthly_region = { STATE = TOHOKU }
         eafp_japan_monthly_region = { STATE = KANTO }
@@ -362,70 +361,60 @@ eafp_japan_end_regions = {
                 remove_modifier = eafp_japan_regional_loyalty
             }
         }
-        remove_variable = eafp_japan_daimyo_average_loyalty_HOKKAIDO
         remove_variable = eafp_japan_loyalty_HOKKAIDO
         remove_variable = eafp_japan_independency_HOKKAIDO
         remove_variable = eafp_japan_region_initialized_HOKKAIDO
         remove_variable = eafp_japan_region_active_HOKKAIDO
         remove_variable = eafp_japan_loyalty_delta_HOKKAIDO
         remove_variable = eafp_japan_independency_delta_HOKKAIDO
-        remove_variable = eafp_japan_daimyo_average_loyalty_TOHOKU
         remove_variable = eafp_japan_loyalty_TOHOKU
         remove_variable = eafp_japan_independency_TOHOKU
         remove_variable = eafp_japan_region_initialized_TOHOKU
         remove_variable = eafp_japan_region_active_TOHOKU
         remove_variable = eafp_japan_loyalty_delta_TOHOKU
         remove_variable = eafp_japan_independency_delta_TOHOKU
-        remove_variable = eafp_japan_daimyo_average_loyalty_KANTO
         remove_variable = eafp_japan_loyalty_KANTO
         remove_variable = eafp_japan_independency_KANTO
         remove_variable = eafp_japan_region_initialized_KANTO
         remove_variable = eafp_japan_region_active_KANTO
         remove_variable = eafp_japan_loyalty_delta_KANTO
         remove_variable = eafp_japan_independency_delta_KANTO
-        remove_variable = eafp_japan_daimyo_average_loyalty_HOKUSHINETSU
         remove_variable = eafp_japan_loyalty_HOKUSHINETSU
         remove_variable = eafp_japan_independency_HOKUSHINETSU
         remove_variable = eafp_japan_region_initialized_HOKUSHINETSU
         remove_variable = eafp_japan_region_active_HOKUSHINETSU
         remove_variable = eafp_japan_loyalty_delta_HOKUSHINETSU
         remove_variable = eafp_japan_independency_delta_HOKUSHINETSU
-        remove_variable = eafp_japan_daimyo_average_loyalty_TOKAI
         remove_variable = eafp_japan_loyalty_TOKAI
         remove_variable = eafp_japan_independency_TOKAI
         remove_variable = eafp_japan_region_initialized_TOKAI
         remove_variable = eafp_japan_region_active_TOKAI
         remove_variable = eafp_japan_loyalty_delta_TOKAI
         remove_variable = eafp_japan_independency_delta_TOKAI
-        remove_variable = eafp_japan_daimyo_average_loyalty_KYOTO
         remove_variable = eafp_japan_loyalty_KYOTO
         remove_variable = eafp_japan_independency_KYOTO
         remove_variable = eafp_japan_region_initialized_KYOTO
         remove_variable = eafp_japan_region_active_KYOTO
         remove_variable = eafp_japan_loyalty_delta_KYOTO
         remove_variable = eafp_japan_independency_delta_KYOTO
-        remove_variable = eafp_japan_daimyo_average_loyalty_KANSAI
         remove_variable = eafp_japan_loyalty_KANSAI
         remove_variable = eafp_japan_independency_KANSAI
         remove_variable = eafp_japan_region_initialized_KANSAI
         remove_variable = eafp_japan_region_active_KANSAI
         remove_variable = eafp_japan_loyalty_delta_KANSAI
         remove_variable = eafp_japan_independency_delta_KANSAI
-        remove_variable = eafp_japan_daimyo_average_loyalty_CHUGOKU
         remove_variable = eafp_japan_loyalty_CHUGOKU
         remove_variable = eafp_japan_independency_CHUGOKU
         remove_variable = eafp_japan_region_initialized_CHUGOKU
         remove_variable = eafp_japan_region_active_CHUGOKU
         remove_variable = eafp_japan_loyalty_delta_CHUGOKU
         remove_variable = eafp_japan_independency_delta_CHUGOKU
-        remove_variable = eafp_japan_daimyo_average_loyalty_SHIKOKU
         remove_variable = eafp_japan_loyalty_SHIKOKU
         remove_variable = eafp_japan_independency_SHIKOKU
         remove_variable = eafp_japan_region_initialized_SHIKOKU
         remove_variable = eafp_japan_region_active_SHIKOKU
         remove_variable = eafp_japan_loyalty_delta_SHIKOKU
         remove_variable = eafp_japan_independency_delta_SHIKOKU
-        remove_variable = eafp_japan_daimyo_average_loyalty_KYUSHU
         remove_variable = eafp_japan_loyalty_KYUSHU
         remove_variable = eafp_japan_independency_KYUSHU
         remove_variable = eafp_japan_region_initialized_KYUSHU

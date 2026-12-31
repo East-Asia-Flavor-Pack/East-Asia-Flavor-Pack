@@ -332,20 +332,23 @@ hanbatsu_oligarchy_events.7 = { # 국회 개설 칙유 (메이지 14년 정변)
 	immediate = {
 		# 헌법 노선을 고르는 동안 칙유 버튼을 다시 누를 수 없게 한다.
 		set_variable = { name = eafp_var_hanbatsu_drafting_edict months = 4 }
-		# 의원내각 헌법을 고르면 하야할 집권 원로를 미리 정해 선택지에 보여 준다. 원로 내각이면 두 사람이 하야한다.
-		random_scope_character = {
-			limit = {
-				has_trait = eafp_trait_genro
-				interest_group ?= { is_in_government = yes }
+		# 의원내각 헌법을 고를 때 하야할 집권 원로를 정하되 마지막 한 사람은 남긴다.
+		if = {
+			limit = { eafp_hanbatsu_genro_count >= 2 }
+			random_scope_character = {
+				limit = { eafp_hanbatsu_resigning_genro = yes }
+				save_scope_as = eafp_resign_genro
 			}
-			save_scope_as = eafp_resign_genro
 		}
 		if = {
-			limit = { eafp_hanbatsu_genro_cabinet = yes }
+			limit = {
+				eafp_hanbatsu_genro_cabinet = yes
+				eafp_hanbatsu_genro_count >= 3
+				exists = scope:eafp_resign_genro
+			}
 			random_scope_character = {
 				limit = {
-					has_trait = eafp_trait_genro
-					interest_group ?= { is_in_government = yes }
+					eafp_hanbatsu_resigning_genro = yes
 					NOT = { this = scope:eafp_resign_genro }
 				}
 				save_scope_as = eafp_resign_genro_2
@@ -402,6 +405,16 @@ hanbatsu_oligarchy_events.7 = { # 국회 개설 칙유 (메이지 14년 정변)
 
 	option = { # 의원내각 헌법
 		name = hanbatsu_oligarchy_events.7.b
+		if = {
+			limit = { eafp_hanbatsu_bar_monthly_change_parliamentary > 0 }
+			custom_description = {
+				text = eafp_hanbatsu_parliamentary_months
+				value = eafp_hanbatsu_bar_months_to_full_parliamentary
+			}
+		}
+		else = {
+			custom_tooltip = eafp_hanbatsu_chokuyu_never_tt
+		}
 		set_variable = {
 			name = eafp_var_hanbatsu_constitution
 			value = flag:parliamentary
@@ -414,9 +427,11 @@ hanbatsu_oligarchy_events.7 = { # 국회 개설 칙유 (메이지 14년 정변)
 				years = 3
 			}
 		}
-		# 원로 내각이면 집권 원로 두 사람이 하야한다. 개혁파 내각이면 집권 원로가 있을 때 한 사람만 하야하고, 없으면 비용이 없다.
 		if = {
-			limit = { exists = scope:eafp_resign_genro }
+			limit = {
+				eafp_hanbatsu_genro_count >= 2
+				scope:eafp_resign_genro ?= { eafp_hanbatsu_resigning_genro = yes }
+			}
 			scope:eafp_resign_genro = {
 				custom_tooltip = {
 					text = eafp_hanbatsu_genro_resigns_tt
@@ -425,20 +440,20 @@ hanbatsu_oligarchy_events.7 = { # 국회 개설 칙유 (메이지 14년 정변)
 			}
 		}
 		if = {
-			limit = { exists = scope:eafp_resign_genro_2 }
+			limit = {
+				eafp_hanbatsu_genro_count >= 2
+				scope:eafp_resign_genro_2 ?= { eafp_hanbatsu_resigning_genro = yes }
+				trigger_if = {
+					limit = { scope:eafp_resign_genro ?= { eafp_hanbatsu_resigning_genro = yes } }
+					eafp_hanbatsu_genro_count >= 3
+				}
+			}
 			scope:eafp_resign_genro_2 = {
 				custom_tooltip = {
 					text = eafp_hanbatsu_genro_resigns_2_tt
 					eafp_hanbatsu_remove_genro = yes
 				}
 			}
-		}
-		if = {
-			limit = { eafp_hanbatsu_bar_monthly_change_parliamentary > 0 }
-			custom_tooltip = eafp_hanbatsu_chokuyu_expected_parliamentary_tt
-		}
-		else = {
-			custom_tooltip = eafp_hanbatsu_chokuyu_never_tt
 		}
 		custom_tooltip = eafp_hanbatsu_parliamentary_requirement_tt
 		ai_chance = {

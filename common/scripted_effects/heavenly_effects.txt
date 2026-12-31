@@ -39,32 +39,31 @@
 				}
 			}
 		}
-		set_variable = { # 추가
-			name = tpg_army_size_mul
-			value = 0
-		}
 		while = {
 			limit = {
-				var:tpg_army_size_mul <= c:CHI.army_size
+				army_size >= { value = c:TPG.army_size multiply = 5 }
+				any_scope_state = {
+					eafp_taiping_defection_candidate = yes
+					state_region = {
+						OR = {
+							is_homeland = cu:han
+							is_homeland = cu:hakka
+						}
+					}
+				}
 			}
 			random_scope_state = { # 전체적으로 수정
 				limit = {
-					is_capital = no
-					region = sr:region_south_china # 추가
-					NOT = { 
-						has_variable = cult_center
+					eafp_taiping_defection_candidate = yes
+					OR = {
+						NOT = { has_claim_by = c:TPG }
 						state_region = {
-							is_homeland = cu:manchu
+							OR = {
+								is_homeland = cu:han
+								is_homeland = cu:hakka
+							}
 						}
 					}
-					any_neighbouring_state = {
-						has_variable = cult_center
-					}
-					# turmoil >= 0.1
-					NOT = { state_region = s:STATE_YUNNAN } # 추가
-					NOT = { state_region = s:STATE_GUIZHOU } # 추가
-					NOT = { state_region = s:STATE_SICHUAN } # 추가
-					NOT = { state_region = s:STATE_CHONGQING } # 추가
 				}
 				weight = { # 추가
 					base = 1
@@ -166,13 +165,6 @@
 					this.state_region = {
 						add_claim = c:TPG
 					}
-				}
-			}
-			set_variable = { # 추가
-				name = tpg_army_size_mul
-				value = {
-					value = c:TPG.army_size
-					multiply = 5
 				}
 			}
 		}
@@ -494,5 +486,29 @@ eafp_taiping_cleanup_administration = {
 		remove_modifier = taiping_fervor_low_modifier
 		remove_modifier = taiping_coup_aftermath_modifier
 		remove_variable = taiping_internal_conflict
+	}
+}
+
+eafp_finish_taiping_revolution = {
+	trigger_event = { id = heavenly.6 days = 0 }
+	custom_tooltip = {
+		text = rebellion_effects_remove
+		remove_modifier = taiping_taiping_rebellion
+		remove_modifier = taiping_unfamiliar_sea
+		remove_variable = taiping_focus_on_attack
+		remove_variable = taiping_focus_on_defence
+		every_interest_group = {
+			limit = {
+				has_modifier = taiping_taiping_revolution
+			}
+			remove_modifier = taiping_taiping_revolution
+		}
+		remove_modifier = taiping_focus_on_attack_modifier # 추가
+		remove_modifier = taiping_focus_on_defence_modifier # 추가
+		remove_modifier = taiping_unincorporated_states_modifier # 추가
+		remove_variable = num_unincorporated_states_in_china_proper # 추가
+		remove_modifier = taiping_unincorporated_states_modifier2 # 추가
+		remove_variable = num_claimed_states_in_china_proper # 추가
+		eafp_taiping_cleanup_administration = yes
 	}
 }
