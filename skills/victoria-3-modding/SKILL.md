@@ -51,6 +51,8 @@ These constraints apply to both modifications and additions. Treat them as imple
 
 ## References
 
+Before delegating any part of the work to subagents or Orca workers, choose the model and effort from [Victoria 3 Orchestration](../victoria-3-orchestration/SKILL.md).
+
 Read only the reference needed for the task:
 
 - `references/file-map.md`: local game/mod folder map and where to look for examples.
