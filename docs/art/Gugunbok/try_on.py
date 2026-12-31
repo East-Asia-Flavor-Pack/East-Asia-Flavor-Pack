@@ -1,7 +1,8 @@
 """Render the actual skinned officer, not the unrigged concept model.
 
 Blender 4.5+: blender -b --factory-startup -P try_on.py -- GAME OUTPUT
-Use --original with a directory containing the pre-fit coat and headgear meshes.
+Use --original with the previous coat, its .asset and DDS maps. The old
+helmet and baton meshes are optional when only the clothing changed.
 """
 import argparse
 import math
@@ -15,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / 'Seonbi'), str(HERE)]
 from try_on import character_material
 from studio import OUTFITS, fitting, studio, group, geometry, material, image_node, fabric, frame
-from baton import deungchae
+from baton import PROP, deungchae
 
 PARTS = {
     'coat': OUTFITS / 'gugunbok/male_outfit_korean_gugunbok',
@@ -24,10 +25,12 @@ PARTS = {
 
 
 def outfit(args, x, angle, pose, moment, shape=None, old=False):
-    """Keep body, skinning, textures and camera identical across versions."""
+    """Keep the body, pose, lighting and camera identical across versions."""
     sources = {}
     for key, stem in PARTS.items():
         folder = args.original if old else (args.folder if key == 'coat' else args.hat)
+        if old and key == 'helmet' and not (folder/stem.with_suffix('.mesh').name).is_file():
+            folder = args.hat
         sources[key] = folder/stem.name if folder else stem
     previous = fitting.PARTS
     try:
@@ -37,13 +40,19 @@ def outfit(args, x, angle, pose, moment, shape=None, old=False):
     finally:
         fitting.PARTS = previous
     if pose.startswith('idle2_'):
-        parts['baton'] = deungchae(args.game, pose, moment, folder=args.original if old else None)
+        prop_folder = args.original if old and (args.original/PROP.name).is_file() else None
+        parts['baton'] = deungchae(args.game, pose, moment, folder=prop_folder)
     label = ('Original' if old else 'Fitted') + ' | ' + pose
     uniform, model = group(label), group('Victoria 3 | ' + label)
     for k, obj in parts.items():
         col = uniform
         if k in PARTS:
-            mat = fabric(PARTS[k])
+            # The previous coat has a different UV layout. Never show it
+            # with the current atlas, even if the mesh names match.
+            stem = sources[k]
+            if old and k == 'coat' and not stem.with_suffix('.asset').is_file():
+                raise FileNotFoundError('Include the original .asset and DDS files with the old coat')
+            mat = fabric(stem if stem.with_suffix('.asset').is_file() else PARTS[k])
         elif k == 'baton':
             mat, shader = material('등채', (.4,.26,.12), .52)
             src = image_node(mat, obj.path.with_name(obj.path.stem+'_diffuse.dds'), (-450,170))
@@ -83,16 +92,17 @@ def main():
         'rest': [(0,'idle1_1',0), (80,'idle1_1',0), (178,'idle1_1',0)],
         'comparison': [(a,'idle2_1',150,None,o) for a in (0,-80) for o in (True,False)],
         'detail': [(a,'idle2_1',150,None,o) for a in (0,-70) for o in (True,False)],
+        'heels': [(178,'idle1_1',0,None,o) for o in (True,False)],
     }
     for key in args.views:
-        if key not in views or (key in ('comparison','detail') and not args.original):
+        if key not in views or (key in ('comparison','detail','heels') and not args.original):
             cli.error('Unknown view or missing --original for comparison')
         sc = studio()
         sc.name = '구군복 | ' + key
         items = views[key]
         count = len(items)
         portrait = key in ('officer','detail')
-        spacing = .96 if portrait else 1.02
+        spacing = .59 if key == 'heels' else (.96 if portrait else 1.02)
         for i, item in enumerate(items):
             outfit(args, spacing*(i-(count-1)/2), *item)
         frame(sc, 'portrait' if portrait else 'front')
@@ -100,6 +110,9 @@ def main():
         if key == 'cuffs':
             scale = .87
             sc.camera.location.z += .211
+        elif key == 'heels':
+            scale = .39
+            sc.camera.location.z -= .788
         sc.camera.data.ortho_scale = max(scale, spacing*count)
         width = (1200 if count==1 else 650)*count
         sc.render.resolution_x = width

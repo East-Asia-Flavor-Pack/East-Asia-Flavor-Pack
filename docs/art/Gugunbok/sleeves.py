@@ -58,13 +58,17 @@ def sleeves(original, joined, delta, source_tri):
             # the lining follow the same profile as the outer fabric.
             length = np.clip((s+15.) / (23.35+15.), 0., 1.)
             ease = UPPER_ARM_RADIUS_CM + (CUFF_RADIUS_CM-UPPER_ARM_RADIUS_CM)*length
-            grain = .118*np.sin(a*5.+.09*s)+.068*np.sin(a*8.-.15*s)
-            folds = .19*np.sin(s*1.3+1.55*np.sin(a))*np.exp(-.021*s*s)
+            # Heavier lower arc and loose, oblique folds compressed at
+            # the elbow. Keep the turned hem and its lining concentric.
+            grain = .26*np.sin(a*5.+.058*s)+.13*np.sin(a*8.-.09*s)
+            bias = s+2.3*np.sin(a+.22*side)+1.15*np.sin(2.*a+.13*s)
+            folds = (.40*np.sin(1.09*bias)+.17*np.cos(.65*bias+3.*a))*np.exp(-.012*s*s)
             radius = ease+grain+folds-inset
-            v1 = (radius*np.cos(a))[:,None]*up
+            drop = ramp(s,-6.,19.)
+            v1 = (radius*(1.+.102*drop)*np.cos(a)-.86*drop)[:,None]*up
             # Tilt the opening by rotating its plane so it stays round.
             tilt = .55*ramp(s,13.,24.)/CUFF_RADIUS_CM
-            v2 = (radius*np.sin(a))[:,None]*(np.sqrt(1.-tilt*tilt)*rear + tilt*axis)
+            v2 = (radius*(1.-.051*drop)*np.sin(a))[:,None]*(np.sqrt(1.-tilt*tilt)*rear + tilt*axis)
             p = root + v1 + v2
             # Sample each original shape in the same neutral coordinates.
             # Spatial averaging avoids reproducing the crushed cuff lip.
@@ -93,7 +97,7 @@ def sleeves(original, joined, delta, source_tri):
                 uv = np.stack((.018+.107*np.tile(arc,h),
                                np.repeat(np.linspace(.954,.981,h),w)),1)
             else:
-                uv = np.stack((.02+.30*np.tile(arc,h),.865+.059*(t+15.)/39.),1)
+                uv = np.stack((.251+.322*np.tile(arc,h),.68+.074*(t+15.)/39.),1)
             n,ta = basis(p,tri,uv)
             for vec in (n,ta[:,:3]):
                 v = vec.reshape(h,w,3)
