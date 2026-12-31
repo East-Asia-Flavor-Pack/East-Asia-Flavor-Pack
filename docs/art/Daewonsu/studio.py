@@ -21,13 +21,16 @@ if target.exists():
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(base))
-from assemble import PARTS, DECORATIONS, WAIST
+from assemble import PARTS, DECORATIONS, WAIST, chamjang_parts
 from rig import SHAPES, attribute
 import render as studio
 
 sc = bpy.context.scene
 view = bpy.context.view_layer
-sc.name = "Daewonsu  |  Korean Empire"
+chamjang = "--chamjang" in args
+if chamjang:
+    PARTS = chamjang_parts()
+sc.name = ("Chamjang" if chamjang else "Daewonsu") + "  |  Korean Empire"
 sc.unit_settings.system = 'METRIC'
 sc.render.resolution_percentage = 100
 sc.render.image_settings.file_format = 'PNG'
@@ -56,6 +59,8 @@ labels = {
     "jubilee_50": "50th birthday medal", "jubilee_40": "40th accession medal",
     "belt": "Belt", "tassels": "Belt tassels", "sword": "Sword and scabbard", "helmet": "Helmet",
 }
+if chamjang:
+    labels["helmet"] = "Kepi"
 items = {tag: bpy.data.objects[path.name] for tag, path in PARTS.items()}
 for ob in list(sc.objects):
     if ob not in items.values():
@@ -172,7 +177,7 @@ def attach(tag, raw, number, names):
     modifier = ob.modifiers.new("Portrait pose", 'ARMATURE')
     modifier.object = rig
     mat = ob.active_material
-    mat.name = ("Orders and regalia" if tag in DECORATIONS else
+    mat.name = (labels[tag] if chamjang else "Orders and regalia" if tag in DECORATIONS else
                 "Belt and sword" if tag in WAIST else labels[tag])
     nodes = mat.node_tree.nodes
     textures = [n for n in nodes if n.type == 'TEX_IMAGE']
@@ -207,7 +212,7 @@ studio.specs["Fitted"] = (21,1.392,1.14,1320,1440,28)
 studio.frame("Fitted")
 sc.camera.name = "Portrait"
 sc.camera.data.passepartout_alpha = 1
-sc.render.filepath = "//Daewonsu_Fitted.png"
+sc.render.filepath = "//" + studio.infile + "_Fitted.png"
 for area in bpy.context.screen.areas:
     if area.type == 'VIEW_3D':
         space = area.spaces.active

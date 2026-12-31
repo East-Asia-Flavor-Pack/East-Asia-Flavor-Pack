@@ -338,12 +338,16 @@ def tailored(p, code, lining):
 
 
 def export(code,hat,maps=True):
-    name=f'male_headgear_korean_eafp_{code:02}'
-    out=HATS/f'{code:02}'
-    out.mkdir(exist_ok=True)
     shader='portrait_attachment' if code==10 else 'portrait_attachment_alpha_to_coverage'
     p,tri,uv=hat.arrays()
     p=tailored(p,code,hat.lining)
+    save_hat(HATS/f'{code:02}', code, p, tri, uv, shader, textures(code) if maps else None)
+
+
+def save_hat(out, code, p, tri, uv, shader='portrait_attachment', maps=None):
+    """Write a fitted head-space mesh and its optional texture maps."""
+    name=f'male_headgear_korean_eafp_{code:02}'
+    out.mkdir(parents=True,exist_ok=True)
     n,ta=basis(p,tri,uv)
     # Reuse the mod's existing 61-bone head rig without copying the old hat.
     template=(HATS/'07/male_headgear_korean_eafp_07.mesh').read_bytes()
@@ -396,8 +400,8 @@ entity = {{
 }}
 '''
     (out/(name+'.asset')).write_bytes(asset.replace('    ','\t').replace('\n','\r\n').encode('utf-8-sig'))
-    if maps:
-        for suffix,pixels in zip(layers,textures(code)):
+    if maps is not None:
+        for suffix,pixels in zip(layers,maps):
             save_dds(out/f'{name}_{suffix}.dds',pixels)
     print(name,len(p),'vertices,',len(tri),'triangles, extent (cm)',(hi-lo).round(2))
 

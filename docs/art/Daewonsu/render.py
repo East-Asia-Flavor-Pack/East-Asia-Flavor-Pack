@@ -10,10 +10,10 @@ base=Path(__file__).resolve().parent
 infile='Daewonsu'
 # try_on.py also imports this studio with its own fitting options.
 parser = argparse.ArgumentParser(add_help=False)
-parser.add_argument('--wonsu', type=Path)
+parser.add_argument('--wonsu', '--chamjang', dest='uniform', type=Path)
 options, _ = parser.parse_known_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])
-if options.wonsu:
-    base, infile = options.wonsu.resolve().parent, options.wonsu.stem
+if options.uniform:
+    base, infile = options.uniform.resolve().parent, options.uniform.stem
 if not bpy.app.background:
     raise RuntimeError("Run with blender --background in a separate process")
 bpy.ops.wm.read_factory_settings(use_empty=True)

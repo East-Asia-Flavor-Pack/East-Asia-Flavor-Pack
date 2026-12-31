@@ -27,6 +27,17 @@ WONSU_PARTS = {
 }
 
 
+def chamjang_parts(source=None):
+    """The museum set has no sash, sword, medals or aiguillette."""
+    coat = (source or OUTFITS) / 'chamjang'
+    hat = (source or OUTFITS.parents[1] / 'male_headgear/korean_lia') / '12'
+    return {
+        'coat': coat / 'male_outfit_korean_chamjang',
+        'epaulettes': coat / 'male_accessory_korean_chamjang_epaulettes',
+        'helmet': hat / 'male_headgear_korean_eafp_12',
+    }
+
+
 def pack(output, shape=None, parts=PARTS):
     from PIL import Image
     binary = bytearray()

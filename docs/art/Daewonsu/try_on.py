@@ -14,13 +14,15 @@ sys.dont_write_bytecode = True
 base = Path(__file__).resolve().parent
 sys.path.insert(0,str(base))
 import fitting
-from assemble import WONSU_PARTS, DECORATIONS, WAIST
+from assemble import WONSU_PARTS, DECORATIONS, WAIST, chamjang_parts
 from rig import SHAPES
 
 parser = argparse.ArgumentParser()
 parser.add_argument('game', type=Path)
 parser.add_argument('out', type=Path)
-parser.add_argument('--wonsu', type=Path, metavar='GLB', help="Use the crown prince's assembled model")
+uniform = parser.add_mutually_exclusive_group()
+uniform.add_argument('--wonsu', type=Path, metavar='GLB', help="Use the crown prince's assembled model")
+uniform.add_argument('--chamjang', type=Path, metavar='GLB', help="Use the chamjang's assembled model")
 parser.add_argument('--pose', default='idle5_1')
 parser.add_argument('--frame', type=int, default=0)
 parser.add_argument('--shape', choices=SHAPES)
@@ -38,6 +40,8 @@ if args.out.is_relative_to(base.parents[2]) or args.out.is_relative_to(args.game
 args.out.mkdir(exist_ok=True,parents=True)
 if args.wonsu:
     fitting.PARTS = WONSU_PARTS
+elif args.chamjang:
+    fitting.PARTS = chamjang_parts()
 import render as studio
 
 sc = studio.sc
@@ -49,7 +53,7 @@ for tag, part in fitting.PARTS.items():
     material[tag] = old.active_material
     bpy.data.objects.remove(old,do_unlink=True)
 pieces = fitting.fitted(args.game,args.pose,args.frame,args.shape,args.weight,not args.shaved,args.hair)
-garments = bpy.data.collections.new("Wonsu" if args.wonsu else "Daewonsu")
+garments = bpy.data.collections.new("Chamjang" if args.chamjang else "Wonsu" if args.wonsu else "Daewonsu")
 character = bpy.data.collections.new("Victoria 3  |  Local fitting")
 sc.collection.children.link(garments)
 sc.collection.children.link(character)

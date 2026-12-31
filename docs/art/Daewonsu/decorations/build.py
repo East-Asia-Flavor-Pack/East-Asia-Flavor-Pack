@@ -293,7 +293,7 @@ class Model:
         self.add(points, [(0, 1, 2), (0, 2, 3)], tile, [(0, 0), (1, 0), (1, 1), (0, 1)], outward)
 
 
-def dress_boards(model):
+def dress_boards(model, *, insignia=None):
     """Oval shell, woven shoulder strap, raised roundel and independent fringe."""
     for s in (-1, 1):
         cx, cz = 22.65 * s, -1.25
@@ -317,10 +317,13 @@ def dress_boards(model):
             model.grid(np.stack([cap(a, w, h) for w, h in profile]), tile, outward=radial)
         for h, w, r in ((.12, .987, .26), (.59, .91, .22), (1.20, .79, .18)):
             model.tube(cap(a, w, h), r, 'pale' if h > .5 else 'braided_rim', 6)
-        model.rosette(np.array([cx, 149., cz]), [2.3, 2.2, 1.7], [-.1, .12, .25], 'plum', 20,
-                      np.array([[1, -.12 * s, 0], [0, 0, -1], [.12 * s, 1, 0]]))
+        if insignia:
+            insignia(model, s, cap)
+        else:
+            model.rosette(np.array([cx, 149., cz]), [2.3, 2.2, 1.7], [-.1, .12, .25], 'plum', 20,
+                          np.array([[1, -.12 * s, 0], [0, 0, -1], [.12 * s, 1, 0]]))
         # Woven tongue curving across the shoulder, narrow black felt backing.
-        lift = .46 if s < 0 else 0.
+        lift = .46 if s < 0 and not insignia else 0.
         for tile, width, height in (('black', 3.05, 0), ('linen', 2.87, .18)):
             a, b = np.meshgrid(np.linspace(0, 1, 7), np.linspace(-1, 1, 5))
             x = s * (8.4 + (19.95 - 8.4) * a + .57 * np.abs(b)**4 * (1 - a))

@@ -121,7 +121,7 @@ def ball(name, center, radii):
     grid(name,"knot",center+radii*offset)
 
 
-def tunic(lined):
+def tunic(lined, frogged=True):
     # A cutaway hem, full across the seat and tailored at the natural waist.
     a = np.linspace(-pi,pi,65)
     levels = [148,147,146,145,144,142,140,138,136,134,132,130,128,
@@ -186,6 +186,8 @@ def tunic(lined):
     grid("04 | Inner edge","gold",[collar[-1],inside],True)
     grid("05 | Collar lining","black",[inside,inside*[.69,1,.69]-[0,1.65,0],
                                        inside*[.42,1,.46]-[0,3.8,0]],True)
+    if not frogged:
+        return
     for x in [-.33,.33]:
         y = np.linspace(144,106.05,22)
         tube("06 | Front seam","cord",np.column_stack([x+y*0,y,front(x,y)-.08]),.115,5)
@@ -321,9 +323,9 @@ def boots(sign):
     grid("18 | Leather underside","sole",outsole,sign<0)
 
 
-def build(*, lined=False):
+def build(*, lined=False, frogged=True):
     PARTS.clear()
-    tunic(lined)
+    tunic(lined, frogged)
     for sign in (-1,1):
         sleeves(sign)
         trousers(sign)
@@ -376,11 +378,11 @@ def fit(p):
     return ix,weights,deltas
 
 
-def atlas(chevrons=11):
-    """Generate woven wool, silk frogs, gold braid and borders in UV space."""
-    diffuse = np.empty((SIZE,SIZE,4),np.uint8)
-    normal = np.empty_like(diffuse)
-    properties = np.empty_like(diffuse)
+def atlas(chevrons=11, *, facings=None, skip=()):
+    """Generate the shared cloth atlas. Leave custom panels in skip blank."""
+    diffuse = np.zeros((SIZE,SIZE,4),np.uint8)
+    normal = np.zeros_like(diffuse)
+    properties = np.zeros_like(diffuse)
     rng = np.random.default_rng(1897)
     # Direct attachment textures. Keep the Meiji court's blue-black and
     # gold range while allowing some extra blue in the raised wool weave.
@@ -397,7 +399,11 @@ def atlas(chevrons=11):
         "white": ([217,207,190],71,0,178),
         "black": ([13,14,17],65,2,144),
     }
+    if facings:
+        palette.update(facings)
     for material, (left,top,w,h) in MATERIALS.items():
+        if material in skip:
+            continue
         yy,xx = np.indices((h,w),dtype=np.float32)
         u = np.clip((xx+.5-GUTTER)/(w-2*GUTTER),0,1)
         v = np.clip((yy+.5-GUTTER)/(h-2*GUTTER),0,1)
