@@ -276,12 +276,12 @@ dowager_cixi_events.6 = { # 서태후의 개혁 지지
 		has_variable = china_warlord_explosion_sum
 		OR = {
 			AND = {
-				scope:Xingzhen_Yehe_Nara_scope = { has_ideology = ideology:ideology_cixi1 }
-				var:china_warlord_explosion_sum >= 0.8
+				var:eafp_qing_cixi ?= { has_ideology = ideology:ideology_cixi1 }
+				var:china_warlord_explosion_sum <= 0.4
 			}
 			AND = {
-				scope:Xingzhen_Yehe_Nara_scope = { has_ideology = ideology:ideology_cixi2 }
-				var:china_warlord_explosion_sum >= 0.9
+				var:eafp_qing_cixi ?= { has_ideology = ideology:ideology_cixi2 }
+				var:china_warlord_explosion_sum <= 0.2
 			}
 		}
 	}
@@ -291,12 +291,18 @@ dowager_cixi_events.6 = { # 서태후의 개혁 지지
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
 	cancellation_trigger = {
-		OR = {
-			eafp_qing_cixi_in_power = no
-			NOT = { has_variable = china_warlord_explosion_sum }
-			AND = {
-				has_variable = china_warlord_explosion_sum
-				var:china_warlord_explosion_sum < 0.8
+		NAND = {
+			eafp_qing_cixi_in_power = yes
+			has_variable = china_warlord_explosion_sum
+			OR = {
+				AND = {
+					var:eafp_qing_cixi ?= { has_ideology = ideology:ideology_cixi1 }
+					var:china_warlord_explosion_sum <= 0.4
+				}
+				AND = {
+					var:eafp_qing_cixi ?= { has_ideology = ideology:ideology_cixi2 }
+					var:china_warlord_explosion_sum <= 0.2
+				}
 			}
 		}
 	}
@@ -306,15 +312,30 @@ dowager_cixi_events.6 = { # 서태후의 개혁 지지
 		default_option = yes
 
 		if = {
-			limit = { var:china_warlord_explosion_sum >= 0.9 }
-			var:eafp_qing_cixi = { set_ideology = ideology:ideology_cixi3 }
-		}
-		else_if = {
 			limit = {
-				var:china_warlord_explosion_sum >= 0.8
-				var:eafp_qing_cixi ?= { has_ideology = ideology:ideology_cixi1 }
+				eafp_qing_cixi_in_power = yes
+				has_variable = china_warlord_explosion_sum
 			}
-			var:eafp_qing_cixi = { set_ideology = ideology:ideology_cixi2 }
+			var:eafp_qing_cixi = {
+				# A sudden collapse can cross both thresholds in one month.
+				if = {
+					limit = {
+						root.var:china_warlord_explosion_sum <= 0.2
+						OR = {
+							has_ideology = ideology:ideology_cixi1
+							has_ideology = ideology:ideology_cixi2
+						}
+					}
+					set_ideology = ideology:ideology_cixi3
+				}
+				else_if = {
+					limit = {
+						root.var:china_warlord_explosion_sum <= 0.4
+						has_ideology = ideology:ideology_cixi1
+					}
+					set_ideology = ideology:ideology_cixi2
+				}
+			}
 		}
 
 		ai_chance = {
@@ -399,20 +420,21 @@ dowager_cixi_events.11 = { # 이화원 재건
 
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
-	immediate = {
-
+	trigger = {
+		eafp_qing_cixi_in_power = yes
+		has_journal_entry = je_dowager_cixi
+		NOT = { has_journal_entry = je_reconstruct_summer_palace }
+		NOT = { has_global_variable = summer_palace_reconstructed }
 	}
 
-	option = { # 아편 전쟁 배상금 2100만 페소 ~ 1470만 냥 ~ 507.5만 파운드, 건설 비용 2200만 냥 ~ 760만 파운드. 11년. 비용은 GDP 비례
+	# Start on the button press so leaving the notice open cannot start a second project.
+	immediate = {
+		add_journal_entry = { type = je_reconstruct_summer_palace }
+	}
+
+	option = {
 		name = dowager_cixi_events.11.a
 		default_option = yes
-
-		add_modifier = {
-			name = summer_palace_reconstruction_modifier
-			multiplier = money_amount_multiplier_small
-		}
-
-		add_journal_entry = { type = je_reconstruct_summer_palace }
 
 		ai_chance = {
 			base = 100
@@ -423,7 +445,7 @@ dowager_cixi_events.11 = { # 이화원 재건
 dowager_cixi_events.12 = { # 이화원 재건 완료
 	dlc = dlc_eafp
 	type = country_event
-	placement = s:STATE_BEIJING.region_state:CHI
+	placement = ROOT
 
 	title = dowager_cixi_events.12.t
 	desc = dowager_cixi_events.12.d
@@ -435,29 +457,29 @@ dowager_cixi_events.12 = { # 이화원 재건 완료
 		texture = "gfx/event_pictures/china/coronation.png"
 	}
 
-	trigger = {
-	}
-
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 
 	icon = "gfx/interface/icons/event_icons/event_newspaper.dds"
 
 	immediate = {
-
+		set_global_variable = summer_palace_reconstructed
 	}
 
 	option = {
 		name = dowager_cixi_events.12.a
 		default_option = yes
 
-		custom_tooltip = {
-			text = dowager_cixi_events.12.tt
-			if = {
-				limit = { has_variable = cixi_coup }
+		if = {
+			limit = {
+				has_journal_entry = je_dowager_cixi
+				eafp_qing_cixi_in_power = yes
+				has_variable = cixi_coup
+			}
+			custom_tooltip = {
+				text = dowager_cixi_events.12.tt
 				change_variable = { name = cixi_coup add = -0.4 }
 				clamp_variable = { name = cixi_coup min = 0 max = 1 }
 			}
-			set_global_variable = summer_palace_reconstructed
 		}
 
 		ai_chance = {

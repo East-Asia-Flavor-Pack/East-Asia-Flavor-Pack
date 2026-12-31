@@ -10,8 +10,8 @@
 
 | 구분 | 조건 | 법률 | 중화민국 세력 | 국명·국기 | AI 통일 전략 |
 |---|---|---|---|---|---|
-| **군벌국** | 근대화 점수 **4 이상** | `law_warlord_government` | 자동 가입, 초대·결속도·참전 요청 대상 | 기존 군벌 국명 + **성 약칭 한자 깃발** | 100% |
-| **군주제 분열국** | 근대화 점수 **4 미만** | `law_monarchy` | 가입하지 않음, 세력 상호작용 대상에서 제외 | 역사 왕조명(초·대성국·후금…) + **성 약칭 한자 깃발** | 100% |
+| **군벌국** | 근대화 점수 **3 이상** | `law_warlord_government` | 자동 가입, 초대·결속도·참전 요청 대상 | 기존 군벌 국명 + **성 약칭 한자 깃발** | 100% |
+| **군주제 분열국** | 근대화 점수 **3 미만** | `law_monarchy` | 가입하지 않음, 세력 상호작용 대상에서 제외 | 역사 왕조명(초·대성국·후금…) + **성 약칭 한자 깃발** | 100% |
 
 두 유형 모두 중화민국(ROC)이 그 땅에 영유권 주장을 가진다.
 
@@ -24,8 +24,8 @@
 | `common/scripted_effects/eafp_china_effects.txt` | 분열국 세팅을 공통 효과 3개로 정리하고 `china_shatters_effect`의 각 성 블록이 이를 호출하도록 변경. 서북(감숙) 분열국이 `YUE`로 잘못 생성되던 버그 수정(→ `XIB`) |
 | `common/geographic_regions/eafp_geographic_regions.txt` | **신규** 지역 `geographic_region_eafp_chinese_hinterland`(변경 오지 14개 주) |
 | `events/warlord_china_events.txt` | `warlord_china_events.1`(봉기)에서 양무운동 진척도를 전역 변수 `eafp_qing_reform_level`로 저장 |
-| `common/journal_entries/eafp_00_reunify_china.txt` | `je_reunify_china_warlord` 참여 조건을 `eafp_is_chinese_bloc_fragment`로 변경 |
-| `common/power_bloc_identities/…`, `common/script_values/eafp_power_bloc_values.txt`, `common/diplomatic_actions/eafp_invite_to_power_bloc.txt`, `common/scripted_buttons/eafp_chinese_interregnum_buttons.txt`, `common/scripted_effects/eafp_chinese_interregnum_effects.txt` | 세력 관련 판정을 모두 `eafp_is_chinese_fragment` → `eafp_is_chinese_bloc_fragment`로 교체 |
+| `common/journal_entries/eafp_00_reunify_china.txt` | `je_reunify_china_warlord`의 관여국과 성공 여부를 `eafp_is_chinese_interregnum_participant`로 판정 |
+| `common/power_bloc_identities/…`, `common/script_values/eafp_power_bloc_values.txt`, `common/diplomatic_actions/eafp_invite_to_power_bloc.txt` | 세력 결속도와 가입·초대 판정에 `eafp_is_chinese_bloc_fragment` 사용 |
 | `common/dynamic_country_names/eafp_china.txt` + 현지화 3종 | 군주제 분열국 국명 18개 |
 | `common/flag_definitions/eafp_chi_flag_definitions.txt`, `common/coat_of_arms/coat_of_arms/eafp_china.txt` | 분열국 깃발(성 약칭 한자, 중화민국 소속이면 중화민국 국기 캔톤) |
 
@@ -54,15 +54,15 @@ flowchart TD
     E23 --> SHATTER
     E24 --> SHATTER
     SHATTER["china_shatters_effect<br/>china_shatters 전역 변수,<br/>ROC = 중앙 정부, 공위기 세력 생성"]
-    SHATTER --> JUDGE{"각 성 분열국 수도 주의<br/>근대화 점수 ≥ 4 ?"}:::new
+    SHATTER --> JUDGE{"각 성 분열국 수도 주의<br/>근대화 점수 ≥ 3 ?"}:::new
     SAVE -. "점수에 가산" .-> JUDGE
     JUDGE -- "예" --> WL["군벌국<br/>군벌 정부 법률<br/>ROC 세력 가입"]:::new
     JUDGE -- "아니오" --> RD["군주제 분열국<br/>군주제 법률<br/>세력 미가입"]:::new
     WL --> INTER["je_reunify_china_warlord<br/>중국 공위기 (세력 내 정치)"]
     RD --> REU["je_reunify_china<br/>무력 통일 전쟁"]
     WL --> REU
-    INTER --> END["중국 재통일"]
-    REU --> END
+    INTER --> WIN["관여국 1개 이하로 군벌 시대 종료"]
+    REU --> END["한족 본토 보유국 1개 이하로 평시에 종료"]
 
     classDef new fill:#fde68a,stroke:#b45309,color:#000
 ```
@@ -73,8 +73,8 @@ flowchart TD
 2. **분기점** — 양무운동을 다 끝내면 `je_warlord_china`가 성공으로 끝나고 중국은 붕괴하지 않는다. 그 전에 게이지가 0 이하로 떨어지면 신해혁명(`warlord_china_events.1`)이 터진다.
 3. **[변경] 진척도 기록** — 봉기 이벤트가 터지는 순간의 양무운동 진척도를 `eafp_qing_reform_level` 전역 변수로 남긴다. 양무운동 저널을 시작하지 않았다면 0이다. 5를 채우면 혁명이 일어나지 않으므로 실제로 남는 값은 **0~4**다.
 4. **혁명 진행** — 혁명 전파(.2) → 종속국 이탈(.4) → 최후통첩(.5/.6) → 항복 또는 몽진 시 ROC가 청을 합병하고 공화국의 탄생(.21)으로 넘어간다. 원세개 유무에 따라 .22→.23 또는 .24를 거쳐 `china_shatters_effect`가 실행된다.
-5. **[변경] 분열국 유형 결정** — 각 성 분열국의 수도 주마다 근대화 점수를 계산한다. 4 이상이면 군벌국, 미만이면 군주제 분열국이 된다(아래 2.3절).
-6. **공위기** — 군벌국은 ROC가 이끄는 공위기 세력에 들어가 `je_reunify_china_warlord`의 정치(참전 요청·처벌·결속도)에 참여한다. 군주제 분열국은 세력 밖에 남아 `je_reunify_china`의 무력 통일 대상이 된다.
+5. **[변경] 분열국 유형 결정** — 각 성 분열국의 수도 주마다 근대화 점수를 계산한다. 3점 이상이면 군벌국, 3점 미만이면 군주제 분열국이 된다(아래 2.3절).
+6. **공위기** — 군벌국은 ROC가 이끄는 중화민국 세력에 들어간다. 군주제 분열국도 수도가 중국 본토에 있으면 세력 밖에서 군벌 시대 저널에 관여한다. 무력 통일 저널은 한족 본토의 소유 상황에 따라 별도로 진행된다.
 
 ---
 
@@ -140,7 +140,7 @@ flowchart TD
 flowchart TD
     S["china_shatters_effect<br/>(ROOT = ROC)"] --> EACH["각 성 블록:<br/>해당 주가 ROC 소유이면 create_country"]
     EACH --> ON["on_created: 필요 시 인접 주 편입<br/>→ eafp_chinese_fragment_setup_effect"]:::new
-    ON --> Q{"수도 주 eafp_chinese_state_is_traditional<br/>근대화 점수 < 4 ?"}:::new
+    ON --> Q{"수도 주 eafp_chinese_state_is_traditional<br/>근대화 점수 < 3 ?"}:::new
     Q -- "예" --> RD["eafp_chinese_rebel_dynasty_setup_effect<br/>공통 초기화<br/>law_monarchy 활성화<br/>AI 통일 전략 지정"]:::new
     Q -- "아니오" --> WL["warlord_setup_effect<br/>law_warlord_government 활성화<br/>warlord_state 변수<br/>AI 통일 전략 지정"]
     RD & WL --> JB["eafp_join_chinese_central_bloc_effect"]:::new
@@ -157,14 +157,14 @@ flowchart TD
 
 - 각 성 블록이 직접 쓰던 군벌 세팅 코드(법률·변수·AI 전략, 세력 가입·영유권 주장)를 `eafp_chinese_fragment_setup_effect`와 `eafp_join_chinese_central_bloc_effect`로 묶었다.
 - 판정은 **새 국가의 수도 주**를 기준으로 한다. 인접 주를 함께 가져가는 분열국(안휘·호북·신강·서북·봉천 등)도 수도 주 점수 하나로 유형이 정해진다.
-- **광서(GNG) 특례**: 광서가 군주제 분열국(대성국)이 되면 광동·소주 중 *각각 전통적인(점수 < 4) 주*를 대성국이 가져간다. 남은 주는 다음 블록에서 광동(YUE) 분열국이 된다.
+- **광서(GNG) 특례** — 광서가 군주제 분열국(대성국)이 되면 광동·소주 중 *근대화 점수가 3점 미만인 주*를 대성국이 가져간다. 남은 주는 다음 블록에서 광동(YUE) 분열국이 된다.
 - **버그 수정**: 영하가 없고 감숙만 남은 경우 서북 분열국이 `YUE` 태그로 생성되던 문제를 `XIB`로 고쳤다.
 - 투바(TUV)·알타이(ALI)는 판정 대상이 아니며 항상 군벌 정부 법률을 받는다. 투바는 중국 분열 때 ROC가 투바를 가진 경우에만 생긴다. 몽골이 가진 투바는 분리되지 않고 몽골과 함께 독립한다.
 - 몽골(MGL)은 군벌국이 되지 않는다. 장군부에서 풀려나면 `je_eafp_mgl_restoration_of_the_state`를 통해 복드 칸국을 세운다. 이미 합병된 상태였다면 군주제 독립국으로 되살아나며, 같은 저널이 다시 열려 젭춘담바가 복드 칸으로 즉위한다.
 
 #### 2.3.2 근대화 점수 `eafp_chinese_fragment_modernity`
 
-주 스코프에서 계산한다(ROOT = 붕괴하는 중앙 정부 ROC). **4 이상이면 군벌국, 4 미만이면 군주제 분열국**이다.
+주 스코프에서 계산한다(ROOT = 붕괴하는 중앙 정부 ROC). **3점 이상이면 군벌국, 3점 미만이면 군주제 분열국**이다.
 
 ```mermaid
 flowchart LR
@@ -191,7 +191,7 @@ flowchart LR
         D3["대학 +1"]
         D4["무비학당 +1"]
     end
-    REF & TEC & PRX & ISO & DEV --> SUM{"합계 ≥ 4"}
+    REF & TEC & PRX & ISO & DEV --> SUM{"합계 ≥ 3"}
     SUM -- "예" --> W["군벌국"]
     SUM -- "아니오" --> M["군주제 분열국"]
 ```
@@ -269,15 +269,14 @@ flowchart TD
 | 결속도 정체성 | `eafp_power_bloc_identities.txt` | 군벌국 +0.03, 그 외 회원 −0.5 |
 | AI 가입·초대 수락 | `eafp_power_bloc_values.txt` | +1000 보너스는 군벌국만 |
 | 통일 AI 전략의 군벌국 우대(공격성·무모함·외교 지원 등) | `eafp_diplomatic_strategies.txt` | 군벌국만 (`is_involved_in_journal_entry` → `eafp_is_chinese_bloc_fragment`로 교체) |
-| 평화 재통일 효과 | `eafp_chinese_interregnum_effects.txt` | 군벌국만 (현재 호출하는 곳 없음) |
 
 - **복속된 군주국**: 중앙 정부나 군벌국의 종속국이 된 군주제 분열국은 매주 판정에서 `law_warlord_government`를 받아 군벌국이 된다. 종속국은 종주국 세력에 자동으로 속하므로 이후 군벌국 처리를 모두 받는다. 저널 설명(reason)에 명시했다.
-- **삭제**: 파생국 소집·거부 세력 처벌 버튼(`eafp_chinese_interregnum_buttons.txt`)과 관련 현지화를 지웠다.
-- **성공**: 관여 조건을 만족하는 국가가 하나 이하로 남으면 끝난다. 보상은 없다.
+- **버튼과 결속도** — `765f5840`에서 중앙정부 쟁탈·평화 통일 버튼과 결속도 0에 따른 자동 와해 처리를 뺐다. `9491a384`에서 파생국 소집·거부 세력 처벌 버튼도 삭제했다.
+- **성공** — 관여 조건을 만족하는 국가가 하나 이하로 남으면 보상이나 자동 합병 없이 끝난다. 바닐라와 같은 ID로 정의된 재통일 이벤트 `warlord_china_events.101`은 이 결말에서 호출하지 않는다.
 - **실패**: `identity_eafp_chinese_interregnum` 세력을 이끄는 국가가 없으면(세력 해체, 중앙 정부 소멸 후 세력도 사라짐) 실패한다. 관여국 전체에 `warlord_china_events.102`(민국의 와해)가 뜨고, 중간 규모 급진파와 `eafp_warlord_era_collapse_modifier`(정치 운동 인구 유치 +25%, 정치 운동에 의한 급진파 +25%, 정통성에 의한 급진파 +25%, 5년)를 받는다. 관여국이 하나만 남은 경우엔 성공이 우선한다.
-- **중앙 정부 승계**: 매주 중화민국 세력의 지도국이 중앙 정부와 다르면 지도국을 새 중앙 정부로 삼는다. 이전에는 중앙 정부가 소멸하면 저널이 무효 종료됐지만, 이제는 세력이 남아 있으면 계속된다.
+- **중앙 정부 승계** — 매주, 그리고 성공 결말에서 중화민국 세력의 지도국을 확인한다. 성공과 세력 해체가 겹치면 `chinese_central_government`를 지운다. 세력이 남아 있으면 해체하지 않고 현 지도국을 중앙 정부로 기록한다. 성경·대만처럼 관내 18성 밖에 있는 한족 본토 때문에 무력 통일 저널이 계속될 수 있고, 중국 형성과 `dp_unify_china` 모두 중앙 정부를 확인하기 때문이다.
 - **GUI**: 중앙정부 칸 아래에 "휘하 군벌국" 목록(세력 지도국을 뺀 회원국, 종속국 표시)을 추가했다. dynamicgridbox는 숨긴 지도국 칸을 비워 두므로 세로 flowcontainer(ignoreinvisible) 한 줄 목록으로 표시한다.
-- **맵모드**: 중앙 정부 영토는 중앙 정부의 국가 색(`global_var:chinese_central_government.color`)으로, 같은 세력 블록 국가(`is_in_same_power_bloc`, 종속국 포함)는 그 색을 흰색 쪽으로 20% 옅게, 세력 블록 밖의 관여국(`is_involved_in_journal_entry`)은 40% 옅게 칠한다. 툴팁은 세 구분과 소유국을 보여 준다.
+- **맵모드** — 중앙 정부의 직할지는 중앙 정부의 국가 색(`global_var:chinese_central_government.color`)으로 표시한다. 저널 관여국 중 현재 성공 판정에 포함되는 국가(`eafp_interregnum_map_participant`)는 중앙 정부와 같은 세력 블록에 속하면 갈색(`eafp_map_interregnum_brown`)으로, 세력 밖에 있으면 모래색(`eafp_map_interregnum_sand`) 바탕에 갈색 빗금으로 표시한다. 툴팁은 세 구분과 소유국을 보여 준다.
 - **세력 문장**: `coa_templates.txt`(바닐라 1.15.2 전체 복사)의 `power_bloc` 목록에 `special_selection`을 넣어 중화민국 세력은 오색기 방패 문장(`common/coat_of_arms/coat_of_arms/eafp_power_bloc.txt`)을 쓴다. 방패 무늬 텍스처 `pb_eafp_five_colored_1~5.dds`는 바닐라 `pb_shield_pattern_00` 모양을 다섯 줄로 자른 것이다. 문장과 정체성은 세력 생성 시에만 정해지므로, `eafp_create_chinese_interregnum_bloc_effect`는 중앙 정부가 이미 다른 세력 블록에 속해 있으면(혁명 후 AI가 만든 블록 등) 지도국이면 해체하고 회원국이면 탈퇴한 뒤 중화민국 세력을 새로 만든다. 무작위 문장이 섞여 뽑히지 않도록 가중치를 9000000으로 잡았다. 이미 세력이 생긴 세이브에는 반영되지 않는다.
 
 #### 중앙 정부 AI (복속·주 반환)
@@ -314,7 +313,7 @@ flowchart TD
 
 ## 3. 검토 메모
 
-- **봉천(MCH)·알타이(ALI) 블록 조건**: 두 블록은 `s:STATE_…region_state:CHI` 존재를 조건으로 한다. 항복·몽진 경로에서는 붕괴 전에 ROC가 CHI를 합병하므로 이 조건이 거의 성립하지 않는다. 이번 브랜치에서 바뀐 부분은 아니지만, 이 때문에 **후금이 실제로 등장하지 않을 수 있다**.
+- **봉천(MCH)·알타이(ALI) 생성 조건** — 두 블록 모두 중화민국 소유분(`region_state:ROC`)을 쓴다. 이미 존재하는 MCH는 그대로 두고, 없으면 성경·남만주·북만주 순서로 ROC 소유분을 찾아 봉천을 세운다. 알타이는 ROC가 소유한 알타이 주에서 군벌국으로 출범한다.
 - **법률 변경에 따른 유형 전환**: `eafp_is_chinese_rebel_dynasty`와 `eafp_is_chinese_warlord_state`는 법률만 본다. 군벌국이 나중에 군주제로 바꾸면 세력 상호작용 대상에서 빠지고 결속도 기여가 +0.03에서 −0.5로 바뀐다. 군주제 분열국이 군주제를 폐지하면 어느 쪽에도 속하지 않는다.
 - **`warlord_state` 변수**: 군벌국에만 설정되고 군주제 분열국에는 설정되지 않는다. 현재 모드 안에서는 이 변수를 읽는 곳이 없지만, 바닐라나 다른 모드가 참조하면 군주제 분열국은 그 대상에서 빠진다.
 - **게임 내 미검증**: 이 문서는 코드를 읽고 작성했다. 실제 플레이에서 점수 분포(어느 성이 몇 점이 나오는지)는 확인하지 않았다.

@@ -24,19 +24,48 @@
 				set_ideology = ideology:ideology_moderate
 			}
 		}
+
+		# Vanilla's chi - china.txt already created Yijing as a Qing general.
+		if = {
+			limit = {
+				exists = c:MCH
+				c:MCH ?= { is_country_alive = yes }
+			}
+			every_scope_general = {
+				limit = { has_template = CHI_yijing_aisin_gioro }
+				if = {
+					limit = { has_military_formation = yes }
+					commander_military_formation = { save_temporary_scope_as = eafp_yijing_army }
+					unassign_from_formation = yes
+				}
+				transfer_character = c:MCH
+				set_interest_group = owner.ig:ig_armed_forces
+				set_character_as_ruler = yes
+				if = {
+					limit = { has_role_of_type = general }
+					remove_character_role = general
+				}
+			}
+
+			# Cover Yijing's former command only if Yishan has no banner of his own.
+			every_scope_general = {
+				limit = {
+					has_template = CHI_yishan_aisin_gioro
+					has_military_formation = no
+					exists = scope:eafp_yijing_army
+					scope:eafp_yijing_army ?= {
+						NOT = { any_scope_general = { count > 0 } }
+					}
+				}
+				transfer_to_formation = scope:eafp_yijing_army
+			}
+		}
 	}
 
 	c:XIN ?= {
 		# Te-i-shun-pao was the General of Ili on 1 January 1836.
 		create_character = {
 			template = eafp_xin_teyishunbao_character_template
-		}
-	}
-
-	c:MCH ?= {
-		# Yijing was the General of Shengjing on 1 January 1836.
-		create_character = {
-			template = eafp_mch_yijing_character_template
 		}
 	}
 }

@@ -58,19 +58,40 @@ reconstruct_summer_palace_button = {
 	desc = "reconstruct_summer_palace_button_desc"
 
 	visible = {
+		eafp_qing_cixi_in_power = yes
 		exists = s:STATE_BEIJING.region_state:CHI
 		has_global_variable = old_summer_palace_destroyed
 		NOT = { has_global_variable = summer_palace_reconstructed }
 	}
 
 	possible = {
-		s:STATE_BEIJING.region_state:CHI.controller = c:CHI
-		c:CHI.capital = s:STATE_BEIJING.region_state:CHI
+		hidden_trigger = { eafp_qing_cixi_in_power = yes }
+		capital ?= {
+			state_region = s:STATE_BEIJING
+			controller ?= prev
+		}
 		NOT = { has_journal_entry = je_reconstruct_summer_palace }
 	}
 
 	effect = {
-		trigger_event = { id = dowager_cixi_events.11 }
+		trigger_event = { id = dowager_cixi_events.11 popup = yes }
+		show_as_tooltip = {
+			add_modifier = {
+				name = summer_palace_reconstruction_modifier
+				multiplier = money_amount_multiplier_small
+			}
+		}
+	}
+
+	ai_chance = {
+		value = 0
+		if = {
+			limit = {
+				net_fixed_income > money_amount_multiplier_small
+				gold_reserves > 0
+			}
+			add = 25
+		}
 	}
 }
 

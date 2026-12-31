@@ -13,6 +13,10 @@
 			name = summer_palace_reconstruction_var
 			value = 0
 		}
+		add_modifier = {
+			name = summer_palace_reconstruction_modifier
+			multiplier = money_amount_multiplier_small
+		}
 	}
 
 	outcome = {
@@ -28,7 +32,12 @@
 				limit = { has_modifier = summer_palace_reconstruction_modifier }
 				remove_modifier = summer_palace_reconstruction_modifier
 			}
-			trigger_event = { id = dowager_cixi_events.12 }
+			if = {
+				limit = { has_modifier = summer_palace_reconstruction_modifier_unactivated }
+				remove_modifier = summer_palace_reconstruction_modifier_unactivated
+			}
+			hidden_effect = { remove_variable = summer_palace_reconstruction_var }
+			trigger_event = { id = dowager_cixi_events.12 popup = yes }
 		}
 	}
 
@@ -47,29 +56,20 @@
 			}
 			# A fulfilled objective wins if both ending conditions are met.
 			hidden_trigger = {
-				NOT = {
-					AND = {
-						scope:journal_entry = { is_goal_complete = yes }
-
-					}
-				}
+				scope:journal_entry = { is_goal_complete = no }
 			}
 		}
 		effect = {
-			show_as_tooltip = {
+			if = {
+				limit = { has_modifier = summer_palace_reconstruction_modifier }
 				remove_modifier = summer_palace_reconstruction_modifier
 			}
-			hidden_effect = {
-				if = {
-					limit = { has_modifier = summer_palace_reconstruction_modifier }
-					remove_modifier = summer_palace_reconstruction_modifier
-				}
-				if = {
-					limit = { has_modifier = summer_palace_reconstruction_modifier_unactivated }
-					remove_modifier = summer_palace_reconstruction_modifier_unactivated
-				}
+			if = {
+				limit = { has_modifier = summer_palace_reconstruction_modifier_unactivated }
+				remove_modifier = summer_palace_reconstruction_modifier_unactivated
 			}
-			trigger_event = { id = dowager_cixi_events.13 }
+			hidden_effect = { remove_variable = summer_palace_reconstruction_var }
+			trigger_event = { id = dowager_cixi_events.13 popup = yes }
 		}
 	}
 
@@ -77,40 +77,40 @@
 		effect = {
 			if = {
 				limit = {
-					exists = s:STATE_BEIJING.region_state:CHI
-					s:STATE_BEIJING.region_state:CHI.controller = c:CHI
-					c:CHI.capital = s:STATE_BEIJING.region_state:CHI
+					has_journal_entry = je_dowager_cixi
+					eafp_qing_cixi_in_power = yes
+					capital ?= {
+						state_region = s:STATE_BEIJING
+						controller ?= prev
+					}
 				}
 				change_variable = {
 					name = summer_palace_reconstruction_var
 					add = 1
 				}
 				if = {
-					limit = {
-						NOT = { has_modifier = summer_palace_reconstruction_modifier }
-					}
+					limit = { has_modifier = summer_palace_reconstruction_modifier_unactivated }
+					remove_modifier = summer_palace_reconstruction_modifier_unactivated
+				}
+				if = {
+					limit = { NOT = { has_modifier = summer_palace_reconstruction_modifier } }
 					add_modifier = {
 						name = summer_palace_reconstruction_modifier
 						multiplier = money_amount_multiplier_small
 					}
-					remove_modifier = summer_palace_reconstruction_modifier_unactivated
 				}
-
 			}
-			else = {
-				if = {
-					limit = {
-						has_modifier = summer_palace_reconstruction_modifier
-					}
-					remove_modifier = summer_palace_reconstruction_modifier
-					add_modifier = summer_palace_reconstruction_modifier_unactivated
-				}
+			else_if = {
+				limit = { has_modifier = summer_palace_reconstruction_modifier }
+				remove_modifier = summer_palace_reconstruction_modifier
+				add_modifier = summer_palace_reconstruction_modifier_unactivated
 			}
 		}
 	}
 
 	current_value = {
-		value = root.var:summer_palace_reconstruction_var
+		value = 0
+		if = { limit = { has_variable = summer_palace_reconstruction_var } add = var:summer_palace_reconstruction_var }
 	}
 
 	goal_add_value = {
@@ -118,6 +118,9 @@
 	}
 
 	progressbar = yes
+	display_progressbar_as_months = yes
 
 	weight = 10
+	transferable = no
+	can_revolution_inherit = no
 }

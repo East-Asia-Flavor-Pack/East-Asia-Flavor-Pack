@@ -10,6 +10,7 @@ boxer_rebellion_events.1 = { # 좀 많이 수정했음
 	flavor = boxer_rebellion_events.1.f
 
 	duration = 1 # 수정
+	cancellation_trigger = { NOT = { has_journal_entry = je_boxer_rebellion_pre } }
 
 	event_image = {
 		video = "asia_union_leader"
@@ -259,6 +260,7 @@ boxer_rebellion_events.101 = { # 추가, 의화단의 확산
 	flavor = boxer_rebellion_events.2.f
 
 	duration = 3
+	cancellation_trigger = { NOT = { has_journal_entry = je_boxer_rebellion_pre } }
 
 	event_image = {
 		video = "asia_union_leader"
@@ -384,6 +386,7 @@ boxer_rebellion_events.102 = { # 추가, 의화단의 외국인 공격
 	flavor = boxer_rebellion_events.102.f
 
 	duration = 1
+	cancellation_trigger = { NOT = { has_journal_entry = je_boxer_rebellion_pre } }
 
 	event_image = {
 		video = "asia_union_leader"
@@ -568,6 +571,8 @@ boxer_rebellion_events.103 = { # 추가, 의화단의 수도 입성, 공사관 �
 	flavor = boxer_rebellion_events.103.f
 
 	duration = 1
+	fire_only_once = yes
+	cancellation_trigger = { NOT = { has_journal_entry = je_boxer_rebellion_pre } }
 
 	event_image = {
 		video = "asia_union_leader"
@@ -579,6 +584,7 @@ boxer_rebellion_events.103 = { # 추가, 의화단의 수도 입성, 공사관 �
 	icon = "gfx/interface/icons/event_icons/event_fire.dds"
 
 	trigger = { # Triggered by JE
+		c:CHI ?= THIS
 		capital = {
 			OR = {
 				any_neighbouring_state = {
@@ -612,12 +618,15 @@ boxer_rebellion_events.103 = { # 추가, 의화단의 수도 입성, 공사관 �
 	option = {
 		name = boxer_rebellion_events.103.a
 		default_option = yes
+		custom_tooltip = eafp_boxer_concessions_tt
 		every_country = {
-			limit = { country_rank >= rank_value:major_power }
+			limit = {
+				NOT = { THIS = ROOT }
+				country_rank >= rank_value:major_power
+			}
 			if = {
 				limit = {
 					any_scope_state = { state_region = { is_homeland = cu:han } }
-					NOT = { owner = ROOT }
 				}
 				change_relations = {
 					country = ROOT
@@ -630,13 +639,197 @@ boxer_rebellion_events.103 = { # 추가, 의화단의 수도 입성, 공사관 �
 					value = -50
 				}
 			}
+			if = {
+				limit = {
+					country_rank >= rank_value:great_power
+					is_subject = no
+					aggressive_diplomatic_plays_permitted = yes
+					OR = {
+						has_interest_marker_in_region = sr:region_north_china
+						has_interest_marker_in_region = sr:region_south_china
+					}
+					NOR = {
+						ROOT = { is_subject_of = prev }
+						has_truce_with = ROOT
+						has_war_with = ROOT
+						is_in_war_together = ROOT
+						is_diplomatic_play_participant_with = ROOT
+						has_treaty_alliance_with = { TARGET = ROOT }
+						has_treaty_defensive_pact_with = { TARGET = ROOT }
+						AND = {
+							is_in_same_power_bloc = ROOT
+							power_bloc ?= { modifier:power_bloc_disallow_war_bool = yes }
+						}
+					}
+				}
+				add_to_temporary_list = boxer_powers
+			}
 		}
-		every_country = {
+		if = {
 			limit = {
-				country_rank >= rank_value:great_power
-				OR = {
-					has_interest_marker_in_region = sr:region_north_china
-					has_interest_marker_in_region = sr:region_south_china
+				list_size = { name = boxer_powers value >= 1 }
+				NOT = {
+					any_diplomatic_play = {
+						is_diplomatic_play_type = dp_boxer_rebellion
+						target_is = ROOT
+					}
+				}
+			}
+			ordered_in_list = {
+				list = boxer_powers
+				order_by = prestige
+				position = 0
+				save_temporary_scope_as = boxer_initiator
+				create_diplomatic_play = {
+					name = boxer_intervention
+					target_country = ROOT
+					type = dp_boxer_rebellion
+				}
+			}
+			random_diplomatic_play = {
+				limit = {
+					is_diplomatic_play_type = dp_boxer_rebellion
+					initiator_is = scope:boxer_initiator
+					target_is = ROOT
+				}
+				save_temporary_scope_as = boxer_play
+				# 개시국의 배상 요구는 조계 배정과 관계없이 한 번만 부과한다.
+				if = {
+					limit = {
+						initiator = {
+							NOT = {
+								play_participant_has_war_goal_of_type_against = {
+									type = enforce_treaty_article
+									target = ROOT
+								}
+							}
+						}
+					}
+					ROOT = {
+						save_temporary_scope_value_as = {
+							name = war_reparations_amount
+							value = {
+								value = fixed_income
+								multiply = define:NDiplomacy|DEFAULT_WAR_REPARATIONS_MONEY_TRANSFER
+								min = 1
+							}
+						}
+					}
+					add_war_goal = {
+						holder = scope:boxer_initiator
+						target_country = ROOT
+						type = enforce_treaty_article
+						primary_demand = yes
+						article = {
+							article = money_transfer
+							source_country = ROOT
+							target_country = scope:boxer_initiator
+							inputs = { { quantity = scope:war_reparations_amount } }
+						}
+					}
+				}
+				every_in_list = {
+					list = boxer_powers
+					limit = {
+						NOR = {
+							THIS = scope:boxer_initiator
+							has_war_with = scope:boxer_initiator
+							is_diplomatic_play_enemy_of = scope:boxer_initiator
+							is_diplomatic_play_participant_with = ROOT
+						}
+					}
+					scope:boxer_play = {
+						add_initiator_backers = { prev }
+					}
+				}
+			}
+			# 같은 주를 두 번 요구하면 점령 목표가 충돌한다. 배정한 주는 후보에서 뺀다.
+			every_scope_state = {
+				limit = { eafp_concession_eligible_state = yes }
+				add_to_temporary_list = boxer_concession_states
+			}
+			ordered_in_list = {
+				list = boxer_powers
+				limit = {
+					list_size = { name = boxer_concession_states value >= 1 }
+					OR = {
+						THIS = scope:boxer_initiator
+						is_diplomatic_play_enemy_of = ROOT
+						# 선택지 미리보기에서는 아직 분쟁이 없다.
+						AND = {
+							NOT = { exists = scope:boxer_play }
+							NOR = {
+								has_war_with = scope:boxer_initiator
+								is_diplomatic_play_enemy_of = scope:boxer_initiator
+							}
+						}
+					}
+				}
+				# 개시국을 먼저 배정하고, 다음은 화북·화남 중 한 곳에만 이해관계가 있는 나라.
+				order_by = {
+					value = 0
+					if = {
+						limit = { THIS = scope:boxer_initiator }
+						add = 2
+					}
+					else_if = {
+						limit = {
+							NAND = {
+								has_interest_marker_in_region = sr:region_north_china
+								has_interest_marker_in_region = sr:region_south_china
+							}
+						}
+						add = 1
+					}
+				}
+				max = { every_in_list = { list = boxer_powers add = 1 } }
+				check_range_bounds = no
+				save_scope_as = boxer_power
+				ordered_in_list = {
+					list = boxer_concession_states
+					limit = {
+						scope:boxer_power = { has_interest_marker_in_region = prev.region }
+						eafp_concession_can_receive = { HOLDER = scope:boxer_power }
+					}
+					order_by = {
+						value = eafp_concession_urban_levels
+						if = {
+							limit = { is_coastal = yes }
+							multiply = 2
+						}
+						if = {
+							limit = { state_region = s:STATE_BEIJING } # 톈진
+							multiply = 2
+						}
+					}
+					position = 0
+					check_range_bounds = no
+					remove_from_list = boxer_concession_states
+					save_scope_as = boxer_claim_state
+					custom_tooltip = {
+						text = eafp_boxer_concession_tt
+						scope:boxer_play ?= {
+							# 청이 전쟁 전에 물러서도 참전한 각 열강의 조계 요구를 이행한다.
+							add_war_goal = {
+								holder = scope:boxer_power
+								type = eafp_demand_concession
+								target_state = scope:boxer_claim_state
+								primary_demand = yes
+							}
+							scope:boxer_power = {
+								if = {
+									limit = {
+										is_player = yes
+										play_participant_has_war_goal_of_type_against = {
+											type = eafp_demand_concession
+											target = ROOT
+										}
+									}
+									trigger_event = { id = boxer_rebellion_events.104 popup = yes }
+								}
+							}
+						}
+					}
 				}
 			}
 		}
@@ -731,11 +924,47 @@ boxer_rebellion_events.103 = { # 추가, 의화단의 수도 입성, 공사관 �
 				}
 			}
 		}
-		trigger_event = boxer_rebellion_events.105
-		add_contextless_journal_entry = je_boxer_rebellion_western
+		trigger_event = { id = boxer_rebellion_events.105 popup = yes }
 		ai_chance = {
 			base = 0
 		}
+	}
+}
+
+boxer_rebellion_events.104 = { # 연합군에 참가한 플레이어에게 자국의 요구를 알린다.
+	dlc = dlc_eafp
+	type = country_event
+	placement = scope:boxer_claim_state
+
+	title = boxer_rebellion_events.104.t
+	desc = boxer_rebellion_events.104.d
+	flavor = boxer_rebellion_events.104.f
+	duration = 1
+
+	event_image = {
+		video = "asia_union_leader"
+	}
+	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
+	on_opened_soundeffect = "event:/SFX/Events/asia/union_leader"
+	icon = "gfx/interface/icons/event_icons/event_military.dds"
+
+	cancellation_trigger = {
+		OR = {
+			NOT = { exists = scope:boxer_claim_state }
+			NOT = {
+				play_participant_has_war_goal_of_type_against = {
+					type = eafp_demand_concession
+					target = c:CHI
+				}
+			}
+		}
+	}
+
+	option = {
+		name = boxer_rebellion_events.104.a
+		default_option = yes
+		custom_tooltip = eafp_boxer_concession_tt
+		custom_tooltip = eafp_boxer_concessions_tt
 	}
 }
 
@@ -876,10 +1105,12 @@ boxer_rebellion_events.105 = { # 추가, 의화단의 난, 청나라가 열강 �
 			country = c:BXR
 			value = -200
 		}
+		add_contextless_journal_entry = je_boxer_rebellion_western
 	}
 
 	option = {
 		name = boxer_rebellion_events.105.a
+		default_option = yes
 		if = {
 			limit = { any_scope_state = { has_modifier = boxer_agitation } }
 			every_scope_state = {
@@ -946,7 +1177,7 @@ boxer_rebellion_events.105 = { # 추가, 의화단의 난, 청나라가 열강 �
 				remove_modifier = boxer_presence
 			}
 		}
-		c:BXR = {	
+		c:BXR ?= {
 			create_diplomatic_play = {
 				name = boxer_rebellion
 				target_country = c:CHI
@@ -966,12 +1197,9 @@ boxer_rebellion_events.105 = { # 추가, 의화단의 난, 청나라가 열강 �
 			}
 			random_diplomatic_play = {
 				limit = {
-					c:BXR = {
-						is_diplomatic_play_initiator = yes
-					}
-					c:CHI = {
-						is_diplomatic_play_target = yes
-					}
+					is_diplomatic_play_type = dp_boxer_rebellion2
+					initiator_is = c:BXR
+					target_is = c:CHI
 				}
 				add_diplomatic_play_war_support = { target = c:BXR value = 100 }
 			}

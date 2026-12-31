@@ -171,6 +171,11 @@ chinese_westernization.103 = { # 군대 훈련 일원화
 
 	option = { # 밀어붙임
 		name = chinese_westernization.103.a
+		add_modifier = {
+			name = eafp_chi_standardized_drill
+			days = very_long_modifier_time
+			is_decaying = yes
+		}
 		ig:ig_landowners = {
 			add_modifier = {
 				name = military_training_unified_ig_landowners
@@ -187,12 +192,21 @@ chinese_westernization.103 = { # 군대 훈련 일원화
 			value = 0.15
 		}
 		ai_chance = {
-			base = 1
+			base = 0
+			modifier = {
+				trigger = { ig:ig_landowners = { ig_approval >= 0 } }
+				add = 1
+			}
 		}
 	}
 
 	option = { # 구슬리기
 		name = chinese_westernization.103.b
+		add_modifier = {
+			name = eafp_chi_standardized_drill
+			days = very_long_modifier_time
+			is_decaying = yes
+		}
 		add_modifier = {
 			name = military_training_unified_country
 			days = very_long_modifier_time
@@ -207,7 +221,11 @@ chinese_westernization.103 = { # 군대 훈련 일원화
 			value = 0.075
 		}
 		ai_chance = {
-			base = 1
+			base = 0
+			modifier = {
+				trigger = { authority >= 100 }
+				add = 1
+			}
 		}
 	}
 	option = { # 미루기
@@ -218,6 +236,13 @@ chinese_westernization.103 = { # 군대 훈련 일원화
 		}
 		ai_chance = {
 			base = 0
+			modifier = {
+				trigger = {
+					ig:ig_landowners = { ig_approval < 0 }
+					authority < 100
+				}
+				add = 1
+			}
 		}
 	}
 }
@@ -1918,7 +1943,7 @@ chinese_westernization.233 = { # 예산 삭감
 		chi_naval_academy_gain_peril = yes
 		chi_naval_academy_gain_progress = yes
 		add_modifier = {
-			name = chiwes133a
+			name = chiwes233a
 			multiplier = money_amount_multiplier_small
 			days = short_modifier_time
 		}
@@ -2839,6 +2864,14 @@ chinese_westernization.401 = { # 경사동문관
 	option = {
 		name = chinese_westernization.401.a
 		default_option = yes
+		if = {
+			limit = { has_modifier = center_of_the_world }
+			remove_modifier = center_of_the_world
+			add_modifier = {
+				name = center_of_the_world
+				multiplier = 0.5
+			}
+		}
 		ai_chance = {
 			base = 1
 		}
@@ -2942,7 +2975,10 @@ chinese_westernization.404 = { # 낙마
 				}
 			}
 		}
-		remove_modifier = center_of_the_world
+		if = {
+			limit = { has_modifier = center_of_the_world }
+			remove_modifier = center_of_the_world
+		}
 		ai_chance = {
 			base = 1
 		}
@@ -3442,17 +3478,26 @@ chinese_westernization.441 = { # 유미유동 가능
 
 	duration = 1
 
+	trigger = {
+		OR = {
+			ig:ig_intelligentsia ?= { exists = leader }
+			exists = ruler
+		}
+	}
+
 	immediate = {
-		ig:ig_intelligentsia = {
-			leader = {
-				save_scope_as = intelligentsia_leader
-			}
+		if = {
+			limit = { ig:ig_intelligentsia ?= { exists = leader } }
+			ig:ig_intelligentsia.leader = { save_scope_as = educational_mission_portrait }
+		}
+		else = {
+			ruler = { save_scope_as = educational_mission_portrait }
 		}
 	}
 
 	gui_window = event_window_1char_tabloid
 
-	left_icon = scope:intelligentsia_leader
+	left_icon = scope:educational_mission_portrait
 
 	on_created_soundeffect = "event:/SFX/UI/Alerts/event_appear"
 
@@ -3648,10 +3693,7 @@ chinese_westernization.447 = { # 일요일 학교
 	flavor = chinese_westernization.447.f
 
 	duration = 1
-
-	immediate = {
-
-	}
+	cooldown = { days = short_modifier_time }
 
 	event_image = {
 		video = "southamerica_christianity"
@@ -3664,13 +3706,29 @@ chinese_westernization.447 = { # 일요일 학교
 	option = {
 		name = chinese_westernization.447.a
 		default_option = yes
+		add_loyalists = {
+			pop_type = clergymen
+			value = very_small_radicals
+		}
 		ai_chance = {
 			base = 1
 		}
 	}
 	option = {
 		name = chinese_westernization.447.b
-		default_option = yes
+		if = {
+			limit = { exists = c:USA }
+			change_relations = {
+				country = c:USA
+				value = 5
+			}
+		}
+		else = {
+			add_loyalists = {
+				pop_type = academics
+				value = very_small_radicals
+			}
+		}
 		ai_chance = {
 			base = 1
 		}
@@ -3687,10 +3745,7 @@ chinese_westernization.448 = { # 자신의 뿌리
 	flavor = chinese_westernization.448.f
 
 	duration = 1
-
-	immediate = {
-
-	}
+	cooldown = { days = short_modifier_time }
 
 	event_image = {
 		video = "asia_union_leader"
@@ -3703,6 +3758,10 @@ chinese_westernization.448 = { # 자신의 뿌리
 	option = {
 		name = chinese_westernization.448.a
 		default_option = yes
+		add_loyalists = {
+			pop_type = aristocrats
+			value = very_small_radicals
+		}
 		ai_chance = {
 			base = 1
 		}
@@ -3719,10 +3778,7 @@ chinese_westernization.449 = { # 유시
 	flavor = chinese_westernization.449.f
 
 	duration = 1
-
-	immediate = {
-
-	}
+	cooldown = { days = short_modifier_time }
 
 	event_image = {
 		video = "asia_union_leader"
@@ -3735,6 +3791,10 @@ chinese_westernization.449 = { # 유시
 	option = {
 		name = chinese_westernization.449.a
 		default_option = yes
+		add_loyalists = {
+			pop_type = bureaucrats
+			value = very_small_radicals
+		}
 		ai_chance = {
 			base = 1
 		}
@@ -3751,10 +3811,7 @@ chinese_westernization.450 = { # 어사의 상소
 	flavor = chinese_westernization.450.f
 
 	duration = 1
-
-	immediate = {
-
-	}
+	cooldown = { days = short_modifier_time }
 
 	event_image = {
 		video = "asia_union_leader"
@@ -3767,6 +3824,10 @@ chinese_westernization.450 = { # 어사의 상소
 	option = {
 		name = chinese_westernization.450.a
 		default_option = yes
+		add_radicals = {
+			pop_type = clergymen
+			value = very_small_radicals
+		}
 		ai_chance = {
 			base = 1
 		}
@@ -3783,10 +3844,7 @@ chinese_westernization.451 = { # 연설 대회
 	flavor = chinese_westernization.451.f
 
 	duration = 1
-
-	immediate = {
-
-	}
+	cooldown = { days = short_modifier_time }
 
 	event_image = {
 		video = "unspecific_ruler_speaking_to_people"
@@ -3799,6 +3857,10 @@ chinese_westernization.451 = { # 연설 대회
 	option = {
 		name = chinese_westernization.451.a
 		default_option = yes
+		add_loyalists = {
+			pop_type = academics
+			value = very_small_radicals
+		}
 		ai_chance = {
 			base = 1
 		}
@@ -3815,10 +3877,7 @@ chinese_westernization.452 = { # 조정대회 우승
 	flavor = chinese_westernization.452.f
 
 	duration = 1
-
-	immediate = {
-
-	}
+	cooldown = { days = short_modifier_time }
 
 	event_image = {
 		video = "unspecific_steam_ship"
@@ -3831,6 +3890,11 @@ chinese_westernization.452 = { # 조정대회 우승
 	option = {
 		name = chinese_westernization.452.a
 		default_option = yes
+		add_modifier = {
+			name = unfettered_pride_modifier
+			months = 6
+			multiplier = 0.04
+		}
 		ai_chance = {
 			base = 1
 		}
@@ -3849,7 +3913,8 @@ chinese_westernization.460 = { # 귀환
 	duration = 1
 
 	immediate = {
-
+		# 귀환 이벤트가 열린 동안에도 재파견을 막는다.
+		remove_variable = chinese_educational_mission_enabled
 	}
 
 	event_image = {
@@ -3864,7 +3929,10 @@ chinese_westernization.460 = { # 귀환
 		name = chinese_westernization.460.a
 		default_option = yes
 
-		remove_modifier = center_of_the_world
+		if = {
+			limit = { has_modifier = center_of_the_world }
+			remove_modifier = center_of_the_world
+		}
 
 		ai_chance = {
 			base = 1

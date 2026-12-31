@@ -227,6 +227,16 @@ je_reunify_china_warlord = {
 				}
 			}
 		}
+		effect = {
+			hidden_effect = {
+				# 마지막 주에 세력이 사라졌으면 중앙 정부를 지우고, 남았으면 무력 통일에 쓸 현 지도국을 기록한다.
+				if = {
+					limit = { has_global_variable = chinese_central_government }
+					remove_global_variable = chinese_central_government
+				}
+				eafp_update_chinese_central_government_effect = yes
+			}
+		}
 	}
 
 	# 실패: 중화민국 세력이 사라짐(중앙 정부 소멸 포함). 관여국 모두에게 혼란 이벤트.
@@ -268,18 +278,7 @@ je_reunify_china_warlord = {
 
 	on_weekly_pulse = {
 		effect = {
-			# 중화민국 세력의 지도국이 바뀌면(중앙 정부 소멸 포함) 새 지도국을 중앙 정부로 삼는다.
-			random_country = {
-				limit = {
-					is_power_bloc_leader = yes
-					power_bloc ?= { has_identity = identity:identity_eafp_chinese_interregnum }
-					NOT = { eafp_is_chinese_central_government = yes }
-				}
-				set_global_variable = {
-					name = chinese_central_government
-					value = THIS
-				}
-			}
+			eafp_update_chinese_central_government_effect = yes
 			# 관여 조건을 더 이상 만족하지 않는 국가(군주제나 군벌 정부를 버린 국가 등)는 관여국에서 뺀다.
 			scope:journal_entry = {
 				every_scope_je_involved = {
@@ -306,21 +305,6 @@ je_reunify_china_warlord = {
 				}
 				scope:journal_entry = { add_involved_country = prev }
 			}
-			# if = {
-			# 	limit = { exists = global_var:chinese_central_government }
-			# 	global_var:chinese_central_government ?= {
-			# 		save_scope_as = central_government
-			# 		if = {
-			# 			limit = {
-			# 				is_in_power_bloc = yes
-			# 				power_bloc = {
-			# 					current_cohesion_number <= 0
-			# 				}
-			# 			}
-			# 			eafp_collapse_chinese_interregnum_effect = yes
-			# 		}
-			# 	}
-			# }
 		}
 	}
 

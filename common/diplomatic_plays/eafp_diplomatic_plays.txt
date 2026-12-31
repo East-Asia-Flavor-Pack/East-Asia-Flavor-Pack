@@ -247,28 +247,32 @@ dp_second_opium_war = {
 }
 
 dp_boxer_rebellion = { # 수정
+	# 조계를 받을 주가 없어도 개시할 수 있도록 국가 대상 요구를 기본값으로 둔다.
 	war_goal = enforce_treaty_article
+	add_infamy_for_starting_initiator_wargoals = no
 	
-	texture = "gfx/interface/icons/war_goals/war_reparations.dds"
+	texture = "gfx/interface/icons/war_goals/take_treaty_port.dds"
 
+	requires_interest_marker = no # 화북과 화남 중 한 곳에만 이해관계가 있어도 개입 가능
 	allow_negotiated_peace = no
 	initiator_can_add_war_goals = no
-	target_can_add_war_goals = no
+	target_can_add_war_goals = yes # 청은 한족 본토 수복을 요구할 수 있음
 	
 	selectable_in_lens = {
 		always = no
 	}
 	
 	possible = {
-		scope:target = {
-			this = c:CHI
+		exists = c:CHI
+		scope:target_country = {
+			c:CHI ?= THIS
 		}
 	}
 	
 	additional_involvement_trigger = {
 		NOT = { is_country_type = decentralized }
 		country_rank >= rank_value:major_power
-		aggressive_diplomatic_plays_permitted = no
+		aggressive_diplomatic_plays_permitted = yes
 	}
 	
 	on_weekly_pulse = {}
@@ -283,6 +287,7 @@ dp_boxer_rebellion = { # 수정
 dp_boxer_rebellion2 = {
 	war_goal = annex_country
 	mirror_war_goal = yes
+	requires_interest_marker = no
 	add_infamy_for_starting_initiator_wargoals = no
 	
 	texture = "gfx/interface/icons/war_goals/annex_country.dds"
@@ -292,25 +297,25 @@ dp_boxer_rebellion2 = {
 	}
 	
 	possible = {
-		exists = c:BXR
-		scope:target_country = c:BXR
+		scope:initiator = { c:BXR ?= THIS }
+		scope:target_country = { c:CHI ?= THIS }
 	}
 	
 	additional_involvement_trigger = {
 		NOT = { is_country_type = decentralized }
 		aggressive_diplomatic_plays_permitted = yes
 	
-		scope:target_country = {
+		scope:initiator = {
 			capital = {
 				region = {
-					save_temporary_scope_as = target_capital_region
+					save_temporary_scope_as = initiator_capital_region
 				}
 			}
 		}
 		
 		OR = {
-			has_interest_marker_in_region = scope:target_capital_region
-			is_home_country_for = scope:target_country
+			has_interest_marker_in_region = scope:initiator_capital_region
+			is_home_country_for = scope:initiator
 		}
 	}
 	

@@ -17,26 +17,34 @@ eafp_chinese_fragment_common_setup_effect = {
 				c:ALI ?= this
 			}
 		}
-		save_scope_as = transfer_scope
-		c:CHI ?= {
-			if = {
-				limit = {
-					any_scope_character = {
-						OR = {
-							has_role_of_type = general
-							AND = {
-								PREV = {
-									any_scope_state = {
-										has_building = building_naval_administration
-									}
-								}
-								has_role_of_type = admiral
-							}
-						}
-					}
+		# 장군부 독립 때는 청, 합병 뒤의 독립·분열 때는 중화민국이 ROOT다.
+		if = {
+			limit = {
+				NOT = { THIS = ROOT }
+				OR = {
+					c:CHI ?= ROOT
+					c:ROC ?= ROOT
 				}
+			}
+			save_temporary_scope_as = transfer_scope
+			ROOT = {
 				random_scope_character = {
 					limit = {
+						owner ?= ROOT
+						is_character_alive = yes
+						is_ruler_of_own_country = no
+						is_heir_of_own_country = no
+						is_busy = no
+						NOR = {
+							has_variable = YSK_var # 원세개 대역 포함
+							has_template = chi_general_yuan_shikai
+							has_template = chi_sun_yat_sen_character_template
+							has_variable = eafp_qing_protected
+							has_variable = eafp_qing_emperor_manchurian_exile_var
+							has_variable = eafp_qing_heir_manchurian_exile_var
+							has_variable = is_lexing_zhang
+							has_variable = hong_var
+						}
 						OR = {
 							has_role_of_type = general
 							AND = {
@@ -50,7 +58,10 @@ eafp_chinese_fragment_common_setup_effect = {
 						}
 					}
 					transfer_character = scope:transfer_scope
-					set_character_as_ruler = yes
+					if = {
+						limit = { owner ?= scope:transfer_scope }
+						set_character_as_ruler = yes
+					}
 				}
 			}
 		}

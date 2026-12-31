@@ -40,6 +40,8 @@ je_boxer_rebellion_pre = {
 	dlc = dlc_eafp
 
 	is_shown_when_inactive = {
+		c:CHI ?= THIS
+		NOT = { has_global_variable = china_shatters }
 		NOT = { has_global_variable = boxer_rebellion_happened }
 		has_journal_entry = je_warlord_china
 	}
@@ -77,11 +79,29 @@ je_boxer_rebellion_pre = {
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
 			OR = {
-				has_journal_entry = je_boxer_rebellion_western
-				has_journal_entry = je_boxer_rebellion_bxr
+				is_involved_in_journal_entry = je_boxer_rebellion_western
+				is_involved_in_journal_entry = je_boxer_rebellion_bxr
 			}
 		}
 		effect = {}
+	}
+
+	# 공사관 공격 이후에는 후속 저널이 끝날 때 정리한다.
+	outcome = {
+		flags = { hidden invalid_outcome }
+		conclusion_desc = eafp_journal_invalid_conclusion_desc
+		trigger = {
+			NOR = {
+				is_involved_in_journal_entry = je_boxer_rebellion_western
+				is_involved_in_journal_entry = je_boxer_rebellion_bxr
+			}
+			OR = {
+				has_global_variable = china_shatters
+				is_country_alive = no
+				NOT = { c:CHI ?= THIS }
+			}
+		}
+		effect = { eafp_boxer_rebellion_cleanup = yes }
 	}
 
 	on_monthly_pulse = {
@@ -132,7 +152,8 @@ je_boxer_rebellion_western = {
 	}
 
 	immediate = {
-		c:BXR = {
+		c:CHI ?= { save_scope_as = chi_scope }
+		c:BXR ?= {
 			save_scope_as = taiping_scope # 텍스트 돌려쓰려고.
 		}
 	}
@@ -153,6 +174,7 @@ je_boxer_rebellion_western = {
 			}
 		}
 		effect = {
+			eafp_boxer_rebellion_cleanup = yes
 			c:CHI ?= {
 				trigger_event = { id = boxer_rebellion_events.106 }
 			}
@@ -172,14 +194,21 @@ je_boxer_rebellion_western = {
 			}
 		}
 		effect = {
-			c:CHI = {
+			eafp_boxer_rebellion_cleanup = yes
+			hidden_effect = {
+				every_state = {
+					limit = { has_variable = saved_incorporated_state_boxer }
+					remove_variable = saved_incorporated_state_boxer
+				}
+			}
+			c:CHI ?= {
 				trigger_event = { id = boxer_rebellion_events.3 } # The Qing and the Han
 			}
 		}
 		event_outcome_effect_desc = {
 			header = boxer_rebellion_events.3.a
 			effect = {
-				c:CHI = {
+				c:CHI ?= {
 					chi_remove_1_fragile_unity = yes
 					add_radicals = {
 						value = very_large_radicals
@@ -203,6 +232,10 @@ je_boxer_rebellion_bxr = {
 
 	group = je_group_global_international_situations
 	dlc = dlc_eafp
+
+	immediate = {
+		c:CHI ?= { save_scope_as = chi_scope }
+	}
 
 	should_be_involved = {
 		OR = {
@@ -236,12 +269,24 @@ je_boxer_rebellion_bxr = {
 		color = "gold_positive"
 		conclusion_desc = je_standard_completion_conclusion_desc
 		trigger = {
+			hidden_trigger = {
+				NOT = { has_global_variable = china_shatters }
+				c:CHI ?= { NOT = { has_journal_entry = je_boxer_rebellion_pre } }
+			}
+			custom_tooltip = {
+				text = eafp_boxer_intervention_over_tt
+				NOT = {
+					any_diplomatic_play = {
+						is_diplomatic_play_type = dp_boxer_rebellion
+						target_is = c:CHI
+					}
+				}
+			}
 			c:CHI ?= {
 				custom_tooltip = {
-					text = qing_owns_all_han_states_tt
+					text = qing_owns_all_han_states_tt_third
 					NOT = {
-						any_state = {
-							state_region = { is_homeland = cu:han }
+						any_state_in_han_homelands = {
 							NOT = { owner = c:CHI }
 						}
 					}
@@ -249,6 +294,7 @@ je_boxer_rebellion_bxr = {
 			}
 		}
 		effect = {
+			eafp_boxer_rebellion_cleanup = yes
 			c:CHI = {
 				trigger_event = { id = boxer_rebellion_events.2 } # The Mandate of Heaven
 			}
@@ -285,15 +331,41 @@ je_boxer_rebellion_bxr = {
 		}
 	}
 
-	timeout = 1825
-
+	# 5년이 지나도 의화단 분쟁이나 그 전쟁이 진행 중이면 종결까지 기다림.
 	outcome = {
-		header = JOURNAL_ENTRY_TIMEOUT
-		effect_header = JOURNAL_ENTRY_ON_TIMEOUT
+		header = je_standard_failure_header
+		effect_header = je_standard_on_failure_header
 		color = "blue_negative"
-		conclusion_desc = JOURNAL_ENTRY_TIMEOUT_CONCLUSION_DESC
-		flags = { timeout }
+		conclusion_desc = je_standard_failure_conclusion_desc
+		trigger = {
+			hidden_trigger = {
+				exists = c:CHI
+				NOT = { has_global_variable = china_shatters }
+			}
+			custom_tooltip = {
+				text = je_active_for_more_than_five_years_tt
+				scope:journal_entry.journal_entry_age >= 1825
+			}
+			custom_tooltip = {
+				text = eafp_boxer_intervention_over_tt
+				NOT = {
+					any_diplomatic_play = {
+						is_diplomatic_play_type = dp_boxer_rebellion
+						target_is = c:CHI
+					}
+				}
+			}
+			c:CHI ?= {
+				custom_tooltip = {
+					text = qing_does_not_own_all_han_states_tt
+					any_state_in_han_homelands = {
+						NOT = { owner = c:CHI }
+					}
+				}
+			}
+		}
 		effect = {
+			eafp_boxer_rebellion_cleanup = yes
 			c:CHI = {
 				trigger_event = { id = boxer_rebellion_events.3 } # The Qing and the Han
 			}
@@ -318,12 +390,17 @@ je_boxer_rebellion_bxr = {
 		color = "blue_negative"
 		conclusion_desc = eafp_journal_invalid_conclusion_desc
 		trigger = {
-			custom_tooltip = {
-				text = china_shatters_tt
-				has_global_variable = china_shatters
+			OR = {
+				NOT = { exists = c:CHI }
+				custom_tooltip = {
+					text = china_shatters_tt
+					has_global_variable = china_shatters
+				}
 			}
 		}
-		effect = { custom_tooltip = NO_EFFECTS }
+		effect = {
+			eafp_boxer_rebellion_cleanup = yes
+		}
 	}
 
 	weight = 1000

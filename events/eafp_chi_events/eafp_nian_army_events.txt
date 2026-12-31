@@ -57,66 +57,31 @@ nian_army.2 = {
 	}
 
 	immediate = {
-		random_scope_state = {
+		every_scope_state = {
 			limit = {
 				is_in_geographic_region = geographic_region_han_homelands
 				region = sr:region_north_china
 			}
-			save_scope_as = state1
+			add_to_list = eafp_nian_army_states
 		}
-		random_scope_state = {
+		# 두 선택지가 같은 주에 적용되도록 후보가 다섯 곳을 넘을 때만 무작위로 줄인다.
+		while = {
 			limit = {
-				is_in_geographic_region = geographic_region_han_homelands
-				region = sr:region_north_china
-				NOT = { THIS = scope:state1 }
+				list_size = { name = eafp_nian_army_states value > 5 }
 			}
-			save_scope_as = state2
-		}
-		random_scope_state = {
-			limit = {
-				is_in_geographic_region = geographic_region_han_homelands
-				region = sr:region_north_china
-				NOT = { THIS = scope:state1 }
-				NOT = { THIS = scope:state2 }
+			random_in_list = {
+				list = eafp_nian_army_states
+				remove_from_list = eafp_nian_army_states
 			}
-			save_scope_as = state3
-		}
-		random_scope_state = {
-			limit = {
-				is_in_geographic_region = geographic_region_han_homelands
-				region = sr:region_north_china
-				NOT = { THIS = scope:state1 }
-				NOT = { THIS = scope:state2 }
-				NOT = { THIS = scope:state3 }
-			}
-			save_scope_as = state4
-		}
-		random_scope_state = {
-			limit = {
-				is_in_geographic_region = geographic_region_han_homelands
-				region = sr:region_north_china
-				NOT = { THIS = scope:state1 }
-				NOT = { THIS = scope:state2 }
-				NOT = { THIS = scope:state3 }
-				NOT = { THIS = scope:state4 }
-			}
-			save_scope_as = state5
 		}
 	}
 
 	option = {
 		name = nian_army.2.a
 		default_option = yes
-		every_scope_state = {
-			limit = {
-				OR = {
-					THIS = scope:state1
-					THIS = scope:state2
-					THIS = scope:state3
-					THIS = scope:state4
-					THIS = scope:state5
-				}
-			}
+		every_in_list = {
+			list = eafp_nian_army_states
+			limit = { owner ?= ROOT }
 			add_radicals_in_state = {
 				value = small_radicals
 				culture = cu:han
@@ -149,16 +114,9 @@ nian_army.2 = {
 	option = {
 		name = nian_army.2.b
 
-		every_scope_state = {
-			limit = {
-				OR = {
-					THIS = scope:state1
-					THIS = scope:state2
-					THIS = scope:state3
-					THIS = scope:state4
-					THIS = scope:state5
-				}
-			}
+		every_in_list = {
+			list = eafp_nian_army_states
+			limit = { owner ?= ROOT }
 			kill_population_percent_in_state = {
 				percent = 0.0025
 				culture = cu:han
@@ -513,7 +471,7 @@ nian_army.11 = {
 		}
 	}
 
-	option = { # 채우기
+	option = { # 약탈을 감수
 		name = nian_army.11.a
 		default_option = yes
 		scope:state_scope = {
@@ -525,17 +483,15 @@ nian_army.11 = {
 			VALUE = 5
 		}
 	}
-	option = { # 넘어가기
+	option = { # 조창을 다시 채우기
 		name = nian_army.11.b
-		add_treasury = { # 주 gdp 0.5%
+		add_treasury = { # 해당 주 GDP의 0.5% 지출
 			value = scope:state_scope.gdp
-			divide = 1000000
-			multiply = 0.5
+			multiply = -0.005
 			round = yes
-			multiply = -1000
 		}
 		nian_army_drift = {
-			VALUE = 5
+			VALUE = -5
 		}
 	}
 }
@@ -1088,7 +1044,7 @@ nian_army.17 = {
 		}
 	}
 
-	option = { # 처형
+	option = { # 투항자의 목숨을 보장
 		name = nian_army.17.a
 		default_option = yes
 		scope:state_scope = {
@@ -1097,7 +1053,7 @@ nian_army.17 = {
 			}
 		}
 	}
-	option = { # 봐줌
+	option = { # 투항자를 엄벌
 		name = nian_army.17.b
 		nian_army_drift = {
 			VALUE = 5
